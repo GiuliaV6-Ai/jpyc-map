@@ -99,6 +99,21 @@ service cloud.firestore {
         && d.name == getAfter(userPath()).data.name
         && d.shop == getAfter(userPath()).data.shop;
     }
+    // リアクション：rx だけが変わり、各絵文字で自分のIDを足す／消すだけ
+    function rxOne(a, b, k) {
+      let x = a.get(k, []).toSet();
+      let y = b.get(k, []).toSet();
+      return a.get(k, []) is list && x.difference(y).hasOnly([me()]) && y.difference(x).hasOnly([me()]) && a.get(k, []).size() <= 1000;
+    }
+    function rxOk() {
+      let a = request.resource.data.get('rx', {});
+      let b = resource.data.get('rx', {});
+      return signedIn() && a is map
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rx'])
+        && a.keys().hasOnly(['a','b','c','d','e','f'])
+        && rxOne(a, b, 'a') && rxOne(a, b, 'b') && rxOne(a, b, 'c')
+        && rxOne(a, b, 'd') && rxOne(a, b, 'e') && rxOne(a, b, 'f');
+    }
     function canRemove() { return signedIn() && (resource.data.by == me() || isAdmin()); }
 
     // お店ごとの掲示板
@@ -106,6 +121,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if msgOk(request.resource.data)
         && exists(/databases/$(database)/documents/spots/$(sid));
+      allow update: if rxOk();
       allow delete: if canRemove();
     }
 
@@ -113,6 +129,7 @@ service cloud.firestore {
     match /chat/{cid} {
       allow read: if true;
       allow create: if msgOk(request.resource.data);
+      allow update: if rxOk();
       allow delete: if canRemove();
     }
 
@@ -140,6 +157,7 @@ service cloud.firestore {
         allow read: if signedIn() && me() in get(/databases/$(database)/documents/dms/$(rid)).data.members;
         allow create: if msgOk(request.resource.data)
           && me() in getAfter(/databases/$(database)/documents/dms/$(rid)).data.members;
+        allow update: if rxOk() && me() in get(/databases/$(database)/documents/dms/$(rid)).data.members;
       }
     }
 

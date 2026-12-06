@@ -133,6 +133,16 @@ button{cursor:pointer}
 .m .bub{font-size:16px}
 .lmb{display:grid;gap:8px;margin:4px 0 10px}.lmb .btn{width:100%;height:48px}
 #lmNote a{color:inherit;font-weight:700}
+.rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
+.m.me .rxs{justify-content:flex-end}
+.rx{height:30px;min-width:30px;border-radius:15px;border:1px solid var(--line);background:var(--bg);font-size:15px;padding:0 8px;display:inline-flex;align-items:center;gap:4px;color:var(--ink)}
+.rx b{font-size:12px}
+.rx.on{background:var(--sign);border-color:#14161d;color:#14161d}
+.rx.add{color:var(--mute);font-size:14px;opacity:.75}
+.rxp{display:none;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:2px 4px;box-shadow:0 2px 8px #0002}
+.rxp.open{display:inline-flex}
+.rxp button{height:32px;width:32px;border:0;background:none;font-size:18px;border-radius:16px;padding:0}
+.rxp button:hover{background:var(--soft)}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -502,13 +512,33 @@ function openChat(v){
 }
 const msgCol=v=>v.type==="lounge"?F.collection(DB,"chat"):v.type==="spot"?F.collection(DB,"spots",v.id,"comments"):F.collection(DB,"dms",v.rid,"msgs");
 let shown=[];
+// リアクション（a〜f の6種類）
+const RX={a:"👍",b:"❤️",c:"😂",d:"🎉",e:"🙏",f:"💴"};
+let rxOpen=-1;
+function rxHtml(m,i){
+  const rx=m.rx||{};
+  const chips=Object.keys(RX).filter(k=>(rx[k]||[]).length).map(k=>`<button type="button" class="rx${me&&rx[k].includes(me)?" on":""}" data-rx="${i}|${k}" aria-label="${RX[k]} ${rx[k].length}">${RX[k]}<b>${rx[k].length}</b></button>`).join("");
+  const pick=`<span class="rxp${rxOpen===i?" open":""}">${Object.keys(RX).map(k=>`<button type="button" data-rx="${i}|${k}" aria-label="${RX[k]}">${RX[k]}</button>`).join("")}</span>`;
+  return `<div class="rxs">${chips}<button type="button" class="rx add" data-rxo="${i}" aria-label="リアクションを付ける">＋😊</button>${pick}</div>`;
+}
+async function toggleRx(i,k){
+  if(!needLogin())return;
+  const m=shown[i];if(!m)return;
+  const rx={};for(const key of Object.keys(RX)){const l=(m.rx&&m.rx[key])||[];if(l.length)rx[key]=[...l]}
+  const l=rx[k]||[];rx[k]=l.includes(me)?l.filter(u=>u!==me):[...l,me];
+  if(!rx[k].length)delete rx[k];
+  rxOpen=-1;
+  try{await F.updateDoc(m.ref,{rx})}catch(e){console.error(e);say("リアクションできませんでした")}
+}
 function renderMsgs(list){
   shown=list;const el=$("cm"),atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<80;
   if(!list.length){el.innerHTML=`<li class="note2">${view.type==="lounge"?"まだ書き込みがありません。JPYCを使えるお店どうし、気軽にあいさつしてみましょう。":view.type==="spot"?"この店への最初の書き込みをどうぞ。使えた感想や情報など。":"最初のメッセージを送ってみましょう。"}</li>`;return}
-  el.innerHTML=list.map((m,i)=>`<li class="m${m.by===me?" me":""}"><div class="who"><b>${esc(m.name||"名無し")}</b>${xLink(m)}${m.shop?`<span class="own">${esc(m.shop)} 店主</span>`:""} ・ ${esc(fmt(m.at))}${(m.by===me||admin)&&view.type!=="dm"?` <button class="del" data-x="${i}">削除</button>`:""}</div><div class="bub">${esc(m.text)}</div></li>`).join("");
+  el.innerHTML=list.map((m,i)=>`<li class="m${m.by===me?" me":""}"><div class="who"><b>${esc(m.name||"名無し")}</b>${xLink(m)}${m.shop?`<span class="own">${esc(m.shop)} 店主</span>`:""} ・ ${esc(fmt(m.at))}${(m.by===me||admin)&&view.type!=="dm"?` <button class="del" data-x="${i}">削除</button>`:""}</div><div class="bub">${esc(m.text)}</div>${rxHtml(m,i)}</li>`).join("");
   if(atEnd||list[list.length-1]?.by===me)el.scrollTop=el.scrollHeight;
 }
 $("cm").addEventListener("click",async e=>{
+  const ro=e.target.closest("[data-rxo]");if(ro){const i=+ro.dataset.rxo;rxOpen=rxOpen===i?-1:i;renderMsgs(shown);return}
+  const rb=e.target.closest("[data-rx]");if(rb){const [i,k]=rb.dataset.rx.split("|");toggleRx(+i,k);return}
   const x=e.target.closest("[data-x]");if(x){const m=shown[+x.dataset.x];if(!m)return;if(!x.dataset.sure){x.dataset.sure=1;x.textContent="本当に削除";return}try{await F.deleteDoc(m.ref)}catch{say("削除できませんでした")}return}
   const r=e.target.closest("[data-r]");if(r){const room=rooms.find(z=>z.id===r.dataset.r);if(room)openChat({type:"dm",rid:room.id,other:room.members.find(u=>u!==me),title:roomName(room)})}
 });
