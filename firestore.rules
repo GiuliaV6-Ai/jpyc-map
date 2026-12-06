@@ -30,7 +30,7 @@ service cloud.firestore {
 
     // ---------- 看板 ----------
     function spotOk(d) {
-      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet'])
+      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan'])
         && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
@@ -39,7 +39,11 @@ service cloud.firestore {
         && d.lat is number && d.lat >= 20 && d.lat <= 46
         && d.lng is number && d.lng >= 122 && d.lng <= 154
         && d.pref is int && d.pref >= 0 && d.pref <= 47
-        && d.at is number && d.ok is list && d.ng is list;
+        && d.at is number && d.ok is list && d.ng is list
+        // 移動販売：営業中の期限は最長24時間先まで
+        && d.get('mobile', false) is bool
+        && d.get('liveUntil', 0) is number && d.get('liveUntil', 0) <= request.time.toMillis() + 86400000
+        && str(d.get('plan', ''), 0, 200);
     }
     // JPYC の受け取りアドレス：ウォレットでログインした本人のアドレスだけ（または空・変更なし）
     function payOk(d, old) {

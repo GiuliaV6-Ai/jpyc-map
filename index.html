@@ -65,6 +65,11 @@ button{cursor:pointer}
 .pin .k{display:block;font-family:"Dela Gothic One",sans-serif;color:var(--hot);font-size:14px}
 .pin .t{display:block;font-size:10px;font-weight:700}
 .pin.tmp{background:#fff;border-style:dashed}
+.pin.mob{background:#ff8a00}
+.pin.mob .k{color:#14161d}
+.pin.off{background:#c9ccd6;border-color:#6b7080;box-shadow:0 3px 0 #6b7080;opacity:.85}
+.pin.off .k{color:#4a4f60}
+.pin.off::after{border-top-color:#6b7080}
 @keyframes pop{from{transform:scale(.4) translateY(10px);opacity:0}}
 .clu{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--sign);border:3px solid #14161d;color:#14161d;font:700 15px/1 "Noto Sans JP",sans-serif;box-shadow:0 3px 0 #14161d;text-align:center}
 .clu small{display:block;font-size:8px;margin-top:1px}
@@ -175,6 +180,13 @@ button{cursor:pointer}
 .addr{font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere;background:var(--soft);border-radius:8px;padding:8px}
 .vtag{display:inline-block;background:#1f9d55;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
 .pop .payb{background:var(--sign)!important;color:#14161d!important;border-color:#14161d!important}
+.mobf{display:none}.mobf.open{display:block}
+.live{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
+.live.on{background:#ff8a00;color:#14161d}.live.offc{background:var(--soft);color:var(--mute)}
+.plan{margin:6px 0;padding:6px 8px;border-left:3px solid #ff8a00;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.livebox{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.livebox select{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:14px}
+.list .mtag{grid-column:2;font-size:12px;font-weight:700;color:#c26a00}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -199,6 +211,7 @@ button{cursor:pointer}
       <input id="fq" type="search" placeholder="店名・住所で絞り込み" aria-label="店名・住所で絞り込み">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
       <select id="fc" aria-label="カテゴリ"><option value="">すべてのカテゴリ</option></select>
+      <select id="fm" aria-label="お店の種類"><option value="">固定のお店も移動販売も</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option></select>
     </div>
     <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
     <ul class="list" id="list"></ul>
@@ -268,6 +281,9 @@ button{cursor:pointer}
     <label class="fld"><span>カテゴリ</span><select id="iC"></select></label>
     <label class="fld"><span>払い方</span><select id="iH"></select></label>
   </div>
+  <label class="chk"><input type="checkbox" id="iMob"> 移動販売（キッチンカー・屋台・イベント出店）</label>
+  <div class="mobf" id="mobF"><label class="fld"><span>出店予定（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：12/8(日) 渋谷○○マルシェ 11〜16時&#10;毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
+    <p class="hint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
   <label class="fld"><span>メモ</span><textarea id="iM" maxlength="300" placeholder="例：レジでQRを提示。500円から。"></textarea></label>
   <label class="fld"><span>お店のURL（https://〜）</span><input id="iU" type="url" maxlength="200" placeholder="https://"></label>
   <fieldset class="fld payf"><legend>JPYCの受け取り（任意）</legend>
@@ -316,7 +332,15 @@ map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank
 map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{}});
 const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,iconCreateFunction:c=>L.divIcon({html:`<div class="clu"><span>${c.getChildCount()}<small>ツカエル</small></span></div>`,className:"",iconSize:[46,46]})});
 map.addLayer(clusters);
-const pinIcon=t=>L.divIcon({className:"",html:`<div class="pin${t?" tmp":""}"><span class="k">ここ！</span><span class="t">JPYC ツカエル！</span></div>`,iconSize:[86,40],iconAnchor:[43,52],popupAnchor:[0,-50]});
+const pinIcon=(t,s)=>{
+  let cls="pin",k="ここ！",sub="JPYC ツカエル！";
+  if(t)cls+=" tmp";
+  else if(s&&s.mobile){cls+=isLive(s)?" mob":" off";k=isLive(s)?"営業中！":"移動販売";sub=isLive(s)?"〜"+hm(s.liveUntil)+" JPYC OK":"本日は終了";}
+  return L.divIcon({className:"",html:`<div class="${cls}"><span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,52],popupAnchor:[0,-50]});
+};
+const isLive=s=>!!(s&&s.mobile&&typeof s.liveUntil==="number"&&s.liveUntil>Date.now());
+const hm=t=>new Date(t).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+const pinKey=s=>s.mobile?(isLive(s)?"L"+s.liveUntil:"O"):"F";
 
 // ---- 住所検索（国土地理院 住所検索API / 逆ジオコーダ）
 async function geocode(q){
@@ -338,7 +362,7 @@ $("findF").addEventListener("submit",async e=>{e.preventDefault();const g=await 
 let nearFrom=null,meMarker=null;
 const distM=(a,b)=>{const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t,x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";
-const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value;return spots.filter(s=>(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr).includes(q)))};
+const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value;return spots.filter(s=>(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr+(s.plan||"")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))))};
 const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
 const payAddr=s=>typeof s.pay==="string"&&/^0x[0-9a-f]{40}$/.test(s.pay)&&s.wa===s.pay?s.pay:"";
 const SITE_URL="https://giuliav6-ai.github.io/jpyc-map/";
@@ -350,7 +374,9 @@ function popHtml(s){
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
   return `<div class="pop"><p class="k">ここ！JPYCツカエル！</p><h3>${esc(s.name)}</h3><div class="a">${esc(s.addr)}</div>
   <div class="meta">${s.cat?`<span>${esc(s.cat)}</span>`:""}${s.how?`<span>${esc(s.how)}</span>`:""}</div>
+  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${s.plan?`<div class="plan">出店予定\n${esc(s.plan)}</div>`:""}`:""}
   ${s.note?`<div class="note">${esc(s.note)}</div>`:""}
+  ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
   ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by&&s.by!==me&&("xid" in s||"wa" in s)?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
   <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}${(mine||admin)?`<button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button>`:""}</div>
@@ -362,8 +388,8 @@ function render(){
   const seen=new Set();
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
-    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(),title:s.name});m.bindPopup("",{maxWidth:300});markers.set(s.id,m);clusters.addLayer(m)}
-    else{const p=m.getLatLng();if(p.lat!==s.lat||p.lng!==s.lng)m.setLatLng([s.lat,s.lng])}
+    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{maxWidth:300});markers.set(s.id,m);clusters.addLayer(m)}
+    else{const p=m.getLatLng();if(p.lat!==s.lat||p.lng!==s.lng)m.setLatLng([s.lat,s.lng]);const k=pinKey(s);if(m._pk!==k){m._pk=k;m.setIcon(pinIcon(0,s));m.setZIndexOffset(isLive(s)?500:0)}}
     m.setPopupContent(popHtml(s));
   }
   for(const [id,m] of markers)if(!seen.has(id)){clusters.removeLayer(m);markers.delete(id)}
@@ -371,14 +397,17 @@ function render(){
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   $("sumP").textContent=spots.length?`${np}都道府県でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。";
-  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b>${esc(s.name)}</b><span class="a">${esc(s.cat||"")}　${esc(s.addr)}</span>${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
+  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b>${esc(s.name)}</b><span class="a">${esc(s.cat||"")}　${esc(s.addr)}</span>${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${spots.length?"条件に合う場所はありません":"まだ看板がありません"}</strong>${spots.length?"絞り込みを変えてみてください。":"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
 }
-["fq","fp","fc"].forEach(id=>$(id).addEventListener("input",render));
+["fq","fp","fc","fm"].forEach(id=>$(id).addEventListener("input",render));
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const m=markers.get(b.dataset.go);if(m)clusters.zoomToShowLayer(m,()=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
 map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   const v=ev.target.closest("[data-v]"),ed=ev.target.closest("[data-e]"),dl=ev.target.closest("[data-d]");
   if(v)vote(v.dataset.id,v.dataset.v);
+  const lv=ev.target.closest("[data-live]"),en=ev.target.closest("[data-end]");
+  if(lv){const sel=ev.currentTarget.querySelector(`[data-lh="${CSS.escape(lv.dataset.live)}"]`);goLive(lv.dataset.live,+(sel?.value||3))}
+  if(en)endLive(en.dataset.end);
   const pb=ev.target.closest("[data-pay]");if(pb){const s=spots.find(x=>x.id===pb.dataset.pay);if(s)openPay(s)}
   const cp=ev.target.closest("[data-cp]"),rpb=ev.target.closest("[data-rp]");
   if(cp){const s=spots.find(x=>x.id===cp.dataset.cp);if(s){navigator.clipboard.writeText(spotUrl(s)).then(()=>say("リンクをコピーしました")).catch(()=>say(spotUrl(s),8000))}}
@@ -397,6 +426,7 @@ async function openForm(s,ll){
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>ここ！</b>JPYCツカエル！";
   $("fS").textContent=s?"保存する":"看板を立てる";
   $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";
+  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("mobF").classList.toggle("open",!!s?.mobile);
   $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||["Polygon"]).includes(n)?" checked":""}> ${n}</label>`).join("");
   const canPay=!!profile.wa&&(!s||s.by===me);
   $("payOn").hidden=!canPay;$("payOff").hidden=canPay;
@@ -423,6 +453,8 @@ $("form").addEventListener("submit",async e=>{
   if(url&&!/^https:\/\//.test(url)){$("fE").textContent="URLは https:// で始まるものにしてください";return}
   const ll=tmp.getLatLng();let pref=prefOf(addr);if(!pref){const r=await reverse(ll);pref=r?.pref||0}
   const body={name,addr,cat:$("iC").value,how:$("iH").value,note:$("iM").value.trim(),url,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),pref};
+  body.mobile=$("iMob").checked;body.plan=body.mobile?[...$("iPlan").value.trim()].slice(0,200).join(""):"";
+  if(!editing)body.liveUntil=0;else if(!body.mobile)body.liveUntil=0;
   if(fb){
     const keepPay=editing&&editing.by!==me;// 管理者が他人の看板を直すときは支払い先に触らない
     if(!keepPay){const on=!$("payOn").hidden&&$("iP").checked;body.pay=on?profile.wa:"";body.payNet=on?[...$("iNet").querySelectorAll("input:checked")].map(x=>x.value):[];
@@ -805,6 +837,27 @@ async function openPay(s){
 $("pyX").onclick=()=>$("pyS").classList.remove("open");
 $("pyS").addEventListener("click",e=>{if(e.target.id==="pyS")$("pyS").classList.remove("open")});
 $("pyC").onclick=()=>{const a=$("pyA").textContent;navigator.clipboard.writeText(a).then(()=>say("アドレスをコピーしました")).catch(()=>say(a,8000))};
+
+// ---- 移動販売（キッチンカー）
+$("iMob").addEventListener("change",()=>$("mobF").classList.toggle("open",$("iMob").checked));
+async function goLive(id,hours){
+  const s=spots.find(x=>x.id===id);if(!s||s.by!==me)return;
+  if(!navigator.geolocation){say("この端末では現在地を使えません");return}
+  say("現在地を確認中…",8000);
+  navigator.geolocation.getCurrentPosition(async p=>{
+    const ll={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)};
+    const r=await reverse(ll);
+    const upd={lat:ll.lat,lng:ll.lng,liveUntil:Date.now()+hours*3600000};
+    if(r&&r.text){upd.addr=[...r.text].slice(0,120).join("");if(r.pref)upd.pref=r.pref}
+    try{await F.updateDoc(F.doc(DB,"spots",id),upd);map.closePopup();map.flyTo([ll.lat,ll.lng],16,{duration:.8});say(`${hm(upd.liveUntil)}まで「営業中」にしました`,4000)}
+    catch(e){console.error(e);say("更新できませんでした")}
+  },err=>say(err.code===1?"現在地の利用が許可されていません（ブラウザの設定で許可してください）":"現在地を取得できませんでした",5000),{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+async function endLive(id){
+  try{await F.updateDoc(F.doc(DB,"spots",id),{liveUntil:0});map.closePopup();say("営業終了にしました")}catch{say("更新できませんでした")}
+}
+// 営業中の表示を1分ごとに更新
+setInterval(()=>{if(spots.some(s=>s.mobile))render()},60000);
 </script>
 </body>
 </html>
