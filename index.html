@@ -522,7 +522,29 @@ async function fireStore(cfg){
     del:id=>F.deleteDoc(F.doc(db,"spots",id)),
   };
 }
-if(window.FIREBASE_CONFIG){fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"})}
+const DEMO=new URLSearchParams(location.search).has("demo");
+const demoStore=()=>{
+  // 紹介動画・説明用の見本データ（架空のお店。保存はされません）
+  const t=Date.now(),A="0x1234567890abcdef1234567890abcdef12345678";
+  spots=[
+    {id:"d1",name:"サンプル珈琲店",addr:"東京都渋谷区神南一丁目",cat:"カフェ・バー",how:"店頭でQR・アドレス提示",note:"レジでQRを見せてください。",url:"",lat:35.6655,lng:139.6995,pref:13,by:"demo-a",at:t-86400000,ok:["a","b","c","d","e"],ng:[],wa:A,pay:A,payNet:["Polygon","Kaia"]},
+    {id:"d2",name:"デモベーカリー",addr:"東京都渋谷区宇田川町",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6620,lng:139.6975,pref:13,by:"demo-b",at:t-2*86400000,ok:["a","b","c"],ng:[]},
+    {id:"d3",name:"見本ラーメン",addr:"東京都渋谷区道玄坂二丁目",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6585,lng:139.6970,pref:13,by:"demo-c",at:t-3*86400000,ok:["a","b"],ng:[]},
+    {id:"d4",name:"サンプル雑貨店",addr:"東京都渋谷区神宮前六丁目",cat:"小売・ショップ",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6680,lng:139.7040,pref:13,by:"demo-d",at:t-4*86400000,ok:["a"],ng:[]},
+    {id:"d5",name:"デモ古着屋",addr:"東京都渋谷区神宮前四丁目",cat:"小売・ショップ",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6700,lng:139.7075,pref:13,by:"demo-e",at:t-5*86400000,ok:["a","b"],ng:[]},
+    {id:"d6",name:"見本キッチンカー",addr:"東京都渋谷区神南二丁目",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6635,lng:139.6955,pref:13,by:"demo-f",at:t-86400000,ok:["a","b","c"],ng:[],mobile:true,liveUntil:t+3*3600000,plan:"毎週日曜 代々木公園前 11〜16時"},
+    {id:"d7",name:"サンプル居酒屋",addr:"大阪府大阪市北区梅田",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:34.7025,lng:135.4959,pref:27,by:"demo-g",at:t,ok:["a"],ng:[]},
+    {id:"d8",name:"デモ書店",addr:"福岡県福岡市中央区天神",cat:"小売・ショップ",how:"ECサイト決済",note:"",url:"",lat:33.5904,lng:130.4017,pref:40,by:"demo-h",at:t,ok:[],ng:[]},
+    {id:"d9",name:"見本カフェ",addr:"北海道札幌市中央区",cat:"カフェ・バー",how:"店頭でQR・アドレス提示",note:"",url:"",lat:43.0618,lng:141.3545,pref:1,by:"demo-i",at:t,ok:["a"],ng:[]},
+    {id:"d10",name:"サンプル民宿",addr:"沖縄県那覇市",cat:"宿泊・観光",how:"請求書・送金",note:"",url:"",lat:26.2124,lng:127.6792,pref:47,by:"demo-j",at:t,ok:[],ng:[]},
+  ];
+  me="demo";render();
+  $("mode").textContent="デモ表示：架空のお店の見本です（実際の登録ではありません）。";
+  $("addB").style.display="none";
+  return{add:async()=>{},update:async()=>{},vote:async()=>{},del:async()=>{}};
+};
+if(DEMO){store=demoStore();window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}}
+else if(window.FIREBASE_CONFIG){fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"})}
 else store=localStore();
 
 // ---- チャット（みんなの広場 / 店の掲示板 / 店主へのメッセージ）
