@@ -3,13 +3,19 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------- 共通 ----------
-    // 書き込みは Xでログインした人だけ（中継サーバーが X で本人確認して発行したトークン）
-    function signedIn() {
-      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'custom'
-        && request.auth.token.xid is string && request.auth.uid == 'x_' + request.auth.token.xid;
-    }
-    function myXid() { return request.auth.token.xid; }
-    function myXh() { return request.auth.token.xh; }
+    // 書き込みはログインした人だけ：
+    //   X      … 中継サーバーが X で本人確認して発行したトークン（uid = x_<XのID>）
+    //   ウォレット … 中継サーバーが署名を確認して発行したトークン（uid = w_<アドレス>）
+    //   Google … Firebase の Google ログイン
+    function custom() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'custom'; }
+    function isX() { return custom() && request.auth.token.get('xid', null) is string && request.auth.uid == 'x_' + request.auth.token.xid; }
+    function isW() { return custom() && request.auth.token.get('wa', null) is string && request.auth.uid == 'w_' + request.auth.token.wa; }
+    function isG() { return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function signedIn() { return isX() || isW() || isG(); }
+    function myXid() { return isX() ? request.auth.token.xid : ''; }
+    function myXh() { return isX() ? request.auth.token.xh : ''; }
+    function myWa() { return isW() ? request.auth.token.wa : ''; }
+    function idOk(d) { return d.get('xid', '') == myXid() && d.get('xh', '') == myXh() && d.get('wa', '') == myWa(); }
     function me() { return request.auth.uid; }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
@@ -24,7 +30,7 @@ service cloud.firestore {
 
     // ---------- 看板 ----------
     function spotOk(d) {
-      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid'])
+      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa'])
         && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
@@ -47,8 +53,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && spotOk(request.resource.data)
         && request.resource.data.by == me()
-        && request.resource.data.xid == myXid()
-        && request.resource.data.xh == myXh()
+        && idOk(request.resource.data)
         && request.resource.data.ok.size() == 0 && request.resource.data.ng.size() == 0
         && request.resource.data.at > request.time.toMillis() - 600000
         && request.resource.data.at < request.time.toMillis() + 600000;
@@ -70,10 +75,9 @@ service cloud.firestore {
     match /users/{u} {
       allow read: if true;
       allow create, update: if signedIn() && me() == u
-        && request.resource.data.keys().hasOnly(['name','shopId','shop','last','xh','xid'])
+        && request.resource.data.keys().hasOnly(['name','shopId','shop','last','xh','xid','wa'])
         && str(request.resource.data.name, 1, 20)
-        && request.resource.data.xid == myXid()
-        && request.resource.data.xh == myXh()
+        && idOk(request.resource.data)
         && request.resource.data.shopId is string && request.resource.data.shop is string
         && ((request.resource.data.shopId == '' && request.resource.data.shop == '')
             || (get(/databases/$(database)/documents/spots/$(request.resource.data.shopId)).data.by == u
@@ -88,8 +92,8 @@ service cloud.firestore {
     // 名前と店主バッジはプロフィールと一致していること（なりすまし防止）
     function msgOk(d) {
       return signedIn()
-        && d.keys().hasOnly(['by','name','shop','xh','xid','text','at'])
-        && d.xid == myXid() && d.xh == myXh()
+        && d.keys().hasOnly(['by','name','shop','xh','xid','wa','text','at'])
+        && idOk(d)
         && d.by == me() && str(d.text, 1, 500) && d.at == request.time
         && throttled()
         && d.name == getAfter(userPath()).data.name

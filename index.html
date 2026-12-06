@@ -131,6 +131,8 @@ button{cursor:pointer}
 .emo .grid button{height:40px;border:0;background:none;font-size:24px;border-radius:8px;padding:0}
 .emo .grid button:hover,.emo .grid button:focus-visible{background:var(--soft)}
 .m .bub{font-size:16px}
+.lmb{display:grid;gap:8px;margin:4px 0 10px}.lmb .btn{width:100%;height:48px}
+#lmNote a{color:inherit;font-weight:700}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -143,7 +145,7 @@ button{cursor:pointer}
     <input id="q" type="search" placeholder="住所・地名で探す（例：渋谷区神南1-1）" aria-label="住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
   </form>
-  <button class="btn alt" id="loginB" type="button" hidden>Xでログイン</button>
+  <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
   <button class="btn alt chatB" id="chatB" type="button" hidden>チャット<i id="badge"></i></button>
   <button class="btn hot" id="addB" type="button">＋ ここ！を立てる</button>
 </header>
@@ -176,6 +178,19 @@ button{cursor:pointer}
   <form class="send" id="cs" autocomplete="off"><button type="button" class="emoB" id="emoB" aria-label="絵文字を入れる" aria-expanded="false">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea><button class="btn hot" type="submit">送信</button></form>
 </section>
 
+<div class="sheet" id="lm" role="dialog" aria-modal="true" aria-labelledby="lmT">
+  <div class="card">
+    <h2 class="dela" id="lmT">ログイン</h2>
+    <p class="hint">見るだけならログインは要りません。看板を立てる・投票・チャットに使います。どれも無料です。</p>
+    <div class="lmb">
+      <button type="button" class="btn" id="lmX">Xでログイン</button>
+      <button type="button" class="btn alt" id="lmW">ウォレットでログイン（MetaMaskなど）</button>
+      <button type="button" class="btn alt" id="lmG">Googleでログイン</button>
+    </div>
+    <p class="hint" id="lmNote" role="status"></p>
+    <div class="acts"><button type="button" class="btn alt" id="lmC">閉じる</button></div>
+  </div>
+</div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fT">
 <form class="card" id="form" autocomplete="off">
   <h2 class="dela" id="fT"><b>ここ！</b>JPYCツカエル！</h2>
@@ -246,9 +261,9 @@ function popHtml(s){
   <div class="meta">${s.cat?`<span>${esc(s.cat)}</span>`:""}${s.how?`<span>${esc(s.how)}</span>`:""}</div>
   ${s.note?`<div class="note">${esc(s.note)}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
-  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by!==me&&s.xid?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
+  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by&&s.by!==me&&("xid" in s||"wa" in s)?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
   <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}${(mine||admin)?`<button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button>`:""}</div>
-  <small>${d?"登録 "+esc(d):""}${s.xh?` ・ <a class="xh" href="https://x.com/i/user/${encodeURIComponent(s.xid||"")}" target="_blank" rel="noopener">@${esc(s.xh)}</a>`:""}</small></div>`;
+  <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small></div>`;
 }
 function render(){
   const seen=new Set();
@@ -310,7 +325,7 @@ $("form").addEventListener("submit",async e=>{
   const wasEdit=!!editing;$("fS").disabled=true;
   try{
     if(editing)await store.update(editing.id,body);
-    else await store.add({...body,by:me,at:Date.now(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||""}:{})});
+    else await store.add({...body,by:me,at:Date.now(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
     closeForm();say(wasEdit?"更新しました":"ここ！JPYCツカエル！ を立てました");
   }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください"}
   finally{$("fS").disabled=false}
@@ -361,15 +376,51 @@ const setRead=(rid,t)=>{const r=getRead();r[rid]=t;try{localStorage.setItem(read
 const ms=t=>t&&t.toMillis?t.toMillis():(typeof t==="number"?t:Date.now());
 const fmt=t=>{const d=new Date(ms(t)),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})+" "+d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})};
 const roomId=(a,b)=>[a,b].sort().join("_");
-const xLink=m=>m.xh?` <a class="xh" href="https://x.com/i/user/${encodeURIComponent(m.xid||"")}" target="_blank" rel="noopener">@${esc(m.xh)}</a>`:"";
+const shortWa=a=>a?a.slice(0,6)+"…"+a.slice(-4):"";
+const xLink=m=>m.xh?` <a class="xh" href="https://x.com/i/user/${encodeURIComponent(m.xid||"")}" target="_blank" rel="noopener">@${esc(m.xh)}</a>`
+  :(m.wa&&/^0x[0-9a-f]{40}$/.test(m.wa))?` <a class="xh" href="https://polygonscan.com/address/${m.wa}" target="_blank" rel="noopener">${esc(shortWa(m.wa))}</a>`:"";
+const idLabel=p=>p.xh?"@"+p.xh:p.wa?shortWa(p.wa):(p.name||"ログイン中");
 
-// ---- Xログイン
+// ---- ログイン（X / ウォレット / Google）
 let AUTH=null,unsubRooms=null;
-function needLogin(){if(!fb||me)return true;say("Xでログインすると使えます",3500);login();return false}
+function needLogin(){if(!fb||me)return true;say("ログインすると使えます",3500);openLoginMenu();return false}
+function openLoginMenu(){$("lm").classList.add("open");$("lm").querySelector("button").focus()}
+function closeLoginMenu(){$("lm").classList.remove("open")}
 function login(){
   if(!window.X_LOGIN_URL){say("Xログインの準備中です",4000);return}
   location.href=window.X_LOGIN_URL.replace(/\/$/,"")+"/login";
 }
+async function loginGoogle(){
+  const {AU,auth}=AUTH;
+  try{await AU.signInWithPopup(auth,new AU.GoogleAuthProvider())}
+  catch(e){console.error(e);if(e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")say("Googleでログインできませんでした（"+(e.code||"エラー")+"）",5000)}
+}
+const WERR={address:"アドレスを確認できませんでした",expired:"時間切れです。もう一度お試しください",nonce:"時間切れです。もう一度お試しください",signature:"署名を確認できませんでした"};
+async function loginWallet(){
+  const eth=window.ethereum;
+  if(!eth){
+    $("lmNote").innerHTML=`ウォレットが見つかりません。スマホでは <a href="https://metamask.app.link/dapp/giuliav6-ai.github.io/jpyc-map/" target="_blank" rel="noopener">MetaMaskアプリで開く</a> か、お使いのウォレットアプリ内のブラウザでこのページを開いてください。`;
+    return;
+  }
+  const base=window.X_LOGIN_URL.replace(/\/$/,"");
+  try{
+    const [address]=await eth.request({method:"eth_requestAccounts"});
+    if(!address)return;
+    const n=await fetch(base+"/wallet/nonce").then(r=>r.json());
+    const msg=`giuliav6-ai.github.io wants you to sign in with your Ethereum account:\n${address}\n\nJPYCツカエルMAP にログインします（ガス代はかかりません）\n\nURI: https://giuliav6-ai.github.io/jpyc-map/\nVersion: 1\nChain ID: 1\nNonce: ${n.nonce}\nIssued At: ${n.issuedAt}`;
+    const hex="0x"+[...new TextEncoder().encode(msg)].map(b=>b.toString(16).padStart(2,"0")).join("");
+    const signature=await eth.request({method:"personal_sign",params:[hex,address]});
+    const r=await fetch(base+"/wallet/verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({address,signature,nonce:n.nonce,issuedAt:n.issuedAt,exp:n.exp,mac:n.mac})});
+    const j=await r.json();
+    if(!j.token){say(WERR[j.error]||"ウォレットでログインできませんでした",5000);return}
+    await AUTH.AU.signInWithCustomToken(AUTH.auth,j.token);closeLoginMenu();
+  }catch(e){console.error(e);if(e&&e.code===4001){say("署名がキャンセルされました");return}say("ウォレットでログインできませんでした",5000)}
+}
+$("lmX").onclick=()=>{closeLoginMenu();login()};
+$("lmW").onclick=loginWallet;
+$("lmG").onclick=()=>{closeLoginMenu();loginGoogle()};
+$("lmC").onclick=closeLoginMenu;
+$("lm").addEventListener("click",e=>{if(e.target.id==="lm")closeLoginMenu()});
 const XERR={denied:"Xでの許可がキャンセルされました",state:"ログインの有効期限が切れました。もう一度お試しください",token:"Xとの連携に失敗しました",me:"Xのアカウント情報を取得できませんでした",server:"ログイン処理でエラーが起きました"};
 async function finishLogin(){
   const h=location.hash;if(!h.startsWith("#xt=")&&!h.startsWith("#error="))return;
@@ -381,18 +432,22 @@ function startAuth(){
   const {AU,auth}=AUTH;$("loginB").hidden=false;$("chatB").hidden=false;
   finishLogin();
   AU.onAuthStateChanged(auth,async u=>{
-    let cl=null;
-    if(u){try{cl=(await u.getIdTokenResult()).claims}catch{}}
-    const isX=!!(u&&cl&&cl.xid&&u.uid==="x_"+cl.xid);
-    if(u&&!isX){try{await AU.signOut(auth)}catch{}return}
-    me=isX?u.uid:null;admin=false;profile={name:"",shopId:"",shop:"",xh:"",xid:""};rooms=[];
+    let cl={};
+    if(u){try{cl=(await u.getIdTokenResult()).claims||{}}catch{}}
+    const isX=!!(u&&cl.xid&&u.uid==="x_"+cl.xid);
+    const isW=!!(u&&cl.wa&&u.uid==="w_"+cl.wa);
+    const isG=!!(u&&u.providerData.some(p=>p.providerId==="google.com"));
+    if(u&&!isX&&!isW&&!isG){try{await AU.signOut(auth)}catch{}return}
+    me=u?u.uid:null;admin=false;profile={name:"",shopId:"",shop:"",xh:"",xid:"",wa:""};rooms=[];
     if(unsubRooms){unsubRooms();unsubRooms=null}
     if(me){
       try{admin=(await F.getDoc(F.doc(DB,"admins",me))).exists()}catch{}
       try{
         const ref=F.doc(DB,"users",me),d=await F.getDoc(ref),c=d.exists()?d.data():{};
-        const p={name:c.name||String(cl.xn||cl.xh||"名無し").slice(0,20),shopId:c.shopId||"",shop:c.shop||"",xh:cl.xh,xid:cl.xid};
-        if(!d.exists()||c.xh!==p.xh||c.xid!==p.xid)await F.setDoc(ref,p,{merge:true});
+        const id={xh:isX?cl.xh:"",xid:isX?cl.xid:"",wa:isW?cl.wa:""};
+        const def=isX?(cl.xn||cl.xh):isW?shortWa(cl.wa):(u.displayName||"Googleユーザー");
+        const p={name:[...String(c.name||def||"名無し")].slice(0,20).join(""),shopId:c.shopId||"",shop:c.shop||"",...id};
+        if(!d.exists()||c.xh!==p.xh||c.xid!==p.xid||c.wa!==p.wa)await F.setDoc(ref,p,{merge:true});
         profile={...profile,...c,...p};
       }catch(e){console.error(e)}
       unsubRooms=F.onSnapshot(F.query(F.collection(DB,"dms"),F.where("members","array-contains",me)),snap=>{
@@ -406,20 +461,20 @@ function startAuth(){
 }
 function authUI(){
   const b=$("loginB");delete b.dataset.sure;
-  b.textContent=me?(profile.xh?"@"+profile.xh:"ログイン中"):"Xでログイン";
+  b.textContent=me?idLabel(profile):"ログイン";
   $("addB").style.display=me?"":"none";
-  $("mode").innerHTML=me?`<b>@${esc(profile.xh||"")}</b> でログイン中。お支払い前にお店でもご確認ください。`:"見るだけならログイン不要。看板を立てる・投票・チャットは「Xでログイン」から。";
-  $("cs").querySelector("textarea").placeholder=me?"メッセージを入力":"Xでログインすると書き込めます";
+  $("mode").innerHTML=me?`<b>${esc(idLabel(profile))}</b> でログイン中。お支払い前にお店でもご確認ください。`:"見るだけならログイン不要。看板を立てる・投票・チャットは「ログイン」から（X・ウォレット・Google）。";
+  $("cs").querySelector("textarea").placeholder=me?"メッセージを入力":"ログインすると書き込めます";
 }
 $("loginB").onclick=async()=>{
   const b=$("loginB");
-  if(!me){login();return}
+  if(!me){$("lmNote").textContent="";openLoginMenu();return}
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent="ログアウトする？";setTimeout(()=>{if(b.dataset.sure)authUI()},3000);return}
   try{await AUTH.AU.signOut(AUTH.auth);say("ログアウトしました")}catch{}
 };
 function unread(){const r=getRead();return rooms.filter(x=>x.lastBy&&x.lastBy!==me&&ms(x.lastAt)>(r[x.id]||0)).length}
 function badge(){const n=unread();for(const id of ["badge","tBadge"]){$(id).textContent=n?(id==="badge"?n:" "+n):"";}$("badge").style.display=n?"inline-block":"none"}
-function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}
+function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:profile.wa?" "+shortWa(profile.wa):""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}
 
 $("chatB").onclick=()=>{$("chat").classList.add("open");if(!unsubMsgs&&view.type!=="inbox")openChat(view)};
 $("cX").onclick=()=>{$("chat").classList.remove("open")};
@@ -489,8 +544,8 @@ $("pf").addEventListener("submit",async e=>{
 $("ct").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("cs").requestSubmit()}});
 $("cs").addEventListener("submit",async e=>{
   e.preventDefault();if(!needLogin())return;const text=[...$("ct").value.trim()].slice(0,500).join("");if(!text)return;
-  if(!profile.name||!profile.xid){say("もう一度Xでログインしてください");login();return}
-  const msg={by:me,name:profile.name,shop:profile.shop||"",xh:profile.xh||"",xid:profile.xid,text,at:F.serverTimestamp()};
+  if(!profile.name){say("表示名を決めてください");editProfile();return}
+  const msg={by:me,name:profile.name,shop:profile.shop||"",xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||"",text,at:F.serverTimestamp()};
   const btn=e.submitter||$("cs").querySelector("button");btn.disabled=true;
   try{
     const batch=F.writeBatch(DB);
