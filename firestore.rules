@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function valid(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.addr is string && d.addr.size() > 0 && d.addr.size() <= 120
+        && d.note is string && d.note.size() <= 300
+        && d.url is string && d.url.size() <= 200
+        && d.cat is string && d.how is string
+        && d.lat is number && d.lng is number && d.pref is number;
+    }
+    function votesOnly() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok', 'ng'])
+        && request.resource.data.ok is list && request.resource.data.ok.size() <= 5000
+        && request.resource.data.ng is list && request.resource.data.ng.size() <= 5000;
+    }
+
+    match /spots/{id} {
+      allow read: if true;
+      allow create: if signedIn() && valid(request.resource.data)
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.ok.size() == 0 && request.resource.data.ng.size() == 0;
+      allow update: if signedIn() && (
+        votesOnly() ||
+        ((resource.data.by == request.auth.uid || isAdmin())
+          && request.resource.data.by == resource.data.by
+          && valid(request.resource.data)));
+      allow delete: if signedIn() && (resource.data.by == request.auth.uid || isAdmin());
+    }
+
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}
