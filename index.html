@@ -312,6 +312,7 @@ const BASES={
 let baseName="地図";try{const b=localStorage.getItem("jpyc-base");if(b&&BASES[b])baseName=b}catch{}
 BASES[baseName].addTo(map);
 L.control.layers(BASES,null,{position:"topright",collapsed:false}).addTo(map);
+map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
 map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{}});
 const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,iconCreateFunction:c=>L.divIcon({html:`<div class="clu"><span>${c.getChildCount()}<small>ツカエル</small></span></div>`,className:"",iconSize:[46,46]})});
 map.addLayer(clusters);
