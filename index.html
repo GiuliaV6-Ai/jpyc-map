@@ -164,6 +164,17 @@ button{cursor:pointer}
 .reports li{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
 .reports li b{display:block}.reports li .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .reports li .row button{height:34px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:700;padding:0 10px}
+.payf{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.payf legend{font-size:13px;font-weight:700;padding:0 4px}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px}
+.chk input,.nets input{width:20px;height:20px}
+.nets{display:flex;flex-wrap:wrap;gap:4px 14px}
+.nets label{display:flex;align-items:center;gap:6px;min-height:36px;font-size:14px}
+.qrbox{display:grid;place-items:center;background:#fff;border-radius:12px;padding:12px;margin:8px 0}
+.qrbox img,.qrbox svg{width:min(240px,70vw);height:auto}
+.addr{font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere;background:var(--soft);border-radius:8px;padding:8px}
+.vtag{display:inline-block;background:#1f9d55;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.pop .payb{background:var(--sign)!important;color:#14161d!important;border-color:#14161d!important}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -210,6 +221,17 @@ button{cursor:pointer}
   <form class="send" id="cs" autocomplete="off"><button type="button" class="emoB" id="emoB" aria-label="絵文字を入れる" aria-expanded="false">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea><button class="btn hot" type="submit">送信</button></form>
 </section>
 
+<div class="sheet" id="pyS" role="dialog" aria-modal="true" aria-labelledby="pyT">
+  <div class="card">
+    <h2 class="dela" id="pyT"><b>JPYC</b>で払う</h2>
+    <p class="hint" id="pyN"></p>
+    <div class="qrbox" id="pyQ"></div>
+    <div class="addr" id="pyA"></div>
+    <p class="hint" id="pyNet"></p>
+    <p class="hint"><span class="vtag">本人確認済み</span> このアドレスは、看板を立てた人がウォレットの署名で持ち主だと確認されたものです。<br>送る前に、<b>トークンがJPYCか</b>・<b>チェーンが合っているか</b>・<b>金額</b>をお店の人と確認してください。送金は取り消せません。</p>
+    <div class="acts"><button type="button" class="btn alt" id="pyC">アドレスをコピー</button><a class="btn alt" id="pyW" href="#" style="display:inline-flex;align-items:center;text-decoration:none">ウォレットで開く</a><button type="button" class="btn" id="pyX">閉じる</button></div>
+  </div>
+</div>
 <div class="sheet" id="rpS" role="dialog" aria-modal="true" aria-labelledby="rpT">
   <form class="card rp" id="rpF">
     <h2 class="dela" id="rpT">通報</h2>
@@ -248,6 +270,12 @@ button{cursor:pointer}
   </div>
   <label class="fld"><span>メモ</span><textarea id="iM" maxlength="300" placeholder="例：レジでQRを提示。500円から。"></textarea></label>
   <label class="fld"><span>お店のURL（https://〜）</span><input id="iU" type="url" maxlength="200" placeholder="https://"></label>
+  <fieldset class="fld payf"><legend>JPYCの受け取り（任意）</legend>
+    <div id="payOn"><label class="chk"><input type="checkbox" id="iP"> <span id="iPL">このウォレットで受け取る</span></label>
+      <div class="nets" id="iNet"></div>
+      <p class="hint">看板に支払い用のQRコードが出ます。受け取れるチェーンにチェックを入れてください。</p></div>
+    <p class="hint" id="payOff">支払いQRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです（なりすまし防止のため、本人確認できたアドレスしか載せられません）。</p>
+  </fieldset>
   <p class="err" id="fE"></p>
   <div class="acts"><button class="btn alt" type="button" id="fX">やめる</button><button class="btn hot" type="submit" id="fS">看板を立てる</button></div>
 </form>
@@ -310,6 +338,8 @@ let nearFrom=null,meMarker=null;
 const distM=(a,b)=>{const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t,x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";
 const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value;return spots.filter(s=>(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr).includes(q)))};
+const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
+const payAddr=s=>typeof s.pay==="string"&&/^0x[0-9a-f]{40}$/.test(s.pay)&&s.wa===s.pay?s.pay:"";
 const SITE_URL="https://giuliav6-ai.github.io/jpyc-map/";
 const spotUrl=s=>SITE_URL+"#spot-"+encodeURIComponent(s.id);
 const shareUrl=s=>"https://x.com/intent/post?text="+encodeURIComponent(`ここ！JPYCツカエル！\n${s.name}（${(PREFS[s.pref-1]||"")}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(spotUrl(s));
@@ -323,6 +353,7 @@ function popHtml(s){
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
   ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by&&s.by!==me&&("xid" in s||"wa" in s)?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
   <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}${(mine||admin)?`<button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button>`:""}</div>
+  ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a href="${esc(shareUrl(s))}" target="_blank" rel="noopener">Xでシェア</a><button data-cp="${esc(s.id)}">リンクをコピー</button>${fb&&s.by!==me?`<button data-rp="${esc(s.id)}">通報</button>`:""}</div>
   <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small></div>`;
 }
@@ -347,6 +378,7 @@ $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(
 map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   const v=ev.target.closest("[data-v]"),ed=ev.target.closest("[data-e]"),dl=ev.target.closest("[data-d]");
   if(v)vote(v.dataset.id,v.dataset.v);
+  const pb=ev.target.closest("[data-pay]");if(pb){const s=spots.find(x=>x.id===pb.dataset.pay);if(s)openPay(s)}
   const cp=ev.target.closest("[data-cp]"),rpb=ev.target.closest("[data-rp]");
   if(cp){const s=spots.find(x=>x.id===cp.dataset.cp);if(s){navigator.clipboard.writeText(spotUrl(s)).then(()=>say("リンクをコピーしました")).catch(()=>say(spotUrl(s),8000))}}
   if(rpb){const s=spots.find(x=>x.id===rpb.dataset.rp);if(s)openReport(s)}
@@ -364,6 +396,10 @@ async function openForm(s,ll){
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>ここ！</b>JPYCツカエル！";
   $("fS").textContent=s?"保存する":"看板を立てる";
   $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";
+  $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||["Polygon"]).includes(n)?" checked":""}> ${n}</label>`).join("");
+  const canPay=!!profile.wa&&(!s||s.by===me);
+  $("payOn").hidden=!canPay;$("payOff").hidden=canPay;
+  $("iP").checked=!!(s&&s.pay&&s.pay===profile.wa);$("iPL").textContent=`このウォレット（${shortWa(profile.wa||"")}）で受け取る`;
   setTmp(s?[s.lat,s.lng]:(ll||map.getCenter()));
   if(s)markers.get(s.id)?.setOpacity(.3);
   $("sheet").classList.add("open");setTimeout(()=>$("iN").focus(),50);
@@ -386,6 +422,11 @@ $("form").addEventListener("submit",async e=>{
   if(url&&!/^https:\/\//.test(url)){$("fE").textContent="URLは https:// で始まるものにしてください";return}
   const ll=tmp.getLatLng();let pref=prefOf(addr);if(!pref){const r=await reverse(ll);pref=r?.pref||0}
   const body={name,addr,cat:$("iC").value,how:$("iH").value,note:$("iM").value.trim(),url,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),pref};
+  if(fb){
+    const keepPay=editing&&editing.by!==me;// 管理者が他人の看板を直すときは支払い先に触らない
+    if(!keepPay){const on=!$("payOn").hidden&&$("iP").checked;body.pay=on?profile.wa:"";body.payNet=on?[...$("iNet").querySelectorAll("input:checked")].map(x=>x.value):[];
+      if(on&&!body.payNet.length){$("fE").textContent="受け取れるチェーンを1つ以上選んでください";return}}
+  }
   const wasEdit=!!editing;$("fS").disabled=true;
   try{
     if(editing)await store.update(editing.id,body);
@@ -746,6 +787,23 @@ $("instB").onclick=async()=>{
   if(instEvt){instEvt.prompt();const r=await instEvt.userChoice;if(r.outcome==="accepted")$("instB").hidden=true;instEvt=null;return}
   say("Safariの下にある共有ボタン（□↑）→「ホーム画面に追加」で追加できます",7000);
 };
+
+// ---- JPYCで払う（QR）
+let qrLib=null;
+function loadQR(){return qrLib||(qrLib=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";sc.onload=()=>res(window.qrcode);sc.onerror=rej;document.head.appendChild(sc)}))}
+async function openPay(s){
+  const a=payAddr(s);if(!a)return;map.closePopup();
+  $("pyN").textContent=`「${s.name}」へのお支払い先`;$("pyA").textContent=a;
+  const nets=(s.payNet||[]).filter(n=>NETS.includes(n));
+  $("pyNet").textContent="受け取れるチェーン："+(nets.length?nets.join("・"):"お店の人に確認してください");
+  $("pyW").href="ethereum:"+a;
+  $("pyQ").textContent="QRを作成中…";$("pyS").classList.add("open");
+  try{const q=await loadQR();const qr=q(0,"M");qr.addData(a);qr.make();$("pyQ").innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true})}
+  catch{$("pyQ").textContent="QRを表示できませんでした。下のアドレスを使ってください。"}
+}
+$("pyX").onclick=()=>$("pyS").classList.remove("open");
+$("pyS").addEventListener("click",e=>{if(e.target.id==="pyS")$("pyS").classList.remove("open")});
+$("pyC").onclick=()=>{const a=$("pyA").textContent;navigator.clipboard.writeText(a).then(()=>say("アドレスをコピーしました")).catch(()=>say(a,8000))};
 </script>
 </body>
 </html>

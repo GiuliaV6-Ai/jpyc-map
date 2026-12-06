@@ -30,7 +30,7 @@ service cloud.firestore {
 
     // ---------- 看板 ----------
     function spotOk(d) {
-      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa'])
+      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet'])
         && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
@@ -40,6 +40,14 @@ service cloud.firestore {
         && d.lng is number && d.lng >= 122 && d.lng <= 154
         && d.pref is int && d.pref >= 0 && d.pref <= 47
         && d.at is number && d.ok is list && d.ng is list;
+    }
+    // JPYC の受け取りアドレス：ウォレットでログインした本人のアドレスだけ（または空・変更なし）
+    function payOk(d, old) {
+      let p = d.get('pay', '');
+      let nets = d.get('payNet', []);
+      return p is string && (p == '' || p == old || (p == myWa() && d.get('wa', '') == p))
+        && nets is list && nets.size() <= 4
+        && nets.toSet().difference(['Ethereum','Polygon','Avalanche','Kaia'].toSet()).size() == 0;
     }
     // 投票は「自分のIDを足す／消す」以外の変更を許さない
     function onlyMyVote(f) {
@@ -54,6 +62,7 @@ service cloud.firestore {
       allow create: if signedIn() && spotOk(request.resource.data)
         && request.resource.data.by == me()
         && idOk(request.resource.data)
+        && payOk(request.resource.data, '__none__')
         && request.resource.data.ok.size() == 0 && request.resource.data.ng.size() == 0
         && request.resource.data.at > request.time.toMillis() - 600000
         && request.resource.data.at < request.time.toMillis() + 600000;
@@ -63,6 +72,8 @@ service cloud.firestore {
         ||
         ((resource.data.by == me() || isAdmin())
           && spotOk(request.resource.data)
+          && payOk(request.resource.data, resource.data.get('pay', ''))
+          && request.resource.data.get('wa', '') == resource.data.get('wa', '')
           && request.resource.data.by == resource.data.by
           && request.resource.data.at == resource.data.at
           && request.resource.data.ok == resource.data.ok
