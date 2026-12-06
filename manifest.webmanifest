@@ -1,0 +1,16 @@
+{
+  "name": "ここ！JPYCツカエルMAP",
+  "short_name": "ツカエルMAP",
+  "description": "JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ",
+  "start_url": "/jpyc-map/",
+  "scope": "/jpyc-map/",
+  "display": "standalone",
+  "background_color": "#ffd60a",
+  "theme_color": "#ffd60a",
+  "lang": "ja",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -161,6 +161,20 @@ service cloud.firestore {
       }
     }
 
+    // ---------- 通報（管理者だけが読める・同じ看板へは1人1回） ----------
+    match /reports/{rid} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['spot','spotName','reason','note','by','byName','at'])
+        && request.resource.data.spot is string
+        && rid == request.resource.data.spot + '__' + me()
+        && request.resource.data.by == me() && request.resource.data.at == request.time
+        && request.resource.data.reason in ['closed','wrong','abuse','other']
+        && str(request.resource.data.note, 0, 200) && str(request.resource.data.spotName, 1, 60)
+        && str(request.resource.data.byName, 0, 40)
+        && exists(/databases/$(database)/documents/spots/$(request.resource.data.spot));
+      allow read, delete: if isAdmin();
+    }
+
     // ---------- 管理者 ----------
     match /admins/{u} {
       allow read: if signedIn() && me() == u;
