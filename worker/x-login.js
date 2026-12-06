@@ -3,12 +3,21 @@
 // 流れ: サイト → /login → X の認可画面 → /callback → X API で本人確認
 //       → Firebase のカスタムトークンを発行 → サイトへ戻る（#xt=トークン）
 //
+// ウォレット: サイト → /wallet/nonce → ウォレットで署名 → /wallet/verify で署名者のアドレスを確認
+//       → Firebase のカスタムトークンを発行
+//
 // 必要な環境変数（Cloudflare の Settings → Variables and Secrets で「Secret」として登録）
 //   X_CLIENT_ID      X アプリの OAuth 2.0 Client ID
 //   X_CLIENT_SECRET  X アプリの OAuth 2.0 Client Secret
 //   FB_SERVICE_ACCOUNT  Firebase の秘密鍵ファイル（JSON）の中身をまるごと
+//   NONCE_KEY        ウォレットログイン用の合言葉（ランダムな長い文字列）
+
+import { secp256k1 } from "@noble/curves/secp256k1";
+import { keccak_256 } from "@noble/hashes/sha3";
 
 const SITE = "https://giuliav6-ai.github.io/jpyc-map/";
+const ORIGIN = "https://giuliav6-ai.github.io";
+const DOMAIN = "giuliav6-ai.github.io";
 
 export default {
   async fetch(req, env) {
@@ -16,6 +25,12 @@ export default {
     try {
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
+      if (url.pathname.startsWith("/wallet/")) {
+        if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
+        if (url.pathname === "/wallet/nonce") return cors(await walletNonce(env));
+        if (url.pathname === "/wallet/verify" && req.method === "POST") return cors(await walletVerify(req, env));
+        return cors(json({ error: "not_found" }, 404));
+      }
       return new Response("JPYC TsukaeruMAP login relay", { headers: { "content-type": "text/plain; charset=utf-8" } });
     } catch (e) {
       console.log("error", e && e.stack || e);
@@ -35,6 +50,57 @@ const back = (hash) => new Response(null, {
     "Cache-Control": "no-store",
   },
 });
+
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "Cache-Control": "no-store" } });
+function cors(res) {
+  res.headers.set("Access-Control-Allow-Origin", ORIGIN);
+  res.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.headers.set("Access-Control-Allow-Headers", "content-type");
+  res.headers.set("Vary", "Origin");
+  return res;
+}
+async function hmac(env, text) {
+  const k = await crypto.subtle.importKey("raw", enc.encode(env.NONCE_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64url(await crypto.subtle.sign("HMAC", k, enc.encode(text)));
+}
+
+// ---- ウォレットでログイン（Sign-In with Ethereum 形式の署名）----
+async function walletNonce(env) {
+  const nonce = b64url(crypto.getRandomValues(new Uint8Array(12))).replace(/[-_]/g, "x");
+  const issuedAt = new Date().toISOString();
+  const exp = Date.now() + 5 * 60 * 1000;
+  return json({ nonce, issuedAt, exp, mac: await hmac(env, nonce + "|" + issuedAt + "|" + exp) });
+}
+export function walletMessage(address, nonce, issuedAt) {
+  return `${DOMAIN} wants you to sign in with your Ethereum account:\n${address}\n\nJPYCツカエルMAP にログインします（ガス代はかかりません）\n\nURI: ${SITE}\nVersion: 1\nChain ID: 1\nNonce: ${nonce}\nIssued At: ${issuedAt}`;
+}
+export function recoverAddress(message, signature) {
+  const msg = enc.encode(message);
+  const prefix = enc.encode("\x19Ethereum Signed Message:\n" + msg.length);
+  const all = new Uint8Array(prefix.length + msg.length);
+  all.set(prefix); all.set(msg, prefix.length);
+  const hash = keccak_256(all);
+  const hex = signature.replace(/^0x/, "");
+  if (!/^[0-9a-fA-F]{130}$/.test(hex)) throw new Error("bad signature");
+  let v = parseInt(hex.slice(128, 130), 16);
+  if (v >= 27) v -= 27;
+  const sig = secp256k1.Signature.fromCompact(hex.slice(0, 128)).addRecoveryBit(v);
+  const pub = sig.recoverPublicKey(hash).toRawBytes(false);
+  const addr = keccak_256(pub.slice(1)).slice(-20);
+  return "0x" + [...addr].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function walletVerify(req, env) {
+  let b; try { b = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
+  const { address, signature, nonce, issuedAt, exp, mac } = b || {};
+  if (typeof address !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(address)) return json({ error: "address" }, 400);
+  if (typeof exp !== "number" || exp < Date.now()) return json({ error: "expired" }, 400);
+  if (mac !== await hmac(env, nonce + "|" + issuedAt + "|" + exp)) return json({ error: "nonce" }, 400);
+  let who;
+  try { who = recoverAddress(walletMessage(address, nonce, issuedAt), String(signature || "")); } catch { return json({ error: "signature" }, 400); }
+  if (who !== address.toLowerCase()) return json({ error: "signature" }, 400);
+  const token = await firebaseCustomToken(env, "w_" + who, { wa: who });
+  return json({ token });
+}
 
 async function login(url, env) {
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
