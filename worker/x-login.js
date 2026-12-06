@@ -110,9 +110,18 @@ async function callback(req, url, env) {
   return back("xt=" + token);
 }
 
+// 秘密鍵ファイルの中身を読む（貼り付け時に改行や先頭の { が欠けても読めるように）
+function readServiceAccount(raw) {
+  try { const j = JSON.parse(raw); if (j.client_email && j.private_key) return j; } catch {}
+  const email = (raw.match(/"client_email"\s*:\s*"([^"]+)"/) || [])[1];
+  const key = (raw.match(/"private_key"\s*:\s*"([^"]+)"/) || [])[1];
+  if (!email || !key) throw new Error("FB_SERVICE_ACCOUNT is not readable");
+  return { client_email: email, private_key: key };
+}
+
 // Firebase カスタムトークン（RS256 の JWT）を作る
 async function firebaseCustomToken(env, uid, claims) {
-  const sa = JSON.parse(env.FB_SERVICE_ACCOUNT);
+  const sa = readServiceAccount(env.FB_SERVICE_ACCOUNT);
   const now = Math.floor(Date.now() / 1000);
   const header = { alg: "RS256", typ: "JWT" };
   const payload = {

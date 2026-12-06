@@ -121,6 +121,16 @@ button{cursor:pointer}
 .send{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
 .send textarea{flex:1;min-height:44px;max-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);font-size:16px;resize:none}
 .xh{color:var(--mute);text-decoration:none;font-weight:400}.xh:hover{text-decoration:underline}
+.emoB{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:22px;line-height:1;padding:0}
+.emo{display:none;border-top:1px solid var(--line);padding:8px 10px;max-height:200px;overflow:auto;background:var(--bg)}
+.emo.open{display:block}
+.emo .tabs2{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}
+.emo .tabs2 button{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:12px;padding:0 8px}
+.emo .tabs2 button.on{background:var(--sign);color:#14161d;border-color:#14161d}
+.emo .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:2px}
+.emo .grid button{height:40px;border:0;background:none;font-size:24px;border-radius:8px;padding:0}
+.emo .grid button:hover,.emo .grid button:focus-visible{background:var(--soft)}
+.m .bub{font-size:16px}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -162,7 +172,8 @@ button{cursor:pointer}
     <div class="acts"><button class="btn alt" type="button" id="pfX">やめる</button><button class="btn" type="submit">保存</button></div>
   </form>
   <ul class="msgs" id="cm"></ul>
-  <form class="send" id="cs" autocomplete="off"><textarea id="ct" maxlength="500" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea><button class="btn hot" type="submit">送信</button></form>
+  <div class="emo" id="emo" aria-label="絵文字"><div class="tabs2" id="emoT"></div><div class="grid" id="emoG"></div></div>
+  <form class="send" id="cs" autocomplete="off"><button type="button" class="emoB" id="emoB" aria-label="絵文字を入れる" aria-expanded="false">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea><button class="btn hot" type="submit">送信</button></form>
 </section>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fT">
@@ -477,23 +488,44 @@ $("pf").addEventListener("submit",async e=>{
 // 送信
 $("ct").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("cs").requestSubmit()}});
 $("cs").addEventListener("submit",async e=>{
-  e.preventDefault();if(!needLogin())return;const text=$("ct").value.trim().slice(0,500);if(!text)return;
+  e.preventDefault();if(!needLogin())return;const text=[...$("ct").value.trim()].slice(0,500).join("");if(!text)return;
   if(!profile.name||!profile.xid){say("もう一度Xでログインしてください");login();return}
   const msg={by:me,name:profile.name,shop:profile.shop||"",xh:profile.xh||"",xid:profile.xid,text,at:F.serverTimestamp()};
   const btn=e.submitter||$("cs").querySelector("button");btn.disabled=true;
   try{
     const batch=F.writeBatch(DB);
     if(view.type==="dm"){
-      const room={members:[me,view.other].sort(),lastAt:F.serverTimestamp(),lastText:text.slice(0,60),lastBy:me,names:{[me]:profile.name}};
+      const room={members:[me,view.other].sort(),lastAt:F.serverTimestamp(),lastText:[...text].slice(0,60).join(""),lastBy:me,names:{[me]:profile.name}};
       if(view.spot)room.titles={[view.other]:view.spot.slice(0,60)};
       batch.set(F.doc(DB,"dms",view.rid),room,{merge:true});
     }
     batch.set(F.doc(msgCol(view)),msg);
     batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});
-    await batch.commit();$("ct").value="";
+    await batch.commit();$("ct").value="";$("emo").classList.remove("open");$("emoB").setAttribute("aria-expanded",false);
     if(view.pending){delete view.pending;openChat(view)}
   }catch(err){console.error(err);say(err.code==="permission-denied"?"送信できませんでした（連続投稿は3秒あけてください）":"送信できませんでした")}
   finally{btn.disabled=false}
+});
+
+// 絵文字
+const EMO={
+  "よく使う":"😀 😂 🥰 😍 🤩 😎 🙏 👍 👏 🙌 💪 🎉 ✨ 🔥 💯 ❤️ 🥺 😭 😅 🤔 👀 ✅ ⭐ 🌸",
+  "お金・お店":"💴 💰 🪙 💳 🧾 🏪 🏬 🛒 🛍️ 🎁 📱 🔗 📍 🗾 🏷️ 💹 📈 🤝 🆗 🆕 🉐 🈁 ㊗️ 🎊",
+  "食べ物":"☕ 🍵 🍺 🍶 🍷 🍰 🍩 🍞 🍙 🍣 🍜 🍛 🍕 🍔 🍦 🍓 🍎 🍡 🥟 🍱 🍤 🥗 🧋 🍫",
+  "あいさつ":"👋 🙇 🙆 🙅 💁 🤗 😊 😉 😆 🥳 😴 🫶 👌 ✌️ ☝️ 🤞 🫡 💬 📣 🔔 🌞 🌙 🌈 ☔"
+};
+let emoTab="よく使う";
+function drawEmo(){
+  $("emoT").innerHTML=Object.keys(EMO).map(k=>`<button type="button" data-et="${k}" class="${k===emoTab?"on":""}">${k}</button>`).join("");
+  $("emoG").innerHTML=EMO[emoTab].split(" ").map(e=>`<button type="button" data-e="${e}" aria-label="${e}">${e}</button>`).join("");
+}
+$("emoB").onclick=()=>{const o=!$("emo").classList.contains("open");$("emo").classList.toggle("open",o);$("emoB").setAttribute("aria-expanded",o);if(o)drawEmo()};
+$("emo").addEventListener("click",e=>{
+  const t=e.target.closest("[data-et]");if(t){emoTab=t.dataset.et;drawEmo();return}
+  const b=e.target.closest("[data-e]");if(!b)return;
+  const ta=$("ct"),st=ta.selectionStart??ta.value.length,en=ta.selectionEnd??ta.value.length,v=b.dataset.e;
+  if(ta.value.length+v.length>500)return;
+  ta.value=ta.value.slice(0,st)+v+ta.value.slice(en);const p=st+v.length;ta.setSelectionRange(p,p);ta.focus();
 });
 </script>
 </body>
