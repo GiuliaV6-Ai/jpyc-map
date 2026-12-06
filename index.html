@@ -543,7 +543,7 @@ const demoStore=()=>{
   $("addB").style.display="none";
   return{add:async()=>{},update:async()=>{},vote:async()=>{},del:async()=>{}};
 };
-if(DEMO){store=demoStore();window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}}
+if(DEMO){setTimeout(()=>{store=demoStore();window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
 else if(window.FIREBASE_CONFIG){fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"})}
 else store=localStore();
 
