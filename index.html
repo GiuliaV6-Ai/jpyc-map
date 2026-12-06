@@ -143,6 +143,9 @@ button{cursor:pointer}
 .rxp.open{display:inline-flex}
 .rxp button{height:32px;width:32px;border:0;background:none;font-size:18px;border-radius:16px;padding:0}
 .rxp button:hover{background:var(--soft)}
+.leaflet-control-layers{border-radius:10px;border:2px solid #14161d!important;box-shadow:0 3px 0 #14161d!important;font:700 13px/1.3 "Noto Sans JP",sans-serif;background:#fff;color:#14161d}
+.leaflet-control-layers-expanded{padding:6px 10px}
+.leaflet-control-layers label{display:flex;align-items:center;gap:4px;min-height:28px;cursor:pointer}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -240,7 +243,16 @@ fetch("cities.json").then(r=>r.json()).then(j=>CITY=j).catch(()=>{});
 
 // ---- 地図（地理院タイル）
 const map=L.map("map",{minZoom:5,maxZoom:18,zoomSnap:.5,maxBounds:[[18,118],[50,158]]}).setView([37.2,137.5],5);
-L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(map);
+const GSI='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
+const BASES={
+  "地図":L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",{maxZoom:18,attribution:GSI}),
+  "淡い地図":L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:GSI}),
+  "航空写真":L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:18,attribution:GSI+"（写真）"}),
+};
+let baseName="地図";try{const b=localStorage.getItem("jpyc-base");if(b&&BASES[b])baseName=b}catch{}
+BASES[baseName].addTo(map);
+L.control.layers(BASES,null,{position:"topright",collapsed:false}).addTo(map);
+map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{}});
 const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,iconCreateFunction:c=>L.divIcon({html:`<div class="clu"><span>${c.getChildCount()}<small>ツカエル</small></span></div>`,className:"",iconSize:[46,46]})});
 map.addLayer(clusters);
 const pinIcon=t=>L.divIcon({className:"",html:`<div class="pin${t?" tmp":""}"><span class="k">ここ！</span><span class="t">JPYC ツカエル！</span></div>`,iconSize:[86,40],iconAnchor:[43,52],popupAnchor:[0,-50]});
