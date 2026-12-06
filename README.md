@@ -37,3 +37,10 @@ Firebase の `apiKey` は公開しても問題ない値です（守りは `fires
 - 市区町村名：[jp-zipcode-lookup](https://github.com/kawanet/jp-zipcode-lookup)（日本郵便 郵便番号データより）
 
 JPYCが使えるかどうかは、お支払い前に各店舗でご確認ください。
+
+## Xでログイン（2026年12月〜）
+
+- 見るだけならログイン不要。看板・投票・チャットは「Xでログイン」が必要です。
+- X の新しいアプリでは OAuth 1.0a が使えないため、Cloudflare Workers の中継（`worker/x-login.js`）で OAuth 2.0 の本人確認をして、Firebase のカスタムトークンを発行しています。
+- 中継の Secret: `X_CLIENT_ID` / `X_CLIENT_SECRET`（X アプリの OAuth 2.0 キー）、`FB_SERVICE_ACCOUNT`（Firebase の秘密鍵 JSON の中身）
+- ログインのたびに X API（users/me）を1回呼ぶため、X の従量課金クレジットを少し使います。

@@ -120,6 +120,7 @@ button{cursor:pointer}
 .inbox .new{color:var(--hot);font-weight:700}
 .send{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
 .send textarea{flex:1;min-height:44px;max-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);font-size:16px;resize:none}
+.xh{color:var(--mute);text-decoration:none;font-weight:400}.xh:hover{text-decoration:underline}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -132,6 +133,7 @@ button{cursor:pointer}
     <input id="q" type="search" placeholder="住所・地名で探す（例：渋谷区神南1-1）" aria-label="住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
   </form>
+  <button class="btn alt" id="loginB" type="button" hidden>Xでログイン</button>
   <button class="btn alt chatB" id="chatB" type="button" hidden>チャット<i id="badge"></i></button>
   <button class="btn hot" id="addB" type="button">＋ ここ！を立てる</button>
 </header>
@@ -233,9 +235,9 @@ function popHtml(s){
   <div class="meta">${s.cat?`<span>${esc(s.cat)}</span>`:""}${s.how?`<span>${esc(s.how)}</span>`:""}</div>
   ${s.note?`<div class="note">${esc(s.note)}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
-  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by!==me?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
+  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by!==me&&s.xid?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
   <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}${(mine||admin)?`<button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button>`:""}</div>
-  <small>${d?"登録 "+esc(d):""}</small></div>`;
+  <small>${d?"登録 "+esc(d):""}${s.xh?` ・ <a class="xh" href="https://x.com/i/user/${encodeURIComponent(s.xid||"")}" target="_blank" rel="noopener">@${esc(s.xh)}</a>`:""}</small></div>`;
 }
 function render(){
   const seen=new Set();
@@ -283,8 +285,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classLis
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"){$("sheet").classList.remove("open");say("看板を動かしたら「＋ ここ！を立てる」で入力に戻れます",3500)}});
 $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").textContent="住所から場所を特定できませんでした。看板をドラッグして合わせてください。";return}
   $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ ここ！を立てる」で戻る",4500)};
-$("addB").onclick=()=>{if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
+$("addB").onclick=()=>{if(!needLogin())return;if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
 map.on("click",e=>{if($("sheet").classList.contains("open"))return;if(tmp){tmp.setLatLng(e.latlng);return}
+  if(fb&&!me)return;
   if(map.getZoom()<14){map.flyTo(e.latlng,Math.min(map.getZoom()+3,16),{duration:.6});say("もう少し拡大してからタップすると看板を立てられます");return}openForm(null,e.latlng)});
 $("form").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -296,13 +299,13 @@ $("form").addEventListener("submit",async e=>{
   const wasEdit=!!editing;$("fS").disabled=true;
   try{
     if(editing)await store.update(editing.id,body);
-    else await store.add({...body,by:me,at:Date.now(),ok:[],ng:[]});
+    else await store.add({...body,by:me,at:Date.now(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||""}:{})});
     closeForm();say(wasEdit?"更新しました":"ここ！JPYCツカエル！ を立てました");
   }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください"}
   finally{$("fS").disabled=false}
 });
 async function vote(id,v){
-  const s=spots.find(x=>x.id===id);if(!s||!me)return;
+  const s=spots.find(x=>x.id===id);if(!s||!needLogin())return;
   const ok=new Set(s.ok||[]),ng=new Set(s.ng||[]);const A=v==="ok"?ok:ng,B=v==="ok"?ng:ok;
   if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
   try{await store.vote(id,[...ok],[...ng])}catch{say("記録できませんでした")}
@@ -325,11 +328,9 @@ const localStore=()=>{
 };
 async function fireStore(cfg){
   const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
-  const [{initializeApp},{getAuth,signInAnonymously,onAuthStateChanged},F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
-  const app=initializeApp(cfg),auth=getAuth(app),db=F.getFirestore(app),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
-  await new Promise((res,rej)=>{onAuthStateChanged(auth,u=>{if(u){me=u.uid;res()}});signInAnonymously(auth).catch(rej)});
-  try{const a=await F.getDoc(F.doc(db,"admins",me));admin=a.exists()}catch{}
-  $("mode").innerHTML=`みんなで共有中。お支払い前にお店でもご確認ください。<br>あなたのID：<code>${esc(me)}</code>`;
+  const [{initializeApp},AU,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+  const app=initializeApp(cfg),auth=AU.getAuth(app),db=F.getFirestore(app),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
+  window.__A={AU,auth};
   F.onSnapshot(col,snap=>{spots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);render()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
   return{
     add:b=>F.addDoc(col,b),
@@ -338,7 +339,7 @@ async function fireStore(cfg){
     del:id=>F.deleteDoc(F.doc(db,"spots",id)),
   };
 }
-if(window.FIREBASE_CONFIG){fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;startChat()}).catch(e=>{console.error(e);store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"})}
+if(window.FIREBASE_CONFIG){fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"})}
 else store=localStore();
 
 // ---- チャット（みんなの広場 / 店の掲示板 / 店主へのメッセージ）
@@ -349,19 +350,65 @@ const setRead=(rid,t)=>{const r=getRead();r[rid]=t;try{localStorage.setItem(read
 const ms=t=>t&&t.toMillis?t.toMillis():(typeof t==="number"?t:Date.now());
 const fmt=t=>{const d=new Date(ms(t)),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})+" "+d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})};
 const roomId=(a,b)=>[a,b].sort().join("_");
+const xLink=m=>m.xh?` <a class="xh" href="https://x.com/i/user/${encodeURIComponent(m.xid||"")}" target="_blank" rel="noopener">@${esc(m.xh)}</a>`:"";
 
-async function startChat(){
-  $("chatB").hidden=false;
-  try{const u=await F.getDoc(F.doc(DB,"users",me));if(u.exists())profile={...profile,...u.data()}}catch{}
-  showProfile();
-  F.onSnapshot(F.query(F.collection(DB,"dms"),F.where("members","array-contains",me)),snap=>{
-    rooms=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort((a,b)=>ms(b.lastAt)-ms(a.lastAt));
-    badge();if(view.type==="inbox")renderInbox();
-  },e=>console.error(e));
+// ---- Xログイン
+let AUTH=null,unsubRooms=null;
+function needLogin(){if(!fb||me)return true;say("Xでログインすると使えます",3500);login();return false}
+function login(){
+  if(!window.X_LOGIN_URL){say("Xログインの準備中です",4000);return}
+  location.href=window.X_LOGIN_URL.replace(/\/$/,"")+"/login";
 }
+const XERR={denied:"Xでの許可がキャンセルされました",state:"ログインの有効期限が切れました。もう一度お試しください",token:"Xとの連携に失敗しました",me:"Xのアカウント情報を取得できませんでした",server:"ログイン処理でエラーが起きました"};
+async function finishLogin(){
+  const h=location.hash;if(!h.startsWith("#xt=")&&!h.startsWith("#error="))return;
+  history.replaceState(null,"",location.pathname+location.search);
+  if(h.startsWith("#error=")){say(XERR[h.slice(7)]||"ログインできませんでした",5000);return}
+  try{await AUTH.AU.signInWithCustomToken(AUTH.auth,decodeURIComponent(h.slice(4)))}catch(e){console.error(e);say("ログインできませんでした",5000)}
+}
+function startAuth(){
+  const {AU,auth}=AUTH;$("loginB").hidden=false;$("chatB").hidden=false;
+  finishLogin();
+  AU.onAuthStateChanged(auth,async u=>{
+    let cl=null;
+    if(u){try{cl=(await u.getIdTokenResult()).claims}catch{}}
+    const isX=!!(u&&cl&&cl.xid&&u.uid==="x_"+cl.xid);
+    if(u&&!isX){try{await AU.signOut(auth)}catch{}return}
+    me=isX?u.uid:null;admin=false;profile={name:"",shopId:"",shop:"",xh:"",xid:""};rooms=[];
+    if(unsubRooms){unsubRooms();unsubRooms=null}
+    if(me){
+      try{admin=(await F.getDoc(F.doc(DB,"admins",me))).exists()}catch{}
+      try{
+        const ref=F.doc(DB,"users",me),d=await F.getDoc(ref),c=d.exists()?d.data():{};
+        const p={name:c.name||String(cl.xn||cl.xh||"名無し").slice(0,20),shopId:c.shopId||"",shop:c.shop||"",xh:cl.xh,xid:cl.xid};
+        if(!d.exists()||c.xh!==p.xh||c.xid!==p.xid)await F.setDoc(ref,p,{merge:true});
+        profile={...profile,...c,...p};
+      }catch(e){console.error(e)}
+      unsubRooms=F.onSnapshot(F.query(F.collection(DB,"dms"),F.where("members","array-contains",me)),snap=>{
+        rooms=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort((a,b)=>ms(b.lastAt)-ms(a.lastAt));
+        badge();if(view.type==="inbox")renderInbox();
+      },e=>console.error(e));
+    }
+    showProfile();authUI();badge();render();
+    if($("chat").classList.contains("open"))openChat(view.type==="dm"?{type:"lounge"}:view);
+  });
+}
+function authUI(){
+  const b=$("loginB");delete b.dataset.sure;
+  b.textContent=me?(profile.xh?"@"+profile.xh:"ログイン中"):"Xでログイン";
+  $("addB").style.display=me?"":"none";
+  $("mode").innerHTML=me?`<b>@${esc(profile.xh||"")}</b> でログイン中。お支払い前にお店でもご確認ください。`:"見るだけならログイン不要。看板を立てる・投票・チャットは「Xでログイン」から。";
+  $("cs").querySelector("textarea").placeholder=me?"メッセージを入力":"Xでログインすると書き込めます";
+}
+$("loginB").onclick=async()=>{
+  const b=$("loginB");
+  if(!me){login();return}
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent="ログアウトする？";setTimeout(()=>{if(b.dataset.sure)authUI()},3000);return}
+  try{await AUTH.AU.signOut(AUTH.auth);say("ログアウトしました")}catch{}
+};
 function unread(){const r=getRead();return rooms.filter(x=>x.lastBy&&x.lastBy!==me&&ms(x.lastAt)>(r[x.id]||0)).length}
 function badge(){const n=unread();for(const id of ["badge","tBadge"]){$(id).textContent=n?(id==="badge"?n:" "+n):"";}$("badge").style.display=n?"inline-block":"none"}
-function showProfile(){$("pName").textContent=profile.name||"未設定";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}
+function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}
 
 $("chatB").onclick=()=>{$("chat").classList.add("open");if(!unsubMsgs&&view.type!=="inbox")openChat(view)};
 $("cX").onclick=()=>{$("chat").classList.remove("open")};
@@ -377,7 +424,7 @@ function openChat(v){
   $("cTitle").textContent=v.type==="lounge"?"みんなの広場":v.type==="inbox"?"メッセージ":v.title;
   $("cs").style.display=v.type==="inbox"?"none":"flex";
   $("cm").className=v.type==="inbox"?"msgs inbox":"msgs";
-  if(v.type==="inbox"){renderInbox();return}
+  if(v.type==="inbox"){if(!me){$("cm").innerHTML='<li class="note2">Xでログインすると、お店の人と1対1でやりとりできます。</li>';return}renderInbox();return}
   if(v.type==="dm"&&!rooms.some(r=>r.id===v.rid)){v.pending=true;renderMsgs([]);return}
   $("cm").innerHTML='<li class="note2">読み込み中…</li>';
   const col=msgCol(v);
@@ -392,7 +439,7 @@ let shown=[];
 function renderMsgs(list){
   shown=list;const el=$("cm"),atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<80;
   if(!list.length){el.innerHTML=`<li class="note2">${view.type==="lounge"?"まだ書き込みがありません。JPYCを使えるお店どうし、気軽にあいさつしてみましょう。":view.type==="spot"?"この店への最初の書き込みをどうぞ。使えた感想や情報など。":"最初のメッセージを送ってみましょう。"}</li>`;return}
-  el.innerHTML=list.map((m,i)=>`<li class="m${m.by===me?" me":""}"><div class="who"><b>${esc(m.name||"名無し")}</b>${m.shop?`<span class="own">${esc(m.shop)} 店主</span>`:""} ・ ${esc(fmt(m.at))}${(m.by===me||admin)&&view.type!=="dm"?` <button class="del" data-x="${i}">削除</button>`:""}</div><div class="bub">${esc(m.text)}</div></li>`).join("");
+  el.innerHTML=list.map((m,i)=>`<li class="m${m.by===me?" me":""}"><div class="who"><b>${esc(m.name||"名無し")}</b>${xLink(m)}${m.shop?`<span class="own">${esc(m.shop)} 店主</span>`:""} ・ ${esc(fmt(m.at))}${(m.by===me||admin)&&view.type!=="dm"?` <button class="del" data-x="${i}">削除</button>`:""}</div><div class="bub">${esc(m.text)}</div></li>`).join("");
   if(atEnd||list[list.length-1]?.by===me)el.scrollTop=el.scrollHeight;
 }
 $("cm").addEventListener("click",async e=>{
@@ -406,6 +453,7 @@ function renderInbox(){
     '<li class="note2">まだメッセージはありません。地図の看板から「店主にメッセージ」を押すと、お店の人と直接やりとりできます。</li>';
 }
 function openDM(s){
+  if(!needLogin())return;
   if(!s.by||s.by===me)return;
   const rid=roomId(me,s.by);
   openChat({type:"dm",rid,other:s.by,title:s.name+" の店主",spot:s.name});
@@ -413,6 +461,7 @@ function openDM(s){
 
 // プロフィール
 function editProfile(){
+  if(!needLogin())return;
   $("pfN").value=profile.name||"";
   const sel=$("pfS");sel.length=1;spots.filter(s=>s.by===me).forEach(s=>sel.add(new Option(s.name,s.id)));sel.value=profile.shopId||"";
   $("pf").classList.add("open");setTimeout(()=>$("pfN").focus(),30);
@@ -421,26 +470,29 @@ $("pEdit").onclick=editProfile;$("pfX").onclick=()=>$("pf").classList.remove("op
 $("pf").addEventListener("submit",async e=>{
   e.preventDefault();const name=$("pfN").value.trim().slice(0,20);if(!name)return;
   const sid=$("pfS").value,sp=spots.find(s=>s.id===sid);
-  profile={name,shopId:sp?sp.id:"",shop:sp?sp.name.slice(0,60):""};
-  try{await F.setDoc(F.doc(DB,"users",me),profile);$("pf").classList.remove("open");showProfile();say("保存しました")}catch(err){console.error(err);say("保存できませんでした")}
+  const upd={name,shopId:sp?sp.id:"",shop:sp?sp.name.slice(0,60):""};
+  try{await F.setDoc(F.doc(DB,"users",me),upd,{merge:true});profile={...profile,...upd};$("pf").classList.remove("open");showProfile();say("保存しました")}catch(err){console.error(err);say("保存できませんでした")}
 });
 
 // 送信
 $("ct").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("cs").requestSubmit()}});
 $("cs").addEventListener("submit",async e=>{
-  e.preventDefault();const text=$("ct").value.trim().slice(0,500);if(!text)return;
-  if(!profile.name){say("まず表示名を決めてください");editProfile();return}
-  const msg={by:me,name:profile.name,shop:profile.shop||"",text,at:F.serverTimestamp()};
+  e.preventDefault();if(!needLogin())return;const text=$("ct").value.trim().slice(0,500);if(!text)return;
+  if(!profile.name||!profile.xid){say("もう一度Xでログインしてください");login();return}
+  const msg={by:me,name:profile.name,shop:profile.shop||"",xh:profile.xh||"",xid:profile.xid,text,at:F.serverTimestamp()};
   const btn=e.submitter||$("cs").querySelector("button");btn.disabled=true;
   try{
+    const batch=F.writeBatch(DB);
     if(view.type==="dm"){
       const room={members:[me,view.other].sort(),lastAt:F.serverTimestamp(),lastText:text.slice(0,60),lastBy:me,names:{[me]:profile.name}};
       if(view.spot)room.titles={[view.other]:view.spot.slice(0,60)};
-      await F.setDoc(F.doc(DB,"dms",view.rid),room,{merge:true});
+      batch.set(F.doc(DB,"dms",view.rid),room,{merge:true});
     }
-    await F.addDoc(msgCol(view),msg);$("ct").value="";
+    batch.set(F.doc(msgCol(view)),msg);
+    batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});
+    await batch.commit();$("ct").value="";
     if(view.pending){delete view.pending;openChat(view)}
-  }catch(err){console.error(err);say("送信できませんでした")}
+  }catch(err){console.error(err);say(err.code==="permission-denied"?"送信できませんでした（連続投稿は3秒あけてください）":"送信できませんでした")}
   finally{btn.disabled=false}
 });
 </script>
