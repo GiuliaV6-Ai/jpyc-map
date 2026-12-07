@@ -221,6 +221,13 @@ button{cursor:pointer}
 .toast b{color:var(--sign)}.toast .tt{flex:1;min-width:0;font-size:14px;line-height:1.4}
 .toast .tt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8dbe5}
 .toast button{border:0;background:none;color:#aab;font-size:18px;padding:4px 8px}
+.pin{box-shadow:0 3px 0 #14161d,inset 0 -4px 0 var(--cc,transparent)}
+.pin .ci{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;border:2px solid #14161d;display:grid;place-items:center;font-size:11px;font-style:normal;line-height:1}
+.cats{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
+.cats button{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px 0 4px;border-radius:15px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
+.cats button i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px}
+.cats button.on{outline:2px solid var(--sign);border-color:#14161d}
+.list .ce{margin-right:4px}
 .pin .pb{position:absolute;top:-10px;right:-10px;background:var(--hot);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:1px 5px;border:2px solid #14161d}
 .pop .favb{float:right;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);padding:0 2px;height:auto!important}
 .pop .favb.on{color:#f5b700}
@@ -266,6 +273,7 @@ button{cursor:pointer}
       <select id="fc" aria-label="カテゴリ"><option value="">すべてのカテゴリ</option></select>
       <select id="fm" aria-label="お店の種類"><option value="">固定のお店も移動販売も</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
     </div>
+    <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
     <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
     <ul class="list" id="list"></ul>
     <div class="foot" id="mode">読み込み中…</div>
@@ -372,6 +380,8 @@ button{cursor:pointer}
 <script type="module">
 const FB_VER="10.12.2";
 const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","宿泊・観光","オンライン","その他"];
+const CAT_STYLE={"飲食":["#e53935","🍜"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🛍️"],"サービス":["#8e24aa","💇"],"宿泊・観光":["#00897b","🏨"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
+const catSt=c=>CAT_STYLE[c]||CAT_STYLE["その他"];
 const HOWS=["店頭でQR・アドレス提示","請求書・送金","ECサイト決済","その他"];
 const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const $=id=>document.getElementById(id);
@@ -382,6 +392,8 @@ const markers=new Map();
 let msgT;const say=(t,ms=2800)=>{const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(msgT);msgT=setTimeout(()=>m.style.display="none",ms)};
 
 CATS.forEach(c=>{$("fc").add(new Option(c,c));$("iC").add(new Option(c,c))});
+$("cats").innerHTML=CATS.map(c=>`<button type="button" data-cat="${c}" aria-pressed="false"><i style="background:${catSt(c)[0]}" aria-hidden="true">${catSt(c)[1]}</i><span>${c}</span></button>`).join("");
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;$("fc").value=$("fc").value===b.dataset.cat?"":b.dataset.cat;$("fc").dispatchEvent(new Event("input"))});
 HOWS.forEach(h=>$("iH").add(new Option(h,h)));
 PREFS.forEach((p,i)=>$("fp").add(new Option(p,i+1)));
 fetch("cities.json").then(r=>r.json()).then(j=>CITY=j).catch(()=>{});
@@ -406,11 +418,12 @@ const pinIcon=(t,s)=>{
   if(t)cls+=" tmp";
   else if(s&&s.mobile){cls+=isLive(s)?" mob":" off";k=isLive(s)?"営業中！":"移動販売";sub=isLive(s)?"〜"+hm(s.liveUntil)+" JPYC OK":"本日は終了";}
   const pb=!t&&s&&promoOn(s)?'<i class="pb">特典</i>':(!t&&s&&favs.has(s.id)?'<i class="pb" style="background:#f5b700;color:#14161d">★</i>':"");
-  return L.divIcon({className:"",html:`<div class="${cls}">${pb}<span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,52],popupAnchor:[0,-50]});
+  const ci=!t&&s?`<i class="ci" style="background:${catSt(s.cat)[0]}" aria-hidden="true">${catSt(s.cat)[1]}</i>`:"";
+  return L.divIcon({className:"",html:`<div class="${cls}"${!t&&s?` style="--cc:${catSt(s.cat)[0]}"`:""}>${ci}${pb}<span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,52],popupAnchor:[0,-50]});
 };
 const isLive=s=>!!(s&&s.mobile&&typeof s.liveUntil==="number"&&s.liveUntil>Date.now());
 const hm=t=>new Date(t).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
-const pinKey=s=>(s.mobile?(isLive(s)?"L"+s.liveUntil:"O"):"F")+(promoOn(s)?"P":"")+(favs.has(s.id)?"S":"");
+const pinKey=s=>(s.cat||"")+(s.mobile?(isLive(s)?"L"+s.liveUntil:"O"):"F")+(promoOn(s)?"P":"")+(favs.has(s.id)?"S":"");
 
 // ---- 住所検索（国土地理院 住所検索API / 逆ジオコーダ）
 async function geocode(q){
@@ -465,6 +478,7 @@ function popHtml(s){
   <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small></div>`;
 }
 function render(){
+  for(const b of $("cats").children){const on=b.dataset.cat===$("fc").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   const seen=new Set();
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
@@ -477,7 +491,7 @@ function render(){
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   $("sumP").textContent=spots.length?`${np}都道府県でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。";
-  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b translate="no">${esc(s.name)}</b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
+  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${spots.length?"条件に合う場所はありません":"まだ看板がありません"}</strong>${spots.length?"絞り込みを変えてみてください。":"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
 }
 ["fq","fp","fc","fm"].forEach(id=>$(id).addEventListener("input",render));
@@ -593,7 +607,7 @@ async function fireStore(cfg){
   const [{initializeApp},AU,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
   const app=initializeApp(cfg),auth=AU.getAuth(app),db=F.getFirestore(app),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
   window.__A={AU,auth};
-  F.onSnapshot(col,snap=>{spots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);render();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
+  F.onSnapshot(col,snap=>{if(snap.metadata.fromCache&&cacheT)return;if(cacheT){cacheT=0;modeText()}spots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);render();saveCache();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
   return{
     add:b=>F.addDoc(col,b),
     update:(id,b)=>F.updateDoc(F.doc(db,"spots",id),b),
@@ -623,8 +637,25 @@ const demoStore=()=>{
   return{add:async()=>{},update:async()=>{},vote:async()=>{},del:async()=>{}};
 };
 if(DEMO){setTimeout(()=>{store=demoStore();window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
-else if(window.FIREBASE_CONFIG){fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"})}
+else if(window.FIREBASE_CONFIG){
+  // 前回のデータを先に出す（地下・電波が弱いときでも見られる）
+  setTimeout(()=>{const c=loadCache();if(c&&!spots.length&&Array.isArray(c.spots)&&c.spots.length){cacheT=c.t||1;spots=c.spots;render();openFromHash();modeText()}},0);
+  fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);
+    if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
+
+// ---- 前回のデータ（端末に保存）
+let cacheT=0,authed=false;
+const CK="jpyc-cache";
+function saveCache(){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),spots:spots.map(s=>({...s,okAt:s.okAt?ms(s.okAt):0}))}))}catch{}}
+function loadCache(){try{return JSON.parse(localStorage.getItem(CK)||"null")}catch{return null}}
+function modeText(){
+  if(cacheT){$("mode").textContent=`電波が弱いため、${md(cacheT)} ${hm(cacheT)} 時点の情報を表示しています。`;return}
+  if(authed)authUI();
+}
+const offStore=()=>{const no=async()=>{say("電波がつながってからもう一度お試しください");throw new Error("offline")};return{add:no,update:no,vote:no,del:no}};
+window.addEventListener("offline",()=>say("電波がありません。前回の情報を表示しています",4000));
+window.addEventListener("online",()=>{if(cacheT)say("電波が戻りました。最新の情報に更新しています…",3000)});
 
 // ---- チャット（みんなの広場 / 店の掲示板 / 店主へのメッセージ）
 let view={type:"lounge"},unsubMsgs=null,rooms=[],profile={name:"",shopId:"",shop:""};
@@ -687,7 +718,7 @@ async function finishLogin(){
   try{await AUTH.AU.signInWithCustomToken(AUTH.auth,decodeURIComponent(h.slice(4)))}catch(e){console.error(e);say("ログインできませんでした",5000)}
 }
 function startAuth(){
-  const {AU,auth}=AUTH;$("loginB").hidden=false;$("chatB").hidden=false;
+  const {AU,auth}=AUTH;authed=true;$("loginB").hidden=false;$("chatB").hidden=false;
   finishLogin();
   AU.onAuthStateChanged(auth,async u=>{
     let cl={};
@@ -713,7 +744,7 @@ function startAuth(){
         watchDMToast();badge();if(view.type==="inbox")renderInbox();
       },e=>console.error(e));
     }
-    showProfile();authUI();badge();render();watchReports();startWatch();roomSeenAt={};
+    showProfile();authUI();modeText();badge();render();watchReports();startWatch();roomSeenAt={};
     if($("chat").classList.contains("open"))openChat(view.type==="dm"?{type:"lounge"}:view);
   });
 }

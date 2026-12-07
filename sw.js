@@ -1,17 +1,48 @@
-// ホーム画面に追加（アプリ化）用。常に最新を取りに行き、オフライン時だけ前回の画面を出す。
-const CACHE = "jpyc-map-v14";
-const SHELL = ["./", "./index.html", "./config.js", "./cities.json", "./manifest.webmanifest", "./icons/icon-192.png"];
+// ホーム画面に追加（アプリ化）・電波が弱いとき用。
+// サイト本体は「最新を取りに行き、だめなら前回の分」。
+// 地図タイルは見た場所を端末に残し（上限あり）、ライブラリは一度取ったものを使い回す。
+const CACHE = "jpyc-map-v15";
+const LIB = "jpyc-lib-v1";
+const TILES = "jpyc-tiles-v1";
+const TILE_MAX = 1500;
+const SHELL = ["./", "./index.html", "./config.js", "./i18n.js", "./cities.json", "./manifest.webmanifest", "./icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  const keep = [CACHE, LIB, TILES];
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => !keep.includes(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// 電波が弱いと fetch がなかなか終わらないので、保存済みがあれば数秒で切り替える
+function netFirst(req, cacheName, wait, fallback) {
+  return caches.open(cacheName).then((c) => c.match(req).then((hit) => new Promise((resolve) => {
+    let done = false;
+    const finish = (r) => { if (!done && r) { done = true; resolve(r); } };
+    const t = hit ? setTimeout(() => finish(hit), wait) : null;
+    fetch(req).then((r) => {
+      if (r && (r.ok || r.type === "opaque")) { c.put(req, r.clone()).then(() => cacheName === TILES && trim(c)); }
+      clearTimeout(t); finish(r);
+    }).catch(() => { clearTimeout(t); if (hit) finish(hit); else (fallback ? fallback() : Promise.resolve(Response.error())).then(finish); });
+  })));
+}
+let puts = 0;
+function trim(c) {
+  if (++puts % 50) return;
+  c.keys().then((ks) => { const over = ks.length - TILE_MAX; for (let i = 0; i < over; i++) c.delete(ks[i]); });
+}
+const LIB_HOSTS = ["cdnjs.cloudflare.com", "www.gstatic.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 self.addEventListener("fetch", (e) => {
-  const u = new URL(e.request.url);
-  if (e.request.method !== "GET" || u.origin !== location.origin) return; // 地図・Firebase などは触らない
-  e.respondWith(
-    fetch(e.request).then((r) => {
-      if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const u = new URL(req.url);
+  if (u.origin === location.origin) {
+    e.respondWith(netFirst(req, CACHE, 4000, () => caches.match("./")));
+  } else if (u.hostname === "cyberjapandata.gsi.go.jp") {
+    e.respondWith(netFirst(req, TILES, 3000));
+  } else if (LIB_HOSTS.includes(u.hostname)) {
+    // バージョン付きのURLなので、保存済みがあればそれを使う
+    e.respondWith(caches.open(LIB).then((c) => c.match(req).then((hit) => hit || fetch(req).then((r) => {
+      if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone());
       return r;
-    }).catch(() => caches.match(e.request).then((r) => r || caches.match("./")))
-  );
+    }))));
+  }
+  // それ以外（Firebaseの通信・住所検索など）は触らない
 });
