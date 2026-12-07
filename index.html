@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
+try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList.add("big")}catch(e){}
 // 旧アドレス（GitHub Pages）→ 新アドレス（Cloudflare Pages）へ自動で移動。お気に入りと言語の設定も持っていく
 (function(){
   var NEW="https://jpyc-map.pages.dev/";
@@ -155,7 +156,7 @@ button{cursor:pointer}
 .fld input,.fld select,.fld textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--soft);font-size:16px}
 .fld textarea{min-height:72px;resize:vertical}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.adr{display:flex;gap:6px}.adr input{flex:1}
+.adr{display:flex;gap:6px;flex-wrap:wrap}.adr input{flex:1 1 200px}
 .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
 .err{color:var(--hot);font-size:13px;min-height:1.2em;margin:0}
 @media(max-width:600px){.sheet{align-items:flex-end;padding:0}.card{border-radius:16px 16px 0 0;max-height:88dvh;border-width:3px 0 0}.two{grid-template-columns:1fr}}
@@ -229,6 +230,17 @@ button{cursor:pointer}
 .near .btn{height:40px;font-size:14px;flex:1 1 auto}
 .near .btn.on{background:var(--sign);color:#14161d}
 .list .dist{grid-column:2;font-size:12px;font-weight:700;color:var(--hot)}
+.locB a{font-size:20px;line-height:30px;font-weight:700}.locB a.busy{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mchips{display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 120px);clear:none!important}
+.mchips button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;border:2px solid #14161d;background:#fff;color:#14161d;font:700 13px "Noto Sans JP",sans-serif;box-shadow:0 2px 0 #14161d;cursor:pointer;white-space:nowrap}
+.mchips button.on{background:var(--sign)}
+.okq{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.okq button{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
+#iGeo{white-space:nowrap}
+html.big .top,html.big .side,html.big .sheet .card,html.big .drawer,html.big .leaflet-popup-content,html.big .toast,html.big .mchips{zoom:1.15}
+html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
+@media(max-width:600px){html.big .sheet .card{max-height:calc(88dvh/1.15)}html.big .side.open{max-height:calc(62dvh/1.15)}.mchips{max-width:calc(100vw - 110px)}.mchips button{height:30px;padding:0 8px;font-size:12px}}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e8,0 0 12px #1a73e8}
 .rp label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:15px}
 .reports li{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
@@ -294,7 +306,7 @@ button{cursor:pointer}
 <header class="top">
   <h1 class="logo dela"><b>ここ！</b>JPYCツカエルMAP</h1>
   <form class="find" id="findF" autocomplete="off">
-    <input id="q" type="search" placeholder="住所・地名で探す（例：渋谷区神南1-1）" aria-label="住所・地名で探す">
+    <input id="q" type="search" placeholder="店名・住所・地名で探す" aria-label="店名・住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
   </form>
   <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">？</button>
@@ -314,7 +326,7 @@ button{cursor:pointer}
       <select id="fm" aria-label="お店の種類"><option value="">固定のお店も移動販売も</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
     </div>
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
-    <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
+    <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
     <ul class="list" id="list"></ul>
     <div class="foot" id="mode">読み込み中…</div>
   </aside>
@@ -366,6 +378,15 @@ button{cursor:pointer}
     <div class="acts"><button type="button" class="btn alt" id="rpX">やめる</button><button type="submit" class="btn hot">通報する</button></div>
   </form>
 </div>
+<div class="sheet" id="okS" role="dialog" aria-modal="true" aria-labelledby="okH">
+  <form class="card" id="okF">
+    <h2 class="dela" id="okH">ツカエタ！ありがとう</h2>
+    <p class="hint"><b id="okN" translate="no"></b> の掲示板に、使えたときの一言を残せます（任意）。次に行く人の参考になります。</p>
+    <div class="okq" id="okQ"><button type="button" data-q="Polygonで払えた">Polygonで払えた</button><button type="button" data-q="Kaiaで払えた">Kaiaで払えた</button><button type="button" data-q="スムーズだった">スムーズだった</button><button type="button" data-q="少額から使えた">少額から使えた</button></div>
+    <label class="fld"><span>一言（200文字まで）</span><textarea id="okT" maxlength="200" rows="2" placeholder="例：レジでQRを出してもらって1分で完了"></textarea></label>
+    <div class="acts"><button type="button" class="btn alt" id="okX">今回はなし</button><button type="submit" class="btn hot">掲示板に残す</button></div>
+  </form>
+</div>
 <div class="sheet" id="hpS" role="dialog" aria-modal="true" aria-labelledby="hpT">
   <div class="card help"><div id="hpB" data-i18n="help">
     <h2 class="dela" id="hpT">使い方</h2>
@@ -392,7 +413,7 @@ button{cursor:pointer}
     <ul><li>右上の「<b>English</b>」で英語表示に切り替えられます。</li>
     <li>「<b>ホーム画面に追加</b>」でアプリのように使えます。電波が弱いときは前回見た情報を表示します。</li>
     <li>まちがった情報やいたずらは、看板の「<b>通報</b>」から管理者に知らせてください。</li></ul>
-  </div><div class="acts"><button type="button" class="btn hot" id="hpX">はじめる</button></div></div>
+  </div><div class="acts"><button type="button" class="btn alt" id="bigB" aria-pressed="false">文字を大きくする</button><button type="button" class="btn hot" id="hpX">はじめる</button></div></div>
 </div>
 <div class="sheet" id="lm" role="dialog" aria-modal="true" aria-labelledby="lmT">
   <div class="card">
@@ -412,7 +433,7 @@ button{cursor:pointer}
   <h2 class="dela" id="fT"><b>ここ！</b>JPYCツカエル！</h2>
   <p class="hint">白い看板をドラッグすると位置を微調整できます。</p>
   <label class="fld"><span>お店・場所の名前 *</span><input id="iN" required maxlength="60" placeholder="例：カフェ○○ 本店"></label>
-  <label class="fld"><span>住所 *</span><span class="adr"><input id="iA" required maxlength="120" placeholder="例：東京都渋谷区神南1-1-1"><button class="btn alt" type="button" id="iAB">地図へ</button></span></label>
+  <label class="fld"><span>住所 *</span><span class="adr"><input id="iA" required maxlength="120" placeholder="例：東京都渋谷区神南1-1-1"><button class="btn alt" type="button" id="iGeo" title="今いる場所を住所と看板の位置にします">📍 今いる場所</button><button class="btn alt" type="button" id="iAB">地図へ</button></span></label>
   <div class="two">
     <label class="fld"><span>カテゴリ</span><select id="iC"></select></label>
     <label class="fld"><span>払い方</span><select id="iH"></select></label>
@@ -442,7 +463,7 @@ button{cursor:pointer}
 </form>
 </div>
 
-<script src="i18n.js?v=23"></script>
+<script src="i18n.js?v=24"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -477,6 +498,18 @@ const BASES={
 };
 let baseName="地図";try{const b=localStorage.getItem("jpyc-base");if(b&&BASES[b])baseName=b}catch{}
 BASES[baseName].addTo(map);
+// 現在地へ移動するボタン（ズームの下）
+const LocateC=L.Control.extend({options:{position:"topleft"},onAdd(){
+  const d=L.DomUtil.create("div","leaflet-bar locB");d.innerHTML='<a href="#" role="button" id="locB" title="現在地へ移動" aria-label="現在地へ移動">◎</a>';
+  L.DomEvent.disableClickPropagation(d);L.DomEvent.on(d.firstChild,"click",e=>{L.DomEvent.preventDefault(e);goHere()});return d}});
+new LocateC().addTo(map);
+// よく使う絞り込みを地図の上に
+const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
+  const d=L.DomUtil.create("div","mchips");d.id="mchips";
+  d.innerHTML=[["open","🟢","今営業中"],["promo","🎁","キャンペーン"],["fav","★","お気に入り"],["new","🆕","新着"]].map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span aria-hidden="true">${i}</span><span>${t}</span></button>`).join("");
+  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;$("fm").value=$("fm").value===b.dataset.m?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"))});return d}});
+new ChipsC().addTo(map);
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
 map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{}});
@@ -510,7 +543,20 @@ async function reverse(ll){
 }
 const prefOf=t=>{const s=norm(t);const i=PREFS.findIndex(p=>s.startsWith(p));return i+1};
 
-$("findF").addEventListener("submit",async e=>{e.preventDefault();const g=await geocode($("q").value);if(!g){say("見つかりませんでした。別の書き方で試してください");return}map.flyTo([g.lat,g.lng],16,{duration:.8});say(g.label)});
+function focusSpot(s){
+  if(!markers.get(s.id)){["fq","fp","fc","fm"].forEach(i=>$(i).value="");render()}
+  const mk=markers.get(s.id);if(mk)clusters.zoomToShowLayer(mk,()=>{map.setView(mk.getLatLng(),17);mk.openPopup()});
+}
+$("findF").addEventListener("submit",async e=>{e.preventDefault();
+  // まず登録済みの店名から探す
+  const q=$("q").value.trim(),k=norm(q);
+  const hit=k.length>=2?spots.filter(s=>norm(s.name).includes(k)):[];
+  if(hit.length===1){focusSpot(hit[0]);return}
+  if(hit.length>1){["fp","fc","fm"].forEach(i=>$(i).value="");$("fq").value=q;render();
+    map.fitBounds(L.latLngBounds(hit.map(s=>[s.lat,s.lng])).pad(.3),{maxZoom:16});
+    if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();
+    say(`「${q}」の看板が ${hit.length} か所あります`);return}
+  const g=await geocode($("q").value);if(!g){say("見つかりませんでした。別の書き方で試してください");return}map.flyTo([g.lat,g.lng],16,{duration:.8});say(g.label)});
 
 // ---- 表示
 let nearFrom=null,meMarker=null;
@@ -548,6 +594,7 @@ function popHtml(s){
   <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small></div>`;
 }
 function render(){
+  for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   for(const b of $("cats").children){const on=b.dataset.cat===$("fc").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   const seen=new Set();
   for(const s of spots){
@@ -611,6 +658,13 @@ function closeForm(){$("sheet").classList.remove("open");if(editing)markers.get(
 $("fX").onclick=closeForm;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("open"))closeForm()});
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"){$("sheet").classList.remove("open");say("看板を動かしたら「＋ ここ！を立てる」で入力に戻れます",3500)}});
+$("iGeo").onclick=async()=>{
+  const b=$("iGeo");b.disabled=true;b.textContent="確認中…";
+  try{const h=await getHere();setTmp([h.lat,h.lng]);map.setView([h.lat,h.lng],18);showMe(h.lat,h.lng);
+    const r=await reverse(h);if(r)$("iA").value=r.text;$("fE").textContent="";
+    say(r?"今いる場所に看板を置きました（住所も入れました。番地は必要なら足してください）":"今いる場所に看板を置きました",4500)}
+  catch(err){geoErr(err)}finally{b.disabled=false;b.textContent="📍 今いる場所"}
+};
 $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").textContent="住所から場所を特定できませんでした。看板をドラッグして合わせてください。";return}
   $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ ここ！を立てる」で戻る",4500)};
 $("addB").onclick=()=>{if(!needLogin())return;if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
@@ -654,8 +708,25 @@ async function vote(id,v){
   const s=spots.find(x=>x.id===id);if(!s||!needLogin())return;
   const ok=new Set(s.ok||[]),ng=new Set(s.ng||[]);const A=v==="ok"?ok:ng,B=v==="ok"?ng:ok;
   if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
-  try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me))}catch{say("記録できませんでした")}
+  try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me));if(v==="ok"&&ok.has(me)&&F&&DB)openOkNote(s)}catch{say("記録できませんでした")}
 }
+// 「ツカエタ」のあとに一言（お店の掲示板に残ります）
+let okSpot=null;
+function openOkNote(s){okSpot=s;$("okN").textContent=s.name;$("okT").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
+const closeOk=()=>{$("okS").classList.remove("open");okSpot=null};
+$("okX").onclick=closeOk;$("okS").addEventListener("click",e=>{if(e.target.id==="okS")closeOk()});
+$("okQ").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const t=$("okT");t.value=(t.value?t.value+" ":"")+b.dataset.q;t.focus()});
+$("okF").addEventListener("submit",async e=>{
+  e.preventDefault();const s=okSpot;if(!s)return;const t=[...$("okT").value.trim()].slice(0,200).join("");if(!t){closeOk();return}
+  if(!profile.name){closeOk();say("表示名を決めてください");editProfile();return}
+  const btn=$("okF").querySelector("[type=submit]");btn.disabled=true;
+  try{const batch=F.writeBatch(DB);
+    batch.set(F.doc(F.collection(DB,"spots",s.id,"comments")),{by:me,name:profile.name,shop:profile.shop||"",xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||"",text:"✅ ツカエタ："+t,at:F.serverTimestamp()});
+    batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});
+    await batch.commit();closeOk();say("ありがとうございます！お店の掲示板に残しました")}
+  catch(err){console.error(err);say(err.code==="permission-denied"?"送れませんでした（連続投稿は3秒あけてください）":"送れませんでした")}
+  finally{btn.disabled=false}
+});
 async function remove(id){try{await store.del(id);say("削除しました")}catch{say("削除できませんでした")}}
 
 // ---- 保存先：Firebase（共有）または このブラウザ
@@ -713,6 +784,11 @@ else if(window.FIREBASE_CONFIG){
   fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);
     if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
+
+// ---- 文字を大きく（この端末に覚えておく）
+function bigUI(){const on=document.documentElement.classList.contains("big");$("bigB").textContent=on?"文字を標準に戻す":"文字を大きくする";$("bigB").setAttribute("aria-pressed",on);$("fontB").textContent=on?"文字：大":"文字：標準"}
+function toggleBig(){const on=!document.documentElement.classList.contains("big");document.documentElement.classList.toggle("big",on);try{localStorage.setItem("jpyc-big",on?"1":"0")}catch{}bigUI();map.invalidateSize()}
+$("bigB").onclick=toggleBig;$("fontB").onclick=toggleBig;bigUI();
 
 // ---- 使い方（初めての人には1回だけ自動で出す）
 function openHelp(){$("hpS").classList.add("open");$("hpS").querySelector(".card").scrollTop=0;try{localStorage.setItem("jpyc-help","1")}catch{}}
@@ -1001,6 +1077,15 @@ function openFromHash(){
   const mk=markers.get(s.id);if(mk)clusters.zoomToShowLayer(mk,()=>{map.setView(mk.getLatLng(),17);mk.openPopup()});
 }
 window.addEventListener("hashchange",()=>{hashDone=false;openFromHash()});
+
+// ---- 現在地へ移動（地図のボタン）
+function showMe(lat,lng){if(meMarker)map.removeLayer(meMarker);meMarker=L.marker([lat,lng],{icon:L.divIcon({className:"",html:'<div class="me-dot"></div>',iconSize:[18,18]}),interactive:false,zIndexOffset:900}).addTo(map)}
+function getHere(){return new Promise((ok,ng)=>{if(!navigator.geolocation){ng({code:0});return}navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),ng,{enableHighAccuracy:true,timeout:15000,maximumAge:30000})})}
+const geoErr=err=>say(err&&err.code===1?"現在地の利用が許可されていません（ブラウザの設定で許可してください）":navigator.geolocation?"現在地を取得できませんでした":"この端末では現在地を使えません",5000);
+async function goHere(){
+  const b=$("locB");b.classList.add("busy");
+  try{const h=await getHere();showMe(h.lat,h.lng);map.flyTo([h.lat,h.lng],16,{duration:.8})}catch(err){geoErr(err)}finally{b.classList.remove("busy")}
+}
 
 // ---- 近くのお店
 $("nearB").onclick=()=>{
