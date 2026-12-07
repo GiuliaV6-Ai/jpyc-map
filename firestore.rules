@@ -193,6 +193,18 @@ service cloud.firestore {
     }
 
     // ---------- 通報（管理者だけが読める・同じ看板へは1人1回） ----------
+    // お問い合わせ：ログインした人が送れて、運営者だけが読める
+    match /contact/{cid} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['by','byName','kind','text','reply','at'])
+        && request.resource.data.by == me() && request.resource.data.at == request.time
+        && request.resource.data.kind in ['fix','delete','bug','other']
+        && str(request.resource.data.text, 1, 1000) && str(request.resource.data.reply, 0, 100)
+        && str(request.resource.data.byName, 0, 40)
+        && throttled();
+      allow read, delete: if isAdmin();
+    }
+
     match /reports/{rid} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['spot','spotName','reason','note','by','byName','at'])

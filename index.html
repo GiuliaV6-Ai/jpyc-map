@@ -236,6 +236,9 @@ button{cursor:pointer}
 .mchips button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;border:2px solid #14161d;background:#fff;color:#14161d;font:700 13px "Noto Sans JP",sans-serif;box-shadow:0 2px 0 #14161d;cursor:pointer;white-space:nowrap}
 .mchips button.on{background:var(--sign)}
 .popOpen .mchips{display:none}
+.legal p{margin:4px 0}.legal a,.lnk{color:inherit;font-weight:700}
+.lnk{background:none;border:0;padding:0;font:inherit;font-size:inherit;text-decoration:underline;cursor:pointer}
+.hint.small{font-size:12px}
 .newsB{position:relative}.newsB i{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
 .news{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:2px}
 .news a{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5}
@@ -337,6 +340,8 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
     <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
     <ul class="list" id="list"></ul>
     <div class="foot" id="mode">読み込み中…</div>
+    <div class="foot legal"><p>※有志による<b>非公式</b>のコミュニティマップです。JPYC株式会社とは関係がありません。</p>
+      <p><a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
   </aside>
 </div>
 </div>
@@ -386,6 +391,19 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
     <div class="acts"><button type="button" class="btn alt" id="rpX">やめる</button><button type="submit" class="btn hot">通報する</button></div>
   </form>
 </div>
+<div class="sheet" id="cqS" role="dialog" aria-modal="true" aria-labelledby="cqH">
+  <form class="card" id="cqF">
+    <h2 class="dela" id="cqH">お問い合わせ</h2>
+    <p class="hint">JPYCツカエルMAP運営事務局に届きます（運営者だけが読めます）。JPYCそのものについては、<a href="https://corporate.jpyc.co.jp/" target="_blank" rel="noopener">JPYC株式会社</a>へお問い合わせください。</p>
+    <label class="fld"><span>内容の種類</span><select id="cqK">
+      <option value="fix">掲載内容の訂正</option><option value="delete">掲載・データの削除の依頼</option><option value="bug">不具合の報告</option><option value="other">そのほか</option></select></label>
+    <label class="fld"><span>内容（1000文字まで）</span><textarea id="cqT" maxlength="1000" rows="5" required placeholder="例：○○店の住所がまちがっています。正しくは…"></textarea></label>
+    <label class="fld"><span>返信先（任意・100文字まで）</span><input id="cqR" maxlength="100" placeholder="例：X の @ユーザー名、メールアドレス"></label>
+    <p class="hint small">返信が必要な場合だけ書いてください。運営者だけが読めます。</p>
+    <p class="err" id="cqE" role="alert"></p>
+    <div class="acts"><button type="button" class="btn alt" id="cqX">閉じる</button><button type="submit" class="btn hot">送信する</button></div>
+  </form>
+</div>
 <div class="sheet" id="nwS" role="dialog" aria-modal="true" aria-labelledby="nwH">
   <div class="card">
     <h2 class="dela" id="nwH">JPYCニュース</h2>
@@ -407,7 +425,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 <div class="sheet" id="hpS" role="dialog" aria-modal="true" aria-labelledby="hpT">
   <div class="card help"><div id="hpB" data-i18n="help">
     <h2 class="dela" id="hpT">使い方</h2>
-    <p class="hint">JPYC（日本円のステーブルコイン）で払えるお店を、みんなで地図に載せるサイトです。見るだけならログインは要りません。</p>
+    <p class="hint">JPYC（日本円のステーブルコイン）で払えるお店を、みんなで地図に載せるサイトです。見るだけならログインは要りません。<br><b>有志による非公式のサイトで、JPYC株式会社とは関係がありません。</b></p>
     <h3>🔍 お店を探す</h3>
     <ul><li>地図の黄色い看板「<b>ここ！</b>」がJPYCを使える場所です。タップすると詳しく見られます。</li>
     <li>上の検索欄に住所や地名を入れると、その場所へ移動します。</li>
@@ -429,7 +447,8 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
     <h3>✨ そのほか</h3>
     <ul><li>右上の「<b>English</b>」で英語表示に切り替えられます。</li>
     <li>「<b>ホーム画面に追加</b>」でアプリのように使えます。電波が弱いときは前回見た情報を表示します。</li>
-    <li>まちがった情報やいたずらは、看板の「<b>通報</b>」から管理者に知らせてください。</li></ul>
+    <li>まちがった情報やいたずらは、看板の「<b>通報</b>」から管理者に知らせてください。</li>
+    <li>そのほかのご連絡は<button type="button" class="lnk" data-contact>お問い合わせ</button>から。<a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>もご覧ください。</li></ul>
   </div><div class="acts"><button type="button" class="btn alt" id="bigB" aria-pressed="false">文字を大きくする</button><button type="button" class="btn hot" id="hpX">はじめる</button></div></div>
 </div>
 <div class="sheet" id="lm" role="dialog" aria-modal="true" aria-labelledby="lmT">
@@ -442,6 +461,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
       <button type="button" class="btn alt" id="lmG">Googleでログイン</button>
     </div>
     <p class="hint" id="lmNote" role="status"></p>
+    <p class="hint small">ログインすると、<a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>に同意したことになります。</p>
     <div class="acts"><button type="button" class="btn alt" id="lmC">閉じる</button></div>
   </div>
 </div>
@@ -480,7 +500,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 </form>
 </div>
 
-<script src="i18n.js?v=26"></script>
+<script src="i18n.js?v=27"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -802,6 +822,24 @@ else if(window.FIREBASE_CONFIG){
   fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);
     if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
+
+// ---- お問い合わせ（ログインが必要。運営者だけが読める）
+function openContact(){if(!needLogin())return;$("cqE").textContent="";$("cqS").classList.add("open");setTimeout(()=>$("cqT").focus(),50)}
+const closeContact=()=>$("cqS").classList.remove("open");
+document.addEventListener("click",e=>{if(e.target.closest("[data-contact]")){e.preventDefault();closeHelp?.();openContact()}});
+$("cqX").onclick=closeContact;$("cqS").addEventListener("click",e=>{if(e.target.id==="cqS")closeContact()});
+$("helpL").onclick=()=>openHelp();
+$("cqF").addEventListener("submit",async e=>{
+  e.preventDefault();if(!F||!DB){$("cqE").textContent="今は送れません。時間をおいてお試しください";return}
+  const text=[...$("cqT").value.trim()].slice(0,1000).join(""),reply=[...$("cqR").value.trim()].slice(0,100).join("");if(!text)return;
+  const btn=$("cqF").querySelector("[type=submit]");btn.disabled=true;
+  try{const batch=F.writeBatch(DB);
+    batch.set(F.doc(F.collection(DB,"contact")),{by:me,byName:[...(profile.name||idLabel(profile)||"")].slice(0,40).join(""),kind:$("cqK").value,text,reply,at:F.serverTimestamp()});
+    batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});
+    await batch.commit();$("cqT").value="";$("cqR").value="";closeContact();say("送信しました。ありがとうございます",4000)}
+  catch(err){console.error(err);$("cqE").textContent=err.code==="permission-denied"?"送れませんでした（連続送信は3秒あけてください）":"送れませんでした。もう一度お試しください"}
+  finally{btn.disabled=false}
+});
 
 // ---- JPYCニュース（公式発表の見出しだけ。記事は元のページで読む）
 let newsItems=null;
@@ -1162,21 +1200,30 @@ $("rpF").addEventListener("submit",async e=>{
 // 管理者：通報一覧
 let reports=[],unsubRep=null;
 const RR={closed:"閉店・使えない",wrong:"情報がまちがい",abuse:"いたずら・不適切",other:"その他"};
+let contacts=[],unsubCq=null;
+const CQK={fix:"訂正",delete:"削除の依頼",bug:"不具合",other:"そのほか"};
+function repBadge(){const n=reports.length+contacts.length;$("rBadge").textContent=n?" "+n:""}
 function watchReports(){
-  if(unsubRep){unsubRep();unsubRep=null}reports=[];$("tRep").hidden=!admin;$("rBadge").textContent="";
+  if(unsubRep){unsubRep();unsubRep=null}if(unsubCq){unsubCq();unsubCq=null}reports=[];contacts=[];$("tRep").hidden=!admin;$("rBadge").textContent="";
   if(!admin)return;
   unsubRep=F.onSnapshot(F.query(F.collection(DB,"reports"),F.orderBy("at","desc"),F.limit(200)),snap=>{
-    reports=snap.docs.map(d=>({id:d.id,ref:d.ref,...d.data({serverTimestamps:"estimate"})}));
-    $("rBadge").textContent=reports.length?" "+reports.length:"";
+    reports=snap.docs.map(d=>({id:d.id,ref:d.ref,...d.data({serverTimestamps:"estimate"})}));repBadge();
+    if(view.type==="reports")renderReports();
+  },e=>console.error(e));
+  unsubCq=F.onSnapshot(F.query(F.collection(DB,"contact"),F.orderBy("at","desc"),F.limit(200)),snap=>{
+    contacts=snap.docs.map(d=>({id:d.id,ref:d.ref,...d.data({serverTimestamps:"estimate"})}));repBadge();
     if(view.type==="reports")renderReports();
   },e=>console.error(e));
 }
 function renderReports(){
-  $("cm").innerHTML=reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)?"":" ・ 看板はもうありません"}</small>
-    <div class="row"><button data-rv="${i}">看板を見る</button><button data-rdel="${i}">看板を削除</button><button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):'<li class="note2">通報はありません。</li>';
+  const cq=contacts.map((c,i)=>`<li><b>📩 お問い合わせ（${esc(CQK[c.kind]||c.kind)}）</b><span translate="no">${esc(c.text)}</span>${c.reply?`<br>返信先：<span translate="no">${esc(c.reply)}</span>`:""}<br><small>${esc(c.byName||"")} ・ ${esc(fmt(c.at))}</small>
+    <div class="row"><button data-cqok="${i}">片付ける</button></div></li>`).join("");
+  $("cm").innerHTML=cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)?"":" ・ 看板はもうありません"}</small>
+    <div class="row"><button data-rv="${i}">看板を見る</button><button data-rdel="${i}">看板を削除</button><button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
 }
 $("cm").addEventListener("click",async e=>{
-  const v=e.target.closest("[data-rv]"),d=e.target.closest("[data-rdel]"),k=e.target.closest("[data-rok]");
+  const v=e.target.closest("[data-rv]"),d=e.target.closest("[data-rdel]"),k=e.target.closest("[data-rok]"),q=e.target.closest("[data-cqok]");
+  if(q){const c=contacts[+q.dataset.cqok];if(c){try{await F.deleteDoc(c.ref);say("片付けました")}catch{say("できませんでした")}}}
   if(v){const r=reports[+v.dataset.rv];const mk=r&&markers.get(r.spot);if(mk){$("chat").classList.remove("open");clusters.zoomToShowLayer(mk,()=>{map.setView(mk.getLatLng(),17);mk.openPopup()})}else say("看板はもうありません")}
   if(d){const r=reports[+d.dataset.rdel];if(!r)return;if(!d.dataset.sure){d.dataset.sure=1;d.textContent="本当に削除";return}
     try{await F.deleteDoc(F.doc(DB,"spots",r.spot))}catch{}
