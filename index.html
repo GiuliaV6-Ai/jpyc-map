@@ -811,7 +811,8 @@ async function loadNews(){
     newsItems=(j.items||[]).filter(n=>n&&typeof n.t==="string"&&/^https:\/\/prtimes\.jp\//.test(n.u)&&n.d);}catch{newsItems=null;return[]}
   return newsItems;
 }
-const newsSeen=()=>{try{return +localStorage.getItem("jpyc-news-seen")||0}catch{return 0}};
+// 未読の印は「前に開いた後」かつ「2週間以内」の発表だけ
+const newsSeen=()=>{let v=0;try{v=+localStorage.getItem("jpyc-news-seen")||0}catch{}return Math.max(v,Date.now()-14*864e5)};
 function newsDot(){const n=newsItems&&newsItems[0];$("newsDot").hidden=!(n&&n.d>newsSeen())}
 async function openNews(){
   $("nwS").classList.add("open");const seen=newsSeen();const items=await loadNews();
