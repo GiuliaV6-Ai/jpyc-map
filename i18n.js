@@ -1,0 +1,191 @@
+// 英語表示（訪日客向け）
+// 画面の決まった文言だけを訳します。お店の名前・住所・メモ・チャットの本文など、
+// みんなが書いた内容は translate="no" の中にあり、そのまま表示します。
+(function(){
+"use strict";
+const PREF_EN=["Hokkaido","Aomori","Iwate","Miyagi","Akita","Yamagata","Fukushima","Ibaraki","Tochigi","Gunma","Saitama","Chiba","Tokyo","Kanagawa","Niigata","Toyama","Ishikawa","Fukui","Yamanashi","Nagano","Gifu","Shizuoka","Aichi","Mie","Shiga","Kyoto","Osaka","Hyogo","Nara","Wakayama","Tottori","Shimane","Okayama","Hiroshima","Yamaguchi","Tokushima","Kagawa","Ehime","Kochi","Fukuoka","Saga","Nagasaki","Kumamoto","Oita","Miyazaki","Kagoshima","Okinawa"];
+const PREF_JA=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+const WD={"日":"Sun","月":"Mon","火":"Tue","水":"Wed","木":"Thu","金":"Fri","土":"Sat"};
+
+const D={
+// ヘッダー・地図
+"ここ！":"HERE!","JPYCツカエルMAP":"JPYC Map","住所・地名で探す（例：渋谷区神南1-1）":"Search a place (e.g. Shibuya, Kyoto Station)","住所・地名で探す":"Search a place","探す":"Search",
+"ログイン":"Log in","チャット":"Chat","＋ ここ！を立てる":"＋ Add a spot","日本地図":"Map of Japan","登録スポット一覧":"Spot list",
+"地図":"Map","淡い地図":"Light map","航空写真":"Aerial photo","地理院タイル":"GSI Tiles","（写真）":" (photo)",
+"ツカエル":"spots","JPYC ツカエル！":"JPYC OK!","営業中！":"OPEN!","移動販売":"Food truck","本日は終了":"Closed today","特典":"DEAL",
+// 一覧
+"か所":" spots","JPYCで払える場所を、みんなで地図に。":"Places in Japan where you can pay with JPYC, mapped by the community.",
+"一覧を開く":"Show list","地図を広く":"Show map","店名・住所で絞り込み":"Filter by name or address","都道府県":"Prefecture","全国":"All Japan",
+"カテゴリ":"Category","すべてのカテゴリ":"All categories","お店の種類":"Type",
+"固定のお店も移動販売も":"Shops and food trucks","固定のお店だけ":"Shops only","移動販売：今営業中だけ":"Food trucks: open now","移動販売：すべて":"Food trucks: all",
+"今営業中のお店":"Open now","★お気に入り":"★ Favorites","新着（2週間以内）":"New (last 2 weeks)","キャンペーン中":"Deals",
+"近くのお店（現在地）":"Near me","近い順を解除":"Clear “near me”","現在地を確認中…":"Finding your location…","ホーム画面に追加":"Add to home screen","読み込み中…":"Loading…",
+"条件に合う場所はありません":"No matching places","まだ看板がありません":"No spots yet","絞り込みを変えてみてください。":"Try changing the filters.",
+"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。":"Know a place that takes JPYC? Add the first spot. You can also zoom in and tap the map.",
+"見るだけならログイン不要。看板を立てる・投票・チャットは「ログイン」から（X・ウォレット・Google）。":"No login needed to browse. Log in (X, wallet or Google) to add spots, vote or chat.",
+" でログイン中。お支払い前にお店でもご確認ください。":" — logged in. Please confirm with the shop before paying.",
+"お試しモード：投稿はこのブラウザにだけ保存されます。":"Trial mode: posts are saved only in this browser.","共有データを読み込めませんでした。":"Couldn't load the shared data.",
+"デモ表示：架空のお店の見本です（実際の登録ではありません）。":"Demo: these are fictional sample shops.","共有に接続できなかったため、このブラウザにだけ保存しています。":"Couldn't connect, so posts are saved only in this browser.",
+// カテゴリ・払い方
+"飲食":"Food","カフェ・バー":"Café & bar","小売・ショップ":"Shopping","サービス":"Services","宿泊・観光":"Stay & sightseeing","オンライン":"Online","その他":"Other",
+"店頭でQR・アドレス提示":"QR / address at the counter","請求書・送金":"Invoice / transfer","ECサイト決済":"Online checkout",
+// 看板（ポップアップ）
+"お気に入り":"Favorite","ここ！JPYCツカエル！":"HERE! JPYC accepted!","本日定休日":"Closed today","本日の営業は終了":"Closed for today",
+"営業する時間":"Hours open","今ここで営業中":"Open here now","営業終了":"End","出店予定":"Schedule",
+"掲示板":"Board","店主にメッセージ":"Message the owner","Googleマップ":"Google Maps","お店のサイト":"Website","編集":"Edit","削除":"Delete","本当に削除":"Delete?",
+"JPYCで払う（QR）":"Pay with JPYC (QR)","Xでシェア":"Share on X","リンクをコピー":"Copy link","通報":"Report","移動販売・いまは営業していません":"Food truck · not open now","移動販売・本日は終了":"Food truck · closed today",
+// 写真・支払い・通報
+"写真":"Photo","元の投稿を開く":"Open the original post","閉じる":"Close","で払う":" payment","アドレスをコピー":"Copy address","ウォレットで開く":"Open in wallet","QRを作成中…":"Creating QR…",
+"QRを表示できませんでした。下のアドレスを使ってください。":"Couldn't show the QR. Please use the address below.","アドレスをコピーしました":"Address copied",
+"閉店した・もう使えない":"Closed / no longer accepts JPYC","場所や情報がまちがっている":"Wrong location or info","いたずら・不適切な内容":"Spam or inappropriate","くわしく（任意）":"Details (optional)",
+"通報は管理者だけが見られます。同じ看板への通報は1人1回です。":"Only the admin sees reports. One report per person per spot.","やめる":"Cancel","通報する":"Send report",
+"通報しました。ありがとうございます":"Reported. Thank you","この看板はすでに通報済みです":"You already reported this spot","通報できませんでした":"Couldn't send the report",
+// ログイン
+"見るだけならログインは要りません。看板を立てる・投票・チャットに使います。どれも無料です。":"You don't need to log in to browse. Logging in lets you add spots, vote and chat. All free.",
+"Xでログイン":"Log in with X","ウォレットでログイン（MetaMaskなど）":"Log in with a wallet (MetaMask etc.)","Googleでログイン":"Log in with Google",
+"ウォレットが見つかりません。スマホでは ":"No wallet found. On a phone, ","MetaMaskアプリで開く":"open in the MetaMask app"," か、お使いのウォレットアプリ内のブラウザでこのページを開いてください。":" or open this page in your wallet app's browser.",
+"ログインすると使えます":"Please log in to use this","Xログインの準備中です":"X login isn't ready yet","ログインできませんでした":"Couldn't log in","署名がキャンセルされました":"Signature cancelled",
+"ウォレットでログインできませんでした":"Couldn't log in with the wallet","アドレスを確認できませんでした":"Couldn't verify the address","時間切れです。もう一度お試しください":"Timed out. Please try again","署名を確認できませんでした":"Couldn't verify the signature",
+"Xでの許可がキャンセルされました":"X authorization was cancelled","ログインの有効期限が切れました。もう一度お試しください":"Login expired. Please try again","Xとの連携に失敗しました":"Couldn't connect with X",
+"Xのアカウント情報を取得できませんでした":"Couldn't get your X account","ログイン処理でエラーが起きました":"Login error","ログアウトする？":"Log out?","ログアウトしました":"Logged out","ログイン中":"Logged in",
+// チャット
+"みんなの広場":"Lounge","メッセージ":"Messages","通報（管理者だけに見えます）":"Reports (admin only)","戻る":"Back",
+"新しい書き込みをお知らせ：":"New post alerts: ","ブラウザ通知をオンにする":"Turn on browser notifications","ブラウザ通知：オン":"Browser notifications: on","ブラウザ通知はブロック中（ブラウザの設定で許可）":"Notifications blocked (allow them in browser settings)",
+"このページを開いている間、新しい書き込みを通知します":"You'll be notified of new posts while this page is open",
+"表示名：":"Name: ","未設定":"Not set","ログインしていません":"Not logged in","変更":"Change","表示名（20文字まで）":"Display name (up to 20 characters)",
+"私の店（自分が登録した看板から選べます）":"My shop (choose from spots you added)","選ばない":"None","保存":"Save","絵文字":"Emoji","絵文字を入れる":"Insert emoji",
+"メッセージを入力":"Type a message","ログインすると書き込めます":"Log in to post","送信":"Send","Shift+Enterで改行":"Shift+Enter for a new line","改行はそのまま、送るときは「送信」":"Enter adds a new line; tap “Send” to post",
+"入力欄を広げる":"Expand","元の大きさに戻す":"Shrink","リアクションを付ける":"Add a reaction","新着":"New","お相手":"Contact","読み込めませんでした。":"Couldn't load.",
+"まだ書き込みがありません。JPYCを使えるお店どうし、気軽にあいさつしてみましょう。":"No posts yet. Say hello!","この店への最初の書き込みをどうぞ。使えた感想や情報など。":"Be the first to post about this shop — how paying went, tips and more.",
+"最初のメッセージを送ってみましょう。":"Send the first message.","Xでログインすると、お店の人と1対1でやりとりできます。":"Log in to message shop owners one-on-one.",
+"まだメッセージはありません。地図の看板から「店主にメッセージ」を押すと、お店の人と直接やりとりできます。":"No messages yet. Tap “Message the owner” on a spot to contact the shop directly.",
+"よく使う":"Popular","お金・お店":"Money & shops","食べ物":"Food","あいさつ":"Greetings",
+"リアクションできませんでした":"Couldn't add the reaction","表示名を決めてください":"Please set a display name","保存しました":"Saved","保存できませんでした":"Couldn't save",
+"送信できませんでした（連続投稿は3秒あけてください）":"Couldn't send (wait 3 seconds between posts)","送信できませんでした":"Couldn't send",
+"通報はありません。":"No reports.","看板を見る":"View spot","看板を削除":"Delete spot","通報を片付ける":"Dismiss","看板はもうありません":"The spot no longer exists",
+// 登録フォーム
+"白い看板をドラッグすると位置を微調整できます。":"Drag the white pin to adjust the position.","お店・場所の名前 *":"Shop / place name *","例：カフェ○○ 本店":"e.g. Café ○○","住所 *":"Address *",
+"例：東京都渋谷区神南1-1-1":"e.g. 1-1-1 Jinnan, Shibuya-ku, Tokyo","地図へ":"Find","払い方":"How to pay","くわしい情報（任意）：営業時間・キャンペーン・写真":"More (optional): hours, deals, photo",
+"開店":"Opens","閉店":"Closes","定休日":"Closed on","営業時間の補足":"Notes on hours","例：ラストオーダー19:30、祝日は不定休":"e.g. last order 19:30",
+"キャンペーン（店主のみ）":"Deal (owner only)","例：JPYC払いで10%オフ":"e.g. 10% off with JPYC","キャンペーンの期限":"Deal ends","写真：XかInstagramの投稿URL":"Photo: X or Instagram post URL",
+"移動販売（キッチンカー・屋台・イベント出店）":"Mobile (food truck, stall, event)","出店予定（任意）":"Schedule (optional)","メモ":"Notes","例：レジでQRを提示。500円から。":"e.g. Show the QR at the register. From ¥500.",
+"お店のURL（https://〜）":"Website (https://…)","JPYCの受け取り（任意）":"Receive JPYC (optional)","看板を立てる":"Add spot","保存する":"Save","を編集":" — edit","JPYCツカエル！":"JPYC accepted!",
+"看板に支払い用のQRコードが出ます。受け取れるチェーンにチェックを入れてください。":"A payment QR will show on your spot. Check the chains you accept.",
+"名前と住所を入れてください":"Please enter a name and address","URLは https:// で始まるものにしてください":"The URL must start with https://","写真はXかInstagramの投稿URL（https://〜）を入れてください":"Photo must be an X or Instagram post URL (https://…)",
+"キャンペーンの期限を入れてください":"Please set an end date for the deal","キャンペーンの期限は90日以内にしてください":"Deals can run up to 90 days","受け取れるチェーンを1つ以上選んでください":"Choose at least one chain",
+"更新しました":"Updated","ここ！JPYCツカエル！ を立てました":"Spot added!","保存できませんでした。もう一度お試しください":"Couldn't save. Please try again","記録できませんでした":"Couldn't record",
+"削除しました":"Deleted","削除できませんでした":"Couldn't delete","住所から場所を特定できませんでした。看板をドラッグして合わせてください。":"Couldn't find that address. Drag the pin to the right place.",
+"看板を動かしたら「＋ ここ！を立てる」で入力に戻れます":"After moving the pin, tap “＋ Add a spot” to return to the form","看板を置きました。ドラッグで調整し「＋ ここ！を立てる」で戻る":"Pin placed. Drag to adjust, then tap “＋ Add a spot”",
+"もう少し拡大してからタップすると看板を立てられます":"Zoom in a little more, then tap to add a spot",
+// その他のお知らせ
+"見つかりませんでした。別の書き方で試してください":"Not found. Try another name or a Japanese address","リンクをコピーしました":"Link copied","この端末では現在地を使えません":"Location isn't available on this device",
+"3km以内にはまだ看板がありません":"No spots within 3 km yet","現在地の利用が許可されていません（ブラウザの設定で許可してください）":"Location access is blocked (allow it in browser settings)","現在地を取得できませんでした":"Couldn't get your location",
+"Safariの下にある共有ボタン（□↑）→「ホーム画面に追加」で追加できます":"In Safari, tap Share (□↑) → “Add to Home Screen”","更新できませんでした":"Couldn't update","営業終了にしました":"Marked as closed",
+"お気に入りに追加しました（絞り込みの「★お気に入り」で一覧できます）":"Added to favorites (see them with the “★ Favorites” filter)","お気に入りから外しました":"Removed from favorites",
+"表示できませんでした。「元の投稿を開く」から見てください。":"Couldn't show it. Use “Open the original post”.",
+"お店":"Shop","店主":"owner","このウォレットで受け取る":"Receive with this wallet","例：カフェ○○の店長":"e.g. Manager of Café ○○",
+"https://x.com/…/status/… または https://www.instagram.com/p/…":"https://x.com/…/status/… or https://www.instagram.com/p/…",
+"例：12/8(日) 渋谷○○マルシェ 11〜16時\n毎週水曜 ○○駅前 11:30〜14:00":"e.g. Sun 12/8, ○○ Market in Shibuya, 11:00–16:00\nEvery Wed, ○○ Station, 11:30–14:00",
+"閉店・使えない":"Closed / not accepted","情報がまちがい":"Wrong info","いたずら・不適切":"Spam / inappropriate","看板と通報を削除しました":"Spot and reports deleted","片付けました":"Dismissed","できませんでした":"Failed"
+};
+PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
+Object.assign(D,WD);
+
+const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
+const R=[
+ [/^営業中・(翌)?(\d{1,2}:\d\d)まで$/,(m,n,t)=>`Open · until ${t}${n?" (next day)":""}`],
+ [/^準備中・(\d{1,2}:\d\d)から$/,"Closed · opens $1"],
+ [/^(\d\d:\d\d〜\d\d:\d\d)?\s*(?:／\s*定休日：([日月火水木金土・]+))?$/,(m,h,c)=>m?[h||"",c?(h?"/ ":"")+"Closed "+c.split("・").map(x=>WD[x]).join(", "):""].join(" ").trim():null],
+ [/^最後に「ツカエタ」：(\d+\/\d+)（(.+)）$/,(m,d,a)=>`Last paid with JPYC: ${d} (${ago(a)})`],
+ [/^まだ「ツカエタ」はありません（登録 ?(.*)）$/,"No payment reports yet (added $1)"],
+ [/^写真を見る（(X|Instagram)）$/,"View photo ($1)"],
+ [/^（(\d+\/\d+)まで）$/,"(until $1)"],
+ [/^移動販売・(\d\d:\d\d)まで ここで営業中$/,"Food truck · open here until $1"],
+ [/^移動販売・(\d\d:\d\d)まで営業中$/,"Food truck · open until $1"],
+ [/^〜(\d\d:\d\d) JPYC OK$/,"till $1 JPYC OK"],
+ [/^(\d+)時間$/,"$1 h"],
+ [/^ツカエタ (\d+)$/,"Paid OK $1"],
+ [/^ツカエナカッタ (\d+)$/,"Didn't work $1"],
+ [/^登録 ([\d/]+)(\s*・)?$/,"Added $1$2"],
+ [/^ここから (.+)$/,"$1 away"],
+ [/^(\d+)都道府県でJPYCがツカエル！$/,(m,n)=>`JPYC accepted in ${n} prefecture${n==="1"?"":"s"}!`],
+ [/^「(.+)」へのお支払い先$/,"Pay to “$1”"],
+ [/^受け取れるチェーン：(.*)$/,(m,r)=>"Accepted chains: "+(r==="お店の人に確認してください"?"please ask the shop":r.split("・").join(", "))],
+ [/^「(.+)」について管理者に知らせます。$/,"Tell the admin about “$1”."],
+ [/^このウォレット（(.+)）で受け取る$/,"Receive with this wallet ($1)"],
+ [/^3km以内に (\d+) か所あります$/,"$1 spot(s) within 3 km"],
+ [/^(\d\d:\d\d)まで「営業中」にしました$/,"Marked as open until $1"],
+ [/^Googleでログインできませんでした（(.+)）$/,"Couldn't log in with Google ($1)"],
+ [/^メッセージ：(.+)$/,"Message: $1"],
+ [/^（(.+) 店主）$/,"(owner of $1)"],
+ [/^(.+) の掲示板$/,"$1 · board"],
+ [/^(.+) の店主$/,"Owner of $1"],
+];
+function tr(s){
+  const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
+  let v=D[k];
+  if(v===undefined)for(const [re,f] of R){const m=k.match(re);if(m){v=typeof f==="function"?f(...m):k.replace(re,f);break}}
+  if(v===undefined||v===null)return null;
+  return s.replace(k,v);
+}
+// 本文 → 英訳 で置き換え、元の日本語は覚えておく
+const H={
+ payHint:'<span class="vtag">Verified</span> The person who added this spot proved they own this address by signing with their wallet.<br>Before sending, check with the shop that the <b>token is JPYC</b>, the <b>chain</b> is right, and the <b>amount</b>. Transfers cannot be undone.',
+ payOff:'Only spots added after <b>logging in with a wallet</b> can show a payment QR (only a verified address can be listed, to prevent impersonation).',
+ mobHint:'On days you open, tap “Open here now” on your spot. It moves to your location and shows as open.'
+};
+let lang="ja";
+try{const q=new URLSearchParams(location.search).get("lang");const s=localStorage.getItem("jpyc-lang");lang=q==="en"||q==="ja"?q:(s||(/^ja/i.test(navigator.language||"ja")?"ja":"en"))}catch{}
+const ATTRS=["placeholder","aria-label","title"];
+const done=new Map();// テキストノード → {ja,en}
+const skip=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest('[translate="no"],script,style,textarea')};
+function doText(n){
+  if(lang!=="en"||skip(n))return;
+  const rec=done.get(n);if(rec&&n.data===rec.en)return;
+  const t=tr(n.data);if(t===null){if(rec)done.delete(n);return}
+  done.set(n,{ja:n.data,en:t});n.data=t;
+}
+function doAttr(el,a){
+  if(lang!=="en"||skip(el))return;
+  const v=el.getAttribute(a);if(v===null)return;const t=tr(v);if(t===null)return;
+  el.setAttribute("data-ja-"+a,v);el.setAttribute(a,t);
+}
+function doBlock(el){if(lang!=="en"||!H[el.dataset.i18n]||el._ja!==undefined)return;el._ja=el.innerHTML;el.innerHTML=H[el.dataset.i18n]}
+function walk(root){
+  if(root.nodeType===3){doText(root);return}
+  if(root.nodeType!==1)return;
+  if(root.matches("[data-i18n]"))doBlock(root);
+  root.querySelectorAll("[data-i18n]").forEach(doBlock);
+  for(const a of ATTRS){if(root.hasAttribute(a))doAttr(root,a);root.querySelectorAll("["+a+"]").forEach(el=>doAttr(el,a))}
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))doText(n);
+}
+const mo=new MutationObserver(list=>{
+  if(lang!=="en")return;
+  for(const m of list){
+    if(m.type==="characterData")doText(m.target);
+    else if(m.type==="attributes")doAttr(m.target,m.attributeName);
+    else m.addedNodes.forEach(walk);
+  }
+});
+function revert(){
+  for(const [n,r] of done)if(n.isConnected&&n.data===r.en)n.data=r.ja;
+  done.clear();
+  for(const a of ATTRS)document.querySelectorAll("[data-ja-"+a+"]").forEach(el=>{el.setAttribute(a,el.getAttribute("data-ja-"+a));el.removeAttribute("data-ja-"+a)});
+  document.querySelectorAll("[data-i18n]").forEach(el=>{if(el._ja!==undefined){el.innerHTML=el._ja;delete el._ja}});
+}
+function label(){const b=document.getElementById("langB");if(b){b.textContent=lang==="en"?"日本語":"English";b.setAttribute("aria-label",lang==="en"?"日本語で表示":"Show in English")}}
+function set(l){
+  lang=l==="en"?"en":"ja";try{localStorage.setItem("jpyc-lang",lang)}catch{}
+  document.documentElement.lang=lang;mo.disconnect();
+  if(lang==="en"){walk(document.body)}else revert();
+  label();
+  mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+  window.dispatchEvent(new Event("langchange"));
+}
+window.I18N={get lang(){return lang},set,tr};
+document.documentElement.lang=lang;
+if(lang==="en")walk(document.body);
+label();
+mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
+document.getElementById("langB")?.addEventListener("click",()=>set(lang==="en"?"ja":"en"));
+})();

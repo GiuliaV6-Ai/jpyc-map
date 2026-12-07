@@ -31,6 +31,7 @@ button{cursor:pointer}
 .top{display:flex;align-items:center;gap:10px 12px;padding:10px max(2vw,12px);background:var(--sign);color:#14161d;flex-wrap:wrap}
 .logo{font-size:22px;line-height:1.05;margin:0;white-space:nowrap}
 .logo b{color:var(--hot);font-weight:400}
+.langB{font-size:13px}
 .find{flex:1 1 260px;display:flex;gap:6px}
 .find input{flex:1;height:44px;border:2px solid #14161d;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:#14161d}
 .btn{height:44px;padding:0 16px;border-radius:10px;border:2px solid #14161d;background:#14161d;color:#fff;font-weight:700;white-space:nowrap}
@@ -249,6 +250,7 @@ button{cursor:pointer}
     <input id="q" type="search" placeholder="住所・地名で探す（例：渋谷区神南1-1）" aria-label="住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
   </form>
+  <button class="btn alt langB" id="langB" type="button" translate="no" lang="en">English</button>
   <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
   <button class="btn alt chatB" id="chatB" type="button" hidden>チャット<i id="badge"></i></button>
   <button class="btn hot" id="addB" type="button">＋ ここ！を立てる</button>
@@ -286,9 +288,9 @@ button{cursor:pointer}
     <div class="sendbar"><span id="ctHint">Shift+Enterで改行</span><span><span id="ctN">0</span>/500 <button type="button" id="ctBig" aria-pressed="false">入力欄を広げる</button></span></div></form>
 </section>
 
-<div class="toast" id="toast" role="status" aria-live="polite"><div class="tt"><b id="toT"></b><span id="toB"></span></div><button type="button" id="toX" aria-label="閉じる">×</button></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><div class="tt"><b id="toT"></b><span id="toB" translate="no"></span></div><button type="button" id="toX" aria-label="閉じる">×</button></div>
 <div class="sheet phS" id="phS" role="dialog" aria-modal="true" aria-labelledby="phT">
-  <div class="card"><h2 class="dela" id="phT">写真</h2><p class="hint" id="phN"></p><div id="phB"></div>
+  <div class="card"><h2 class="dela" id="phT">写真</h2><p class="hint" id="phN" translate="no"></p><div id="phB"></div>
     <div class="acts"><a class="btn alt" id="phO" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">元の投稿を開く</a><button type="button" class="btn" id="phX">閉じる</button></div></div>
 </div>
 <div class="sheet" id="pyS" role="dialog" aria-modal="true" aria-labelledby="pyT">
@@ -298,7 +300,7 @@ button{cursor:pointer}
     <div class="qrbox" id="pyQ"></div>
     <div class="addr" id="pyA"></div>
     <p class="hint" id="pyNet"></p>
-    <p class="hint"><span class="vtag">本人確認済み</span> このアドレスは、看板を立てた人がウォレットの署名で持ち主だと確認されたものです。<br>送る前に、<b>トークンがJPYCか</b>・<b>チェーンが合っているか</b>・<b>金額</b>をお店の人と確認してください。送金は取り消せません。</p>
+    <p class="hint" data-i18n="payHint"><span class="vtag">本人確認済み</span> このアドレスは、看板を立てた人がウォレットの署名で持ち主だと確認されたものです。<br>送る前に、<b>トークンがJPYCか</b>・<b>チェーンが合っているか</b>・<b>金額</b>をお店の人と確認してください。送金は取り消せません。</p>
     <div class="acts"><button type="button" class="btn alt" id="pyC">アドレスをコピー</button><a class="btn alt" id="pyW" href="#" style="display:inline-flex;align-items:center;text-decoration:none">ウォレットで開く</a><button type="button" class="btn" id="pyX">閉じる</button></div>
   </div>
 </div>
@@ -348,20 +350,21 @@ button{cursor:pointer}
   </details>
   <label class="chk"><input type="checkbox" id="iMob"> 移動販売（キッチンカー・屋台・イベント出店）</label>
   <div class="mobf" id="mobF"><label class="fld"><span>出店予定（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：12/8(日) 渋谷○○マルシェ 11〜16時&#10;毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
-    <p class="hint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
+    <p class="hint" data-i18n="mobHint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
   <label class="fld"><span>メモ</span><textarea id="iM" maxlength="300" placeholder="例：レジでQRを提示。500円から。"></textarea></label>
   <label class="fld"><span>お店のURL（https://〜）</span><input id="iU" type="url" maxlength="200" placeholder="https://"></label>
   <fieldset class="fld payf"><legend>JPYCの受け取り（任意）</legend>
     <div id="payOn"><label class="chk"><input type="checkbox" id="iP"> <span id="iPL">このウォレットで受け取る</span></label>
       <div class="nets" id="iNet"></div>
       <p class="hint">看板に支払い用のQRコードが出ます。受け取れるチェーンにチェックを入れてください。</p></div>
-    <p class="hint" id="payOff">支払いQRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです（なりすまし防止のため、本人確認できたアドレスしか載せられません）。</p>
+    <p class="hint" id="payOff" data-i18n="payOff">支払いQRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです（なりすまし防止のため、本人確認できたアドレスしか載せられません）。</p>
   </fieldset>
   <p class="err" id="fE"></p>
   <div class="acts"><button class="btn alt" type="button" id="fX">やめる</button><button class="btn hot" type="submit" id="fS">看板を立てる</button></div>
 </form>
 </div>
 
+<script src="i18n.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -410,9 +413,11 @@ const pinKey=s=>(s.mobile?(isLive(s)?"L"+s.liveUntil:"O"):"F")+(promoOn(s)?"P":"
 
 // ---- 住所検索（国土地理院 住所検索API / 逆ジオコーダ）
 async function geocode(q){
-  q=norm(q);if(!q)return null;
+  const raw=String(q||"").normalize("NFKC").trim();q=norm(q);if(!q)return null;
   try{const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q));const j=await r.json();
     if(Array.isArray(j)&&j.length){const f=j[0];return{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],label:f.properties.title}}}catch{}
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=jp&accept-language="+(window.I18N&&I18N.lang==="en"?"en":"ja")+"&q="+encodeURIComponent(raw));const j=await r.json();
+    if(Array.isArray(j)&&j.length){const f=j[0];return{lat:+f.lat,lng:+f.lon,label:String(f.display_name||"").split(",").slice(0,3).join(",")}}}catch{}
   return null;
 }
 async function reverse(ll){
@@ -439,14 +444,14 @@ function popHtml(s){
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
   const os=openState(s);
-  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">ここ！JPYCツカエル！</p><h3>${esc(s.name)}</h3><div class="a">${esc(s.addr)}</div>
-  ${promoOn(s)?`<div class="promo">${esc(s.promo)}（${esc(md(s.promoUntil))}まで）</div>`:""}
-  ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}${s.hoursNote?`<div class="chk2">${esc(s.hoursNote)}</div>`:""}
+  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">ここ！JPYCツカエル！</p><h3 translate="no">${esc(s.name)}</h3><div class="a" translate="no">${esc(s.addr)}</div>
+  ${promoOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
+  ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}${s.hoursNote?`<div class="chk2" translate="no">${esc(s.hoursNote)}</div>`:""}
   <div class="chk2">${checkText(s)}</div>
   ${s.photo&&PHOTO_RE.test(s.photo)?`<div class="row"><button data-ph="${esc(s.id)}">写真を見る（${/instagram/.test(s.photo)?"Instagram":"X"}）</button></div>`:""}
   <div class="meta">${s.cat?`<span>${esc(s.cat)}</span>`:""}${s.how?`<span>${esc(s.how)}</span>`:""}</div>
-  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${s.plan?`<div class="plan">出店予定\n${esc(s.plan)}</div>`:""}`:""}
-  ${s.note?`<div class="note">${esc(s.note)}</div>`:""}
+  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${s.plan?`<div class="plan"><span>出店予定</span>\n<span translate="no">${esc(s.plan)}</span></div>`:""}`:""}
+  ${s.note?`<div class="note" translate="no">${esc(s.note)}</div>`:""}
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
   ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by&&s.by!==me&&("xid" in s||"wa" in s)?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
@@ -468,7 +473,7 @@ function render(){
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   $("sumP").textContent=spots.length?`${np}都道府県でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。";
-  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b>${esc(s.name)}</b><span class="a">${esc(s.cat||"")}　${esc(s.addr)}</span>${listTags(s)}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
+  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b translate="no">${esc(s.name)}</b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${spots.length?"条件に合う場所はありません":"まだ看板がありません"}</strong>${spots.length?"絞り込みを変えてみてください。":"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
 }
 ["fq","fp","fc","fm"].forEach(id=>$(id).addEventListener("input",render));
@@ -778,7 +783,7 @@ async function toggleRx(i,k){
 function renderMsgs(list){
   shown=list;markSeen();const el=$("cm"),atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<80;
   if(!list.length){el.innerHTML=`<li class="note2">${view.type==="lounge"?"まだ書き込みがありません。JPYCを使えるお店どうし、気軽にあいさつしてみましょう。":view.type==="spot"?"この店への最初の書き込みをどうぞ。使えた感想や情報など。":"最初のメッセージを送ってみましょう。"}</li>`;return}
-  el.innerHTML=list.map((m,i)=>`<li class="m${m.by===me?" me":""}"><div class="who"><b>${esc(m.name||"名無し")}</b>${xLink(m)}${m.shop?`<span class="own">${esc(m.shop)} 店主</span>`:""} ・ ${esc(fmt(m.at))}${(m.by===me||admin)&&view.type!=="dm"?` <button class="del" data-x="${i}">削除</button>`:""}</div><div class="bub">${esc(m.text)}</div>${rxHtml(m,i)}</li>`).join("");
+  el.innerHTML=list.map((m,i)=>`<li class="m${m.by===me?" me":""}"><div class="who"><b translate="no">${esc(m.name||"名無し")}</b>${xLink(m)}${m.shop?`<span class="own"><span translate="no">${esc(m.shop)}</span> <span>店主</span></span>`:""} ・ ${esc(fmt(m.at))}${(m.by===me||admin)&&view.type!=="dm"?` <button class="del" data-x="${i}">削除</button>`:""}</div><div class="bub" translate="no">${esc(m.text)}</div>${rxHtml(m,i)}</li>`).join("");
   if(atEnd||list[list.length-1]?.by===me)el.scrollTop=el.scrollHeight;
 }
 $("cm").addEventListener("click",async e=>{
@@ -790,7 +795,7 @@ $("cm").addEventListener("click",async e=>{
 const roomName=r=>{const o=r.members.find(u=>u!==me);return (r.names&&r.names[o])||(r.titles&&r.titles[o]&&r.titles[o]+" の店主")||"お相手"};
 function renderInbox(){
   const rd=getRead();
-  $("cm").innerHTML=rooms.length?rooms.map(r=>{const n=r.lastBy!==me&&ms(r.lastAt)>(rd[r.id]||0);return`<li><button data-r="${esc(r.id)}"><b>${esc(roomName(r))}${n?' <span class="new">新着</span>':""}</b><span>${esc(fmt(r.lastAt))}　${esc(r.lastText||"")}</span></button></li>`}).join(""):
+  $("cm").innerHTML=rooms.length?rooms.map(r=>{const n=r.lastBy!==me&&ms(r.lastAt)>(rd[r.id]||0);return`<li><button data-r="${esc(r.id)}"><b><span translate="no">${esc(roomName(r))}</span>${n?' <span class="new">新着</span>':""}</b><span>${esc(fmt(r.lastAt))}　<span translate="no">${esc(r.lastText||"")}</span></span></button></li>`}).join(""):
     '<li class="note2">まだメッセージはありません。地図の看板から「店主にメッセージ」を押すと、お店の人と直接やりとりできます。</li>';
 }
 function openDM(s){
@@ -1086,7 +1091,7 @@ const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()
 function checkText(s){const t=s.okAt?ms(s.okAt):0;return t?`最後に「ツカエタ」：${esc(md(t))}（${esc(ago(t))}）`:`まだ「ツカエタ」はありません（登録 ${s.at?esc(md(s.at)):""}）`}
 const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 const promoOn=s=>!!(s&&s.promo&&typeof s.promoUntil==="number"&&s.promoUntil>Date.now());
-function listTags(s){const a=[];if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro">'+esc(s.promo.slice(0,40))+'</span>');const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
+function listTags(s){const a=[];if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
 // ---- 写真（X・Instagram の投稿を表示。写真はこちらに保存しません）
 const PHOTO_RE=/^https:\/\/((www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+|(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]+)\/?(\?[^\s"<>]*)?$/;
 const loaded={};
@@ -1100,7 +1105,7 @@ async function openPhoto(s){
       await loadScript("https://www.instagram.com/embed.js");window.instgrm&&window.instgrm.Embeds.process();
     }else{
       const u=s.photo.replace("://x.com","://twitter.com").split("?")[0];
-      b.innerHTML=`<blockquote class="twitter-tweet" data-lang="ja" data-dnt="true"><a href="${esc(u)}"></a></blockquote>`;
+      b.innerHTML=`<blockquote class="twitter-tweet" data-lang="${window.I18N&&I18N.lang==="en"?"en":"ja"}" data-dnt="true"><a href="${esc(u)}"></a></blockquote>`;
       await loadScript("https://platform.twitter.com/widgets.js");window.twttr&&window.twttr.widgets&&window.twttr.widgets.load(b);
     }
   }catch{b.textContent="表示できませんでした。「元の投稿を開く」から見てください。"}
