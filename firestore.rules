@@ -151,6 +151,19 @@ service cloud.firestore {
       allow delete: if signedIn() && me() == u;
     }
 
+    // ---------- オンライン中の表示 ----------
+    // 自分の分だけ。名前はプロフィールと同じ、@ユーザー名はログインしたXのもの。更新は50秒に1回まで
+    match /presence/{u} {
+      allow read: if true;
+      allow create, update: if signedIn() && me() == u
+        && request.resource.data.keys().hasOnly(['name','xh','at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.xh == myXh()
+        && exists(userPath()) && request.resource.data.name == get(userPath()).data.name
+        && (resource == null || request.time > resource.data.at + duration.value(50, 's'));
+      allow delete: if signedIn() && me() == u;
+    }
+
     // ---------- 書き込み共通 ----------
     // 名前と店主バッジはプロフィールと一致していること（なりすまし防止）
     function msgOk(d) {

@@ -260,6 +260,11 @@ button{cursor:pointer}
 .netList small{display:block;margin-top:4px;font-size:12px}
 .nets legend{font-size:13px;font-weight:700;margin-bottom:4px}#oNet{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:600px){.side:not(.open) .tabs2,.side:not(.open) .netBox{display:none!important}}
+.onl{padding:6px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.onl button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.onl .dot{width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px #2ecc7133}
+#onlL{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px}#onlL:not([hidden]){display:flex}#onlL small{color:var(--mute)}
+.pf .chk{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px}
 .newsB{position:relative}.newsB i{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
 .news{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:2px}
 .news a{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5}
@@ -379,10 +384,12 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
   <div class="dh"><button type="button" id="cBack" hidden aria-label="戻る">←</button><h2 class="dela" id="cTitle">チャット</h2><button type="button" id="cX" aria-label="閉じる">×</button></div>
   <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場<i id="lBadge"></i></button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>通報<i id="rBadge"></i></button></div>
   <div class="ntf" id="ntf"><span id="ntfS">新しい書き込みをお知らせ：</span><button type="button" id="ntfB">ブラウザ通知をオンにする</button></div>
+  <div class="onl" id="onl" hidden><button type="button" id="onlB" aria-expanded="false"><i class="dot" aria-hidden="true"></i><span id="onlN">今オンライン 0人</span></button><div id="onlL" hidden translate="no"></div></div>
   <div class="prof"><span>表示名：<b id="pName">未設定</b><span id="pShop"></span></span><button type="button" id="pEdit">変更</button></div>
   <form class="pf" id="pf" autocomplete="off">
     <label for="pfN">表示名（20文字まで）</label><input id="pfN" maxlength="20" required placeholder="例：カフェ○○の店長">
     <label for="pfS">私の店（自分が登録した看板から選べます）</label><select id="pfS"><option value="">選ばない</option></select>
+    <label class="chk"><input type="checkbox" id="pfH"> 自分を「オンライン中」に表示しない</label>
     <div class="acts"><button class="btn alt" type="button" id="pfX">やめる</button><button class="btn" type="submit">保存</button></div>
   </form>
   <ul class="msgs" id="cm"></ul>
@@ -546,7 +553,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 </form>
 </div>
 
-<script src="i18n.js?v=31"></script>
+<script src="i18n.js?v=32"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -946,6 +953,28 @@ $("onF").addEventListener("submit",async e=>{
   finally{btn.disabled=false}
 });
 
+// ---- オンライン中の人（ログインしてページを見ている人。3分以内）
+// 書き込みはページを開いている間だけ、2分に1回まで（無料枠の範囲）
+const ONLINE_MS=180000;let online=[],presTimer=null,presUnsub=null;
+const hideMe=()=>{try{return localStorage.getItem("jpyc-hide-online")==="1"}catch{return false}};
+async function beat(){
+  if(!F||!DB||!me||!profile.name||hideMe()||document.hidden)return;
+  try{await F.setDoc(F.doc(DB,"presence",me),{name:profile.name,xh:profile.xh||"",at:F.serverTimestamp()})}catch(e){/* 2分以内の再送などは無視 */}
+}
+function startPresence(){
+  if(!F||!DB)return;
+  if(!presUnsub)presUnsub=F.onSnapshot(F.query(F.collection(DB,"presence"),F.orderBy("at","desc"),F.limit(60)),snap=>{
+    online=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));onlUI()},e=>console.error(e));
+  clearInterval(presTimer);presTimer=setInterval(()=>{beat();onlUI()},120000);beat();
+}
+function onlUI(){
+  const now=Date.now(),act=online.filter(o=>o.at&&now-ms(o.at)<ONLINE_MS);
+  $("onlN").textContent=`今オンライン ${act.length}人`;
+  $("onlL").innerHTML=act.length?act.map(o=>`<span>${esc(o.name)}${o.xh?` <small>@${esc(o.xh)}</small>`:""}</span>`).join(""):'<span class="mute">ログイン中の人はいません</span>';
+}
+$("onlB").onclick=()=>{const o=$("onlL").hidden;$("onlL").hidden=!o;$("onlB").setAttribute("aria-expanded",o)};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)beat()});
+
 // ---- お問い合わせ（ログインが必要。運営者だけが読める）
 function openContact(){if(!needLogin())return;$("cqE").textContent="";$("cqS").classList.add("open");setTimeout(()=>$("cqT").focus(),50)}
 const closeContact=()=>$("cqS").classList.remove("open");
@@ -1107,7 +1136,7 @@ function startAuth(){
         watchDMToast();badge();if(view.type==="inbox")renderInbox();
       },e=>console.error(e));
     }
-    showProfile();authUI();modeText();badge();render();watchReports();startWatch();roomSeenAt={};
+    showProfile();authUI();modeText();badge();render();watchReports();startWatch();startPresence();roomSeenAt={};
     if($("chat").classList.contains("open"))openChat(view.type==="dm"?{type:"lounge"}:view);
   });
 }
@@ -1122,6 +1151,7 @@ $("loginB").onclick=async()=>{
   const b=$("loginB");
   if(!me){$("lmNote").textContent="";openLoginMenu();return}
   if(!b.dataset.sure){b.dataset.sure=1;b.classList.remove("ico");b.textContent="ログアウトする？";setTimeout(()=>{if(b.dataset.sure)authUI()},3000);return}
+  try{await F.deleteDoc(F.doc(DB,"presence",me))}catch{}
   try{await AUTH.AU.signOut(AUTH.auth);say("ログアウトしました")}catch{}
 };
 function unread(){const r=getRead();return rooms.filter(x=>x.lastBy&&x.lastBy!==me&&ms(x.lastAt)>(r[x.id]||0)).length}
@@ -1144,6 +1174,7 @@ function openChat(v){
   const sub=v.type==="spot"||v.type==="dm";
   $("cBack").hidden=!sub;$("cTabs").style.display=sub?"none":"flex";
   [...$("cTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===v.type));
+  $("onl").hidden=v.type!=="lounge";onlUI();
   $("cTitle").textContent=v.type==="lounge"?"みんなの広場":v.type==="inbox"?"メッセージ":v.type==="reports"?"通報（管理者だけに見えます）":v.title;
   $("cs").style.display=v.type==="inbox"||v.type==="reports"?"none":"flex";
   $("cm").className=v.type==="inbox"?"msgs inbox":v.type==="reports"?"msgs reports":"msgs";
@@ -1206,7 +1237,7 @@ function openDM(s){
 // プロフィール
 function editProfile(){
   if(!needLogin())return;
-  $("pfN").value=profile.name||"";
+  $("pfN").value=profile.name||"";$("pfH").checked=hideMe();
   const sel=$("pfS");sel.length=1;spots.filter(s=>s.by===me).forEach(s=>sel.add(new Option(s.name,s.id)));sel.value=profile.shopId||"";
   $("pf").classList.add("open");setTimeout(()=>$("pfN").focus(),30);
 }
@@ -1215,7 +1246,9 @@ $("pf").addEventListener("submit",async e=>{
   e.preventDefault();const name=$("pfN").value.trim().slice(0,20);if(!name)return;
   const sid=$("pfS").value,sp=spots.find(s=>s.id===sid);
   const upd={name,shopId:sp?sp.id:"",shop:sp?sp.name.slice(0,60):""};
-  try{await F.setDoc(F.doc(DB,"users",me),upd,{merge:true});profile={...profile,...upd};$("pf").classList.remove("open");showProfile();say("保存しました")}catch(err){console.error(err);say("保存できませんでした")}
+  const hide=$("pfH").checked;try{localStorage.setItem("jpyc-hide-online",hide?"1":"0")}catch{}
+  try{await F.setDoc(F.doc(DB,"users",me),upd,{merge:true});profile={...profile,...upd};$("pf").classList.remove("open");showProfile();say("保存しました");
+    if(hide){try{await F.deleteDoc(F.doc(DB,"presence",me))}catch{}}else beat()}catch(err){console.error(err);say("保存できませんでした")}
 });
 
 // 送信

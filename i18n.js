@@ -83,7 +83,7 @@ const D={
 "Safariの下にある共有ボタン（□↑）→「ホーム画面に追加」で追加できます":"In Safari, tap Share (□↑) → “Add to Home Screen”","更新できませんでした":"Couldn't update","営業終了にしました":"Marked as closed",
 "お気に入りに追加しました（絞り込みの「★お気に入り」で一覧できます）":"Added to favorites (see them with the “★ Favorites” filter)","お気に入りから外しました":"Removed from favorites",
 "表示できませんでした。「元の投稿を開く」から見てください。":"Couldn't show it. Use “Open the original post”.",
-"お店":"Shop","🗺 地図のお店":"🗺 On the map","🛒 ネットで使える":"🛒 Online","⚠ リンク先は運営が確認したものではありません。偽サイトに注意し、URL（ドメイン）を確かめてからお使いください。":"⚠ Links are not checked by the operator. Watch out for fake sites and check the URL (domain) before using.",
+"お店":"Shop","自分を「オンライン中」に表示しない":"Don't show me as online","ログイン中の人はいません":"No one logged in right now","🗺 地図のお店":"🗺 On the map","🛒 ネットで使える":"🛒 Online","⚠ リンク先は運営が確認したものではありません。偽サイトに注意し、URL（ドメイン）を確かめてからお使いください。":"⚠ Links are not checked by the operator. Watch out for fake sites and check the URL (domain) before using.",
 "ショップ名で絞り込み":"Filter by shop name","すべてのジャンル":"All genres","＋ ネットショップを登録":"＋ Add an online shop","ファッション":"Fashion","食品・飲料":"Food & drink","デジタル・ソフト":"Digital & software","本・音楽・エンタメ":"Books, music & entertainment","雑貨・ホビー":"Goods & hobbies",
 "サイトを開く ↗":"Open site ↗","条件に合うショップはありません":"No matching shops","JPYCで払えるネットショップを知っていたら、最初の1件を登録してください。":"Know an online shop that takes JPYC? Add the first one.",
 "🛒 ネットショップを登録":"🛒 Add an online shop","🛒 ネットショップを編集":"🛒 Edit online shop","JPYCで支払えるネットショップ・ECサイト・オンラインサービス（予約、サブスク、デジタル素材など）を登録できます。地図には出ません。":"Add an online shop, e-commerce site or online service (bookings, subscriptions, digital goods…) that accepts JPYC. It won't appear on the map.","ネットショップ・ECサイト・オンラインサービスなど、ネットでJPYCが使えるところの一覧です。":"Online shops, e-commerce sites and services where you can pay with JPYC.",
@@ -147,6 +147,7 @@ const R=[
  [/^電波が弱いため、(\d+\/\d+) (\d\d:\d\d) 時点の情報を表示しています。$/,"Weak signal: showing saved info from $1 $2."],
  [/^「(.+)」の看板が (\d+) か所あります$/,"$2 spots match “$1”"],
  [/^ネットで使えるショップに (\d+) 件あります$/,"$1 online shop(s) match"],
+ [/^今オンライン (\d+)人$/,"Online now: $1"],
  [/^(.+) の掲示板$/,"$1 · board"],
  [/^(.+) の店主$/,"Owner of $1"],
 ];
