@@ -415,7 +415,7 @@ button{cursor:pointer}
 </form>
 </div>
 
-<script src="i18n.js?v=21"></script>
+<script src="i18n.js?v=22"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -492,7 +492,8 @@ const fmtD=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";
 const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value;return spots.filter(s=>(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr+(s.plan||"")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))))};
 const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
 const payAddr=s=>typeof s.pay==="string"&&/^0x[0-9a-f]{40}$/.test(s.pay)&&s.wa===s.pay?s.pay:"";
-const SITE_URL="https://giuliav6-ai.github.io/jpyc-map/";
+// 開いている場所（GitHub Pages でも Cloudflare Pages でも動くように）
+const SITE_URL=new URL("./",location.origin+location.pathname).href;
 // 経路：Googleマップ（アプリがあればアプリで開く）。移動手段は地図アプリ側で選べます
 const goUrl=s=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lat+","+s.lng)+(nearFrom?"&origin="+encodeURIComponent(nearFrom.lat+","+nearFrom.lng):"");
 const spotUrl=s=>SITE_URL+"#spot-"+encodeURIComponent(s.id);
@@ -727,7 +728,7 @@ function openLoginMenu(){$("lm").classList.add("open");$("lm").querySelector("bu
 function closeLoginMenu(){$("lm").classList.remove("open")}
 function login(){
   if(!window.X_LOGIN_URL){say("Xログインの準備中です",4000);return}
-  location.href=window.X_LOGIN_URL.replace(/\/$/,"")+"/login";
+  location.href=window.X_LOGIN_URL.replace(/\/$/,"")+"/login?site="+encodeURIComponent(location.origin);
 }
 async function loginGoogle(){
   const {AU,auth}=AUTH;
@@ -738,7 +739,7 @@ const WERR={address:"アドレスを確認できませんでした",expired:"時
 async function loginWallet(){
   const eth=window.ethereum;
   if(!eth){
-    $("lmNote").innerHTML=`ウォレットが見つかりません。スマホでは <a href="https://metamask.app.link/dapp/giuliav6-ai.github.io/jpyc-map/" target="_blank" rel="noopener">MetaMaskアプリで開く</a> か、お使いのウォレットアプリ内のブラウザでこのページを開いてください。`;
+    $("lmNote").innerHTML=`ウォレットが見つかりません。スマホでは <a href="https://metamask.app.link/dapp/${esc(location.host+new URL(SITE_URL).pathname)}" target="_blank" rel="noopener">MetaMaskアプリで開く</a> か、お使いのウォレットアプリ内のブラウザでこのページを開いてください。`;
     return;
   }
   const base=window.X_LOGIN_URL.replace(/\/$/,"");
@@ -746,7 +747,7 @@ async function loginWallet(){
     const [address]=await eth.request({method:"eth_requestAccounts"});
     if(!address)return;
     const n=await fetch(base+"/wallet/nonce").then(r=>r.json());
-    const msg=`giuliav6-ai.github.io wants you to sign in with your Ethereum account:\n${address}\n\nJPYCツカエルMAP にログインします（ガス代はかかりません）\n\nURI: https://giuliav6-ai.github.io/jpyc-map/\nVersion: 1\nChain ID: 1\nNonce: ${n.nonce}\nIssued At: ${n.issuedAt}`;
+    const msg=`${location.host} wants you to sign in with your Ethereum account:\n${address}\n\nJPYCツカエルMAP にログインします（ガス代はかかりません）\n\nURI: ${SITE_URL}\nVersion: 1\nChain ID: 1\nNonce: ${n.nonce}\nIssued At: ${n.issuedAt}`;
     const hex="0x"+[...new TextEncoder().encode(msg)].map(b=>b.toString(16).padStart(2,"0")).join("");
     const signature=await eth.request({method:"personal_sign",params:[hex,address]});
     const r=await fetch(base+"/wallet/verify",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({address,signature,nonce:n.nonce,issuedAt:n.issuedAt,exp:n.exp,mac:n.mac})});

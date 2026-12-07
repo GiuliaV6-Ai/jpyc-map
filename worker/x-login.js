@@ -15,9 +15,13 @@
 import { secp256k1 } from "@noble/curves/secp256k1";
 import { keccak_256 } from "@noble/hashes/sha3";
 
-const SITE = "https://giuliav6-ai.github.io/jpyc-map/";
-const ORIGIN = "https://giuliav6-ai.github.io";
-const DOMAIN = "giuliav6-ai.github.io";
+// ログインを受け付けるサイト（ここに無い場所からは使えません）
+const SITES = {
+  "https://giuliav6-ai.github.io": "https://giuliav6-ai.github.io/jpyc-map/",
+  "https://jpyc-map.pages.dev": "https://jpyc-map.pages.dev/",
+};
+const DEFAULT_ORIGIN = "https://giuliav6-ai.github.io";
+const siteOf = (origin) => (Object.prototype.hasOwnProperty.call(SITES, origin) ? origin : null);
 
 export default {
   async fetch(req, env) {
@@ -26,10 +30,14 @@ export default {
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
       if (url.pathname.startsWith("/wallet/")) {
-        if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }));
-        if (url.pathname === "/wallet/nonce") return cors(await walletNonce(env));
-        if (url.pathname === "/wallet/verify" && req.method === "POST") return cors(await walletVerify(req, env));
-        return cors(json({ error: "not_found" }, 404));
+        const origin = siteOf(req.headers.get("Origin") || "");
+        if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
+        if (url.pathname === "/wallet/nonce") return cors(await walletNonce(env), origin);
+        if (url.pathname === "/wallet/verify" && req.method === "POST") {
+          if (!origin) return json({ error: "origin" }, 403);
+          return cors(await walletVerify(req, env, origin), origin);
+        }
+        return cors(json({ error: "not_found" }, 404), origin);
       }
       return new Response("JPYC TsukaeruMAP login relay", { headers: { "content-type": "text/plain; charset=utf-8" } });
     } catch (e) {
@@ -42,18 +50,18 @@ export default {
 const enc = new TextEncoder();
 const b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64urlStr = (s) => b64url(enc.encode(s));
-const back = (hash) => new Response(null, {
+const back = (hash, origin = DEFAULT_ORIGIN) => new Response(null, {
   status: 302,
   headers: {
-    Location: SITE + "#" + hash,
+    Location: SITES[origin] + "#" + hash,
     "Set-Cookie": "xl=; Path=/callback; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
     "Cache-Control": "no-store",
   },
 });
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "Cache-Control": "no-store" } });
-function cors(res) {
-  res.headers.set("Access-Control-Allow-Origin", ORIGIN);
+function cors(res, origin) {
+  if (origin) res.headers.set("Access-Control-Allow-Origin", origin);
   res.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.headers.set("Access-Control-Allow-Headers", "content-type");
   res.headers.set("Vary", "Origin");
@@ -71,7 +79,8 @@ async function walletNonce(env) {
   const exp = Date.now() + 5 * 60 * 1000;
   return json({ nonce, issuedAt, exp, mac: await hmac(env, nonce + "|" + issuedAt + "|" + exp) });
 }
-export function walletMessage(address, nonce, issuedAt) {
+export function walletMessage(address, nonce, issuedAt, origin = DEFAULT_ORIGIN) {
+  const DOMAIN = new URL(origin).host, SITE = SITES[origin];
   return `${DOMAIN} wants you to sign in with your Ethereum account:\n${address}\n\nJPYCツカエルMAP にログインします（ガス代はかかりません）\n\nURI: ${SITE}\nVersion: 1\nChain ID: 1\nNonce: ${nonce}\nIssued At: ${issuedAt}`;
 }
 export function recoverAddress(message, signature) {
@@ -89,20 +98,22 @@ export function recoverAddress(message, signature) {
   const addr = keccak_256(pub.slice(1)).slice(-20);
   return "0x" + [...addr].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
-async function walletVerify(req, env) {
+async function walletVerify(req, env, origin) {
   let b; try { b = await req.json(); } catch { return json({ error: "bad_request" }, 400); }
   const { address, signature, nonce, issuedAt, exp, mac } = b || {};
   if (typeof address !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(address)) return json({ error: "address" }, 400);
   if (typeof exp !== "number" || exp < Date.now()) return json({ error: "expired" }, 400);
   if (mac !== await hmac(env, nonce + "|" + issuedAt + "|" + exp)) return json({ error: "nonce" }, 400);
   let who;
-  try { who = recoverAddress(walletMessage(address, nonce, issuedAt), String(signature || "")); } catch { return json({ error: "signature" }, 400); }
+  try { who = recoverAddress(walletMessage(address, nonce, issuedAt, origin), String(signature || "")); } catch { return json({ error: "signature" }, 400); }
   if (who !== address.toLowerCase()) return json({ error: "signature" }, 400);
   const token = await firebaseCustomToken(env, "w_" + who, { wa: who });
   return json({ token });
 }
 
 async function login(url, env) {
+  const origin = siteOf(url.searchParams.get("site") || "") || DEFAULT_ORIGIN;
+  const si = Object.keys(SITES).indexOf(origin);
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = b64url(await crypto.subtle.digest("SHA-256", enc.encode(verifier)));
   const state = b64url(crypto.getRandomValues(new Uint8Array(16)));
@@ -120,7 +131,7 @@ async function login(url, env) {
     status: 302,
     headers: {
       Location: a.toString(),
-      "Set-Cookie": `xl=${state}.${verifier}; Path=/callback; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+      "Set-Cookie": `xl=${state}.${verifier}.${si}; Path=/callback; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
       "Cache-Control": "no-store",
     },
   });
@@ -129,9 +140,10 @@ async function login(url, env) {
 async function callback(req, url, env) {
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  if (url.searchParams.get("error")) return back("error=denied");
-  const m = (req.headers.get("Cookie") || "").match(/(?:^|;\s*)xl=([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)/);
-  if (!code || !state || !m || m[1] !== state) return back("error=state");
+  const m = (req.headers.get("Cookie") || "").match(/(?:^|;\s*)xl=([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)(?:\.(\d+))?/);
+  const origin = (m && Object.keys(SITES)[+m[3]]) || DEFAULT_ORIGIN;
+  if (url.searchParams.get("error")) return back("error=denied", origin);
+  if (!code || !state || !m || m[1] !== state) return back("error=state", origin);
   const verifier = m[2];
 
   // 認可コード → アクセストークン
@@ -149,14 +161,14 @@ async function callback(req, url, env) {
       client_id: env.X_CLIENT_ID,
     }),
   });
-  if (!tr.ok) { console.log("token", tr.status, await tr.text()); return back("error=token"); }
+  if (!tr.ok) { console.log("token", tr.status, await tr.text()); return back("error=token", origin); }
   const { access_token } = await tr.json();
 
   // 本人確認（X のユーザーID・ユーザー名）
   const ur = await fetch("https://api.x.com/2/users/me", { headers: { Authorization: "Bearer " + access_token } });
-  if (!ur.ok) { console.log("me", ur.status, await ur.text()); return back("error=me"); }
+  if (!ur.ok) { console.log("me", ur.status, await ur.text()); return back("error=me", origin); }
   const { data } = await ur.json();
-  if (!data || !/^\d+$/.test(data.id)) return back("error=me");
+  if (!data || !/^\d+$/.test(data.id)) return back("error=me", origin);
 
   // 使い終わったアクセストークンは失効させる
   fetch("https://api.x.com/2/oauth2/revoke", {
@@ -173,7 +185,7 @@ async function callback(req, url, env) {
     xh: String(data.username || "").slice(0, 15),
     xn: String(data.name || data.username || "").slice(0, 50),
   });
-  return back("xt=" + token);
+  return back("xt=" + token, origin);
 }
 
 // 秘密鍵ファイルの中身を読む（貼り付け時に改行や先頭の { が欠けても読めるように）
