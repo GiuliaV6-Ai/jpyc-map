@@ -176,7 +176,7 @@ function revert(){
   for(const a of ATTRS)document.querySelectorAll("[data-ja-"+a+"]").forEach(el=>{el.setAttribute(a,el.getAttribute("data-ja-"+a));el.removeAttribute("data-ja-"+a)});
   document.querySelectorAll("[data-i18n]").forEach(el=>{if(el._ja!==undefined){el.innerHTML=el._ja;delete el._ja}});
 }
-function label(){const b=document.getElementById("langB");if(b){b.textContent=lang==="en"?"日本語":"English";b.setAttribute("aria-label",lang==="en"?"日本語で表示":"Show in English")}}
+function label(){const b=document.getElementById("langB");if(b){const sm=matchMedia("(max-width:600px)").matches;b.textContent=lang==="en"?"日本語":(sm?"EN":"English");b.setAttribute("aria-label",lang==="en"?"日本語で表示":"Show in English")}}
 function set(l){
   lang=l==="en"?"en":"ja";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
@@ -188,7 +188,7 @@ function set(l){
 window.I18N={get lang(){return lang},set,tr};
 document.documentElement.lang=lang;
 if(lang==="en")walk(document.body);
-label();
+label();matchMedia("(max-width:600px)").addEventListener?.("change",label);
 mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 document.getElementById("langB")?.addEventListener("click",()=>set(lang==="en"?"ja":"en"));
 })();
