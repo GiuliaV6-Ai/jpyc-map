@@ -220,6 +220,23 @@ button{cursor:pointer}
 .toast b{color:var(--sign)}.toast .tt{flex:1;min-width:0;font-size:14px;line-height:1.4}
 .toast .tt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8dbe5}
 .toast button{border:0;background:none;color:#aab;font-size:18px;padding:4px 8px}
+.pin .pb{position:absolute;top:-10px;right:-10px;background:var(--hot);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:1px 5px;border:2px solid #14161d}
+.pop .favb{float:right;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);padding:0 2px;height:auto!important}
+.pop .favb.on{color:#f5b700}
+.pop .promo{margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--hot);color:#fff;font-weight:700;font-size:13px}
+.pop .hrs{font-size:13px;margin:4px 0}
+.st{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-right:4px}
+.st.op{background:#1f9d55;color:#fff}.st.cl{background:var(--soft);color:var(--mute)}.st.hol{background:#6b7080;color:#fff}
+.pop .chk2{font-size:12px;color:var(--mute);margin:2px 0}
+.list .tags2{grid-column:2;display:flex;gap:4px;flex-wrap:wrap}
+.t2{font-size:11px;font-weight:700;border-radius:5px;padding:0 5px}
+.t2.new{background:#2563eb;color:#fff}.t2.pro{background:var(--hot);color:#fff}.t2.fav{background:#f5b700;color:#14161d}
+.more{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:0 0 12px}
+.more summary{cursor:pointer;font-weight:700;font-size:14px;min-height:36px;display:flex;align-items:center}
+.days{display:flex;flex-wrap:wrap;gap:4px 10px;margin:4px 0 10px}
+.days label{display:flex;align-items:center;gap:4px;font-size:14px;min-height:32px}
+.two input[type=time],.two input[type=date]{min-height:44px}
+.phS .card{max-width:560px}.phS #phB{min-height:200px}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -244,7 +261,7 @@ button{cursor:pointer}
       <input id="fq" type="search" placeholder="店名・住所で絞り込み" aria-label="店名・住所で絞り込み">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
       <select id="fc" aria-label="カテゴリ"><option value="">すべてのカテゴリ</option></select>
-      <select id="fm" aria-label="お店の種類"><option value="">固定のお店も移動販売も</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option></select>
+      <select id="fm" aria-label="お店の種類"><option value="">固定のお店も移動販売も</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
     </div>
     <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
     <ul class="list" id="list"></ul>
@@ -270,6 +287,10 @@ button{cursor:pointer}
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><div class="tt"><b id="toT"></b><span id="toB"></span></div><button type="button" id="toX" aria-label="閉じる">×</button></div>
+<div class="sheet phS" id="phS" role="dialog" aria-modal="true" aria-labelledby="phT">
+  <div class="card"><h2 class="dela" id="phT">写真</h2><p class="hint" id="phN"></p><div id="phB"></div>
+    <div class="acts"><a class="btn alt" id="phO" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">元の投稿を開く</a><button type="button" class="btn" id="phX">閉じる</button></div></div>
+</div>
 <div class="sheet" id="pyS" role="dialog" aria-modal="true" aria-labelledby="pyT">
   <div class="card">
     <h2 class="dela" id="pyT"><b>JPYC</b>で払う</h2>
@@ -317,6 +338,14 @@ button{cursor:pointer}
     <label class="fld"><span>カテゴリ</span><select id="iC"></select></label>
     <label class="fld"><span>払い方</span><select id="iH"></select></label>
   </div>
+  <details class="more" id="moreD"><summary>くわしい情報（任意）：営業時間・キャンペーン・写真</summary>
+    <div class="two"><label class="fld"><span>開店</span><input type="time" id="iOpen"></label><label class="fld"><span>閉店</span><input type="time" id="iClose"></label></div>
+    <div class="fld"><span style="display:block;font-size:13px;font-weight:700">定休日</span><div class="days" id="iDays"></div></div>
+    <label class="fld"><span>営業時間の補足</span><input id="iHN" maxlength="60" placeholder="例：ラストオーダー19:30、祝日は不定休"></label>
+    <label class="fld"><span>キャンペーン（店主のみ）</span><input id="iPromo" maxlength="60" placeholder="例：JPYC払いで10%オフ"></label>
+    <label class="fld"><span>キャンペーンの期限</span><input type="date" id="iPU"></label>
+    <label class="fld"><span>写真：XかInstagramの投稿URL</span><input id="iPh" type="url" maxlength="200" placeholder="https://x.com/…/status/… または https://www.instagram.com/p/…"></label>
+  </details>
   <label class="chk"><input type="checkbox" id="iMob"> 移動販売（キッチンカー・屋台・イベント出店）</label>
   <div class="mobf" id="mobF"><label class="fld"><span>出店予定（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：12/8(日) 渋谷○○マルシェ 11〜16時&#10;毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
     <p class="hint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
@@ -372,11 +401,12 @@ const pinIcon=(t,s)=>{
   let cls="pin",k="ここ！",sub="JPYC ツカエル！";
   if(t)cls+=" tmp";
   else if(s&&s.mobile){cls+=isLive(s)?" mob":" off";k=isLive(s)?"営業中！":"移動販売";sub=isLive(s)?"〜"+hm(s.liveUntil)+" JPYC OK":"本日は終了";}
-  return L.divIcon({className:"",html:`<div class="${cls}"><span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,52],popupAnchor:[0,-50]});
+  const pb=!t&&s&&promoOn(s)?'<i class="pb">特典</i>':(!t&&s&&favs.has(s.id)?'<i class="pb" style="background:#f5b700;color:#14161d">★</i>':"");
+  return L.divIcon({className:"",html:`<div class="${cls}">${pb}<span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,52],popupAnchor:[0,-50]});
 };
 const isLive=s=>!!(s&&s.mobile&&typeof s.liveUntil==="number"&&s.liveUntil>Date.now());
 const hm=t=>new Date(t).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
-const pinKey=s=>s.mobile?(isLive(s)?"L"+s.liveUntil:"O"):"F";
+const pinKey=s=>(s.mobile?(isLive(s)?"L"+s.liveUntil:"O"):"F")+(promoOn(s)?"P":"")+(favs.has(s.id)?"S":"");
 
 // ---- 住所検索（国土地理院 住所検索API / 逆ジオコーダ）
 async function geocode(q){
@@ -398,7 +428,7 @@ $("findF").addEventListener("submit",async e=>{e.preventDefault();const g=await 
 let nearFrom=null,meMarker=null;
 const distM=(a,b)=>{const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t,x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";
-const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value;return spots.filter(s=>(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr+(s.plan||"")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))))};
+const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value;return spots.filter(s=>(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr+(s.plan||"")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))))};
 const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
 const payAddr=s=>typeof s.pay==="string"&&/^0x[0-9a-f]{40}$/.test(s.pay)&&s.wa===s.pay?s.pay:"";
 const SITE_URL="https://giuliav6-ai.github.io/jpyc-map/";
@@ -408,7 +438,12 @@ function popHtml(s){
   const ok=s.ok||[],ng=s.ng||[],mine=me&&s.by===me,u=typeof s.url==="string"&&/^https:\/\//.test(s.url)?s.url:"";
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
-  return `<div class="pop"><p class="k">ここ！JPYCツカエル！</p><h3>${esc(s.name)}</h3><div class="a">${esc(s.addr)}</div>
+  const os=openState(s);
+  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">ここ！JPYCツカエル！</p><h3>${esc(s.name)}</h3><div class="a">${esc(s.addr)}</div>
+  ${promoOn(s)?`<div class="promo">${esc(s.promo)}（${esc(md(s.promoUntil))}まで）</div>`:""}
+  ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}${s.hoursNote?`<div class="chk2">${esc(s.hoursNote)}</div>`:""}
+  <div class="chk2">${checkText(s)}</div>
+  ${s.photo&&PHOTO_RE.test(s.photo)?`<div class="row"><button data-ph="${esc(s.id)}">写真を見る（${/instagram/.test(s.photo)?"Instagram":"X"}）</button></div>`:""}
   <div class="meta">${s.cat?`<span>${esc(s.cat)}</span>`:""}${s.how?`<span>${esc(s.how)}</span>`:""}</div>
   ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${s.plan?`<div class="plan">出店予定\n${esc(s.plan)}</div>`:""}`:""}
   ${s.note?`<div class="note">${esc(s.note)}</div>`:""}
@@ -433,7 +468,7 @@ function render(){
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   $("sumP").textContent=spots.length?`${np}都道府県でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。";
-  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b>${esc(s.name)}</b><span class="a">${esc(s.cat||"")}　${esc(s.addr)}</span>${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
+  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b>${esc(s.name)}</b><span class="a">${esc(s.cat||"")}　${esc(s.addr)}</span>${listTags(s)}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${spots.length?"条件に合う場所はありません":"まだ看板がありません"}</strong>${spots.length?"絞り込みを変えてみてください。":"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
 }
 ["fq","fp","fc","fm"].forEach(id=>$(id).addEventListener("input",render));
@@ -441,6 +476,8 @@ $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(
 map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   const v=ev.target.closest("[data-v]"),ed=ev.target.closest("[data-e]"),dl=ev.target.closest("[data-d]");
   if(v)vote(v.dataset.id,v.dataset.v);
+  const fv=ev.target.closest("[data-fav]");if(fv){toggleFav(fv.dataset.fav);fv.classList.toggle("on",favs.has(fv.dataset.fav));fv.textContent=favs.has(fv.dataset.fav)?"★":"☆"}
+  const phb=ev.target.closest("[data-ph]");if(phb){const s=spots.find(x=>x.id===phb.dataset.ph);if(s)openPhoto(s)}
   const lv=ev.target.closest("[data-live]"),en=ev.target.closest("[data-end]");
   if(lv){const sel=ev.currentTarget.querySelector(`[data-lh="${CSS.escape(lv.dataset.live)}"]`);goLive(lv.dataset.live,+(sel?.value||3))}
   if(en)endLive(en.dataset.end);
@@ -462,6 +499,11 @@ async function openForm(s,ll){
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>ここ！</b>JPYCツカエル！";
   $("fS").textContent=s?"保存する":"看板を立てる";
   $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";
+  $("iDays").innerHTML=WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${(s?.closed||[]).includes(i)?" checked":""}> ${d}</label>`).join("");
+  $("iOpen").value=s?.open||"";$("iClose").value=s?.close||"";$("iHN").value=s?.hoursNote||"";
+  const ownerOK=!s||s.by===me;$("iPromo").disabled=!ownerOK;$("iPU").disabled=!ownerOK;
+  $("iPromo").value=s?.promo||"";$("iPU").value=s?.promoUntil?ymd(s.promoUntil):"";$("iPh").value=s?.photo||"";
+  $("moreD").open=!!(s&&(s.open||s.promo||s.photo||(s.closed||[]).length));
   $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("mobF").classList.toggle("open",!!s?.mobile);
   $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||["Polygon"]).includes(n)?" checked":""}> ${n}</label>`).join("");
   const canPay=!!profile.wa&&(!s||s.by===me);
@@ -489,6 +531,17 @@ $("form").addEventListener("submit",async e=>{
   if(url&&!/^https:\/\//.test(url)){$("fE").textContent="URLは https:// で始まるものにしてください";return}
   const ll=tmp.getLatLng();let pref=prefOf(addr);if(!pref){const r=await reverse(ll);pref=r?.pref||0}
   const body={name,addr,cat:$("iC").value,how:$("iH").value,note:$("iM").value.trim(),url,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),pref};
+  const ph=$("iPh").value.trim();
+  if(ph&&!PHOTO_RE.test(ph)){$("fE").textContent="写真はXかInstagramの投稿URL（https://〜）を入れてください";return}
+  body.open=$("iOpen").value||"";body.close=$("iClose").value||"";
+  body.closed=[...$("iDays").querySelectorAll("input:checked")].map(x=>+x.value);
+  body.hoursNote=[...$("iHN").value.trim()].slice(0,60).join("");body.photo=ph;
+  if(!editing||editing.by===me){
+    body.promo=[...$("iPromo").value.trim()].slice(0,60).join("");
+    const pu=$("iPU").value;body.promoUntil=body.promo&&pu?new Date(pu+"T23:59:59").getTime():0;
+    if(body.promo&&!pu){$("fE").textContent="キャンペーンの期限を入れてください";return}
+    if(body.promoUntil&&body.promoUntil>Date.now()+90*86400000){$("fE").textContent="キャンペーンの期限は90日以内にしてください";return}
+  }
   body.mobile=$("iMob").checked;body.plan=body.mobile?[...$("iPlan").value.trim()].slice(0,200).join(""):"";
   if(!editing)body.liveUntil=0;else if(!body.mobile)body.liveUntil=0;
   if(fb){
@@ -508,7 +561,7 @@ async function vote(id,v){
   const s=spots.find(x=>x.id===id);if(!s||!needLogin())return;
   const ok=new Set(s.ok||[]),ng=new Set(s.ng||[]);const A=v==="ok"?ok:ng,B=v==="ok"?ng:ok;
   if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
-  try{await store.vote(id,[...ok],[...ng])}catch{say("記録できませんでした")}
+  try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me))}catch{say("記録できませんでした")}
 }
 async function remove(id){try{await store.del(id);say("削除しました")}catch{say("削除できませんでした")}}
 
@@ -535,7 +588,7 @@ async function fireStore(cfg){
   return{
     add:b=>F.addDoc(col,b),
     update:(id,b)=>F.updateDoc(F.doc(db,"spots",id),b),
-    vote:(id,ok,ng)=>F.updateDoc(F.doc(db,"spots",id),{ok,ng}),
+    vote:(id,ok,ng,stamp)=>F.updateDoc(F.doc(db,"spots",id),stamp?{ok,ng,okAt:F.serverTimestamp()}:{ok,ng}),
     del:id=>F.deleteDoc(F.doc(db,"spots",id)),
   };
 }
@@ -1005,6 +1058,55 @@ $("ntfB").onclick=async()=>{
   ntfUI();if(notifyOn())say("このページを開いている間、新しい書き込みを通知します");
 };
 ntfUI();
+
+// ---- お気に入り（この端末に保存）
+let favs=new Set((()=>{try{return JSON.parse(localStorage.getItem("jpyc-fav")||"[]")}catch{return[]}})());
+function toggleFav(id){if(favs.has(id))favs.delete(id);else favs.add(id);try{localStorage.setItem("jpyc-fav",JSON.stringify([...favs]))}catch{}say(favs.has(id)?"お気に入りに追加しました（絞り込みの「★お気に入り」で一覧できます）":"お気に入りから外しました");render()}
+// ---- 営業時間
+const WD=["日","月","火","水","木","金","土"];
+const toMin=t=>{const m=/^(\d\d):(\d\d)$/.exec(t||"");return m?+m[1]*60+ +m[2]:null};
+function openState(s){
+  if(s.mobile)return{};
+  const o=toMin(s.open),c=toMin(s.close),now=new Date(),d=now.getDay(),m=now.getHours()*60+now.getMinutes(),closed=s.closed||[];
+  if(o===null||c===null){return closed.includes(d)?{k:"hol",label:"本日定休日"}:{}}
+  const over=c<=o;// 深夜営業（閉店が翌日）
+  const prev=(d+6)%7;
+  if(over&&m<c&&!closed.includes(prev))return{k:"op",label:"営業中・"+s.close+"まで"};
+  if(closed.includes(d))return{k:"hol",label:"本日定休日"};
+  if(!over&&m>=o&&m<c)return{k:"op",label:"営業中・"+s.close+"まで"};
+  if(over&&m>=o)return{k:"op",label:"営業中・翌"+s.close+"まで"};
+  if(m<o)return{k:"cl",label:"準備中・"+s.open+"から"};
+  return{k:"cl",label:"本日の営業は終了"};
+}
+const hoursText=s=>(s.open&&s.close?` ${s.open}〜${s.close}`:"")+((s.closed||[]).length?` ／ 定休日：${(s.closed||[]).slice().sort().map(i=>WD[i]).join("・")}`:"");
+// ---- 確認日・新着・キャンペーン
+const ago=t=>{const d=Math.floor((Date.now()-t)/86400000);return d<=0?"今日":d===1?"昨日":d+"日前"};
+const md=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()};
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function checkText(s){const t=s.okAt?ms(s.okAt):0;return t?`最後に「ツカエタ」：${esc(md(t))}（${esc(ago(t))}）`:`まだ「ツカエタ」はありません（登録 ${s.at?esc(md(s.at)):""}）`}
+const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
+const promoOn=s=>!!(s&&s.promo&&typeof s.promoUntil==="number"&&s.promoUntil>Date.now());
+function listTags(s){const a=[];if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro">'+esc(s.promo.slice(0,40))+'</span>');const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
+// ---- 写真（X・Instagram の投稿を表示。写真はこちらに保存しません）
+const PHOTO_RE=/^https:\/\/((www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+|(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]+)\/?(\?[^\s"<>]*)?$/;
+const loaded={};
+function loadScript(src){return loaded[src]||(loaded[src]=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=src;sc.async=true;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)}))}
+async function openPhoto(s){
+  map.closePopup();$("phN").textContent=s.name;$("phO").href=s.photo;$("phS").classList.add("open");
+  const b=$("phB");b.textContent="読み込み中…";
+  try{
+    if(/instagram\.com/.test(s.photo)){
+      b.innerHTML=`<blockquote class="instagram-media" data-instgrm-permalink="${esc(s.photo.split("?")[0])}" data-instgrm-version="14"></blockquote>`;
+      await loadScript("https://www.instagram.com/embed.js");window.instgrm&&window.instgrm.Embeds.process();
+    }else{
+      const u=s.photo.replace("://x.com","://twitter.com").split("?")[0];
+      b.innerHTML=`<blockquote class="twitter-tweet" data-lang="ja" data-dnt="true"><a href="${esc(u)}"></a></blockquote>`;
+      await loadScript("https://platform.twitter.com/widgets.js");window.twttr&&window.twttr.widgets&&window.twttr.widgets.load(b);
+    }
+  }catch{b.textContent="表示できませんでした。「元の投稿を開く」から見てください。"}
+}
+$("phX").onclick=()=>{$("phS").classList.remove("open");$("phB").innerHTML=""};
+$("phS").addEventListener("click",e=>{if(e.target.id==="phS"){$("phS").classList.remove("open");$("phB").innerHTML=""}});
 </script>
 </body>
 </html>

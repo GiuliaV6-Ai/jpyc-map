@@ -30,7 +30,7 @@ service cloud.firestore {
 
     // ---------- 看板 ----------
     function spotOk(d) {
-      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan'])
+      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt'])
         && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
@@ -43,7 +43,16 @@ service cloud.firestore {
         // 移動販売：営業中の期限は最長24時間先まで
         && d.get('mobile', false) is bool
         && d.get('liveUntil', 0) is number && d.get('liveUntil', 0) <= request.time.toMillis() + 86400000
-        && str(d.get('plan', ''), 0, 200);
+        && str(d.get('plan', ''), 0, 200)
+        // 営業時間・キャンペーン・写真
+        && (d.get('open', '') == '' || d.get('open', '').matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
+        && (d.get('close', '') == '' || d.get('close', '').matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
+        && d.get('closed', []) is list && d.get('closed', []).size() <= 7
+        && str(d.get('hoursNote', ''), 0, 60)
+        && str(d.get('promo', ''), 0, 60)
+        && d.get('promoUntil', 0) is number && d.get('promoUntil', 0) <= request.time.toMillis() + 7776000000
+        && str(d.get('photo', ''), 0, 200)
+        && (d.get('photo', '') == '' || d.get('photo', '').matches('^https://((www[.])?(x|twitter)[.]com/[A-Za-z0-9_]{1,15}/status/[0-9]+|(www[.])?instagram[.]com/(p|reel)/[A-Za-z0-9_-]+)/?([?][^ <>"]*)?$'));
     }
     // JPYC の受け取りアドレス：ウォレットでログインした本人のアドレスだけ（または空・変更なし）
     function payOk(d, old) {
@@ -71,13 +80,20 @@ service cloud.firestore {
         && request.resource.data.at > request.time.toMillis() - 600000
         && request.resource.data.at < request.time.toMillis() + 600000;
       allow update: if signedIn() && (
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok','ng'])
-          && onlyMyVote('ok') && onlyMyVote('ng'))
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok','ng','okAt'])
+          && onlyMyVote('ok') && onlyMyVote('ng')
+          && (request.resource.data.get('okAt', null) == resource.data.get('okAt', null)
+              || request.resource.data.get('okAt', null) == request.time))
         ||
         ((resource.data.by == me() || isAdmin())
           && spotOk(request.resource.data)
           && payOk(request.resource.data, resource.data.get('pay', ''))
           && request.resource.data.get('wa', '') == resource.data.get('wa', '')
+          && request.resource.data.get('okAt', null) == resource.data.get('okAt', null)
+          // キャンペーンを変えられるのは店主（看板を立てた本人）だけ
+          && (resource.data.by == me()
+              || (request.resource.data.get('promo', '') == resource.data.get('promo', '')
+                  && request.resource.data.get('promoUntil', 0) == resource.data.get('promoUntil', 0)))
           && request.resource.data.by == resource.data.by
           && request.resource.data.at == resource.data.at
           && request.resource.data.ok == resource.data.ok
