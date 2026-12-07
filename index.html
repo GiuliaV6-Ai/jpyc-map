@@ -357,6 +357,7 @@ button{cursor:pointer}
     <ul><li>「<b>ログイン</b>」（X・ウォレット・Google、どれも無料）のあと、「<b>＋ ここ！を立てる</b>」から登録します。地図を拡大して場所をタップしても始められます。</li>
     <li>店主の方は「くわしい情報」で営業時間・定休日・キャンペーン・写真（XかInstagramの投稿URL）を載せられます。</li>
     <li>支払い用QRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです。</li>
+    <li>レジがまだのお店は、無料のJPYCレジ「<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>」も使えます（個人のオープンソースで、JPYC社の公式サービスではありません）。使う場合は「払い方」で「Rejiレジ」を選んでください。</li>
     <li>キッチンカーは「移動販売」にチェック。出店した日に看板の「<b>今ここで営業中</b>」を押すと、その場所に看板が移ります。</li></ul>
     <h3>💬 チャット</h3>
     <ul><li>「みんなの広場」、お店ごとの「掲示板」、店主との1対1の「メッセージ」があります。</li></ul>
@@ -389,6 +390,7 @@ button{cursor:pointer}
     <label class="fld"><span>カテゴリ</span><select id="iC"></select></label>
     <label class="fld"><span>払い方</span><select id="iH"></select></label>
   </div>
+  <p class="hint" data-i18n="rejiHint">レジがまだのお店は、無料のJPYCレジ「<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>」も使えます（個人のオープンソースで、JPYC社の公式サービスではありません）。</p>
   <details class="more" id="moreD"><summary>くわしい情報（任意）：営業時間・キャンペーン・写真</summary>
     <div class="two"><label class="fld"><span>開店</span><input type="time" id="iOpen"></label><label class="fld"><span>閉店</span><input type="time" id="iClose"></label></div>
     <div class="fld"><span style="display:block;font-size:13px;font-weight:700">定休日</span><div class="days" id="iDays"></div></div>
@@ -413,7 +415,7 @@ button{cursor:pointer}
 </form>
 </div>
 
-<script src="i18n.js?v=20"></script>
+<script src="i18n.js?v=21"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -422,7 +424,7 @@ const FB_VER="10.12.2";
 const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","宿泊・観光","オンライン","その他"];
 const CAT_STYLE={"飲食":["#e53935","🍜"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🛍️"],"サービス":["#8e24aa","💇"],"宿泊・観光":["#00897b","🏨"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
 const catSt=c=>CAT_STYLE[c]||CAT_STYLE["その他"];
-const HOWS=["店頭でQR・アドレス提示","請求書・送金","ECサイト決済","その他"];
+const HOWS=["店頭でQR・アドレス提示","Rejiレジ（金額入りQR）","請求書・送金","ECサイト決済","その他"];
 const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

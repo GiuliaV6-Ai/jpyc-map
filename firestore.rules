@@ -35,7 +35,7 @@ service cloud.firestore {
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
         && d.cat in ['飲食','カフェ・バー','小売・ショップ','サービス','宿泊・観光','オンライン','その他']
-        && d.how in ['店頭でQR・アドレス提示','請求書・送金','ECサイト決済','その他']
+        && d.how in ['店頭でQR・アドレス提示','Rejiレジ（金額入りQR）','請求書・送金','ECサイト決済','その他']
         && d.lat is number && d.lat >= 20 && d.lat <= 46
         && d.lng is number && d.lng >= 122 && d.lng <= 154
         && d.pref is int && d.pref >= 0 && d.pref <= 47
