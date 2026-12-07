@@ -239,7 +239,10 @@ button{cursor:pointer}
 .legal p{margin:4px 0}.legal a,.lnk{color:inherit;font-weight:700}
 .lnk{background:none;border:0;padding:0;font:inherit;font-size:inherit;text-decoration:underline;cursor:pointer}
 .hint.small{font-size:12px}
-.tabs2{display:flex;gap:0;margin:0 16px 8px;border:2px solid #14161d;border-radius:12px;overflow:hidden}
+.netBox:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
+.netList{overflow:auto;flex:1;margin:0;padding:0 0 8px;list-style:none}
+.netList .empty{padding:22px 16px}
+.tabs2{flex:none;display:flex;gap:0;margin:0 16px 8px;border:2px solid #14161d;border-radius:12px;overflow:hidden}
 .tabs2 button{flex:1;height:40px;border:0;background:var(--soft);color:var(--ink);font:700 14px "Noto Sans JP",sans-serif;cursor:pointer}
 .tabs2 button.on{background:var(--sign);color:#14161d}
 .tabs2 button+button{border-left:2px solid #14161d}
@@ -353,7 +356,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
       <p class="hint warn">⚠ リンク先は運営が確認したものではありません。偽サイトに注意し、URL（ドメイン）を確かめてからお使いください。</p>
       <div class="flt"><input id="nq" type="search" placeholder="ショップ名で絞り込み" aria-label="ショップ名で絞り込み"><select id="ng" aria-label="ジャンル"><option value="">すべてのジャンル</option></select></div>
       <div class="near"><button type="button" class="btn hot" id="netAdd">＋ ネットショップを登録</button></div>
-      <ul class="list netList" id="netList"></ul>
+      <ul class="netList" id="netList"></ul>
     </div>
     <div class="flt">
       <input id="fq" type="search" placeholder="店名・住所で絞り込み" aria-label="店名・住所で絞り込み">
