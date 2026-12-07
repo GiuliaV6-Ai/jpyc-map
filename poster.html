@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お店用ポスター｜JPYCツカエルMAP</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e7e1;font-family:"Noto Sans JP",sans-serif;color:#14161d}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px;background:#14161d;color:#fff;font-size:14px}
+.bar button{height:40px;padding:0 16px;border-radius:10px;border:2px solid #14161d;background:#ffd400;color:#14161d;font:700 15px "Noto Sans JP",sans-serif;cursor:pointer}
+.bar label{display:flex;align-items:center;gap:6px}
+.bar .hint{width:100%;text-align:center;color:#c9ccd6;font-size:12px}
+.wrap{padding:16px;display:flex;justify-content:center}
+.a4{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:16mm 16mm 12mm;box-shadow:0 6px 24px #0003}
+.sign{width:100%;background:#ffd400;border:2.2mm solid #14161d;border-radius:8mm;box-shadow:0 2.5mm 0 #14161d;text-align:center;padding:9mm 6mm 8mm;position:relative}
+.sign::after{content:"";position:absolute;left:50%;bottom:-13mm;margin-left:-9mm;border:9mm solid transparent;border-top:10mm solid #14161d}
+.k{font-family:"Dela Gothic One",sans-serif;color:#e8132b;font-size:40mm;line-height:1;letter-spacing:-.02em}
+.t{font-family:"Dela Gothic One",sans-serif;font-size:17mm;line-height:1.1;margin-top:3mm}
+.en1{font-weight:900;font-size:7mm;margin-top:3mm;letter-spacing:.04em}
+.shop{margin-top:19mm;font-weight:900;font-size:12mm;line-height:1.2;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.pay{margin-top:4mm;font-size:6.2mm;font-weight:700;text-align:center}
+.pay small{display:block;font-size:4.4mm;font-weight:400;color:#4a4f60;margin-top:1mm}
+.nets{display:flex;gap:2.5mm;justify-content:center;flex-wrap:wrap;margin-top:3mm}
+.nets span{border:.6mm solid #14161d;border-radius:5mm;padding:.8mm 4mm;font-size:4.4mm;font-weight:700}
+.qrrow{margin-top:auto;display:flex;align-items:center;gap:8mm;width:100%;border-top:.6mm dashed #14161d;padding-top:8mm}
+.qr{width:52mm;height:52mm;flex:none;border:1.5mm solid #14161d;border-radius:4mm;padding:2mm;background:#fff}
+.qr svg{width:100%;height:100%;display:block}
+.qt{flex:1}
+.qt b{display:block;font-size:6mm;line-height:1.35}
+.qt span{display:block;font-size:4.4mm;color:#4a4f60;margin-top:2mm;line-height:1.5}
+.foot{width:100%;display:flex;justify-content:space-between;align-items:flex-end;margin-top:7mm;font-size:3.6mm;color:#4a4f60}
+.foot .logo{font-family:"Dela Gothic One",sans-serif;font-size:5.2mm;color:#14161d}
+.foot .logo b{color:#e8132b;font-weight:400}
+.sample{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-24deg);font:900 30mm "Noto Sans JP",sans-serif;color:#e8132b22;white-space:nowrap;pointer-events:none}
+.msg{padding:40px 16px;text-align:center;font-size:16px}
+.noen .en{display:none}
+@media screen and (max-width:840px){.wrap{padding:8px;overflow:hidden}.a4{transform-origin:top left}}
+@media print{.bar{display:none}html,body{background:#fff}.wrap{padding:0}.a4{box-shadow:none;transform:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><button type="button" id="pr">印刷する・PDFで保存</button><label><input type="checkbox" id="en" checked> 英語も入れる</label><span class="hint">印刷の設定で「用紙：A4」「余白：なし」を選んでください。コンビニのネットプリントでも印刷できます。</span></div>
+<div class="wrap" id="wrap"><p class="msg" id="msg">読み込み中…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script>
+"use strict";
+const SITE="https://giuliav6-ai.github.io/jpyc-map/";
+const P=new URLSearchParams(location.search);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
+async function load(){
+  if(P.has("demo"))return{id:"d1",name:"サンプル珈琲店",payNet:["Polygon","Kaia"],sample:true};
+  const id=P.get("id");if(!id||!/^[A-Za-z0-9_-]{1,64}$/.test(id))throw new Error("看板が指定されていません。MAPの看板から「ポスターを作る」を押してください。");
+  const c=window.FIREBASE_CONFIG;
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents/spots/${id}?key=${c.apiKey}`);
+  if(!r.ok)throw new Error("看板が見つかりませんでした。");
+  const f=(await r.json()).fields||{};
+  const str=k=>f[k]&&f[k].stringValue||"";
+  const pay=str("pay"),wa=str("wa");
+  const nets=(f.payNet&&f.payNet.arrayValue&&f.payNet.arrayValue.values||[]).map(v=>v.stringValue).filter(n=>NETS.includes(n));
+  return{id,name:str("name"),payNet:pay&&pay===wa?nets:[]};
+}
+function draw(s){
+  const url=SITE+"#spot-"+encodeURIComponent(s.id);
+  const q=qrcode(0,"M");q.addData(url);q.make();
+  document.getElementById("wrap").innerHTML=`<div class="a4" id="a4">
+    <div class="sign"><div class="k">ここ！</div><div class="t">JPYCツカエル！</div><div class="en1 en">JPYC ACCEPTED HERE</div></div>
+    <div class="shop">${esc(s.name)}</div>
+    <div class="pay">JPYCでお支払いいただけます<small class="en">You can pay with JPYC (Japanese yen stablecoin)</small></div>
+    ${s.payNet.length?`<div class="nets">${s.payNet.map(n=>`<span>${esc(n)}</span>`).join("")}</div>`:""}
+    <div class="qrrow"><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div>
+      <div class="qt"><b>読み取ると、このお店の情報と<br>支払い用QRが開きます</b><span class="en">Scan for shop info and the payment QR.</span>
+      <span>JPYCが使えるほかのお店も、地図で探せます。</span></div></div>
+    <div class="foot"><div class="logo"><b>ここ！</b>JPYCツカエルMAP</div><div>giuliav6-ai.github.io/jpyc-map</div></div>
+    ${s.sample?'<div class="sample">見本 SAMPLE</div>':""}
+  </div>`;
+  document.title=s.name+"｜JPYCツカエル！ポスター";
+  fit();
+}
+function fit(){const a=document.getElementById("a4");if(!a)return;const w=document.getElementById("wrap").clientWidth-16,full=210*96/25.4;
+  if(w<full){const k=w/full;a.style.transform=`scale(${k})`;a.parentElement.style.height=(297*96/25.4*k+16)+"px"}else{a.style.transform="";a.parentElement.style.height=""}}
+addEventListener("resize",fit);
+document.getElementById("pr").onclick=()=>print();
+document.getElementById("en").onchange=e=>document.body.classList.toggle("noen",!e.target.checked);
+if(P.get("en")==="0"){document.getElementById("en").checked=false;document.body.classList.add("noen")}
+load().then(draw).catch(e=>{document.getElementById("msg").textContent=e.message||"読み込めませんでした。"});
+</script>
+</body>
+</html>
