@@ -650,7 +650,7 @@ const CK="jpyc-cache";
 function saveCache(){try{localStorage.setItem(CK,JSON.stringify({t:Date.now(),spots:spots.map(s=>({...s,okAt:s.okAt?ms(s.okAt):0}))}))}catch{}}
 function loadCache(){try{return JSON.parse(localStorage.getItem(CK)||"null")}catch{return null}}
 function modeText(){
-  if(cacheT){$("mode").textContent=`電波が弱いため、${md(cacheT)} ${hm(cacheT)} 時点の情報を表示しています。`;return}
+  if(cacheT){$("mode").textContent=!navigator.onLine||performance.now()>3000?`電波が弱いため、${md(cacheT)} ${hm(cacheT)} 時点の情報を表示しています。`:"最新の情報を読み込み中…";if(navigator.onLine&&performance.now()<=3000)setTimeout(modeText,3100);return}
   if(authed)authUI();
 }
 const offStore=()=>{const no=async()=>{say("電波がつながってからもう一度お試しください");throw new Error("offline")};return{add:no,update:no,vote:no,del:no}};

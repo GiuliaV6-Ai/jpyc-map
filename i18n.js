@@ -83,7 +83,7 @@ const D={
 "Safariの下にある共有ボタン（□↑）→「ホーム画面に追加」で追加できます":"In Safari, tap Share (□↑) → “Add to Home Screen”","更新できませんでした":"Couldn't update","営業終了にしました":"Marked as closed",
 "お気に入りに追加しました（絞り込みの「★お気に入り」で一覧できます）":"Added to favorites (see them with the “★ Favorites” filter)","お気に入りから外しました":"Removed from favorites",
 "表示できませんでした。「元の投稿を開く」から見てください。":"Couldn't show it. Use “Open the original post”.",
-"お店":"Shop","カテゴリの色分け（押すと絞り込み）":"Category colors (tap to filter)","電波がつながってからもう一度お試しください":"Please try again when you have a connection",
+"お店":"Shop","最新の情報を読み込み中…":"Loading the latest info…","カテゴリの色分け（押すと絞り込み）":"Category colors (tap to filter)","電波がつながってからもう一度お試しください":"Please try again when you have a connection",
 "電波がありません。前回の情報を表示しています":"No connection. Showing saved info","電波が戻りました。最新の情報に更新しています…":"Back online. Updating…","店主":"owner","このウォレットで受け取る":"Receive with this wallet","例：カフェ○○の店長":"e.g. Manager of Café ○○",
 "https://x.com/…/status/… または https://www.instagram.com/p/…":"https://x.com/…/status/… or https://www.instagram.com/p/…",
 "例：12/8(日) 渋谷○○マルシェ 11〜16時\n毎週水曜 ○○駅前 11:30〜14:00":"e.g. Sun 12/8, ○○ Market in Shibuya, 11:00–16:00\nEvery Wed, ○○ Station, 11:30–14:00",
