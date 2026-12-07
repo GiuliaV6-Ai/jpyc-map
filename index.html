@@ -2,6 +2,30 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>
+// 旧アドレス（GitHub Pages）→ 新アドレス（Cloudflare Pages）へ自動で移動。お気に入りと言語の設定も持っていく
+(function(){
+  var NEW="https://jpyc-map.pages.dev/";
+  try{
+    if(location.hostname==="giuliav6-ai.github.io"){
+      var q=new URLSearchParams(location.search);
+      var f=JSON.parse(localStorage.getItem("jpyc-fav")||"[]").filter(function(x){return /^[A-Za-z0-9_-]{1,64}$/.test(x)}).slice(0,200);
+      if(f.length)q.set("mvfav",f.join("."));
+      var l=localStorage.getItem("jpyc-lang");if(l&&!q.has("lang"))q.set("mvlang",l);
+      if(localStorage.getItem("jpyc-help"))q.set("mvhelp","1");
+      var s=q.toString();
+      location.replace(NEW+(s?"?"+s:"")+location.hash);
+      return;
+    }
+    // 新アドレス側：引き継いだ設定を保存して、URLから消す
+    var p=new URLSearchParams(location.search),ch=false;
+    if(p.has("mvfav")){var cur=JSON.parse(localStorage.getItem("jpyc-fav")||"[]");p.get("mvfav").split(".").forEach(function(x){if(/^[A-Za-z0-9_-]{1,64}$/.test(x)&&cur.indexOf(x)<0)cur.push(x)});localStorage.setItem("jpyc-fav",JSON.stringify(cur.slice(0,500)));p.delete("mvfav");ch=true}
+    if(p.has("mvlang")){var v=p.get("mvlang");if(v==="en"||v==="ja")localStorage.setItem("jpyc-lang",v);p.delete("mvlang");ch=true}
+    if(p.has("mvhelp")){localStorage.setItem("jpyc-help","1");p.delete("mvhelp");ch=true}
+    if(ch){var t=p.toString();history.replaceState(null,"",location.pathname+(t?"?"+t:"")+location.hash)}
+  }catch(e){}
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>JPYCツカエルMAP</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +35,9 @@
 <meta name="apple-mobile-web-app-title" content="ツカエルMAP">
 <meta property="og:title" content="ここ！JPYCツカエルMAP">
 <meta property="og:description" content="JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ。">
-<meta property="og:image" content="https://giuliav6-ai.github.io/jpyc-map/icons/icon-512.png">
+<meta property="og:image" content="https://jpyc-map.pages.dev/icons/icon-512.png">
+<meta property="og:url" content="https://jpyc-map.pages.dev/">
+<link rel="canonical" href="https://jpyc-map.pages.dev/">
 <meta name="twitter:card" content="summary">
 <meta name="description" content="JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ。">
 <link rel="preconnect" href="https://fonts.googleapis.com">

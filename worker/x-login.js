@@ -20,7 +20,7 @@ const SITES = {
   "https://giuliav6-ai.github.io": "https://giuliav6-ai.github.io/jpyc-map/",
   "https://jpyc-map.pages.dev": "https://jpyc-map.pages.dev/",
 };
-const DEFAULT_ORIGIN = "https://giuliav6-ai.github.io";
+const DEFAULT_ORIGIN = "https://jpyc-map.pages.dev";
 const siteOf = (origin) => (Object.prototype.hasOwnProperty.call(SITES, origin) ? origin : null);
 
 export default {

@@ -1792,7 +1792,7 @@ var keccak_256 = gen(1, 136, 256 / 8);
 var SITES = {
   "https://giuliav6-ai.github.io": "https://giuliav6-ai.github.io/jpyc-map/",
   "https://jpyc-map.pages.dev": "https://jpyc-map.pages.dev/"
-}, DEFAULT_ORIGIN = "https://giuliav6-ai.github.io", siteOf = (origin) => Object.prototype.hasOwnProperty.call(SITES, origin) ? origin : null, x_login_default = {
+}, DEFAULT_ORIGIN = "https://jpyc-map.pages.dev", siteOf = (origin) => Object.prototype.hasOwnProperty.call(SITES, origin) ? origin : null, x_login_default = {
   async fetch(req, env) {
     let url = new URL(req.url);
     try {
