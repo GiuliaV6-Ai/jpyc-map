@@ -28,6 +28,7 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname === "/status") return cors(json({ x: (await xPaused(env)) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
+      if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
       if (url.pathname.startsWith("/wallet/")) {
@@ -59,6 +60,36 @@ const back = (hash, origin = DEFAULT_ORIGIN) => new Response(null, {
     "Cache-Control": "no-store",
   },
 });
+
+// ---- JPYCニュース（JPYC株式会社の PR TIMES の新着。見出し・日付・リンクだけ）----
+// 30分に1回だけ取りに行き、Workers KV に置いておく（無料枠の範囲）
+const NEWS_RSS = "https://prtimes.jp/companyrdf.php?company_id=54018";
+const unxml = (t) => String(t || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/<[^>]*>/g, "").trim();
+export function parseNews(xml) {
+  const out = [];
+  for (const m of String(xml).matchAll(/<item[\s>][\s\S]*?<\/item>/g)) {
+    const it = m[0];
+    const t = unxml((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1]).slice(0, 140);
+    const u = unxml((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1]);
+    const d = Date.parse(unxml((it.match(/<dc:date>([\s\S]*?)<\/dc:date>|<pubDate>([\s\S]*?)<\/pubDate>/) || []).slice(1).find(Boolean)));
+    if (t && /^https:\/\/prtimes\.jp\//.test(u) && d) out.push({ t, u, d });
+    if (out.length >= 12) break;
+  }
+  return out;
+}
+async function news(env) {
+  const hdr = { "content-type": "application/json", "Cache-Control": "public, max-age=600" };
+  try { const c = env.STATE && (await env.STATE.get("news")); if (c) return new Response(c, { headers: hdr }); } catch {}
+  let items = [];
+  try {
+    const r = await fetch(NEWS_RSS, { headers: { "User-Agent": "JPYC-TsukaeruMAP/1.0 (+https://jpyc-map.pages.dev/)" } });
+    if (r.ok) items = parseNews(await r.text());
+  } catch (e) { console.log("news", e && e.message); }
+  const body = JSON.stringify({ items, at: Date.now() });
+  if (items.length) { try { if (env.STATE) await env.STATE.put("news", body, { expirationTtl: 1800 }); } catch {} }
+  return new Response(body, { headers: hdr });
+}
 
 // ---- Xログインの自動休止（無料クレジットが尽きた・使いすぎ防止の上限に達したとき）----
 // 休止中は X に問い合わせないので、料金は一切かかりません。3時間たつと自動でもう一度試します。

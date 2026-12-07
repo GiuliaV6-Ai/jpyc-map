@@ -1797,6 +1797,7 @@ var SITES = {
     let url = new URL(req.url);
     try {
       if (url.pathname === "/status") return cors(json({ x: await xPaused(env) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
+      if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
       if (url.pathname.startsWith("/wallet/")) {
@@ -1815,7 +1816,38 @@ var SITES = {
     "Set-Cookie": "xl=; Path=/callback; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
     "Cache-Control": "no-store"
   }
-}), PAUSE_TTL = 3 * 3600;
+}), NEWS_RSS = "https://prtimes.jp/companyrdf.php?company_id=54018", unxml = (t) => String(t || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/<[^>]*>/g, "").trim();
+function parseNews(xml) {
+  let out = [];
+  for (let m of String(xml).matchAll(/<item[\s>][\s\S]*?<\/item>/g)) {
+    let it = m[0], t = unxml((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1]).slice(0, 140), u = unxml((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1]), d = Date.parse(unxml((it.match(/<dc:date>([\s\S]*?)<\/dc:date>|<pubDate>([\s\S]*?)<\/pubDate>/) || []).slice(1).find(Boolean)));
+    if (t && /^https:\/\/prtimes\.jp\//.test(u) && d && out.push({ t, u, d }), out.length >= 12) break;
+  }
+  return out;
+}
+async function news(env) {
+  let hdr = { "content-type": "application/json", "Cache-Control": "public, max-age=600" };
+  try {
+    let c = env.STATE && await env.STATE.get("news");
+    if (c) return new Response(c, { headers: hdr });
+  } catch {
+  }
+  let items = [];
+  try {
+    let r = await fetch(NEWS_RSS, { headers: { "User-Agent": "JPYC-TsukaeruMAP/1.0 (+https://jpyc-map.pages.dev/)" } });
+    r.ok && (items = parseNews(await r.text()));
+  } catch (e) {
+    console.log("news", e && e.message);
+  }
+  let body = JSON.stringify({ items, at: Date.now() });
+  if (items.length)
+    try {
+      env.STATE && await env.STATE.put("news", body, { expirationTtl: 1800 });
+    } catch {
+    }
+  return new Response(body, { headers: hdr });
+}
+var PAUSE_TTL = 3 * 3600;
 async function xPaused(env) {
   try {
     return !!(env.STATE && await env.STATE.get("x_paused"));
@@ -1977,6 +2009,7 @@ async function firebaseCustomToken(env, uid, claims) {
 }
 export {
   x_login_default as default,
+  parseNews,
   recoverAddress,
   walletMessage
 };
