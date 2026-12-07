@@ -210,6 +210,7 @@ button{cursor:pointer}
 .m .bub{font-size:16px}
 .lmb{display:grid;gap:8px;margin:4px 0 10px}.lmb .btn{width:100%;height:48px}
 #lmX{background:#000;color:#fff;border-color:light-dark(#000,#fff)}
+#lmX:disabled{opacity:.45;cursor:not-allowed}
 #lmNote a{color:inherit;font-weight:700}
 .rxs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
 .m.me .rxs{justify-content:flex-end}
@@ -441,7 +442,7 @@ button{cursor:pointer}
 </form>
 </div>
 
-<script src="i18n.js?v=22"></script>
+<script src="i18n.js?v=23"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -750,7 +751,17 @@ const idLabel=p=>p.xh?"@"+p.xh:p.wa?shortWa(p.wa):(p.name||"ログイン中");
 // ---- ログイン（X / ウォレット / Google）
 let AUTH=null,unsubRooms=null;
 function needLogin(){if(!fb||me)return true;say("ログインすると使えます",3500);openLoginMenu();return false}
-function openLoginMenu(){$("lm").classList.add("open");$("lm").querySelector("button").focus()}
+function openLoginMenu(){$("lm").classList.add("open");$("lm").querySelector("button").focus();checkXStatus()}
+// Xログインの休止（無料クレジットが尽きたとき）を確認して、ボタンに出す
+let xPaused=false;
+async function checkXStatus(){
+  if(!window.X_LOGIN_URL)return;
+  try{const c=new AbortController();setTimeout(()=>c.abort(),3000);
+    const j=await fetch(window.X_LOGIN_URL.replace(/\/$/,"")+"/status",{signal:c.signal,cache:"no-store"}).then(r=>r.json());
+    xPaused=j.x==="paused";}catch{return}
+  $("lmX").disabled=xPaused;$("lmX").textContent=xPaused?"Xでログイン（休止中）":"Xでログイン";
+  if(xPaused)$("lmNote").textContent="Xログインは休止中です。Googleかウォレットでログインしてください（どちらも無料です）。";
+}
 function closeLoginMenu(){$("lm").classList.remove("open")}
 function login(){
   if(!window.X_LOGIN_URL){say("Xログインの準備中です",4000);return}
@@ -787,7 +798,7 @@ $("lmW").onclick=loginWallet;
 $("lmG").onclick=()=>{closeLoginMenu();loginGoogle()};
 $("lmC").onclick=closeLoginMenu;
 $("lm").addEventListener("click",e=>{if(e.target.id==="lm")closeLoginMenu()});
-const XERR={denied:"Xでの許可がキャンセルされました",state:"ログインの有効期限が切れました。もう一度お試しください",token:"Xとの連携に失敗しました",me:"Xのアカウント情報を取得できませんでした",server:"ログイン処理でエラーが起きました"};
+const XERR={paused:"Xログインは休止中です。Googleかウォレットでログインしてください（どちらも無料です）。",denied:"Xでの許可がキャンセルされました",state:"ログインの有効期限が切れました。もう一度お試しください",token:"Xとの連携に失敗しました",me:"Xのアカウント情報を取得できませんでした",server:"ログイン処理でエラーが起きました"};
 async function finishLogin(){
   const h=location.hash;if(!h.startsWith("#xt=")&&!h.startsWith("#error="))return;
   history.replaceState(null,"",location.pathname+location.search);

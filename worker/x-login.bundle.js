@@ -1796,6 +1796,7 @@ var SITES = {
   async fetch(req, env) {
     let url = new URL(req.url);
     try {
+      if (url.pathname === "/status") return cors(json({ x: await xPaused(env) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
       if (url.pathname.startsWith("/wallet/")) {
@@ -1814,7 +1815,21 @@ var SITES = {
     "Set-Cookie": "xl=; Path=/callback; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
     "Cache-Control": "no-store"
   }
-}), json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "Cache-Control": "no-store" } });
+}), PAUSE_TTL = 3 * 3600;
+async function xPaused(env) {
+  try {
+    return !!(env.STATE && await env.STATE.get("x_paused"));
+  } catch {
+    return !1;
+  }
+}
+async function pauseX(env, why) {
+  try {
+    env.STATE && await env.STATE.put("x_paused", why, { expirationTtl: PAUSE_TTL });
+  } catch {
+  }
+}
+var outOfCredit = (status, body) => status === 402 || /credit|UsageCapExceeded|spend|billing|payment/i.test(body || ""), json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "Cache-Control": "no-store" } });
 function cors(res, origin) {
   return origin && res.headers.set("Access-Control-Allow-Origin", origin), res.headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS"), res.headers.set("Access-Control-Allow-Headers", "content-type"), res.headers.set("Vary", "Origin"), res;
 }
@@ -1872,7 +1887,9 @@ async function walletVerify(req, env, origin) {
   return json({ token });
 }
 async function login(url, env) {
-  let origin = siteOf(url.searchParams.get("site") || "") || DEFAULT_ORIGIN, si = Object.keys(SITES).indexOf(origin), verifier = b64url(crypto.getRandomValues(new Uint8Array(32))), challenge = b64url(await crypto.subtle.digest("SHA-256", enc.encode(verifier))), state = b64url(crypto.getRandomValues(new Uint8Array(16))), a = new URL("https://x.com/i/oauth2/authorize");
+  let origin = siteOf(url.searchParams.get("site") || "") || DEFAULT_ORIGIN;
+  if (await xPaused(env)) return back("error=paused", origin);
+  let si = Object.keys(SITES).indexOf(origin), verifier = b64url(crypto.getRandomValues(new Uint8Array(32))), challenge = b64url(await crypto.subtle.digest("SHA-256", enc.encode(verifier))), state = b64url(crypto.getRandomValues(new Uint8Array(16))), a = new URL("https://x.com/i/oauth2/authorize");
   return a.search = new URLSearchParams({
     response_type: "code",
     client_id: env.X_CLIENT_ID,
@@ -1908,11 +1925,15 @@ async function callback(req, url, env) {
       client_id: env.X_CLIENT_ID
     })
   });
-  if (!tr.ok)
-    return console.log("token", tr.status, await tr.text()), back("error=token", origin);
+  if (!tr.ok) {
+    let t = await tr.text();
+    return console.log("token", tr.status, t), outOfCredit(tr.status, t) ? (await pauseX(env, "token " + tr.status), back("error=paused", origin)) : back("error=token", origin);
+  }
   let { access_token } = await tr.json(), ur = await fetch("https://api.x.com/2/users/me", { headers: { Authorization: "Bearer " + access_token } });
-  if (!ur.ok)
-    return console.log("me", ur.status, await ur.text()), back("error=me", origin);
+  if (!ur.ok) {
+    let t = await ur.text();
+    return console.log("me", ur.status, t), outOfCredit(ur.status, t) ? (await pauseX(env, "me " + ur.status), back("error=paused", origin)) : back("error=me", origin);
+  }
   let { data } = await ur.json();
   if (!data || !/^\d+$/.test(data.id)) return back("error=me", origin);
   fetch("https://api.x.com/2/oauth2/revoke", {

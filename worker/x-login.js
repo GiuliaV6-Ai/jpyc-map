@@ -27,6 +27,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     try {
+      if (url.pathname === "/status") return cors(json({ x: (await xPaused(env)) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
       if (url.pathname.startsWith("/wallet/")) {
@@ -58,6 +59,13 @@ const back = (hash, origin = DEFAULT_ORIGIN) => new Response(null, {
     "Cache-Control": "no-store",
   },
 });
+
+// ---- Xログインの自動休止（無料クレジットが尽きた・使いすぎ防止の上限に達したとき）----
+// 休止中は X に問い合わせないので、料金は一切かかりません。3時間たつと自動でもう一度試します。
+const PAUSE_TTL = 3 * 3600;
+async function xPaused(env) { try { return !!(env.STATE && (await env.STATE.get("x_paused"))); } catch { return false; } }
+async function pauseX(env, why) { try { if (env.STATE) await env.STATE.put("x_paused", why, { expirationTtl: PAUSE_TTL }); } catch {} }
+const outOfCredit = (status, body) => status === 402 || /credit|UsageCapExceeded|spend|billing|payment/i.test(body || "");
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", "Cache-Control": "no-store" } });
 function cors(res, origin) {
@@ -113,6 +121,7 @@ async function walletVerify(req, env, origin) {
 
 async function login(url, env) {
   const origin = siteOf(url.searchParams.get("site") || "") || DEFAULT_ORIGIN;
+  if (await xPaused(env)) return back("error=paused", origin);
   const si = Object.keys(SITES).indexOf(origin);
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)));
   const challenge = b64url(await crypto.subtle.digest("SHA-256", enc.encode(verifier)));
@@ -161,12 +170,12 @@ async function callback(req, url, env) {
       client_id: env.X_CLIENT_ID,
     }),
   });
-  if (!tr.ok) { console.log("token", tr.status, await tr.text()); return back("error=token", origin); }
+  if (!tr.ok) { const t = await tr.text(); console.log("token", tr.status, t); if (outOfCredit(tr.status, t)) { await pauseX(env, "token " + tr.status); return back("error=paused", origin); } return back("error=token", origin); }
   const { access_token } = await tr.json();
 
   // 本人確認（X のユーザーID・ユーザー名）
   const ur = await fetch("https://api.x.com/2/users/me", { headers: { Authorization: "Bearer " + access_token } });
-  if (!ur.ok) { console.log("me", ur.status, await ur.text()); return back("error=me", origin); }
+  if (!ur.ok) { const t = await ur.text(); console.log("me", ur.status, t); if (outOfCredit(ur.status, t)) { await pauseX(env, "me " + ur.status); return back("error=paused", origin); } return back("error=me", origin); }
   const { data } = await ur.json();
   if (!data || !/^\d+$/.test(data.id)) return back("error=me", origin);
 

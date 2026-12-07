@@ -7,3 +7,8 @@ workers_dev = true
 
 [observability]
 enabled = true
+
+# Xログインの自動休止を覚えておく場所（無料枠で十分）
+[[kv_namespaces]]
+binding = "STATE"
+id = "089793252a5645ebbb2714b87fa4b0e0"

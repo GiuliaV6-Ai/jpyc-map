@@ -42,7 +42,7 @@ const D={
 "通報しました。ありがとうございます":"Reported. Thank you","この看板はすでに通報済みです":"You already reported this spot","通報できませんでした":"Couldn't send the report",
 // ログイン
 "見るだけならログインは要りません。看板を立てる・投票・チャットに使います。どれも無料です。":"You don't need to log in to browse. Logging in lets you add spots, vote and chat. All free.",
-"Xでログイン":"Log in with X","ウォレットでログイン（MetaMaskなど）":"Log in with a wallet (MetaMask etc.)","Googleでログイン":"Log in with Google",
+"Xでログイン":"Log in with X","Xでログイン（休止中）":"Log in with X (paused)","Xログインは休止中です。Googleかウォレットでログインしてください（どちらも無料です）。":"X login is paused. Please log in with Google or a wallet (both free).","ウォレットでログイン（MetaMaskなど）":"Log in with a wallet (MetaMask etc.)","Googleでログイン":"Log in with Google",
 "ウォレットが見つかりません。スマホでは ":"No wallet found. On a phone, ","MetaMaskアプリで開く":"open in the MetaMask app"," か、お使いのウォレットアプリ内のブラウザでこのページを開いてください。":" or open this page in your wallet app's browser.",
 "ログインすると使えます":"Please log in to use this","Xログインの準備中です":"X login isn't ready yet","ログインできませんでした":"Couldn't log in","署名がキャンセルされました":"Signature cancelled",
 "ウォレットでログインできませんでした":"Couldn't log in with the wallet","アドレスを確認できませんでした":"Couldn't verify the address","時間切れです。もう一度お試しください":"Timed out. Please try again","署名を確認できませんでした":"Couldn't verify the signature",
