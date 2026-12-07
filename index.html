@@ -32,6 +32,10 @@ button{cursor:pointer}
 .logo{font-size:22px;line-height:1.05;margin:0;white-space:nowrap}
 .logo b{color:var(--hot);font-weight:400}
 .langB{font-size:13px}
+.helpB{font-weight:700;min-width:40px;justify-content:center}
+.help h3{font-size:15px;margin:16px 0 4px}
+.help ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.6}
+.help li{margin:3px 0}
 .find{flex:1 1 260px;display:flex;gap:6px}
 .find input{flex:1;height:44px;border:2px solid #14161d;border-radius:10px;padding:0 12px;font-size:16px;background:#fff;color:#14161d}
 .btn{height:44px;padding:0 16px;border-radius:10px;border:2px solid #14161d;background:#14161d;color:#fff;font-weight:700;white-space:nowrap}
@@ -258,6 +262,7 @@ button{cursor:pointer}
     <input id="q" type="search" placeholder="住所・地名で探す（例：渋谷区神南1-1）" aria-label="住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
   </form>
+  <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">？</button>
   <button class="btn alt langB" id="langB" type="button" translate="no" lang="en">English</button>
   <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
   <button class="btn alt chatB" id="chatB" type="button" hidden>チャット<i id="badge"></i></button>
@@ -325,6 +330,33 @@ button{cursor:pointer}
     <p class="hint">通報は管理者だけが見られます。同じ看板への通報は1人1回です。</p>
     <div class="acts"><button type="button" class="btn alt" id="rpX">やめる</button><button type="submit" class="btn hot">通報する</button></div>
   </form>
+</div>
+<div class="sheet" id="hpS" role="dialog" aria-modal="true" aria-labelledby="hpT">
+  <div class="card help"><div id="hpB" data-i18n="help">
+    <h2 class="dela" id="hpT">使い方</h2>
+    <p class="hint">JPYC（日本円のステーブルコイン）で払えるお店を、みんなで地図に載せるサイトです。見るだけならログインは要りません。</p>
+    <h3>🔍 お店を探す</h3>
+    <ul><li>地図の黄色い看板「<b>ここ！</b>」がJPYCを使える場所です。タップすると詳しく見られます。</li>
+    <li>上の検索欄に住所や地名を入れると、その場所へ移動します。</li>
+    <li>「<b>近くのお店（現在地）</b>」で、近い順に並びます。</li>
+    <li>一覧の絞り込みで「今営業中」「キャンペーン中」「新着」などを選べます。色の丸（🍜☕🛍️…）を押すとカテゴリで絞れます。</li>
+    <li>看板の☆を押すと<b>お気に入り</b>に入ります（この端末に保存）。</li></ul>
+    <h3>💴 払う・行く</h3>
+    <ul><li>「<b>JPYCで払う（QR）</b>」があるお店は、QRをウォレットで読み取って送金できます。送る前に、トークン・チェーン・金額をお店の人と確かめてください。送金は取り消せません。</li>
+    <li>「<b>ここへ行く（経路）</b>」で地図アプリが道順を出します。</li>
+    <li>払えたら「<b>ツカエタ</b>」、払えなかったら「<b>ツカエナカッタ</b>」を押してください。次の人の参考になります。</li></ul>
+    <h3>📍 お店を登録する</h3>
+    <ul><li>「<b>ログイン</b>」（X・ウォレット・Google、どれも無料）のあと、「<b>＋ ここ！を立てる</b>」から登録します。地図を拡大して場所をタップしても始められます。</li>
+    <li>店主の方は「くわしい情報」で営業時間・定休日・キャンペーン・写真（XかInstagramの投稿URL）を載せられます。</li>
+    <li>支払い用QRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです。</li>
+    <li>キッチンカーは「移動販売」にチェック。出店した日に看板の「<b>今ここで営業中</b>」を押すと、その場所に看板が移ります。</li></ul>
+    <h3>💬 チャット</h3>
+    <ul><li>「みんなの広場」、お店ごとの「掲示板」、店主との1対1の「メッセージ」があります。</li></ul>
+    <h3>✨ そのほか</h3>
+    <ul><li>右上の「<b>English</b>」で英語表示に切り替えられます。</li>
+    <li>「<b>ホーム画面に追加</b>」でアプリのように使えます。電波が弱いときは前回見た情報を表示します。</li>
+    <li>まちがった情報やいたずらは、看板の「<b>通報</b>」から管理者に知らせてください。</li></ul>
+  </div><div class="acts"><button type="button" class="btn hot" id="hpX">はじめる</button></div></div>
 </div>
 <div class="sheet" id="lm" role="dialog" aria-modal="true" aria-labelledby="lmT">
   <div class="card">
@@ -643,6 +675,14 @@ else if(window.FIREBASE_CONFIG){
   fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);
     if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
+
+// ---- 使い方（初めての人には1回だけ自動で出す）
+function openHelp(){$("hpS").classList.add("open");$("hpS").querySelector(".card").scrollTop=0;try{localStorage.setItem("jpyc-help","1")}catch{}}
+const closeHelp=()=>$("hpS").classList.remove("open");
+$("helpB").onclick=openHelp;$("hpX").onclick=closeHelp;
+$("hpS").addEventListener("click",e=>{if(e.target.id==="hpS")closeHelp()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHelp()});
+try{if(!localStorage.getItem("jpyc-help")&&!DEMO&&!/^#(spot-|xt=|error=)/.test(location.hash))setTimeout(openHelp,800)}catch{}
 
 // ---- 前回のデータ（端末に保存）
 let cacheT=0,authed=false;
