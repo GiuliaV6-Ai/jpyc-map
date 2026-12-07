@@ -1,0 +1,8 @@
+# Cloudflare の自動デプロイ（Workers Builds）用。秘密の値はここには書かず、ダッシュボードの Secret に入れます。
+name = "jpyc-x-login"
+main = "x-login.bundle.js"
+compatibility_date = "2026-12-06"
+workers_dev = true
+
+[observability]
+enabled = true
