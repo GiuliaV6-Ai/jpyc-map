@@ -32,7 +32,7 @@ const D={
 // 看板（ポップアップ）
 "お気に入り":"Favorite","ここ！JPYCツカエル！":"HERE! JPYC accepted!","本日定休日":"Closed today","本日の営業は終了":"Closed for today",
 "営業する時間":"Hours open","今ここで営業中":"Open here now","営業終了":"End","出店予定":"Schedule",
-"掲示板":"Board","店主にメッセージ":"Message the owner","Googleマップ":"Google Maps","お店のサイト":"Website","編集":"Edit","削除":"Delete","本当に削除":"Delete?",
+"掲示板":"Board","店主にメッセージ":"Message the owner","Googleマップ":"Google Maps","ここへ行く（経路）":"Get directions","お店のサイト":"Website","編集":"Edit","削除":"Delete","本当に削除":"Delete?",
 "JPYCで払う（QR）":"Pay with JPYC (QR)","Xでシェア":"Share on X","リンクをコピー":"Copy link","通報":"Report","移動販売・いまは営業していません":"Food truck · not open now","移動販売・本日は終了":"Food truck · closed today",
 // 写真・支払い・通報
 "写真":"Photo","元の投稿を開く":"Open the original post","閉じる":"Close","で払う":" payment","アドレスをコピー":"Copy address","ウォレットで開く":"Open in wallet","QRを作成中…":"Creating QR…",

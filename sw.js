@@ -1,5 +1,5 @@
 // ホーム画面に追加（アプリ化）用。常に最新を取りに行き、オフライン時だけ前回の画面を出す。
-const CACHE = "jpyc-map-v13";
+const CACHE = "jpyc-map-v14";
 const SHELL = ["./", "./index.html", "./config.js", "./cities.json", "./manifest.webmanifest", "./icons/icon-192.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

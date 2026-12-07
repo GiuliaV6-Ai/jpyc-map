@@ -224,6 +224,7 @@ button{cursor:pointer}
 .pin .pb{position:absolute;top:-10px;right:-10px;background:var(--hot);color:#fff;font-size:10px;font-weight:700;border-radius:8px;padding:1px 5px;border:2px solid #14161d}
 .pop .favb{float:right;border:0;background:none;font-size:24px;line-height:1;color:var(--mute);padding:0 2px;height:auto!important}
 .pop .favb.on{color:#f5b700}
+.pop a.go{flex:1;justify-content:center;background:#1a73e8;color:#fff;border-color:#1a73e8;font-weight:700}
 .pop .promo{margin:6px 0;padding:6px 10px;border-radius:8px;background:var(--hot);color:#fff;font-weight:700;font-size:13px}
 .pop .hrs{font-size:13px;margin:4px 0}
 .st{display:inline-block;border-radius:6px;padding:0 6px;font-size:12px;font-weight:700;margin-right:4px}
@@ -437,6 +438,8 @@ const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,
 const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
 const payAddr=s=>typeof s.pay==="string"&&/^0x[0-9a-f]{40}$/.test(s.pay)&&s.wa===s.pay?s.pay:"";
 const SITE_URL="https://giuliav6-ai.github.io/jpyc-map/";
+// 経路：Googleマップ（アプリがあればアプリで開く）。移動手段は地図アプリ側で選べます
+const goUrl=s=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lat+","+s.lng)+(nearFrom?"&origin="+encodeURIComponent(nearFrom.lat+","+nearFrom.lng):"");
 const spotUrl=s=>SITE_URL+"#spot-"+encodeURIComponent(s.id);
 const shareUrl=s=>"https://x.com/intent/post?text="+encodeURIComponent(`ここ！JPYCツカエル！\n${s.name}（${(PREFS[s.pref-1]||"")}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(spotUrl(s));
 function popHtml(s){
@@ -455,6 +458,7 @@ function popHtml(s){
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
   ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by&&s.by!==me&&("xid" in s||"wa" in s)?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
+  <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
   <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}${(mine||admin)?`<button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button>`:""}</div>
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a href="${esc(shareUrl(s))}" target="_blank" rel="noopener">Xでシェア</a><button data-cp="${esc(s.id)}">リンクをコピー</button>${fb&&s.by!==me?`<button data-rp="${esc(s.id)}">通報</button>`:""}</div>
