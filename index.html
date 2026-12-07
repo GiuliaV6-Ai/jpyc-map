@@ -235,6 +235,7 @@ button{cursor:pointer}
 .mchips{display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 120px);clear:none!important}
 .mchips button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;border:2px solid #14161d;background:#fff;color:#14161d;font:700 13px "Noto Sans JP",sans-serif;box-shadow:0 2px 0 #14161d;cursor:pointer;white-space:nowrap}
 .mchips button.on{background:var(--sign)}
+.popOpen .mchips{display:none}
 .okq{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .okq button{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
 #iGeo{white-space:nowrap}
@@ -510,6 +511,7 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;$("fm").value=$("fm").value===b.dataset.m?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"))});return d}});
 new ChipsC().addTo(map);
+map.on("popupopen",()=>$("map").classList.add("popOpen"));map.on("popupclose",()=>$("map").classList.remove("popOpen"));
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
 map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{}});
