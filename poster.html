@@ -16,7 +16,7 @@ html,body{margin:0;background:#e9e7e1;font-family:"Noto Sans JP",sans-serif;colo
 .bar label{display:flex;align-items:center;gap:6px}
 .bar .hint{width:100%;text-align:center;color:#c9ccd6;font-size:12px}
 .wrap{padding:16px;display:flex;justify-content:center}
-.a4{width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:16mm 16mm 12mm;box-shadow:0 6px 24px #0003}
+.a4{flex:none;width:210mm;height:297mm;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:16mm 16mm 12mm;box-shadow:0 6px 24px #0003}
 .sign{width:100%;background:#ffd400;border:2.2mm solid #14161d;border-radius:8mm;box-shadow:0 2.5mm 0 #14161d;text-align:center;padding:9mm 6mm 8mm;position:relative}
 .sign::after{content:"";position:absolute;left:50%;bottom:-13mm;margin-left:-9mm;border:9mm solid transparent;border-top:10mm solid #14161d}
 .k{font-family:"Dela Gothic One",sans-serif;color:#e8132b;font-size:40mm;line-height:1;letter-spacing:-.02em}
@@ -39,7 +39,7 @@ html,body{margin:0;background:#e9e7e1;font-family:"Noto Sans JP",sans-serif;colo
 .sample{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-24deg);font:900 30mm "Noto Sans JP",sans-serif;color:#e8132b22;white-space:nowrap;pointer-events:none}
 .msg{padding:40px 16px;text-align:center;font-size:16px}
 .noen .en{display:none}
-@media screen and (max-width:840px){.wrap{padding:8px;overflow:hidden}.a4{transform-origin:top left}}
+@media screen and (max-width:840px){.wrap{padding:8px;overflow:hidden;justify-content:flex-start}.a4{transform-origin:top left}}
 @media print{.bar{display:none}html,body{background:#fff}.wrap{padding:0}.a4{box-shadow:none;transform:none!important}}
 </style>
 </head>
