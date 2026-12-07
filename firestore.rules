@@ -237,6 +237,69 @@ service cloud.firestore {
       }
     }
 
+    // ---------- グループ（招待リンクを持っている人だけが入れる・最大20人） ----------
+    function grpOk(d) {
+      return d.keys().hasOnly(['name','owner','members','names','spot','spotName','meetAt','lastAt','lastText','lastBy','join'])
+        && str(d.name, 1, 30) && d.owner is string
+        && d.members is list && d.members.size() >= 1 && d.members.size() <= 20
+        && d.names is map && d.names.size() <= 20
+        && d.spot is string && d.spot.size() <= 64 && str(d.spotName, 0, 60)
+        && d.meetAt is number
+        && str(d.lastText, 0, 60) && d.lastBy is string;
+    }
+    function gPath(gid) { return /databases/$(database)/documents/groups/$(gid); }
+    match /groups/{gid} {
+      allow read: if signedIn() && me() in resource.data.members;
+      // 作る：自分ひとりで始め、同時に招待用の合言葉（keys/main）も作る
+      allow create: if signedIn() && grpOk(request.resource.data)
+        && request.resource.data.owner == me() && request.resource.data.members == [me()]
+        && request.resource.data.names.keys().hasOnly([me()])
+        && request.resource.data.lastBy == me() && request.resource.data.lastAt == request.time
+        && !('join' in request.resource.data)
+        && existsAfter(/databases/$(database)/documents/groups/$(gid)/keys/main);
+      allow update: if signedIn() && grpOk(request.resource.data)
+        && request.resource.data.owner == resource.data.owner && (
+          // メンバー：書き込みの記録と自分の名前。集合場所・日時・名前を変えられるのは作った人だけ
+          (me() in resource.data.members
+            && request.resource.data.members == resource.data.members
+            && request.resource.data.get('join', null) == resource.data.get('join', null)
+            && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me()])
+            && request.resource.data.lastBy == me()
+            && (request.resource.data.lastAt == request.time || request.resource.data.lastAt == resource.data.lastAt)
+            && (me() == resource.data.owner
+                || (request.resource.data.name == resource.data.name && request.resource.data.spot == resource.data.spot
+                    && request.resource.data.spotName == resource.data.spotName && request.resource.data.meetAt == resource.data.meetAt)))
+          ||
+          // 参加：招待リンクの合言葉が合っていて、自分だけを足す
+          (!(me() in resource.data.members)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names','join'])
+            && request.resource.data.members.toSet().difference(resource.data.members.toSet()).hasOnly([me()])
+            && resource.data.members.toSet().difference(request.resource.data.members.toSet()).size() == 0
+            && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me()])
+            && request.resource.data.join == get(/databases/$(database)/documents/groups/$(gid)/keys/main).data.token)
+          ||
+          // 退出：作った人以外が、自分だけを外す
+          (me() in resource.data.members && me() != resource.data.owner
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','names'])
+            && resource.data.members.toSet().difference(request.resource.data.members.toSet()).hasOnly([me()])
+            && request.resource.data.members.toSet().difference(resource.data.members.toSet()).size() == 0
+            && request.resource.data.names.diff(resource.data.names).affectedKeys().hasOnly([me()])));
+      allow delete: if signedIn() && resource.data.owner == me();
+
+      match /keys/{k} {
+        allow read: if signedIn() && me() in get(gPath(gid)).data.members;
+        allow create: if signedIn() && k == 'main' && !exists(gPath(gid))
+          && getAfter(gPath(gid)).data.owner == me()
+          && request.resource.data.keys().hasOnly(['token']) && str(request.resource.data.token, 24, 64);
+      }
+      match /msgs/{mid} {
+        allow read: if signedIn() && me() in get(gPath(gid)).data.members;
+        allow create: if msgOk(request.resource.data) && me() in getAfter(gPath(gid)).data.members;
+        allow update: if rxOk() && me() in get(gPath(gid)).data.members;
+        allow delete: if signedIn() && resource.data.by == me();
+      }
+    }
+
     // ---------- 通報（管理者だけが読める・同じ看板へは1人1回） ----------
     // お問い合わせ：ログインした人が送れて、運営者だけが読める
     match /contact/{cid} {

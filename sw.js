@@ -1,7 +1,7 @@
 // ホーム画面に追加（アプリ化）・電波が弱いとき用。
 // サイト本体は「最新を取りに行き、だめなら前回の分」。
 // 地図タイルは見た場所を端末に残し（上限あり）、ライブラリは一度取ったものを使い回す。
-const CACHE = "jpyc-map-v36";
+const CACHE = "jpyc-map-v37";
 const LIB = "jpyc-lib-v1";
 const TILES = "jpyc-tiles-v1";
 const TILE_MAX = 1500;

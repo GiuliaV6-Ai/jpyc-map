@@ -260,6 +260,11 @@ button{cursor:pointer}
 .netList small{display:block;margin-top:4px;font-size:12px}
 .nets legend{font-size:13px;font-weight:700;margin-bottom:4px}#oNet{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:600px){.side:not(.open) .tabs2,.side:not(.open) .netBox{display:none!important}}
+.gbar{padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;display:grid;gap:6px}
+.gacts{display:flex;flex-wrap:wrap;gap:6px}.gacts button{height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:700 12px "Noto Sans JP",sans-serif;cursor:pointer}
+#gMem{color:var(--mute);font-size:12px}
+.inbox li.gnew{padding:10px 12px;border-bottom:1px solid var(--line)}.inbox li.gnew .btn{width:100%}
+.inbox li button small{font-weight:400;color:var(--mute)}
 .onl{padding:6px 14px;border-bottom:1px solid var(--line);font-size:13px}
 .onl button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .onl .dot{width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px #2ecc7133}
@@ -382,8 +387,9 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 
 <section class="drawer" id="chat" aria-label="チャット">
   <div class="dh"><button type="button" id="cBack" hidden aria-label="戻る">←</button><h2 class="dela" id="cTitle">チャット</h2><button type="button" id="cX" aria-label="閉じる">×</button></div>
-  <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場<i id="lBadge"></i></button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>通報<i id="rBadge"></i></button></div>
+  <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場<i id="lBadge"></i></button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="groups">グループ<i id="gBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>通報<i id="rBadge"></i></button></div>
   <div class="ntf" id="ntf"><span id="ntfS">新しい書き込みをお知らせ：</span><button type="button" id="ntfB">ブラウザ通知をオンにする</button></div>
+  <div class="gbar" id="gbar" hidden><div id="gInfo"></div><div class="gacts"><button type="button" id="gInv">🔗 招待リンク</button><button type="button" id="gEdit" hidden>集合を変更</button><button type="button" id="gLeave">退出</button></div><div id="gMem" translate="no"></div></div>
   <div class="onl" id="onl" hidden><button type="button" id="onlB" aria-expanded="false"><i class="dot" aria-hidden="true"></i><span id="onlN">今オンライン 0人</span></button><div id="onlL" hidden translate="no"></div></div>
   <div class="prof"><span>表示名：<b id="pName">未設定</b><span id="pShop"></span></span><button type="button" id="pEdit">変更</button></div>
   <form class="pf" id="pf" autocomplete="off">
@@ -462,6 +468,17 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
     <div class="acts"><button type="button" class="btn" id="nwX">閉じる</button></div>
   </div>
 </div>
+<div class="sheet" id="grS" role="dialog" aria-modal="true" aria-labelledby="grH">
+  <form class="card" id="grF">
+    <h2 class="dela" id="grH">👥 グループを作る</h2>
+    <p class="hint">招待リンクを送った友達だけが入れるチャットです（最大20人）。お店に集まるときにどうぞ。</p>
+    <label class="fld"><span>グループ名 *</span><input id="grN" maxlength="30" required placeholder="例：土曜のカフェ会"></label>
+    <label class="fld"><span>集合場所（地図のお店から選べます）</span><select id="grP"><option value="">決めない</option></select></label>
+    <label class="fld"><span>日時（任意）</span><input id="grT" type="datetime-local"></label>
+    <p class="err" id="grE" role="alert"></p>
+    <div class="acts"><button type="button" class="btn alt" id="grX">やめる</button><button type="submit" class="btn hot" id="grS2">作る</button></div>
+  </form>
+</div>
 <div class="sheet" id="okS" role="dialog" aria-modal="true" aria-labelledby="okH">
   <form class="card" id="okF">
     <h2 class="dela" id="okH">ツカエタ！ありがとう</h2>
@@ -496,7 +513,8 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
     <li>レジがまだのお店は、無料のJPYCレジ「<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>」も使えます（個人のオープンソースで、JPYC社の公式サービスではありません）。使う場合は「払い方」で「Rejiレジ」を選んでください。</li>
     <li>キッチンカーは「移動販売」にチェック。出店した日に看板の「<b>今ここで営業中</b>」を押すと、その場所に看板が移ります。</li></ul>
     <h3>💬 チャット</h3>
-    <ul><li>「みんなの広場」、お店ごとの「掲示板」、店主との1対1の「メッセージ」があります。</li></ul>
+    <ul><li>「みんなの広場」、お店ごとの「掲示板」、店主との1対1の「メッセージ」があります。</li>
+    <li>「<b>グループ</b>」では、招待リンクを送った友達だけでチャットできます。看板の「👥 ここに集まる」から、集合場所つきで作れます。</li></ul>
     <h3>✨ そのほか</h3>
     <ul><li>右上の「<b>English</b>」で英語表示に切り替えられます。</li>
     <li>「<b>ホーム画面に追加</b>」でアプリのように使えます。電波が弱いときは前回見た情報を表示します。</li>
@@ -553,7 +571,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 </form>
 </div>
 
-<script src="i18n.js?v=32"></script>
+<script src="i18n.js?v=33"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -681,7 +699,7 @@ function popHtml(s){
   ${s.note?`<div class="note" translate="no">${esc(s.note)}</div>`:""}
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
-  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by&&s.by!==me&&owners.get(s.by)===s.id?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
+  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button><button data-gm="${esc(s.id)}">👥 ここに集まる</button>${s.by&&s.by!==me&&owners.get(s.by)===s.id?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
   <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}${(mine||admin)?`<button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button>`:""}</div>
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
@@ -723,6 +741,7 @@ map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   const bb=ev.target.closest("[data-b]"),mm=ev.target.closest("[data-m]");
   if(bb){const s=spots.find(x=>x.id===bb.dataset.b);if(s)openChat({type:"spot",id:s.id,title:s.name+" の掲示板"})}
   if(mm){const s=spots.find(x=>x.id===mm.dataset.m);if(s)openDM(s)}
+  const gmb=ev.target.closest("[data-gm]");if(gmb){map.closePopup();openGroupForm(null,gmb.dataset.gm)}
   if(ed){map.closePopup();openForm(spots.find(s=>s.id===ed.dataset.e))}
   if(dl){if(dl.dataset.sure){remove(dl.dataset.d);map.closePopup()}else{dl.dataset.sure="1";dl.textContent="本当に削除"}}
 }});
@@ -953,6 +972,85 @@ $("onF").addEventListener("submit",async e=>{
   finally{btn.disabled=false}
 });
 
+// ---- グループ（招待リンクを持っている友達だけ）
+let groups=[],unsubGroups=null,grEditing=null;
+const grpUnread=()=>{const r=getRead();return groups.filter(g=>g.lastBy&&g.lastBy!==me&&ms(g.lastAt)>(r[g.id]||0)).length};
+const meetText=g=>[g.spotName?"📍 "+g.spotName:"",g.meetAt?"🕒 "+new Date(g.meetAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit"}):""].filter(Boolean).join("　");
+function renderGroups(){
+  if(!me){$("cm").innerHTML='<li class="note2">ログインすると、友達だけのグループを作れます。</li>';return}
+  const r=getRead();
+  $("cm").innerHTML='<li class="gnew"><button type="button" id="gNewB" class="btn hot">＋ グループを作る</button></li>'+(groups.length?groups.map(g=>{const n=g.lastBy!==me&&ms(g.lastAt)>(r[g.id]||0);
+    return `<li><button data-g="${esc(g.id)}"><b><span translate="no">${esc(g.name)}</span> <small>${g.members.length}人</small>${n?' <span class="new">新着</span>':""}</b><span translate="no">${esc(meetText(g))}</span><span>${esc(fmt(g.lastAt))}　<span translate="no">${esc(g.lastText||"")}</span></span></button></li>`}).join("")
+    :'<li class="note2">まだグループはありません。作ったら「招待リンク」を友達に送ってください。リンクを開いてログインした人だけが入れます。</li>');
+}
+function grpBar(){
+  const g=groups.find(x=>x.id===view.gid);if(!g)return;
+  $("gInfo").innerHTML=(meetText(g)?`<span translate="no">${esc(meetText(g))}</span>`:'<span class="mute">集合場所・日時は未定</span>')+(g.spot&&spots.some(s=>s.id===g.spot)?` <button type="button" class="lnk" id="gMap">地図で見る</button>`:"");
+  $("gMem").textContent=g.members.map(u=>g.names&&g.names[u]||"…").join("・")+`（${g.members.length}人）`;
+  $("gEdit").hidden=g.owner!==me;$("gLeave").textContent=g.owner===me?"グループを削除":"退出";delete $("gLeave").dataset.sure;
+  const gm=$("gMap");if(gm)gm.onclick=()=>{const s=spots.find(x=>x.id===g.spot);if(s){$("chat").classList.remove("open");focusSpot(s)}};
+}
+$("cm").addEventListener("click",e=>{
+  if(e.target.closest("#gNewB")){openGroupForm();return}
+  const b=e.target.closest("[data-g]");if(b){const g=groups.find(x=>x.id===b.dataset.g);if(g)openChat({type:"grp",gid:g.id,title:g.name})}
+});
+function openGroupForm(g,spotId){
+  if(!needLogin())return;if(!profile.name){say("表示名を決めてください");editProfile();return}
+  grEditing=g||null;$("grE").textContent="";
+  $("grH").textContent=g?"👥 集合場所・日時を変更":"👥 グループを作る";$("grS2").textContent=g?"保存する":"作る";
+  const sel=$("grP");sel.length=1;[...spots].sort((a,b)=>a.name.localeCompare(b.name,"ja")).forEach(s=>sel.add(new Option(s.name,s.id)));
+  $("grN").value=g?.name||"";sel.value=g?.spot||spotId||"";
+  const t=g?.meetAt?new Date(g.meetAt-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16):"";$("grT").value=t;
+  $("grS").classList.add("open");setTimeout(()=>$("grN").focus(),50);
+}
+const closeGroupForm=()=>{$("grS").classList.remove("open");grEditing=null};
+$("grX").onclick=closeGroupForm;$("grS").addEventListener("click",e=>{if(e.target.id==="grS")closeGroupForm()});
+$("gEdit").onclick=()=>{const g=groups.find(x=>x.id===view.gid);if(g)openGroupForm(g)};
+$("grF").addEventListener("submit",async e=>{
+  e.preventDefault();if(!F||!DB)return;const name=[...$("grN").value.trim()].slice(0,30).join("");if(!name){$("grE").textContent="グループ名を入れてください";return}
+  const sp=spots.find(s=>s.id===$("grP").value);const meetAt=$("grT").value?new Date($("grT").value).getTime()||0:0;
+  const info={name,spot:sp?sp.id:"",spotName:sp?sp.name.slice(0,60):"",meetAt};
+  const btn=$("grS2");btn.disabled=true;
+  try{
+    if(grEditing){await F.updateDoc(F.doc(DB,"groups",grEditing.id),{...info,lastAt:F.serverTimestamp(),lastText:"集合場所・日時を変更しました",lastBy:me});closeGroupForm();say("保存しました");return}
+    const ref=F.doc(F.collection(DB,"groups"));const token=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+    const batch=F.writeBatch(DB);
+    batch.set(ref,{...info,owner:me,members:[me],names:{[me]:profile.name},lastAt:F.serverTimestamp(),lastText:"グループを作りました",lastBy:me});
+    batch.set(F.doc(DB,"groups",ref.id,"keys","main"),{token});
+    await batch.commit();closeGroupForm();
+    openChat({type:"grp",gid:ref.id,title:name});setTimeout(()=>shareInvite(ref.id,name,token),300);
+  }catch(err){console.error(err);$("grE").textContent="保存できませんでした。もう一度お試しください"}
+  finally{btn.disabled=false}
+});
+async function shareInvite(gid,name,token){
+  try{if(!token)token=(await F.getDoc(F.doc(DB,"groups",gid,"keys","main"))).data().token}catch{say("招待リンクを作れませんでした");return}
+  const url=SITE_URL+"#join-"+gid+"-"+token;const text=`「${name}」グループへの招待です（JPYCツカエルMAP）`;
+  if(navigator.share){try{await navigator.share({title:name,text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(url);say("招待リンクをコピーしました。LINEなどで友達に送ってください",5000)}catch{prompt("招待リンク（コピーして送ってください）",url)}
+}
+$("gInv").onclick=()=>{const g=groups.find(x=>x.id===view.gid);if(g)shareInvite(g.id,g.name)};
+$("gLeave").onclick=async()=>{
+  const g=groups.find(x=>x.id===view.gid);if(!g)return;const b=$("gLeave");
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent=g.owner===me?"本当に削除する":"本当に退出する";return}
+  try{
+    if(g.owner===me)await F.deleteDoc(F.doc(DB,"groups",g.id));
+    else await F.updateDoc(F.doc(DB,"groups",g.id),{members:F.arrayRemove(me),["names."+me]:F.deleteField()});
+    say(g.owner===me?"グループを削除しました":"グループから退出しました");openChat({type:"groups"});
+  }catch(err){console.error(err);say("できませんでした")}
+};
+// 招待リンク（#join-グループID-合言葉）：ログインしてから参加
+(function(){const m=location.hash.match(/^#join-([A-Za-z0-9]{10,40})-([0-9a-f]{24,64})$/);if(!m)return;
+  try{localStorage.setItem("jpyc-join",m[1]+"-"+m[2])}catch{}history.replaceState(null,"",location.pathname+location.search)})();
+async function tryJoin(){
+  let v=null;try{v=localStorage.getItem("jpyc-join")}catch{}if(!v||!F||!DB)return;
+  const [gid,token]=v.split("-");try{localStorage.removeItem("jpyc-join")}catch{}
+  if(groups.some(g=>g.id===gid)){openChat({type:"grp",gid,title:"グループ"});return}
+  try{await F.updateDoc(F.doc(DB,"groups",gid),{members:F.arrayUnion(me),["names."+me]:profile.name||"名無し",join:token});
+    say("グループに参加しました",4000);setTimeout(()=>{const g=groups.find(x=>x.id===gid);openChat({type:"grp",gid,title:g?g.name:"グループ"})},800)}
+  catch(err){console.error(err);say("招待リンクが無効か、グループが満員（20人）です",6000)}
+}
+setTimeout(()=>{let v=null;try{v=localStorage.getItem("jpyc-join")}catch{}if(v&&fb&&!me){say("グループに参加するには、ログインしてください",6000);openLoginMenu()}},2500);
+
 // ---- オンライン中の人（ログインしてページを見ている人。3分以内）
 // 書き込みはページを開いている間だけ、2分に1回まで（無料枠の範囲）
 const ONLINE_MS=180000;let online=[],presTimer=null,presUnsub=null;
@@ -1121,6 +1219,7 @@ function startAuth(){
     if(u&&!isX&&!isW&&!isG){try{await AU.signOut(auth)}catch{}return}
     me=u?u.uid:null;admin=false;profile={name:"",shopId:"",shop:"",xh:"",xid:"",wa:""};rooms=[];
     if(unsubRooms){unsubRooms();unsubRooms=null}
+    if(unsubGroups){unsubGroups();unsubGroups=null}groups=[];
     if(me){
       try{admin=(await F.getDoc(F.doc(DB,"admins",me))).exists()}catch{}
       try{
@@ -1131,12 +1230,16 @@ function startAuth(){
         if(!d.exists()||c.xh!==p.xh||c.xid!==p.xid||c.wa!==p.wa)await F.setDoc(ref,p,{merge:true});
         profile={...profile,...c,...p};
       }catch(e){console.error(e)}
+      unsubGroups=F.onSnapshot(F.query(F.collection(DB,"groups"),F.where("members","array-contains",me)),snap=>{
+        groups=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort((a,b)=>ms(b.lastAt)-ms(a.lastAt));
+        badge();if(view.type==="groups")renderGroups();if(view.type==="grp"){const g=groups.find(x=>x.id===view.gid);if(g)grpBar();else openChat({type:"groups"})}
+      },e=>console.error(e));
       unsubRooms=F.onSnapshot(F.query(F.collection(DB,"dms"),F.where("members","array-contains",me)),snap=>{
         rooms=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort((a,b)=>ms(b.lastAt)-ms(a.lastAt));
         watchDMToast();badge();if(view.type==="inbox")renderInbox();
       },e=>console.error(e));
     }
-    showProfile();authUI();modeText();badge();render();watchReports();startWatch();startPresence();roomSeenAt={};
+    showProfile();authUI();modeText();badge();render();watchReports();startWatch();startPresence();if(me)tryJoin();roomSeenAt={};
     if($("chat").classList.contains("open"))openChat(view.type==="dm"?{type:"lounge"}:view);
   });
 }
@@ -1156,8 +1259,8 @@ $("loginB").onclick=async()=>{
 };
 function unread(){const r=getRead();return rooms.filter(x=>x.lastBy&&x.lastBy!==me&&ms(x.lastAt)>(r[x.id]||0)).length}
 function badge(){
-  const d=unread(),l=loungeNew(),b=boardNew(),n=d+l+b;
-  $("tBadge").textContent=d?" "+d:"";$("lBadge").textContent=l?" "+l:"";
+  const g=grpUnread(),d=unread(),l=loungeNew(),b=boardNew(),n=d+l+b+g;
+  $("tBadge").textContent=d?" "+d:"";$("gBadge").textContent=g?" "+g:"";$("lBadge").textContent=l?" "+l:"";
   $("badge").textContent=n>99?"99+":n||"";$("badge").style.display=n?"inline-block":"none";
   document.title=(n?`(${n>99?"99+":n}) `:"")+"JPYCツカエルMAP";
 }
@@ -1171,12 +1274,14 @@ $("cTabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(
 function openChat(v){
   view=v;$("chat").classList.add("open");map.closePopup();
   if(unsubMsgs){unsubMsgs();unsubMsgs=null}
-  const sub=v.type==="spot"||v.type==="dm";
+  const sub=v.type==="spot"||v.type==="dm"||v.type==="grp";
+  $("gbar").hidden=v.type!=="grp";if(v.type==="grp")grpBar();
   $("cBack").hidden=!sub;$("cTabs").style.display=sub?"none":"flex";
   [...$("cTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===v.type));
   $("onl").hidden=v.type!=="lounge";onlUI();
   $("cTitle").textContent=v.type==="lounge"?"みんなの広場":v.type==="inbox"?"メッセージ":v.type==="reports"?"通報（管理者だけに見えます）":v.title;
-  $("cs").style.display=v.type==="inbox"||v.type==="reports"?"none":"flex";
+  $("cs").style.display=v.type==="inbox"||v.type==="reports"||v.type==="groups"?"none":"flex";
+  if(v.type==="groups"){$("cTitle").textContent="グループ";$("cm").className="msgs inbox";renderGroups();return}
   $("cm").className=v.type==="inbox"?"msgs inbox":v.type==="reports"?"msgs reports":"msgs";
   if(v.type==="reports"){renderReports();return}
   if(v.type==="inbox"){if(!me){$("cm").innerHTML='<li class="note2">Xでログインすると、お店の人と1対1でやりとりできます。</li>';return}renderInbox();return}
@@ -1187,9 +1292,10 @@ function openChat(v){
     const list=snap.docs.map(d=>({id:d.id,ref:d.ref,...d.data({serverTimestamps:"estimate"})})).reverse();
     renderMsgs(list);
     if(v.type==="dm")setRead(v.rid,Date.now()),badge();
+    if(v.type==="grp")setRead(v.gid,Date.now()),badge();
   },e=>{console.error(e);$("cm").innerHTML='<li class="note2">読み込めませんでした。</li>'});
 }
-const msgCol=v=>v.type==="lounge"?F.collection(DB,"chat"):v.type==="spot"?F.collection(DB,"spots",v.id,"comments"):F.collection(DB,"dms",v.rid,"msgs");
+const msgCol=v=>v.type==="lounge"?F.collection(DB,"chat"):v.type==="spot"?F.collection(DB,"spots",v.id,"comments"):v.type==="grp"?F.collection(DB,"groups",v.gid,"msgs"):F.collection(DB,"dms",v.rid,"msgs");
 let shown=[];
 // リアクション（a〜f の6種類）
 const RX={a:"👍",b:"❤️",c:"😂",d:"🎉",e:"🙏",f:"💴"};
@@ -1272,6 +1378,7 @@ $("cs").addEventListener("submit",async e=>{
       if(view.spot)room.titles={[view.other]:view.spot.slice(0,60)};
       batch.set(F.doc(DB,"dms",view.rid),room,{merge:true});
     }
+    if(view.type==="grp")batch.update(F.doc(DB,"groups",view.gid),{lastAt:F.serverTimestamp(),lastText:[...text].slice(0,60).join(""),lastBy:me,["names."+me]:profile.name});
     batch.set(F.doc(msgCol(view)),msg);
     batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});
     await batch.commit();$("ct").value="";$("cs").classList.remove("big");$("ctBig").textContent="入力欄を広げる";fitCt();$("emo").classList.remove("open");$("emoB").setAttribute("aria-expanded",false);
