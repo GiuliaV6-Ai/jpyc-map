@@ -152,7 +152,12 @@ button{cursor:pointer}
 .inbox b{display:block}.inbox span{font-size:13px;color:var(--mute);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inbox .new{color:var(--hot);font-weight:700}
 .send{display:flex;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
-.send textarea{flex:1;min-height:44px;max-height:120px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);font-size:16px;resize:none}
+.send{flex-wrap:wrap;align-items:flex-end}
+.send textarea{flex:1;min-height:44px;max-height:40dvh;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);font-size:16px;line-height:1.6;resize:none;overflow-y:auto}
+.send.big textarea{height:55dvh!important;max-height:55dvh}
+.sendbar{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);min-height:20px}
+.sendbar button{border:0;background:none;color:var(--mute);font-size:12px;text-decoration:underline;padding:2px 4px;min-height:28px}
+.sendbar .over{color:var(--hot);font-weight:700}
 .xh{color:var(--mute);text-decoration:none;font-weight:400}.xh:hover{text-decoration:underline}
 .emoB{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:22px;line-height:1;padding:0}
 .emo{display:none;border-top:1px solid var(--line);padding:8px 10px;max-height:200px;overflow:auto;background:var(--bg)}
@@ -251,7 +256,8 @@ button{cursor:pointer}
   </form>
   <ul class="msgs" id="cm"></ul>
   <div class="emo" id="emo" aria-label="絵文字"><div class="tabs2" id="emoT"></div><div class="grid" id="emoG"></div></div>
-  <form class="send" id="cs" autocomplete="off"><button type="button" class="emoB" id="emoB" aria-label="絵文字を入れる" aria-expanded="false">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea><button class="btn hot" type="submit">送信</button></form>
+  <form class="send" id="cs" autocomplete="off"><button type="button" class="emoB" id="emoB" aria-label="絵文字を入れる" aria-expanded="false">😊</button><textarea id="ct" maxlength="500" rows="1" placeholder="メッセージを入力" aria-label="メッセージ"></textarea><button class="btn hot" type="submit">送信</button>
+    <div class="sendbar"><span id="ctHint">Shift+Enterで改行</span><span><span id="ctN">0</span>/500 <button type="button" id="ctBig" aria-pressed="false">入力欄を広げる</button></span></div></form>
 </section>
 
 <div class="sheet" id="pyS" role="dialog" aria-modal="true" aria-labelledby="pyT">
@@ -742,7 +748,14 @@ $("pf").addEventListener("submit",async e=>{
 });
 
 // 送信
-$("ct").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("cs").requestSubmit()}});
+// 入力欄：文字数に合わせて広がる・文字数表示・広げるボタン
+const touchUI=matchMedia("(pointer:coarse)").matches;
+if(touchUI)$("ctHint").textContent="改行はそのまま、送るときは「送信」";
+function fitCt(){const t=$("ct");if($("cs").classList.contains("big"))return;t.style.height="auto";t.style.height=Math.min(t.scrollHeight+2,innerHeight*0.4)+"px";const n=[...t.value].length;$("ctN").textContent=n;$("ctN").className=n>450?"over":""}
+$("ct").addEventListener("input",fitCt);
+$("ctBig").onclick=()=>{const b=!$("cs").classList.contains("big");$("cs").classList.toggle("big",b);$("ctBig").textContent=b?"元の大きさに戻す":"入力欄を広げる";$("ctBig").setAttribute("aria-pressed",b);if(!b)fitCt();$("ct").focus()};
+// PCは Enter で送信、スマホは Enter で改行（長文を書きやすく）
+$("ct").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&!touchUI){e.preventDefault();$("cs").requestSubmit()}});
 $("cs").addEventListener("submit",async e=>{
   e.preventDefault();if(!needLogin())return;const text=[...$("ct").value.trim()].slice(0,500).join("");if(!text)return;
   if(!profile.name){say("表示名を決めてください");editProfile();return}
@@ -757,7 +770,7 @@ $("cs").addEventListener("submit",async e=>{
     }
     batch.set(F.doc(msgCol(view)),msg);
     batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});
-    await batch.commit();$("ct").value="";$("emo").classList.remove("open");$("emoB").setAttribute("aria-expanded",false);
+    await batch.commit();$("ct").value="";$("cs").classList.remove("big");$("ctBig").textContent="入力欄を広げる";fitCt();$("emo").classList.remove("open");$("emoB").setAttribute("aria-expanded",false);
     if(view.pending){delete view.pending;openChat(view)}
   }catch(err){console.error(err);say(err.code==="permission-denied"?"送信できませんでした（連続投稿は3秒あけてください）":"送信できませんでした")}
   finally{btn.disabled=false}
@@ -781,7 +794,7 @@ $("emo").addEventListener("click",e=>{
   const b=e.target.closest("[data-e]");if(!b)return;
   const ta=$("ct"),st=ta.selectionStart??ta.value.length,en=ta.selectionEnd??ta.value.length,v=b.dataset.e;
   if(ta.value.length+v.length>500)return;
-  ta.value=ta.value.slice(0,st)+v+ta.value.slice(en);const p=st+v.length;ta.setSelectionRange(p,p);ta.focus();
+  ta.value=ta.value.slice(0,st)+v+ta.value.slice(en);const p=st+v.length;ta.setSelectionRange(p,p);ta.focus();ta.dispatchEvent(new Event("input"));
 });
 
 // ---- 看板のリンク（#spot-ID）
