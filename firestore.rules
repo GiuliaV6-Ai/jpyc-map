@@ -101,6 +101,38 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.by == me() || isAdmin());
     }
 
+    // ---------- ネットで使える（地図とは別の一覧）----------
+    function onlineOk(d) {
+      return d.keys().hasOnly(['name','url','genre','note','payNet','by','at','ok','ng','okAt','xh','xid','wa'])
+        && d.keys().hasAll(['name','url','genre','note','by','at','ok','ng'])
+        && str(d.name, 1, 60) && str(d.url, 12, 200) && d.url.matches('^https://[^ <>"]+[.][^ <>"]+$')
+        && d.genre in ['ファッション','食品・飲料','デジタル・ソフト','本・音楽・エンタメ','雑貨・ホビー','サービス','その他']
+        && str(d.note, 0, 200)
+        && d.get('payNet', []) is list && d.get('payNet', []).size() <= 4
+        && d.get('payNet', []).toSet().difference(['Ethereum','Polygon','Avalanche','Kaia'].toSet()).size() == 0
+        && d.at is number && d.ok is list && d.ng is list;
+    }
+    match /online/{id} {
+      allow read: if true;
+      allow create: if signedIn() && onlineOk(request.resource.data)
+        && request.resource.data.by == me()
+        && idOk(request.resource.data)
+        && !('okAt' in request.resource.data)
+        && request.resource.data.ok.size() == 0 && request.resource.data.ng.size() == 0
+        && request.resource.data.at > request.time.toMillis() - 600000
+        && request.resource.data.at < request.time.toMillis() + 600000;
+      allow update: if signedIn() && (
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ok','ng','okAt'])
+          && onlyMyVote('ok') && onlyMyVote('ng')
+          && (request.resource.data.get('okAt', null) == resource.data.get('okAt', null)
+              || request.resource.data.get('okAt', null) == request.time))
+        ||
+        ((resource.data.by == me() || isAdmin())
+          && onlineOk(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','url','genre','note','payNet'])));
+      allow delete: if signedIn() && (resource.data.by == me() || isAdmin());
+    }
+
     // ---------- プロフィール ----------
     // 「私の店」は自分が立てた看板だけ。店名も看板と一致していること（偽の店主バッジ防止）
     match /users/{u} {
@@ -214,7 +246,8 @@ service cloud.firestore {
         && request.resource.data.reason in ['closed','wrong','abuse','other']
         && str(request.resource.data.note, 0, 200) && str(request.resource.data.spotName, 1, 60)
         && str(request.resource.data.byName, 0, 40)
-        && exists(/databases/$(database)/documents/spots/$(request.resource.data.spot));
+        && (exists(/databases/$(database)/documents/spots/$(request.resource.data.spot))
+            || exists(/databases/$(database)/documents/online/$(request.resource.data.spot)));
       allow read, delete: if isAdmin();
     }
 
