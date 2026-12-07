@@ -212,6 +212,14 @@ button{cursor:pointer}
 .livebox{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .livebox select{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:14px}
 .list .mtag{grid-column:2;font-size:12px;font-weight:700;color:#c26a00}
+.ntf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
+.ntf button{height:30px;border-radius:15px;border:1px solid var(--line);background:var(--soft);font-size:12px;font-weight:700;padding:0 10px}
+.ntf button.on{background:var(--sign);color:#14161d;border-color:#14161d}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);z-index:1200;width:min(440px,calc(100% - 24px));background:#14161d;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px #0005;display:flex;gap:10px;align-items:center;transition:transform .3s ease;cursor:pointer}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast b{color:var(--sign)}.toast .tt{flex:1;min-width:0;font-size:14px;line-height:1.4}
+.toast .tt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8dbe5}
+.toast button{border:0;background:none;color:#aab;font-size:18px;padding:4px 8px}
 .note2{padding:24px 16px;color:var(--mute);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -247,7 +255,8 @@ button{cursor:pointer}
 
 <section class="drawer" id="chat" aria-label="チャット">
   <div class="dh"><button type="button" id="cBack" hidden aria-label="戻る">←</button><h2 class="dela" id="cTitle">チャット</h2><button type="button" id="cX" aria-label="閉じる">×</button></div>
-  <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場</button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>通報<i id="rBadge"></i></button></div>
+  <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場<i id="lBadge"></i></button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>通報<i id="rBadge"></i></button></div>
+  <div class="ntf" id="ntf"><span id="ntfS">新しい書き込みをお知らせ：</span><button type="button" id="ntfB">ブラウザ通知をオンにする</button></div>
   <div class="prof"><span>表示名：<b id="pName">未設定</b><span id="pShop"></span></span><button type="button" id="pEdit">変更</button></div>
   <form class="pf" id="pf" autocomplete="off">
     <label for="pfN">表示名（20文字まで）</label><input id="pfN" maxlength="20" required placeholder="例：カフェ○○の店長">
@@ -260,6 +269,7 @@ button{cursor:pointer}
     <div class="sendbar"><span id="ctHint">Shift+Enterで改行</span><span><span id="ctN">0</span>/500 <button type="button" id="ctBig" aria-pressed="false">入力欄を広げる</button></span></div></form>
 </section>
 
+<div class="toast" id="toast" role="status" aria-live="polite"><div class="tt"><b id="toT"></b><span id="toB"></span></div><button type="button" id="toX" aria-label="閉じる">×</button></div>
 <div class="sheet" id="pyS" role="dialog" aria-modal="true" aria-labelledby="pyT">
   <div class="card">
     <h2 class="dela" id="pyT"><b>JPYC</b>で払う</h2>
@@ -521,7 +531,7 @@ async function fireStore(cfg){
   const [{initializeApp},AU,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
   const app=initializeApp(cfg),auth=AU.getAuth(app),db=F.getFirestore(app),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
   window.__A={AU,auth};
-  F.onSnapshot(col,snap=>{spots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);render();openFromHash()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
+  F.onSnapshot(col,snap=>{spots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);render();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
   return{
     add:b=>F.addDoc(col,b),
     update:(id,b)=>F.updateDoc(F.doc(db,"spots",id),b),
@@ -638,10 +648,10 @@ function startAuth(){
       }catch(e){console.error(e)}
       unsubRooms=F.onSnapshot(F.query(F.collection(DB,"dms"),F.where("members","array-contains",me)),snap=>{
         rooms=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort((a,b)=>ms(b.lastAt)-ms(a.lastAt));
-        badge();if(view.type==="inbox")renderInbox();
+        watchDMToast();badge();if(view.type==="inbox")renderInbox();
       },e=>console.error(e));
     }
-    showProfile();authUI();badge();render();watchReports();
+    showProfile();authUI();badge();render();watchReports();startWatch();roomSeenAt={};
     if($("chat").classList.contains("open"))openChat(view.type==="dm"?{type:"lounge"}:view);
   });
 }
@@ -659,7 +669,12 @@ $("loginB").onclick=async()=>{
   try{await AUTH.AU.signOut(AUTH.auth);say("ログアウトしました")}catch{}
 };
 function unread(){const r=getRead();return rooms.filter(x=>x.lastBy&&x.lastBy!==me&&ms(x.lastAt)>(r[x.id]||0)).length}
-function badge(){const n=unread();for(const id of ["badge","tBadge"]){$(id).textContent=n?(id==="badge"?n:" "+n):"";}$("badge").style.display=n?"inline-block":"none"}
+function badge(){
+  const d=unread(),l=loungeNew(),b=boardNew(),n=d+l+b;
+  $("tBadge").textContent=d?" "+d:"";$("lBadge").textContent=l?" "+l:"";
+  $("badge").textContent=n>99?"99+":n||"";$("badge").style.display=n?"inline-block":"none";
+  document.title=(n?`(${n>99?"99+":n}) `:"")+"JPYCツカエルMAP";
+}
 function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:profile.wa?" "+shortWa(profile.wa):""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}
 
 $("chatB").onclick=()=>{$("chat").classList.add("open");if(!unsubMsgs&&view.type!=="inbox")openChat(view)};
@@ -708,7 +723,7 @@ async function toggleRx(i,k){
   try{await F.updateDoc(m.ref,{rx})}catch(e){console.error(e);say("リアクションできませんでした")}
 }
 function renderMsgs(list){
-  shown=list;const el=$("cm"),atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<80;
+  shown=list;markSeen();const el=$("cm"),atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<80;
   if(!list.length){el.innerHTML=`<li class="note2">${view.type==="lounge"?"まだ書き込みがありません。JPYCを使えるお店どうし、気軽にあいさつしてみましょう。":view.type==="spot"?"この店への最初の書き込みをどうぞ。使えた感想や情報など。":"最初のメッセージを送ってみましょう。"}</li>`;return}
   el.innerHTML=list.map((m,i)=>`<li class="m${m.by===me?" me":""}"><div class="who"><b>${esc(m.name||"名無し")}</b>${xLink(m)}${m.shop?`<span class="own">${esc(m.shop)} 店主</span>`:""} ・ ${esc(fmt(m.at))}${(m.by===me||admin)&&view.type!=="dm"?` <button class="del" data-x="${i}">削除</button>`:""}</div><div class="bub">${esc(m.text)}</div>${rxHtml(m,i)}</li>`).join("");
   if(atEnd||list[list.length-1]?.by===me)el.scrollTop=el.scrollHeight;
@@ -917,6 +932,79 @@ setInterval(()=>{if(spots.some(s=>s.mobile))render()},60000);
 // ---- スマホ：一覧の開け閉め
 $("sideT").onclick=()=>{const o=!document.querySelector(".side").classList.contains("open");document.querySelector(".side").classList.toggle("open",o);document.body.classList.toggle("listOpen",o);$("sideT").textContent=o?"地図を広く":"一覧を開く";$("sideT").setAttribute("aria-expanded",o);setTimeout(()=>map.invalidateSize(),50)};
 $("list").addEventListener("click",()=>{if(matchMedia("(max-width:600px)").matches&&document.querySelector(".side").classList.contains("open")){$("sideT").click()}},true);
+
+// ---- 新しい書き込みのお知らせ（広場・自分のお店の掲示板・1対1は既存）
+const SEEN="jpyc-seen";
+const getSeen=()=>{try{return JSON.parse(localStorage.getItem(SEEN)||"{}")}catch{return{}}};
+const setSeen=(k,t)=>{const s=getSeen();s[k]=t;try{localStorage.setItem(SEEN,JSON.stringify(s))}catch{}};
+let lounge=[],boards={},unsubL=null,unsubB=new Map(),firstL=true,firstB=new Set();
+function markSeen(){
+  if(!$("chat").classList.contains("open")||document.hidden)return;
+  const now=Date.now();
+  if(view.type==="lounge"){setSeen("lounge",now)}
+  else if(view.type==="spot"){setSeen("spot:"+view.id,now)}
+  badge();
+}
+function loungeNew(){const t=getSeen().lounge||0;return lounge.filter(m=>m.by!==me&&ms(m.at)>t).length}
+function boardNew(){const s=getSeen();let n=0;for(const [id,l] of Object.entries(boards)){const t=s["spot:"+id]||0;n+=l.filter(m=>m.by!==me&&ms(m.at)>t).length}return n}
+function startWatch(){
+  if(!F||!DB)return;
+  if(!unsubL){
+    if(!getSeen().lounge)setSeen("lounge",Date.now());// はじめての人は過去分を「既読」に
+    unsubL=F.onSnapshot(F.query(F.collection(DB,"chat"),F.orderBy("at","desc"),F.limit(50)),snap=>{
+      const prev=new Set(lounge.map(m=>m.id));
+      lounge=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));
+      if(!firstL)for(const m of lounge)if(!prev.has(m.id)&&m.by!==me)notify("みんなの広場",m,{type:"lounge"});
+      firstL=false;badge();
+    },e=>console.error(e));
+  }
+  // 自分が立てた看板（店主）の掲示板
+  const mine=new Set(me?spots.filter(s=>s.by===me).slice(0,10).map(s=>s.id):[]);
+  for(const [id,u] of unsubB)if(!mine.has(id)){u();unsubB.delete(id);delete boards[id]}
+  for(const id of mine){
+    if(unsubB.has(id))continue;
+    if(!getSeen()["spot:"+id])setSeen("spot:"+id,Date.now());
+    unsubB.set(id,F.onSnapshot(F.query(F.collection(DB,"spots",id,"comments"),F.orderBy("at","desc"),F.limit(30)),snap=>{
+      const prev=new Set((boards[id]||[]).map(m=>m.id));
+      boards[id]=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));
+      const s=spots.find(x=>x.id===id);
+      if(firstB.has(id))for(const m of boards[id])if(!prev.has(m.id)&&m.by!==me)notify((s?s.name:"お店")+" の掲示板",m,{type:"spot",id,title:(s?s.name:"お店")+" の掲示板"});
+      firstB.add(id);badge();
+    },e=>console.error(e)));
+  }
+}
+// DMの新着もお知らせ
+let roomSeenAt={};
+function watchDMToast(){
+  for(const r of rooms){const t=ms(r.lastAt);if(roomSeenAt[r.id]&&t>roomSeenAt[r.id]&&r.lastBy!==me){notify("メッセージ："+roomName(r),{name:roomName(r),text:r.lastText||""},{type:"dm",rid:r.id,other:r.members.find(u=>u!==me),title:roomName(r)})}roomSeenAt[r.id]=t}
+}
+let toastT=null,toastView=null;
+function notify(where,m,v){
+  const open=$("chat").classList.contains("open");
+  const same=open&&((v.type==="lounge"&&view.type==="lounge")||(v.type==="spot"&&view.type==="spot"&&view.id===v.id)||(v.type==="dm"&&view.type==="dm"&&view.rid===v.rid));
+  if(same&&!document.hidden)return;
+  const body=`${m.name||"名無し"}：${m.text||""}`.slice(0,80);
+  if(document.hidden&&notifyOn()){try{const n=new Notification(where,{body,icon:"icons/icon-192.png",tag:"jpyc-"+(v.id||v.rid||v.type)});n.onclick=()=>{window.focus();openChat(v);n.close()}}catch{}}
+  $("toT").textContent=where;$("toB").textContent=body;toastView=v;
+  $("toast").classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("show"),7000);
+}
+$("toast").addEventListener("click",e=>{if(e.target.id==="toX"){$("toast").classList.remove("show");return}$("toast").classList.remove("show");if(toastView)openChat(toastView)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)markSeen()});
+// ブラウザ通知（このページを開いている間、別のタブやアプリを見ていても届く）
+const notifyOn=()=>"Notification" in window&&Notification.permission==="granted"&&(()=>{try{return localStorage.getItem("jpyc-notify")!=="off"}catch{return true}})();
+function ntfUI(){
+  const b=$("ntfB");
+  if(!("Notification" in window)){$("ntf").style.display="none";return}
+  if(Notification.permission==="denied"){b.textContent="ブラウザ通知はブロック中（ブラウザの設定で許可）";b.disabled=true;return}
+  b.classList.toggle("on",notifyOn());b.textContent=notifyOn()?"ブラウザ通知：オン":"ブラウザ通知をオンにする";
+}
+$("ntfB").onclick=async()=>{
+  if(notifyOn()){try{localStorage.setItem("jpyc-notify","off")}catch{}ntfUI();return}
+  try{localStorage.setItem("jpyc-notify","on")}catch{}
+  if(Notification.permission!=="granted"){try{await Notification.requestPermission()}catch{}}
+  ntfUI();if(notifyOn())say("このページを開いている間、新しい書き込みを通知します");
+};
+ntfUI();
 </script>
 </body>
 </html>
