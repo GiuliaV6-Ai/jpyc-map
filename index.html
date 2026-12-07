@@ -483,6 +483,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
     <h3>📍 お店を登録する</h3>
     <ul><li>「<b>ログイン</b>」（X・ウォレット・Google、どれも無料）のあと、「<b>＋ ここ！を立てる</b>」から登録します。地図を拡大して場所をタップしても始められます。</li>
     <li>店主の方は「くわしい情報」で営業時間・定休日・キャンペーン・写真（XかInstagramの投稿URL）を載せられます。</li>
+    <li>チャットのプロフィールで「<b>私の店</b>」に自分の看板を選ぶと、店主バッジが付き、お客さんから「<b>店主にメッセージ</b>」が届くようになります。</li>
     <li>支払い用QRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです。</li>
     <li>レジがまだのお店は、無料のJPYCレジ「<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>」も使えます（個人のオープンソースで、JPYC社の公式サービスではありません）。使う場合は「払い方」で「Rejiレジ」を選んでください。</li>
     <li>キッチンカーは「移動販売」にチェック。出店した日に看板の「<b>今ここで営業中</b>」を押すと、その場所に看板が移ります。</li></ul>
@@ -544,7 +545,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 </form>
 </div>
 
-<script src="i18n.js?v=28"></script>
+<script src="i18n.js?v=29"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -672,7 +673,7 @@ function popHtml(s){
   ${s.note?`<div class="note" translate="no">${esc(s.note)}</div>`:""}
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
-  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by&&s.by!==me&&("xid" in s||"wa" in s)?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
+  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button>${s.by&&s.by!==me&&owners.get(s.by)===s.id?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
   <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}${(mine||admin)?`<button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button>`:""}</div>
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
@@ -816,7 +817,7 @@ $("okF").addEventListener("submit",async e=>{
 async function remove(id){try{await store.del(id);say("削除しました")}catch{say("削除できませんでした")}}
 
 // ---- 保存先：Firebase（共有）または このブラウザ
-let store,F=null,DB=null;
+let store,F=null,DB=null,owners=new Map();
 const localStore=()=>{
   const load=()=>{try{return JSON.parse(localStorage.getItem("jpyc-spots")||"[]")}catch{return[]}};
   const put=a=>{try{localStorage.setItem("jpyc-spots",JSON.stringify(a))}catch{}spots=a;render()};
@@ -834,6 +835,8 @@ async function fireStore(cfg){
   const [{initializeApp},AU,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
   const app=initializeApp(cfg),auth=AU.getAuth(app),db=F.getFirestore(app),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
   window.__A={AU,auth};
+  // 店主：看板を立てた人が「私の店」にその看板を選んでいるときだけ「店主にメッセージ」を出す
+  F.onSnapshot(F.query(F.collection(db,"users"),F.where("shopId","!=","")),snap=>{owners=new Map(snap.docs.map(d=>[d.id,d.data().shopId]));render()},e=>console.error(e));
   F.onSnapshot(F.collection(db,"online"),snap=>{onlineList=snap.docs.map(d=>({...d.data({serverTimestamps:"estimate"}),id:d.id})).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet()},e=>console.error(e));
   F.onSnapshot(col,snap=>{if(snap.metadata.fromCache&&cacheT)return;if(cacheT){cacheT=0;modeText()}spots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);render();saveCache();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
   return{
@@ -1190,7 +1193,7 @@ const roomName=r=>{const o=r.members.find(u=>u!==me);return (r.names&&r.names[o]
 function renderInbox(){
   const rd=getRead();
   $("cm").innerHTML=rooms.length?rooms.map(r=>{const n=r.lastBy!==me&&ms(r.lastAt)>(rd[r.id]||0);return`<li><button data-r="${esc(r.id)}"><b><span translate="no">${esc(roomName(r))}</span>${n?' <span class="new">新着</span>':""}</b><span>${esc(fmt(r.lastAt))}　<span translate="no">${esc(r.lastText||"")}</span></span></button></li>`}).join(""):
-    '<li class="note2">まだメッセージはありません。地図の看板から「店主にメッセージ」を押すと、お店の人と直接やりとりできます。</li>';
+    '<li class="note2">まだメッセージはありません。店主が登録した看板の「店主にメッセージ」から、お店の人と直接やりとりできます。</li>';
 }
 function openDM(s){
   if(!needLogin())return;
