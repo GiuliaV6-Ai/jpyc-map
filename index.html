@@ -42,7 +42,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <meta name="twitter:card" content="summary">
 <meta name="description" content="JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ。ネットショップ・ECサイト・オンラインサービスの一覧も。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <style>
@@ -1237,7 +1237,9 @@ $("omGo").onclick=()=>{
 $("omS").addEventListener("click",e=>{if(e.target.id==="omS"){$("omS").classList.remove("open");return}const g=e.target.closest("[data-omcat]");if(g){$("omS").classList.remove("open");$("fc").value=g.dataset.omcat;$("fc").dispatchEvent(new Event("input"));if(matchMedia("(max-width:600px)").matches&&!document.querySelector(".side").classList.contains("open"))$("sideT").click()}});
 // --- 画像づくり（記念証・おすすめカード）
 let boImg=null;const loadBo=()=>boImg||(boImg=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src="bo.webp?v=2"}));
-const fontReady=()=>Promise.all(["400 60px 'Dela Gothic One'","700 40px 'Noto Sans JP'"].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0));
+// 漢字はDela Gothicにない字があるので、見出しの漢字まじりの行は Noto Sans JP の極太（900）で描く。使う文字を先に読み込んでおく
+const fontReady=(txt="")=>Promise.all(["400 60px 'Dela Gothic One'","700 40px 'Noto Sans JP'","900 60px 'Noto Sans JP'"].map(f=>document.fonts?document.fonts.load(f,txt||"あ漢字ABC").catch(()=>{}):0));
+const HEAVY="900 {S}px 'Noto Sans JP',sans-serif";
 function wrapText(g,t,x,y,maxW,lh,maxL=3){let line="",n=0;for(const ch of [...t]){if(g.measureText(line+ch).width>maxW&&line){g.fillText(line,x,y);y+=lh;line="";if(++n>=maxL-1){}}line+=ch}if(line)g.fillText(line,x,y);return y+lh}
 function signBg(g,W,H){g.fillStyle="#ffd60a";g.fillRect(0,0,W,H);g.strokeStyle="#000";g.lineWidth=16;g.strokeRect(24,24,W-48,H-48)}
 function saveCanvas(c,name){c.toBlob(async b=>{if(!b)return;const f=new File([b],name,{type:"image/png"});
@@ -1245,12 +1247,12 @@ function saveCanvas(c,name){c.toBlob(async b=>{if(!b)return;const f=new File([b]
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png")}
 async function openCert(){
   const st=stampSpots();const f=lsGet("jpyc-first")||(st.length?{name:st[st.length-1].name,t:0}:null);if(!f){say("まだスタンプがありません");return}
-  $("ctS").classList.add("open");await fontReady();const c=$("ctC"),g=c.getContext("2d"),W=1080;signBg(g,W,W);
+  $("ctS").classList.add("open");await fontReady("はじめての記念証「」"+f.name+"さんはあなたで、はじめてJPYCを使いました年月日BOくん認定ツカエルMAP0123456789");const c=$("ctC"),g=c.getContext("2d"),W=1080;signBg(g,W,W);
   g.textAlign="center";g.fillStyle="#e5173a";g.font="400 40px 'Dela Gothic One',sans-serif";g.fillText("ここ！JPYCツカエル！",W/2,120);
-  g.fillStyle="#000";g.font="400 76px 'Dela Gothic One',sans-serif";g.fillText("はじめての記念証",W/2,220);
+  g.fillStyle="#000";g.font=HEAVY.replace("{S}",76);g.fillText("はじめての記念証",W/2,220);
   try{const i=await loadBo();g.drawImage(i,W/2-220,262,440,440)}catch{}
   g.font="700 44px 'Noto Sans JP',sans-serif";g.fillText((profile.name?profile.name+" さんは":"あなたは"),W/2,770);
-  g.font="400 52px 'Dela Gothic One',sans-serif";wrapText(g,"「"+f.name+"」",W/2,850,900,64,2);
+  g.font=HEAVY.replace("{S}",54);wrapText(g,"「"+f.name+"」",W/2,850,900,66,2);
   g.font="700 40px 'Noto Sans JP',sans-serif";g.fillText("で、はじめてJPYCを使いました",W/2,950);
   g.font="700 30px 'Noto Sans JP',sans-serif";g.fillText((f.t?new Date(f.t).toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+"　":"")+"BOくん認定 ／ JPYCツカエルMAP",W/2,1020);
   $("ctTw").href="https://x.com/intent/post?text="+encodeURIComponent(`「${f.name}」で、はじめてJPYCを使いました！BOくんの記念証をもらったよ\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(SITE_URL);
@@ -1268,10 +1270,10 @@ JPYCが使えるお店の地図「JPYCツカエルMAP」にも、無料で載せ
 
 ※JPYCツカエルMAPは、JPYC株式会社とは関係のない非公式のコミュニティマップです。`;
 async function drawInvite(){
-  await fontReady();const c=$("ivC"),g=c.getContext("2d"),W=1080,H=1350,n=$("ivN").value.trim();signBg(g,W,H);
+  await fontReady("お店の方へさまJPYCで払えたらうれしいです！日本円のステーブルコイン「」は、無料のウォレットがあれば受け取れます。下のQRから、かんたん案内が見られます。ツカエルMAP（非公式のコミュニティマップ）"+$("ivN").value);const c=$("ivC"),g=c.getContext("2d"),W=1080,H=1350,n=$("ivN").value.trim();signBg(g,W,H);
   g.textAlign="center";g.fillStyle="#e5173a";g.font="400 44px 'Dela Gothic One',sans-serif";g.fillText("ここ！JPYCツカエル？",W/2,130);
-  g.fillStyle="#000";g.font="400 64px 'Dela Gothic One',sans-serif";g.fillText(n?n+"さま":"お店の方へ",W/2,240);
-  g.font="400 58px 'Dela Gothic One',sans-serif";g.fillText("JPYCで払えたら",W/2,350);g.fillText("うれしいです！",W/2,425);
+  g.fillStyle="#000";g.font=HEAVY.replace("{S}",66);g.fillText(n?n+"さま":"お店の方へ",W/2,240);
+  g.font=HEAVY.replace("{S}",62);g.fillText("JPYCで払えたら",W/2,350);g.fillText("うれしいです！",W/2,425);
   g.font="700 36px 'Noto Sans JP',sans-serif";["日本円のステーブルコイン「JPYC」は、","無料のウォレットがあれば受け取れます。","下のQRから、かんたん案内が見られます。"].forEach((t,i)=>g.fillText(t,W/2,520+i*54));
   try{const q=await loadQR();const qr=q(0,"M");qr.addData(INV_URL);qr.make();const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=qr.createDataURL(10,2)});
     g.fillStyle="#fff";g.fillRect(W/2-200,700,400,400);g.imageSmoothingEnabled=false;g.drawImage(im,W/2-190,710,380,380);g.imageSmoothingEnabled=true}catch{}
