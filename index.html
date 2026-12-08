@@ -73,7 +73,7 @@ button{cursor:pointer}
 .wrap{position:relative;min-height:0;display:grid}
 #map{min-height:0;background:#cfe3f5}
 .leaflet-container{font-family:inherit}
-.msg{position:absolute;z-index:800;left:50%;top:12px;transform:translateX(-50%);background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px #0004;font-size:14px;display:none;max-width:92%;text-align:center}
+.msg{position:fixed;z-index:5000;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-weight:700;line-height:1.6;width:max-content;max-width:min(86vw,420px)!important;padding:12px 18px!important;font-size:15px!important;background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px #0004;font-size:14px;display:none;max-width:92%;text-align:center}
 .side{border-left:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-height:0}
 .sum{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
 .sum .n{font-size:34px;line-height:1.05}
