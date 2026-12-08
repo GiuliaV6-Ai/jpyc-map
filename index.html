@@ -889,8 +889,8 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=3"><\/script>')})()</script>
-<script src="i18n.js?v=71"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=4"><\/script>')})()</script>
+<script src="i18n.js?v=72"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1684,7 +1684,7 @@ function shopGuide(){
     hasMore?"くわしい情報が載っています。":"営業時間を入れると「今営業中」に出ます。期限つきのキャンペーンや、XかInstagramの写真も載せられます。",
     sp?'<button type="button" class="btn alt" data-sg="more">くわしい情報を入れる</button>':""));
   L.push(step(false,"お客さんに知らせる",
-    "看板へのリンクをXやお店のSNSで紹介してください。英語表示にも対応しているので、訪日客にも届きます。",
+    "看板へのリンクをXやお店のSNSで紹介してください。英語・韓国語の表示にも対応しているので、訪日客にも届きます。",
     sp?'<button type="button" class="btn alt" data-sg="x">Xでシェア</button><button type="button" class="btn alt" data-sg="copy">リンクをコピー</button>':""));
   $("sgL").innerHTML=L.join("");
 }

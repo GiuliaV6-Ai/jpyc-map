@@ -91,7 +91,7 @@ const D={
 "看板を編集して「JPYCの受け取り」にチェックを入れ、受け取るチェーンを選びます。":"Edit your spot, check “Receive JPYC” and choose the chains you accept.","ウォレットでログインすると設定できます。":"Available after logging in with a wallet.","看板を編集する":"Edit spot",
 "「私の店」に設定する":"Set as “My shop”","店主バッジが付き、お客さんから「店主にメッセージ」が届きます。":"You get an owner badge and customers can message you.","自分のお店だと示します。チャットに店主バッジが付き、お客さんからメッセージを受け取れます。":"Shows it's your shop: an owner badge in chat, and customers can message you.",
 "この看板を私の店にする":"Set this as my shop","営業時間・キャンペーン・写真（任意）":"Hours, deals & photo (optional)","くわしい情報が載っています。":"Details are listed.","営業時間を入れると「今営業中」に出ます。期限つきのキャンペーンや、XかInstagramの写真も載せられます。":"With hours set, you'll appear under “Open now”. You can also add a time-limited deal and an X or Instagram photo.",
-"くわしい情報を入れる":"Add details","お客さんに知らせる":"Tell your customers","看板へのリンクをXやお店のSNSで紹介してください。英語表示にも対応しているので、訪日客にも届きます。":"Share your spot's link on X or your shop's social media. It works in English too, so visitors can find you.",
+"くわしい情報を入れる":"Add details","お客さんに知らせる":"Tell your customers","看板へのリンクをXやお店のSNSで紹介してください。英語・韓国語の表示にも対応しているので、訪日客にも届きます。":"Share your spot's link on X or your shop's social media. It works in English and Korean too, so visitors can find you.",
 "店主の方へ（かんたん登録）":"For shop owners (quick setup)","店主の方へ：かんたん登録を始める":"Shop owners: start quick setup","「私の店」に設定しました":"Set as your shop","設定できませんでした":"Couldn't set","済":"✓","お試し表示では、チャットは使えません。":"Chat isn't available in demo mode.","⚠ ネットショップ・ECサイトの一覧です。リンク先は運営が確認していないので、URL（ドメイン）を確かめてからご利用ください。":"⚠ Online shops & e-commerce sites. Links are not checked by the operator — check the URL (domain) before using.","すべて":"All","＋ 登録":"＋ Add","ネットショップを登録":"Add an online shop","開く ↗":"Open ↗","グループ":"Groups","🔗 招待リンク":"🔗 Invite link","集合を変更":"Edit meetup","退出":"Leave","グループを削除":"Delete group","本当に削除する":"Delete?","本当に退出する":"Leave?",
 "👥 グループを作る":"👥 Create a group","👥 集合場所・日時を変更":"👥 Edit meeting place & time","招待リンクを送った友達だけが入れるチャットです（最大20人）。お店に集まるときにどうぞ。":"A chat only for friends you send the invite link to (up to 20). Handy for meeting up at a shop.",
 "グループ名 *":"Group name *","例：土曜のカフェ会":"e.g. Saturday café meetup","集合場所（地図のお店から選べます）":"Meeting place (choose a spot on the map)","決めない":"Not decided","日時（任意）":"Date & time (optional)","作る":"Create",
@@ -254,7 +254,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=3";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=4";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
