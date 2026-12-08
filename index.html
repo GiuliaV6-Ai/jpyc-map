@@ -684,7 +684,7 @@ body{background:#fff;color:#000}
     <div class="stpSum" id="stSum"></div>
     <div class="msn" id="stMs"></div>
     <ul class="stamps" id="stL"></ul>
-    <details class="sei" id="stMapD"><summary>制覇マップ（<span id="stMapN">0</span>/47）</summary><div class="tiles" id="stMap" aria-label="JPYCを使った都道府県"></div></details>
+    <details class="sei" id="stMapD"><summary>制覇マップ（<span id="stMapN">0</span>/47）</summary><div class="tiles" id="stMap" aria-label="JPYCを使った都道府県" translate="no"></div></details>
     <div class="row2"><button type="button" class="btn alt" id="stCert" hidden>はじめての記念証</button><button type="button" class="btn alt" data-invite>お店にJPYCをおすすめ</button></div>
     <p class="hint">お店でJPYCを使ったら、看板の「ツカエタ」を押すとスタンプが1つ押されます。同じお店は1つまでです。</p>
     <p class="hint credit">イラスト：<span>ジュリア🧩｜BushiDAO</span>（CC0）</p>
@@ -1209,7 +1209,7 @@ function missionNow(){
 const TILE={北海道:[12,0],青森県:[12,2],秋田県:[11,3],岩手県:[12,3],山形県:[11,4],宮城県:[12,4],石川県:[9,5],富山県:[10,5],新潟県:[11,5],福島県:[12,5],島根県:[4,6],鳥取県:[5,6],福井県:[8,6],岐阜県:[9,6],長野県:[10,6],群馬県:[11,6],栃木県:[12,6],山口県:[3,7],広島県:[4,7],岡山県:[5,7],兵庫県:[6,7],京都府:[7,7],滋賀県:[8,7],愛知県:[9,7],山梨県:[10,7],埼玉県:[11,7],茨城県:[12,7],佐賀県:[1,8],福岡県:[2,8],大阪府:[6,8],奈良県:[7,8],三重県:[8,8],静岡県:[9,8],神奈川県:[10,8],東京都:[11,8],千葉県:[12,8],長崎県:[0,9],熊本県:[1,9],大分県:[2,9],愛媛県:[4,9],香川県:[5,9],和歌山県:[6,9],鹿児島県:[1,10],宮崎県:[2,10],高知県:[4,10],徳島県:[5,10],沖縄県:[0,12]};
 function drawTiles(prefs){
   $("stMapN").textContent=prefs.size;
-  $("stMap").innerHTML=PREFS.map((n,i)=>{const t=TILE[n];if(!t)return"";const on=prefs.has(i+1);return`<i class="${on?"on":""}" style="grid-column:${t[0]+1};grid-row:${t[1]+1}" title="${esc(n)}${on?"（制覇）":""}">${esc(n.replace(/[都府県]$/,"").slice(0,n==="北海道"?3:2))}</i>`}).join("");
+  $("stMap").innerHTML=PREFS.map((n,i)=>{const t=TILE[n];if(!t)return"";const on=prefs.has(i+1);return`<i class="${on?"on":""}" translate="no" style="grid-column:${t[0]+1};grid-row:${t[1]+1}" title="${esc(n)}${on?"（制覇）":""}">${esc(n.replace(/[都府県]$/,"").slice(0,2))}</i>`}).join("");
 }
 // --- おみくじ（1日1回）
 const FORTUNE=[["大吉",15,"今日はなにをやってもうまくいく日。"],["中吉",25,"いい出会いがありそうな日。"],["小吉",25,"小さな幸せが待っている日。"],["吉",25,"おだやかで、ほっとできる日。"],["末吉",10,"あとからじわじわ良くなる日。"]];
