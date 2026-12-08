@@ -1056,8 +1056,9 @@ async function geocode(q){
     if(Array.isArray(j)&&j.length){
       const hit=j.find(f=>{const t=norm(f.properties.title);return t===q||t.endsWith(q)});if(hit)return gsi(hit);
       first=gsi(j[0]);if(/\d|[一二三四五六七八九十]丁目|[都道府県市区町村郡]/.test(q))return first}}catch{}
-  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=jp&accept-language="+(window.I18N&&I18N.lang!=="ja"?I18N.lang:"ja")+"&q="+encodeURIComponent(raw));const j=await r.json();
-    if(Array.isArray(j)&&j.length){const f=j[0];return{lat:+f.lat,lng:+f.lon,label:String(f.display_name||"").split(",").slice(0,3).join(",")}}}catch{}
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&countrycodes=jp&accept-language="+(window.I18N&&I18N.lang!=="ja"?I18N.lang:"ja")+"&q="+encodeURIComponent(raw));const j=await r.json();
+    if(Array.isArray(j)&&j.length){const base=q.replace(/駅$/,""),N=x=>norm(x.name||""),D=x=>norm(x.display_name||"");
+      const f=j.find(x=>N(x)===q)||j.find(x=>N(x).startsWith(base)||D(x).includes(base))||(first?null:j[0]);if(!f)return first;return{lat:+f.lat,lng:+f.lon,label:String(f.display_name||"").split(",").slice(0,3).join(",")}}}catch{}
   return first;
 }
 async function reverse(ll){
