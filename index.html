@@ -452,6 +452,8 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .toast .tt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8dbe5}
 .toast button{border:0;background:none;color:#aab;font-size:18px;padding:4px 8px}
 .pin[style*="--cc"]{border-bottom:6px solid var(--cc)}
+/* 下の三角が文字に重ならないよう、色の帯の下に出す */
+.pin::after{bottom:-17px}.pin[style*="--cc"]::after{bottom:-23px}
 .pin .ci{position:absolute;top:-13px;left:-13px;width:26px;height:26px;border-radius:50%;border:2px solid #000;display:grid;place-items:center;font-size:14px;font-style:normal;line-height:1}
 .cats{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
 .cats button{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px 0 4px;border-radius:15px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:12px;font-weight:700;cursor:pointer}
@@ -940,7 +942,7 @@ const pinIcon=(t,s)=>{
   else if(s&&s.mobile){cls+=isLive(s)?" mob":" off";k=isLive(s)?"営業中！":"移動販売";sub=isLive(s)?"〜"+hm(s.liveUntil)+" JPYC OK":"本日は終了";}
   const pb=!t&&s&&promoOn(s)?'<i class="pb">特典</i>':(!t&&s&&favs.has(s.id)?'<i class="pb" style="background:#f5b700;color:#000">★</i>':"");
   const ci=!t&&s?`<i class="ci" style="background:${catSt(s.cat)[0]}" aria-hidden="true">${catSt(s.cat)[1]}</i>`:"";
-  return L.divIcon({className:"",html:`<div class="${cls}"${!t&&s?` style="--cc:${catSt(s.cat)[0]}"`:""}>${ci}${pb}<span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,52],popupAnchor:[0,-50]});
+  return L.divIcon({className:"",html:`<div class="${cls}"${!t&&s?` style="--cc:${catSt(s.cat)[0]}"`:""}>${ci}${pb}<span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,60],popupAnchor:[0,-58]});
 };
 const isLive=s=>!!(s&&s.mobile&&typeof s.liveUntil==="number"&&s.liveUntil>Date.now());
 const hm=t=>new Date(t).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
