@@ -2156,7 +2156,8 @@ $("cm").addEventListener("click",async e=>{
 let instEvt=null;
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e});
-const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+// iPhoneは navigator.standalone だけで判断する（Safariで開いているのに「追加済み」と誤判定しないように）
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),standalone=isIOS?navigator.standalone===true:matchMedia("(display-mode: standalone)").matches;
 // ホーム画面から開いているときは、もう出さない
 if(standalone){$("instB").hidden=true;document.querySelectorAll("[data-install]").forEach(b=>b.hidden=true)}
 const inApp=/Line\/|FBAN|FBAV|Instagram|Twitter|X-Client|MicroMessenger/i.test(navigator.userAgent);
