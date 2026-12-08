@@ -287,6 +287,18 @@ button{cursor:pointer}
 .onl .dot{width:9px;height:9px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px #2ecc7133}
 #onlL{flex-wrap:wrap;gap:4px 10px;margin-top:6px}#onlL:not([hidden]){display:flex}#onlL small{color:var(--mute)}
 .pf .chk{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px}
+.stp .bo{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.stp .bo img{width:96px;height:96px;border:2px solid #000;flex:none;background:#000}
+.say{position:relative;margin:0;background:#fff;border:2px solid #000;padding:8px 10px;font-size:14px;line-height:1.6}
+.say::before{content:"";position:absolute;left:-9px;top:18px;border:8px solid transparent;border-right-color:#000;border-left:0}
+.stpSum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px;margin-bottom:8px}.stpSum b{font-size:22px}
+.stpSum .rk{background:var(--sign);border:2px solid #000;padding:0 8px;font-weight:700}
+.stpSum .bar{flex-basis:100%;height:8px;border:2px solid #000;background:#fff;display:block}.stpSum .bar i{display:block;height:100%;background:#d3121a}
+.stamps{list-style:none;margin:0 0 8px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;background:#fffbe6;border:2px dashed #000;max-height:46vh;overflow:auto}
+.st{width:84px;height:84px;border-radius:50%;border:3px solid #d3121a;color:#d3121a;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;transform:rotate(var(--r,0deg));font-weight:700;font-size:12px;line-height:1.25;text-align:center;overflow:hidden;box-shadow:inset 0 0 0 2px #fffbe6,inset 0 0 0 4px #d3121a}
+.st span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}.st small{font-size:10px;margin-top:2px}
+.st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
+.okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{border:2px solid #000;background:#000;flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+#stShare[hidden]{display:none}
 .newsB{position:relative}.newsB i{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
 .news{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:2px}
 .news a{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5}
@@ -447,7 +459,7 @@ body{background:#fff;color:#000}
       <select id="fm" aria-label="お店の種類"><option value="">固定のお店も移動販売も</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
     </div>
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
-    <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
+    <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">BOくんのスタンプ帳</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
     <ul class="list" id="list"></ul>
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p>※<b>非公式</b>のコミュニティマップです。JPYC株式会社とは関係がありません。</p>
@@ -559,9 +571,20 @@ body{background:#fff;color:#000}
     <div class="acts"><button type="button" class="btn alt" id="grX">やめる</button><button type="submit" class="btn hot" id="grS2">作る</button></div>
   </form>
 </div>
+<div class="sheet" id="stS" role="dialog" aria-modal="true" aria-labelledby="stH">
+  <div class="card stp">
+    <h2 class="dela" id="stH">BOくんのスタンプ帳</h2>
+    <div class="bo"><img src="bo.webp" alt="BOくん" width="96" height="96"><p class="say" id="stSay"></p></div>
+    <div class="stpSum" id="stSum"></div>
+    <ul class="stamps" id="stL"></ul>
+    <p class="hint">お店でJPYCを使ったら、看板の「ツカエタ」を押すとスタンプが1つ押されます。同じお店は1つまでです。</p>
+    <div class="acts"><a class="btn alt" id="stShare" target="_blank" rel="noopener">Xで自慢する</a><button type="button" class="btn" id="stX">閉じる</button></div>
+  </div>
+</div>
 <div class="sheet" id="okS" role="dialog" aria-modal="true" aria-labelledby="okH">
   <form class="card" id="okF">
     <h2 class="dela" id="okH">ツカエタ！ありがとう</h2>
+    <div class="okBo"><img src="bo.webp" alt="" width="52" height="52"><p><b>スタンプゲット！</b><span id="okStN"></span><button type="button" class="lnk" id="okStB">スタンプ帳を見る</button></p></div>
     <p class="hint"><b id="okN" translate="no"></b> の掲示板に、使えたときの一言を残せます（任意）。次に行く人の参考になります。</p>
     <div class="okq" id="okQ"><button type="button" data-q="Polygonで払えた">Polygonで払えた</button><button type="button" data-q="Kaiaで払えた">Kaiaで払えた</button><button type="button" data-q="スムーズだった">スムーズだった</button><button type="button" data-q="少額から使えた">少額から使えた</button></div>
     <label class="fld"><span>一言（200文字まで）</span><textarea id="okT" maxlength="200" rows="2" placeholder="例：レジでQRを出してもらって1分で完了"></textarea></label>
@@ -658,7 +681,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=43"></script>
+<script src="i18n.js?v=44"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -924,9 +947,30 @@ async function vote(id,v){
   if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
   try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me));if(v==="ok"&&ok.has(me)&&F&&DB)openOkNote(s)}catch{say("記録できませんでした")}
 }
+// ---------- BOくんのスタンプ帳：「ツカエタ」を押したお店が集まる ----------
+const RANKS=[[0,"見習い前"],[1,"見習い"],[3,"修行中"],[5,"一人前"],[10,"達人"],[20,"名人"],[50,"JPYC和尚"]];
+const stampSpots=extra=>{const a=me?spots.filter(x=>(x.ok||[]).includes(me)):[];if(extra&&!a.some(x=>x.id===extra.id))a.unshift(extra);return a};
+function rankOf(n){let r=RANKS[0],nx=null;for(const x of RANKS){if(n>=x[0])r=x;else{nx=x;break}}return{r,nx}}
+function openStamps(){
+  const a=stampSpots(),n=a.length,{r,nx}=rankOf(n),pref=new Set(a.map(x=>x.pref)).size;
+  $("stSay").innerHTML=!me?"ログインして、お店で「ツカエタ」を押すと、ここにスタンプがたまるよ。いっしょに回ろう！"
+    :n===0?"まだスタンプがないね。近くのお店でJPYCを使って「ツカエタ」を押してみよう！"
+    :nx?`${esc(r[1])}だね！あと<b>${nx[0]-n}軒</b>で「${esc(nx[1])}」になれるよ。`
+    :`すごい！「${esc(r[1])}」だ。もう教えることはないよ…。`;
+  $("stSum").innerHTML=`<span><b>${n}</b>軒</span><span><b>${pref}</b>都道府県</span><span class="rk">${esc(r[1])}</span>`+(nx?`<i class="bar"><i style="width:${Math.round(100*(n-r[0])/(nx[0]-r[0]))}%"></i></i>`:"");
+  const empty=Math.max(nx?nx[0]-n:0,n%5?5-n%5:0,n?0:3);
+  $("stL").innerHTML=a.map((x,i)=>`<li><button type="button" class="st" data-stg="${esc(x.id)}" style="--r:${(i*37%13)-6}deg"><span translate="no">${esc(x.name)}</span><small>${esc((PREFS[x.pref-1]||"").replace(/[都府県]$/,""))}</small></button></li>`).join("")
+    +Array.from({length:empty},()=>'<li><span class="st no" aria-hidden="true"></span></li>').join("");
+  $("stShare").href="https://x.com/intent/post?text="+encodeURIComponent(`BOくんのスタンプ帳：JPYCが使えるお店を${n}軒まわりました（${r[1]}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(SITE_URL);
+  $("stShare").hidden=!n;
+  $("stS").classList.add("open");
+}
+const closeStamps=()=>$("stS").classList.remove("open");
+$("stpB").onclick=openStamps;$("stX").onclick=closeStamps;$("stS").addEventListener("click",e=>{if(e.target.id==="stS"){closeStamps();return}const g=e.target.closest("[data-stg]");if(g){const x=spots.find(y=>y.id===g.dataset.stg);if(x){closeStamps();focusSpot(x)}}});
+$("okStB").onclick=()=>{closeOk();openStamps()};
 // 「ツカエタ」のあとに一言（お店の掲示板に残ります）
 let okSpot=null;
-function openOkNote(s){okSpot=s;$("okN").textContent=s.name;$("okT").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
+function openOkNote(s){okSpot=s;$("okStN").textContent="（全部で"+stampSpots(s).length+"個）";$("okN").textContent=s.name;$("okT").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
 const closeOk=()=>{$("okS").classList.remove("open");okSpot=null};
 $("okX").onclick=closeOk;$("okS").addEventListener("click",e=>{if(e.target.id==="okS")closeOk()});
 $("okQ").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const t=$("okT");t.value=(t.value?t.value+" ":"")+b.dataset.q;t.focus()});
