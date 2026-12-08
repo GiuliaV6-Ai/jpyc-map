@@ -233,7 +233,7 @@ button{cursor:pointer}
 .list .dist{grid-column:2;font-size:12px;font-weight:700;color:var(--hot)}
 .locB a{font-size:20px;line-height:30px;font-weight:700}.locB a.busy{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.mchips{display:flex;gap:6px;flex-wrap:wrap;clear:none!important}
+.mchips{display:flex;gap:6px;flex-wrap:wrap;clear:none!important;position:absolute;left:52px;top:0;margin:10px 0 0 6px!important}
 .mchips button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;border:2px solid #000;background:#fff;color:#000;font:700 13px "Noto Sans JP",sans-serif;box-shadow:0 2px 0 #000;cursor:pointer;white-space:nowrap}
 .mchips button.on{background:var(--sign)}
 .popOpen .mchips{display:none}
@@ -866,7 +866,7 @@ map.on("click popupopen",()=>{$("boSay").hidden=true});
 if(!lsGet("jpyc-bo-hi"))setTimeout(()=>{if(!document.querySelector(".sheet.open")){boSay(0);lsSet("jpyc-bo-hi",1)}},2500);
 // 地図の枠そのものが横や縦にずれないようにする（ボタンを押したときにずれて別の場所が見える不具合の対策）
 {const mc=map.getContainer();mc.addEventListener("scroll",()=>{if(mc.scrollLeft||mc.scrollTop){mc.scrollLeft=0;mc.scrollTop=0}},{passive:true});
- const fitChips=()=>{const c=$("mchips");if(c)c.style.maxWidth=Math.max(160,mc.clientWidth-120)+"px"};fitChips();map.on("resize",fitChips);}
+ const fitChips=()=>{const c=$("mchips");if(!c)return;const lay=document.querySelector(".leaflet-top.leaflet-right");const rw=lay?lay.offsetWidth:70;c.style.maxWidth=Math.max(150,mc.clientWidth-62-rw-14)+"px"};fitChips();map.on("resize",fitChips);}
 map.on("popupopen",()=>$("map").classList.add("popOpen"));map.on("popupclose",()=>$("map").classList.remove("popOpen"));
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
