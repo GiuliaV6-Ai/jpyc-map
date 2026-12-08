@@ -299,6 +299,7 @@ button{cursor:pointer}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{border:2px solid #000;background:#000;flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+#homeL{color:inherit;text-decoration:none;cursor:pointer}#homeL:hover{text-decoration:underline;text-decoration-thickness:3px}
 .shX{position:sticky;top:-12px;float:right;margin:-8px -8px 0 8px;width:40px;height:40px;border:2px solid #000;background:#fff;color:#000;border-radius:3px;font-size:22px;font-weight:700;line-height:1;z-index:5;box-shadow:0 2px 0 #000;cursor:pointer}
 .imgPv{display:flex;align-items:center;gap:8px;padding:6px 10px;border-top:2px solid #000;background:var(--tint);font-size:12px}.imgPv[hidden]{display:none}
 .imgPv img{width:48px;height:48px;object-fit:cover;border:2px solid #000}.imgPv span{flex:1}.imgPv button{width:32px;height:32px;border:2px solid #000;background:#fff;border-radius:3px;font-weight:700}
@@ -461,7 +462,7 @@ body{background:#fff;color:#000}
 <body>
 <div class="app">
 <header class="top">
-  <h1 class="logo dela"><b>ここ！</b>JPYCツカエルMAP</h1>
+  <h1 class="logo dela"><a href="./" id="homeL" title="最初の画面に戻る" aria-label="JPYCツカエルMAP（最初の画面に戻る）"><b>ここ！</b>JPYCツカエルMAP</a></h1>
   <form class="find" id="findF" autocomplete="off">
     <input id="q" type="search" placeholder="店名・住所・地名で探す" aria-label="店名・住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
@@ -744,7 +745,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=52"></script>
+<script src="i18n.js?v=53"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -1844,6 +1845,8 @@ $("cm").addEventListener("click",async e=>{const b=e.target.closest(".mimg[data-
 $("ivwX").onclick=()=>$("ivwS").classList.remove("open");$("ivwS").addEventListener("click",e=>{if(e.target.id==="ivwS")$("ivwS").classList.remove("open")});
 $("ivwR").onclick=()=>{$("ivwS").classList.remove("open");openContact();$("cqK").value="delete";$("cqT").value=`チャットの画像を確認してください（画像ID：${ivwId}）\n理由：`};
 
+// 左上のロゴ：何があっても最初の画面に戻る（開いている画面・絞り込み・#や?も消す）
+$("homeL").onclick=e=>{e.preventDefault();location.href=SITE_URL};
 // どの画面にも右上に「×」（下の「やめる」「閉じる」まで行かなくても閉じられる）
 for(const sh of document.querySelectorAll(".sheet")){
   const card=sh.querySelector(".card");if(!card||card.querySelector(".shX"))continue;
