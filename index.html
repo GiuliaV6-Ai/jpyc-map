@@ -300,8 +300,8 @@ button{cursor:pointer}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
 .shareB{flex-basis:100%}
-.shGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.shGrid .btn{justify-content:center;text-align:center}#shNative{grid-column:1/-1}#shNative[hidden]{display:none}#shCp{grid-column:1/-1}
-#shX{background:#000;color:#fff}#shLine{background:#06c755;color:#fff}#shFb{background:#1877f2;color:#fff}
+.shGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.shGrid .btn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:6px 10px;line-height:1.3}#shNative{grid-column:1/-1}#shNative[hidden]{display:none}#shCp{grid-column:1/-1}
+#shX{background:#000;color:#fff}#shLine{background:#06c755;color:#fff}#shFb{background:#1877f2;color:#fff}#shIg{background:linear-gradient(45deg,#f9ce34,#ee2a7b 50%,#6228d7);color:#fff}
 .shQ summary{cursor:pointer;font-weight:700;padding:6px 0}#shQR{display:flex;justify-content:center;padding:8px;background:#fff}#shQR img{width:220px;height:220px;image-rendering:pixelated}
 .leaflet-popup-scrolled{border:0!important;overscroll-behavior:contain;padding-right:4px}
 a.btn{text-decoration:none}
@@ -662,6 +662,7 @@ body{background:#fff;color:#000}
       <a class="btn" id="shX" target="_blank" rel="noopener">Xでポスト</a>
       <a class="btn" id="shLine" target="_blank" rel="noopener">LINEで送る</a>
       <a class="btn" id="shFb" target="_blank" rel="noopener">Facebook</a>
+      <button type="button" class="btn" id="shIg">Instagram</button>
       <button type="button" class="btn" id="shCp">リンクと紹介文をコピー</button>
     </div>
     <details class="shQ" id="shQD"><summary>目の前の人にQRコードで見せる</summary><div id="shQR"></div><p class="hint">スマホのカメラで読み取ると、このサイトが開きます。</p></details>
@@ -768,7 +769,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=55"></script>
+<script src="i18n.js?v=56"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -1901,6 +1902,10 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-share]")){close
 $("shT").addEventListener("input",shLinks);
 $("shNative").onclick=async()=>{try{await navigator.share({title:"JPYCツカエルMAP",text:shText(),url:SITE_URL})}catch{}};
 $("shCp").onclick=async()=>{try{await navigator.clipboard.writeText(shText()+"\n"+SITE_URL);say("コピーしました。好きなところに貼ってください")}catch{say("コピーできませんでした")}};
+// Instagramはリンク付きで投稿する仕組みがないので、紹介文をコピーしてからアプリ（サイト）を開く
+$("shIg").onclick=async()=>{try{await navigator.clipboard.writeText(shText()+"\n"+SITE_URL)}catch{}
+  say("紹介文とリンクをコピーしました。Instagramのストーリーズや投稿に貼ってください",5000);
+  setTimeout(()=>window.open("https://www.instagram.com/","_blank","noopener"),600)};
 $("shXb").onclick=()=>$("shS").classList.remove("open");$("shS").addEventListener("click",e=>{if(e.target.id==="shS")$("shS").classList.remove("open")});
 $("shQD").addEventListener("toggle",async()=>{if(!$("shQD").open||$("shQR").firstChild)return;
   try{const q=await loadQR(),qr=q(0,"M");qr.addData(SITE_URL);qr.make();$("shQR").innerHTML=qr.createImgTag(8,8,"JPYCツカエルMAPのQRコード")}catch{$("shQR").textContent=SITE_URL}});
