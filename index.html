@@ -115,7 +115,7 @@ button{cursor:pointer}
   .side.open{max-height:62dvh}
   .sum{padding:6px 12px;align-items:center}.sum .n{font-size:20px}.sum p{font-size:12px;flex:1}
   .sideT{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:18px;border:2px solid #000;background:var(--sign);color:#000;font-weight:700;font-size:13px;white-space:nowrap}
-  .flt input,.flt select{height:40px;flex:1 1 45%}
+  .flt input,.flt select{height:40px;flex:1 1 45%;min-width:0}
   .leaflet-control-layers-expanded{padding:4px 8px}
   .listOpen #addB{display:none!important}
 }
@@ -469,10 +469,10 @@ body{background:#fff;color:#000}
       <ul class="netList" id="netList"></ul>
     </div>
     <div class="flt">
-      <input id="fq" type="search" placeholder="店名・住所で絞り込み" aria-label="店名・住所で絞り込み">
+      <input id="fq" type="search" placeholder="名前・住所" aria-label="お店の名前・住所でしぼりこむ">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
-      <select id="fc" aria-label="カテゴリ"><option value="">すべてのカテゴリ</option></select>
-      <select id="fm" aria-label="お店の種類"><option value="">固定のお店も移動販売も</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
+      <select id="fc" aria-label="カテゴリ"><option value="">全カテゴリ</option></select>
+      <select id="fm" aria-label="お店の種類"><option value="">すべてのお店</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
     </div>
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
     <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">BOくんのスタンプ帳</button><button type="button" class="btn alt" id="omB">BOくんおみくじ</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
@@ -726,7 +726,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=48"></script>
+<script src="i18n.js?v=49"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>

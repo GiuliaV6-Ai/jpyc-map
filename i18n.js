@@ -16,7 +16,7 @@ const D={
 // 一覧
 "か所":" spots","JPYCで払える場所を、みんなで地図に。":"Places in Japan where you can pay with JPYC, mapped by the community.",
 "一覧を開く":"Show list","地図を広く":"Show map","店名・住所で絞り込み":"Filter by name or address","都道府県":"Prefecture","全国":"All Japan",
-"カテゴリ":"Category","すべてのカテゴリ":"All categories","お店の種類":"Type",
+"カテゴリ":"Category","すべてのカテゴリ":"All categories","全カテゴリ":"All categories","すべてのお店":"All shops","名前・住所":"Name / address","お店の名前・住所でしぼりこむ":"Filter by name or address","お店の種類":"Type",
 "固定のお店も移動販売も":"Shops and food trucks","固定のお店だけ":"Shops only","移動販売：今営業中だけ":"Food trucks: open now","移動販売：すべて":"Food trucks: all",
 "今営業中のお店":"Open now","★お気に入り":"★ Favorites","新着（2週間以内）":"New (last 2 weeks)","キャンペーン中":"Deals",
 "近くのお店（現在地）":"Near me","近い順を解除":"Clear “near me”","現在地を確認中…":"Finding your location…","ホーム画面に追加":"Add to home screen","読み込み中…":"Loading…",
