@@ -232,7 +232,7 @@ button{cursor:pointer}
 .list .dist{grid-column:2;font-size:12px;font-weight:700;color:var(--hot)}
 .locB a{font-size:20px;line-height:30px;font-weight:700}.locB a.busy{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.mchips{display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100vw - 120px);clear:none!important}
+.mchips{display:flex;gap:6px;flex-wrap:wrap;clear:none!important}
 .mchips button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;border:2px solid #000;background:#fff;color:#000;font:700 13px "Noto Sans JP",sans-serif;box-shadow:0 2px 0 #000;cursor:pointer;white-space:nowrap}
 .mchips button.on{background:var(--sign)}
 .popOpen .mchips{display:none}
@@ -291,7 +291,7 @@ button{cursor:pointer}
 #iGeo{white-space:nowrap}
 html.big .top,html.big .side,html.big .sheet .card,html.big .drawer,html.big .leaflet-popup-content,html.big .toast,html.big .mchips{zoom:1.15}
 html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
-@media(max-width:600px){html.big .sheet .card{max-height:calc(88dvh/1.15)}html.big .side.open{max-height:calc(62dvh/1.15)}.mchips{max-width:calc(100vw - 110px)}.mchips button{height:30px;padding:0 8px;font-size:12px}}
+@media(max-width:600px){html.big .sheet .card{max-height:calc(88dvh/1.15)}html.big .side.open{max-height:calc(62dvh/1.15)}.mchips button{height:30px;padding:0 8px;font-size:12px}}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e8,0 0 12px #1a73e8}
 .rp label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:15px}
 .reports li{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
@@ -672,6 +672,9 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;$("fm").value=$("fm").value===b.dataset.m?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"))});return d}});
 new ChipsC().addTo(map);
+// 地図の枠そのものが横や縦にずれないようにする（ボタンを押したときにずれて別の場所が見える不具合の対策）
+{const mc=map.getContainer();mc.addEventListener("scroll",()=>{if(mc.scrollLeft||mc.scrollTop){mc.scrollLeft=0;mc.scrollTop=0}},{passive:true});
+ const fitChips=()=>{const c=$("mchips");if(c)c.style.maxWidth=Math.max(160,mc.clientWidth-120)+"px"};fitChips();map.on("resize",fitChips);}
 map.on("popupopen",()=>$("map").classList.add("popOpen"));map.on("popupclose",()=>$("map").classList.remove("popOpen"));
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
