@@ -117,7 +117,7 @@ const D={
 "返信先（任意・100文字まで）":"Reply to (optional, up to 100 characters)","例：X の @ユーザー名、メールアドレス":"e.g. your X @handle or email","返信が必要な場合だけ書いてください。運営者だけが読めます。":"Only if you need a reply. Only the operator can read it.",
 "送信する":"Send","送信しました。ありがとうございます":"Sent. Thank you","今は送れません。時間をおいてお試しください":"Can't send right now. Please try again later",
 "送れませんでした（連続送信は3秒あけてください）":"Couldn't send (wait 3 seconds between sends)","送れませんでした。もう一度お試しください":"Couldn't send. Please try again","📰 JPYCニュース":"📰 JPYC news","JPYCニュース":"JPYC news","JPYC株式会社の公式発表（PR TIMES）の新着です。押すと元の記事が開きます。":"Latest official announcements from JPYC Inc. (PR TIMES, in Japanese). Tap to open the article.",
-"公式の情報： ":"Official: ","JPYC株式会社":"JPYC Inc.","ニュースを読み込めませんでした。":"Couldn't load the news.","店名・住所・地名で探す":"Search shops or places (e.g. Kyoto Station)","現在地へ移動":"Go to my location","今営業中":"Open now","キャンペーン":"Deals","新着":"New",
+"公式の情報： ":"Official: ","JPYC株式会社":"JPYC Inc.","ニュースを読み込めませんでした。":"Couldn't load the news.","店名・住所・地名で探す":"Search shops or places","現在地へ移動":"Go to my location","今営業中":"Open now","キャンペーン":"Deals","新着":"New",
 "今いる場所を住所と看板の位置にします":"Use my current location for the pin and address","📍 今いる場所":"📍 Use my location","確認中…":"Locating…",
 "今いる場所に看板を置きました（住所も入れました。番地は必要なら足してください）":"Pin placed at your location (address filled in — add the street number if needed)","今いる場所に看板を置きました":"Pin placed at your location",
 "ツカエタ！ありがとう":"Paid! Thank you"," の掲示板に、使えたときの一言を残せます（任意）。次に行く人の参考になります。":" — leave a short note on this shop's board (optional). It helps the next visitor.",
