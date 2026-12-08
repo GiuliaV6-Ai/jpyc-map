@@ -299,6 +299,21 @@ button{cursor:pointer}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{border:2px solid #000;background:#000;flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+.msn{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border:2px solid #000;background:#fff;padding:6px 10px;margin-bottom:8px;font-size:14px}
+.msn .done{background:#d3121a;color:#fff;padding:0 8px;font-weight:700}.msn .todo{border:2px solid #000;padding:0 6px;font-size:12px;font-weight:700}.msn small{flex-basis:100%;color:var(--mute);font-size:12px}
+.sei{margin:0 0 8px}.sei summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
+.tiles{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));grid-auto-rows:26px;gap:2px;max-width:420px;margin:4px auto}
+.tiles i{font-style:normal;font-size:9px;display:flex;align-items:center;justify-content:center;background:#eee;color:#888;border:1px solid #ccc;line-height:1;overflow:hidden;white-space:nowrap}
+.tiles i.on{background:#d3121a;color:#fff;border-color:#000;font-weight:700}
+.row2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}.row2 .btn{flex:1 1 auto}#stCert[hidden]{display:none}
+.omBox{display:flex;flex-direction:column;align-items:center;gap:8px;margin:6px 0}.omBox img{width:120px;height:120px;border:2px solid #000;background:#000}
+.omBox .say::before{display:none}.omBox .say{text-align:left}
+.fk{font-size:56px;margin:0;color:#d3121a;line-height:1}
+.shake{animation:shk .9s ease-in-out}@keyframes shk{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
+.fk.pop{animation:fkp .4s ease-out}@keyframes fkp{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.shake,.fk.pop{animation:none}}
+.cvs{width:100%;max-width:360px;height:auto;display:block;margin:6px auto;border:2px solid #000}
+#ivS .card,#ctS .card,#stS .card{max-height:92vh;overflow:auto}
 .credit{text-align:right;margin-top:-4px;font-size:11px}
 .newsB{position:relative}.newsB i{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
 .news{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:2px}
@@ -460,11 +475,11 @@ body{background:#fff;color:#000}
       <select id="fm" aria-label="お店の種類"><option value="">固定のお店も移動販売も</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
     </div>
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
-    <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">BOくんのスタンプ帳</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
+    <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">BOくんのスタンプ帳</button><button type="button" class="btn alt" id="omB">BOくんおみくじ</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn alt" id="instB" hidden>ホーム画面に追加</button></div>
     <ul class="list" id="list"></ul>
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p>※<b>非公式</b>のコミュニティマップです。JPYC株式会社とは関係がありません。</p>
-      <p><button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
+      <p><button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
   </aside>
 </div>
 </div>
@@ -577,10 +592,38 @@ body{background:#fff;color:#000}
     <h2 class="dela" id="stH">BOくんのスタンプ帳</h2>
     <div class="bo"><img src="bo.webp" alt="BOくん" width="96" height="96"><p class="say" id="stSay"></p></div>
     <div class="stpSum" id="stSum"></div>
+    <div class="msn" id="stMs"></div>
     <ul class="stamps" id="stL"></ul>
+    <details class="sei" id="stMapD"><summary>制覇マップ（<span id="stMapN">0</span>/47）</summary><div class="tiles" id="stMap" aria-label="JPYCを使った都道府県"></div></details>
+    <div class="row2"><button type="button" class="btn alt" id="stCert" hidden>はじめての記念証</button><button type="button" class="btn alt" data-invite>お店にJPYCをおすすめ</button></div>
     <p class="hint">お店でJPYCを使ったら、看板の「ツカエタ」を押すとスタンプが1つ押されます。同じお店は1つまでです。</p>
     <p class="hint credit">イラスト：<span>ジュリア🧩｜BushiDAO</span>（CC0）</p>
     <div class="acts"><a class="btn alt" id="stShare" target="_blank" rel="noopener">Xで自慢する</a><button type="button" class="btn" id="stX">閉じる</button></div>
+  </div>
+</div>
+<div class="sheet" id="omS" role="dialog" aria-modal="true" aria-labelledby="omH">
+  <div class="card omk">
+    <h2 class="dela" id="omH">BOくんおみくじ</h2>
+    <div class="omBox" id="omBox"><img src="bo.webp" alt="BOくん" width="120" height="120" id="omImg"><div id="omR"></div></div>
+    <div class="acts"><button type="button" class="btn alt" id="omX">閉じる</button><button type="button" class="btn hot" id="omGo">おみくじを引く</button></div>
+  </div>
+</div>
+<div class="sheet" id="ctS" role="dialog" aria-modal="true" aria-labelledby="ctH">
+  <div class="card">
+    <h2 class="dela" id="ctH">はじめての記念証</h2>
+    <canvas id="ctC" width="1080" height="1080" class="cvs" aria-label="記念証の画像"></canvas>
+    <p class="hint">画像を保存して、Xの投稿に付けて自慢しよう。</p>
+    <div class="acts"><button type="button" class="btn alt" id="ctX">閉じる</button><a class="btn alt" id="ctTw" target="_blank" rel="noopener">Xに投稿</a><button type="button" class="btn hot" id="ctSv">画像を保存</button></div>
+  </div>
+</div>
+<div class="sheet" id="ivS" role="dialog" aria-modal="true" aria-labelledby="ivH">
+  <div class="card">
+    <h2 class="dela" id="ivH">お店にJPYCをおすすめ</h2>
+    <p class="hint">行きつけのお店に「JPYCで払えたらうれしい」と伝えるための文面とカードです。お店の人に見せたり、送ったりしてください。</p>
+    <label class="fld"><span>お店の名前（任意）</span><input id="ivN" maxlength="40" placeholder="例：〇〇食堂"></label>
+    <label class="fld"><span>文面</span><textarea id="ivT" rows="7"></textarea></label>
+    <canvas id="ivC" width="1080" height="1350" class="cvs" aria-label="おすすめカードの画像"></canvas>
+    <div class="acts"><button type="button" class="btn alt" id="ivX">閉じる</button><button type="button" class="btn alt" id="ivCp">文面をコピー</button><button type="button" class="btn hot" id="ivSv">カードを保存</button></div>
   </div>
 </div>
 <div class="sheet" id="okS" role="dialog" aria-modal="true" aria-labelledby="okH">
@@ -683,7 +726,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=47"></script>
+<script src="i18n.js?v=48"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -947,6 +990,7 @@ async function vote(id,v){
   const s=spots.find(x=>x.id===id);if(!s||!needLogin())return;
   const ok=new Set(s.ok||[]),ng=new Set(s.ng||[]);const A=v==="ok"?ok:ng,B=v==="ok"?ng:ok;
   if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
+  if(v==="ok"&&ok.has(me))logStamp(s);
   try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me));if(v==="ok"&&ok.has(me)&&F&&DB)openOkNote(s)}catch{say("記録できませんでした")}
 }
 // ---------- BOくんのスタンプ帳：「ツカエタ」を押したお店が集まる ----------
@@ -964,15 +1008,123 @@ function openStamps(){
   $("stL").innerHTML=a.map((x,i)=>`<li><button type="button" class="st" data-stg="${esc(x.id)}" style="--r:${(i*37%13)-6}deg"><span translate="no">${esc(x.name)}</span><small>${esc((PREFS[x.pref-1]||"").replace(/[都府県]$/,""))}</small></button></li>`).join("")
     +Array.from({length:empty},()=>'<li><span class="st no" aria-hidden="true"></span></li>').join("");
   $("stShare").href="https://x.com/intent/post?text="+encodeURIComponent(`BOくんのスタンプ帳：JPYCが使えるお店を${n}軒まわりました（${r[1]}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(SITE_URL);
-  $("stShare").hidden=!n;
+  $("stShare").hidden=!n;$("stCert").hidden=!n;
+  const ms=missionNow();
+  $("stMs").innerHTML=me?`<b>${ms.m}月のミッション</b><span>${esc(ms.M.t)}</span><span class="${ms.ok?"done":"todo"}">${ms.ok?"達成！":"挑戦中"}</span>${ms.cnt?`<small>これまでの達成：${ms.cnt}回</small>`:""}`:`<b>${ms.m}月のミッション</b><span>${esc(ms.M.t)}</span><small>ログインすると挑戦できます</small>`;
+  drawTiles(new Set(a.map(x=>x.pref)));
   $("stS").classList.add("open");
 }
 const closeStamps=()=>$("stS").classList.remove("open");
+// --- 端末に残す記録（ミッションの判定に使う）
+function lsGet(k,d=null){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+function logStamp(s){const a=lsGet("jpyc-stamplog",[]);if(!a.some(x=>x.id===s.id&&x.u===me)){a.push({id:s.id,u:me,t:Date.now(),cat:s.cat,pref:s.pref});lsSet("jpyc-stamplog",a.slice(-500))}}
+const ymKey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+// --- 今月のミッション（毎月かわる）
+const MISSIONS=[
+  {t:"新しいお店で1回JPYCを使おう",ok:(m)=>m.length>=1},
+  {t:"カフェ・バーでJPYCを使おう",ok:(m)=>m.some(x=>x.cat==="カフェ・バー")},
+  {t:"飲食のお店でJPYCを使おう",ok:(m)=>m.some(x=>x.cat==="飲食")},
+  {t:"今月2軒まわろう",ok:(m)=>m.length>=2},
+  {t:"小売・ショップでJPYCを使おう",ok:(m)=>m.some(x=>x.cat==="小売・ショップ")},
+  {t:"まだ行っていない都道府県で使おう",ok:(m,old)=>m.some(x=>!old.has(x.pref))}];
+function missionNow(){
+  const d=new Date(),ym=ymKey(d),M=MISSIONS[(d.getFullYear()*12+d.getMonth())%MISSIONS.length];
+  const log=lsGet("jpyc-stamplog",[]).filter(x=>x.u===me),cur=log.filter(x=>ymKey(new Date(x.t))===ym&&spots.some(y=>y.id===x.id));
+  const curIds=new Set(cur.map(x=>x.id)),old=new Set(stampSpots().filter(x=>!curIds.has(x.id)).map(x=>x.pref));
+  const done=lsGet("jpyc-mission-done",[]);let ok=done.includes(me+"@"+ym);
+  if(!ok&&me&&M.ok(cur,old)){ok=true;done.push(me+"@"+ym);lsSet("jpyc-mission-done",done)}
+  return{M,ok,m:d.getMonth()+1,cnt:done.filter(x=>x.startsWith(me+"@")).length};
+}
+// --- 制覇マップ（都道府県のタイル地図）
+const TILE={北海道:[12,0],青森県:[12,2],秋田県:[11,3],岩手県:[12,3],山形県:[11,4],宮城県:[12,4],石川県:[9,5],富山県:[10,5],新潟県:[11,5],福島県:[12,5],島根県:[4,6],鳥取県:[5,6],福井県:[8,6],岐阜県:[9,6],長野県:[10,6],群馬県:[11,6],栃木県:[12,6],山口県:[3,7],広島県:[4,7],岡山県:[5,7],兵庫県:[6,7],京都府:[7,7],滋賀県:[8,7],愛知県:[9,7],山梨県:[10,7],埼玉県:[11,7],茨城県:[12,7],佐賀県:[1,8],福岡県:[2,8],大阪府:[6,8],奈良県:[7,8],三重県:[8,8],静岡県:[9,8],神奈川県:[10,8],東京都:[11,8],千葉県:[12,8],長崎県:[0,9],熊本県:[1,9],大分県:[2,9],愛媛県:[4,9],香川県:[5,9],和歌山県:[6,9],鹿児島県:[1,10],宮崎県:[2,10],高知県:[4,10],徳島県:[5,10],沖縄県:[0,12]};
+function drawTiles(prefs){
+  $("stMapN").textContent=prefs.size;
+  $("stMap").innerHTML=PREFS.map((n,i)=>{const t=TILE[n];if(!t)return"";const on=prefs.has(i+1);return`<i class="${on?"on":""}" style="grid-column:${t[0]+1};grid-row:${t[1]+1}" title="${esc(n)}${on?"（制覇）":""}">${esc(n.replace(/[都府県]$/,"").slice(0,n==="北海道"?3:2))}</i>`}).join("");
+}
+// --- おみくじ（1日1回）
+const FORTUNE=[["大吉",15,"今日はなにをやってもうまくいく日。新しいお店に行ってみよう！"],["中吉",25,"いい出会いがありそう。行ったことのないお店でJPYCを使ってみよう。"],["小吉",25,"小さな幸せが待っているよ。ちょっと寄り道してみよう。"],["吉",25,"おだやかな一日。いつものお店もいいけど、たまには新しいところも。"],["末吉",10,"あとからじわじわ良くなる日。ゆっくり行こう。"]];
+const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function pickFortune(){let r=Math.random()*100;for(const f of FORTUNE){if((r-=f[1])<0)return f}return FORTUNE[3]}
+function pickShop(){
+  const got=new Set(stampSpots().map(x=>x.id));let c=spots.filter(x=>!got.has(x.id)&&!stOn(x));if(!c.length)c=spots.filter(x=>!stOn(x));if(!c.length)return null;
+  if(nearFrom)c=c.slice().sort((a,b)=>distM(nearFrom,a)-distM(nearFrom,b)).slice(0,5);
+  return c[Math.floor(Math.random()*c.length)];
+}
+function showFortune(o,fresh){
+  const f=FORTUNE.find(x=>x[0]===o.f)||FORTUNE[3],sp=spots.find(x=>x.id===o.id);
+  $("omR").innerHTML=`<p class="fk dela${fresh?" pop":""}">${esc(f[0])}</p><p class="say">${esc(f[2])}${sp?`<br>ラッキーなお店は<b translate="no">${esc(sp.name)}</b>（${esc(PREFS[sp.pref-1]||"")}${nearFrom?"・ここから "+fmtD(distM(nearFrom,sp)):""}）だよ。`:""}</p>`+(sp?`<button type="button" class="btn alt" data-omgo="${esc(sp.id)}">このお店を見る</button>`:"");
+  $("omGo").textContent="また明日引けるよ";$("omGo").disabled=true;
+}
+function openOmikuji(){
+  const o=lsGet("jpyc-omikuji");$("omR").innerHTML='<p class="say">1日1回、BOくんが運勢とラッキーなお店を占うよ。「近くのお店（現在地）」をオンにしておくと、近くのお店から選ぶよ。</p>';
+  $("omGo").textContent="おみくじを引く";$("omGo").disabled=false;$("omImg").classList.remove("shake");
+  if(o&&o.d===todayKey())showFortune(o,false);
+  $("omS").classList.add("open");
+}
+$("omB").onclick=openOmikuji;$("omX").onclick=()=>$("omS").classList.remove("open");
+$("omGo").onclick=()=>{
+  const sp=pickShop(),o={d:todayKey(),f:pickFortune()[0],id:sp?sp.id:""};lsSet("jpyc-omikuji",o);
+  $("omGo").disabled=true;$("omImg").classList.add("shake");setTimeout(()=>{$("omImg").classList.remove("shake");showFortune(o,true)},matchMedia("(prefers-reduced-motion: reduce)").matches?0:900);
+};
+$("omS").addEventListener("click",e=>{if(e.target.id==="omS"){$("omS").classList.remove("open");return}const g=e.target.closest("[data-omgo]");if(g){const x=spots.find(y=>y.id===g.dataset.omgo);if(x){$("omS").classList.remove("open");focusSpot(x)}}});
+// --- 画像づくり（記念証・おすすめカード）
+let boImg=null;const loadBo=()=>boImg||(boImg=new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src="bo.webp"}));
+const fontReady=()=>Promise.all(["400 60px 'Dela Gothic One'","700 40px 'Noto Sans JP'"].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0));
+function wrapText(g,t,x,y,maxW,lh,maxL=3){let line="",n=0;for(const ch of [...t]){if(g.measureText(line+ch).width>maxW&&line){g.fillText(line,x,y);y+=lh;line="";if(++n>=maxL-1){}}line+=ch}if(line)g.fillText(line,x,y);return y+lh}
+function signBg(g,W,H){g.fillStyle="#ffd60a";g.fillRect(0,0,W,H);g.strokeStyle="#000";g.lineWidth=16;g.strokeRect(24,24,W-48,H-48)}
+function saveCanvas(c,name){c.toBlob(async b=>{if(!b)return;const f=new File([b],name,{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[f]});return}catch{}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png")}
+async function openCert(){
+  const st=stampSpots();const f=lsGet("jpyc-first")||(st.length?{name:st[st.length-1].name,t:0}:null);if(!f){say("まだスタンプがありません");return}
+  $("ctS").classList.add("open");await fontReady();const c=$("ctC"),g=c.getContext("2d"),W=1080;signBg(g,W,W);
+  g.textAlign="center";g.fillStyle="#e5173a";g.font="400 40px 'Dela Gothic One',sans-serif";g.fillText("ここ！JPYCツカエル！",W/2,120);
+  g.fillStyle="#000";g.font="400 76px 'Dela Gothic One',sans-serif";g.fillText("はじめての記念証",W/2,220);
+  try{const i=await loadBo();g.fillStyle="#000";g.fillRect(W/2-210,270,420,420);g.drawImage(i,W/2-210,270,420,420)}catch{}
+  g.font="700 44px 'Noto Sans JP',sans-serif";g.fillText((profile.name?profile.name+" さんは":"あなたは"),W/2,770);
+  g.font="400 52px 'Dela Gothic One',sans-serif";wrapText(g,"「"+f.name+"」",W/2,850,900,64,2);
+  g.font="700 40px 'Noto Sans JP',sans-serif";g.fillText("で、はじめてJPYCを使いました",W/2,950);
+  g.font="700 30px 'Noto Sans JP',sans-serif";g.fillText((f.t?new Date(f.t).toLocaleDateString("ja-JP",{year:"numeric",month:"long",day:"numeric"})+"　":"")+"BOくん認定 ／ JPYCツカエルMAP",W/2,1020);
+  $("ctTw").href="https://x.com/intent/post?text="+encodeURIComponent(`「${f.name}」で、はじめてJPYCを使いました！BOくんの記念証をもらったよ\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(SITE_URL);
+}
+$("stCert").onclick=()=>{closeStamps();openCert()};$("ctX").onclick=()=>$("ctS").classList.remove("open");$("ctSv").onclick=()=>saveCanvas($("ctC"),"jpyc-kinensho.png");
+$("ctS").addEventListener("click",e=>{if(e.target.id==="ctS")$("ctS").classList.remove("open")});
+// --- お店にJPYCをおすすめ
+const INV_URL=SITE_URL+"shop";
+const ivText=n=>`${n?n+"さま\n\n":""}いつも利用させていただいています。
+こちらのお店で、日本円のステーブルコイン「JPYC」で払えるようになったら、とてもうれしいです。
+
+受け取るだけなら、無料のウォレットを用意すれば始められます。
+JPYCが使えるお店の地図「JPYCツカエルMAP」にも、無料で載せられます。
+店主の方向けのかんたん案内：${INV_URL}
+
+※JPYCツカエルMAPは、JPYC株式会社とは関係のない非公式のコミュニティマップです。`;
+async function drawInvite(){
+  await fontReady();const c=$("ivC"),g=c.getContext("2d"),W=1080,H=1350,n=$("ivN").value.trim();signBg(g,W,H);
+  g.textAlign="center";g.fillStyle="#e5173a";g.font="400 44px 'Dela Gothic One',sans-serif";g.fillText("ここ！JPYCツカエル？",W/2,130);
+  g.fillStyle="#000";g.font="400 64px 'Dela Gothic One',sans-serif";g.fillText(n?n+"さま":"お店の方へ",W/2,240);
+  g.font="400 58px 'Dela Gothic One',sans-serif";g.fillText("JPYCで払えたら",W/2,350);g.fillText("うれしいです！",W/2,425);
+  g.font="700 36px 'Noto Sans JP',sans-serif";["日本円のステーブルコイン「JPYC」は、","無料のウォレットがあれば受け取れます。","下のQRから、かんたん案内が見られます。"].forEach((t,i)=>g.fillText(t,W/2,520+i*54));
+  try{const q=await loadQR();const qr=q(0,"M");qr.addData(INV_URL);qr.make();const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=qr.createDataURL(10,2)});
+    g.fillStyle="#fff";g.fillRect(W/2-200,700,400,400);g.imageSmoothingEnabled=false;g.drawImage(im,W/2-190,710,380,380);g.imageSmoothingEnabled=true}catch{}
+  try{const i=await loadBo();g.fillStyle="#000";g.fillRect(820,1050,180,180);g.drawImage(i,820,1050,180,180)}catch{}
+  g.fillStyle="#000";g.font="700 32px 'Noto Sans JP',sans-serif";g.fillText(INV_URL.replace(/^https:\/\//,""),W/2,1160);
+  g.font="700 26px 'Noto Sans JP',sans-serif";g.fillText("JPYCツカエルMAP（非公式のコミュニティマップ）",W/2,1250);
+}
+function openInvite(){$("ivT").value=ivText($("ivN").value.trim());$("ivS").classList.add("open");drawInvite()}
+document.addEventListener("click",e=>{if(e.target.closest("[data-invite]")){closeStamps();openInvite()}});
+$("ivN").addEventListener("input",()=>{$("ivT").value=ivText($("ivN").value.trim());clearTimeout(drawInvite._t);drawInvite._t=setTimeout(drawInvite,300)});
+$("ivX").onclick=()=>$("ivS").classList.remove("open");$("ivS").addEventListener("click",e=>{if(e.target.id==="ivS")$("ivS").classList.remove("open")});
+$("ivCp").onclick=async()=>{try{await navigator.clipboard.writeText($("ivT").value);say("文面をコピーしました")}catch{$("ivT").select();say("文面を選びました。コピーしてください")}};
+$("ivSv").onclick=()=>saveCanvas($("ivC"),"jpyc-osusume.png");
 $("stpB").onclick=openStamps;$("stX").onclick=closeStamps;$("stS").addEventListener("click",e=>{if(e.target.id==="stS"){closeStamps();return}const g=e.target.closest("[data-stg]");if(g){const x=spots.find(y=>y.id===g.dataset.stg);if(x){closeStamps();focusSpot(x)}}});
-$("okStB").onclick=()=>{closeOk();openStamps()};
+$("okStB").onclick=()=>{const f=$("okStB").dataset.first;closeOk();f?openCert():openStamps()};
 // 「ツカエタ」のあとに一言（お店の掲示板に残ります）
 let okSpot=null;
-function openOkNote(s){okSpot=s;$("okStN").textContent="（全部で"+stampSpots(s).length+"個）";$("okN").textContent=s.name;$("okT").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
+function openOkNote(s){okSpot=s;const n=stampSpots(s).length;$("okStN").textContent="（全部で"+n+"個）";
+  const first=n===1&&!lsGet("jpyc-first");if(first)lsSet("jpyc-first",{name:s.name,t:Date.now()});
+  $("okStB").textContent=first?"はじめての記念証をもらう":"スタンプ帳を見る";$("okStB").dataset.first=first?"1":"";$("okN").textContent=s.name;$("okT").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
 const closeOk=()=>{$("okS").classList.remove("open");okSpot=null};
 $("okX").onclick=closeOk;$("okS").addEventListener("click",e=>{if(e.target.id==="okS")closeOk()});
 $("okQ").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const t=$("okT");t.value=(t.value?t.value+" ":"")+b.dataset.q;t.focus()});
