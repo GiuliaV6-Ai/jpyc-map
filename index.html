@@ -754,7 +754,7 @@ body{background:#fff;color:#000}
   <div class="card">
     <h2 class="dela" id="inH">ホーム画面に追加</h2>
     <p class="hint">ホーム画面に置くと、アプリのように1タップで開けます。電波が弱いところでも、前に見た地図が見られます。</p>
-    <div id="inBody"></div>
+    <div id="inBody" translate="no"></div>
     <div class="acts"><button type="button" class="btn alt" id="inX">閉じる</button></div>
   </div>
 </div>
@@ -2213,11 +2213,21 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==
 // 「ホーム画面に追加」ボタンはいつでも出しておく
 const inApp=/Line\/|FBAN|FBAV|Instagram|Twitter|X-Client|MicroMessenger/i.test(navigator.userAgent);
 function openInstall(){
-  let h="";
-  if(inApp)h=`<ol class="steps"><li>このページは、アプリの中のブラウザで開かれています。</li><li>右上や右下の「…」などのメニューから<b>「Safariで開く」</b>（Androidは<b>「ブラウザで開く」</b>）を選んでください。</li><li>開いたら、もう一度このボタンを押してください。</li></ol>`;
-  else if(isIOS)h=`<ol class="steps"><li>画面の下（または上）にある<b>共有ボタン</b> <span class="ico">□↑</span> を押します。見つからないときは「…」を押すと出てきます。</li><li>メニューを下にずらして<b>「ホーム画面に追加」</b>を押します。</li><li>右上の<b>「追加」</b>を押せば完了です。ホーム画面に「ここ！」のアイコンができます。</li></ol>`;
-  else if(instEvt)h=`<p>下のボタンを押すと、ホーム画面（アプリ一覧）に追加できます。</p><button type="button" class="btn hot" id="inGo">ホーム画面に追加する</button>`;
-  else h=`<ol class="steps"><li>ブラウザの右上のメニュー <span class="ico">⋮</span> を押します。</li><li><b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b>を押します。</li><li>「追加」「インストール」を押せば完了です。</li></ol>`;
+  const L=(window.I18N&&I18N.lang)||"ja";
+  const T={
+   ja:{app:`<ol class="steps"><li>このページは、アプリの中のブラウザで開かれています。</li><li>右上や右下の「…」などのメニューから<b>「Safariで開く」</b>（Androidは<b>「ブラウザで開く」</b>）を選んでください。</li><li>開いたら、もう一度このボタンを押してください。</li></ol>`,
+       ios:`<ol class="steps"><li>画面の下（または上）にある<b>共有ボタン</b> <span class="ico">□↑</span> を押します。見つからないときは「…」を押すと出てきます。</li><li>メニューを下にずらして<b>「ホーム画面に追加」</b>を押します。</li><li>右上の<b>「追加」</b>を押せば完了です。ホーム画面に「ここ！」のアイコンができます。</li></ol>`,
+       btn:`<p>下のボタンを押すと、ホーム画面（アプリ一覧）に追加できます。</p><button type="button" class="btn hot" id="inGo">ホーム画面に追加する</button>`,
+       other:`<ol class="steps"><li>ブラウザの右上のメニュー <span class="ico">⋮</span> を押します。</li><li><b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b>を押します。</li><li>「追加」「インストール」を押せば完了です。</li></ol>`},
+   en:{app:`<ol class="steps"><li>This page is open in an app's built-in browser.</li><li>From the “…” menu, choose <b>“Open in Safari”</b> (on Android, <b>“Open in browser”</b>).</li><li>Then tap this button again.</li></ol>`,
+       ios:`<ol class="steps"><li>Tap the <b>Share button</b> <span class="ico">□↑</span> at the bottom (or top) of the screen. If you can't find it, tap “…”.</li><li>Scroll down and tap <b>“Add to Home Screen”</b>.</li><li>Tap <b>“Add”</b> at the top right. A “HERE!” icon appears on your home screen.</li></ol>`,
+       btn:`<p>Tap the button below to add it to your home screen.</p><button type="button" class="btn hot" id="inGo">Add to Home Screen</button>`,
+       other:`<ol class="steps"><li>Tap the browser menu <span class="ico">⋮</span> at the top right.</li><li>Tap <b>“Add to Home screen”</b> or <b>“Install app”</b>.</li><li>Tap “Add” or “Install” to finish.</li></ol>`},
+   ko:{app:`<ol class="steps"><li>이 페이지는 앱 안의 브라우저에서 열려 있습니다.</li><li>오른쪽 위나 아래의 “…” 메뉴에서 <b>“Safari로 열기”</b>(Android는 <b>“브라우저로 열기”</b>)를 고르세요.</li><li>열린 뒤 이 버튼을 다시 눌러 주세요.</li></ol>`,
+       ios:`<ol class="steps"><li>화면 아래(또는 위)의 <b>공유 버튼</b> <span class="ico">□↑</span>을 누릅니다. 보이지 않으면 “…”을 누르세요.</li><li>메뉴를 아래로 내려 <b>“홈 화면에 추가”</b>를 누릅니다.</li><li>오른쪽 위의 <b>“추가”</b>를 누르면 끝입니다. 홈 화면에 “여기!” 아이콘이 생깁니다.</li></ol>`,
+       btn:`<p>아래 버튼을 누르면 홈 화면에 추가할 수 있습니다.</p><button type="button" class="btn hot" id="inGo">홈 화면에 추가하기</button>`,
+       other:`<ol class="steps"><li>브라우저 오른쪽 위의 메뉴 <span class="ico">⋮</span>를 누릅니다.</li><li><b>“홈 화면에 추가”</b> 또는 <b>“앱 설치”</b>를 누릅니다.</li><li>“추가” 또는 “설치”를 누르면 끝입니다.</li></ol>`}}[L]||{};
+  const h=inApp?T.app:isIOS?T.ios:instEvt?T.btn:T.other;
   $("inBody").innerHTML=h;$("inS").classList.add("open");
   const g=$("inGo");if(g)g.onclick=async()=>{instEvt.prompt();const r=await instEvt.userChoice;instEvt=null;if(r.outcome==="accepted"){$("inS").classList.remove("open");say("ホーム画面に追加しました")}};
 }
