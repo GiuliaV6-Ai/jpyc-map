@@ -299,6 +299,7 @@ button{cursor:pointer}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+.leaflet-popup-scrolled{border:0!important;overscroll-behavior:contain;padding-right:4px}
 a.btn{text-decoration:none}
 #homeL{color:inherit;text-decoration:none;cursor:pointer}#homeL:hover{text-decoration:underline;text-decoration-thickness:3px}
 .shX{position:sticky;top:-12px;float:right;margin:-8px -8px 0 8px;width:40px;height:40px;border:2px solid #000;background:#fff;color:#000;border-radius:3px;font-size:22px;font-weight:700;line-height:1;z-index:5;box-shadow:0 2px 0 #000;cursor:pointer}
@@ -795,6 +796,8 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;$("fm").value=$("fm").value===b.dataset.m?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"))});return d}});
 new ChipsC().addTo(map);
+// 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする
+map.on("popupopen",e=>{const p=e.popup,h=Math.max(220,map.getSize().y-70);if(p.options.maxHeight!==h){p.options.maxHeight=h;p.update()}});
 // 地図のすみのBOくん：押すと豆知識・使い方のコツを話す
 const BO_TIPS=[
   "やあ、BOくんだよ。押すたびに、JPYCの豆知識や使い方のコツを話すよ。",
@@ -923,7 +926,7 @@ function render(){
   const seen=new Set();
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
-    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{maxWidth:300});markers.set(s.id,m);clusters.addLayer(m)}
+    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{maxWidth:300,autoPanPadding:[12,12]});markers.set(s.id,m);clusters.addLayer(m)}
     else{const p=m.getLatLng();if(p.lat!==s.lat||p.lng!==s.lng)m.setLatLng([s.lat,s.lng]);const k=pinKey(s);if(m._pk!==k){m._pk=k;m.setIcon(pinIcon(0,s));m.setZIndexOffset(isLive(s)?500:0)}}
     m.setPopupContent(popHtml(s));
   }
