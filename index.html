@@ -796,8 +796,9 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;$("fm").value=$("fm").value===b.dataset.m?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"))});return d}});
 new ChipsC().addTo(map);
-// 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする
-map.on("popupopen",e=>{const p=e.popup,h=Math.max(220,map.getSize().y-70);if(p.options.maxHeight!==h){p.options.maxHeight=h;p.update()}});
+// 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
+const popMaxH=()=>Math.max(220,map.getSize().y-70);
+map.on("resize",()=>{const h=popMaxH();for(const mk of markers.values()){const pp=mk.getPopup&&mk.getPopup();if(pp)pp.options.maxHeight=h}});
 // 地図のすみのBOくん：押すと豆知識・使い方のコツを話す
 const BO_TIPS=[
   "やあ、BOくんだよ。押すたびに、JPYCの豆知識や使い方のコツを話すよ。",
@@ -926,7 +927,7 @@ function render(){
   const seen=new Set();
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
-    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{maxWidth:300,autoPanPadding:[12,12]});markers.set(s.id,m);clusters.addLayer(m)}
+    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{maxWidth:300,maxHeight:popMaxH(),autoPanPadding:[12,12]});markers.set(s.id,m);clusters.addLayer(m)}
     else{const p=m.getLatLng();if(p.lat!==s.lat||p.lng!==s.lng)m.setLatLng([s.lat,s.lng]);const k=pinKey(s);if(m._pk!==k){m._pk=k;m.setIcon(pinIcon(0,s));m.setZIndexOffset(isLive(s)?500:0)}}
     m.setPopupContent(popHtml(s));
   }
