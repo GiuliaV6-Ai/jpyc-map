@@ -172,9 +172,13 @@ service cloud.firestore {
     // 名前と店主バッジはプロフィールと一致していること（なりすまし防止）
     function msgOk(d) {
       return signedIn()
-        && d.keys().hasOnly(['by','name','shop','xh','xid','wa','text','at'])
+        && d.keys().hasOnly(['by','name','shop','xh','xid','wa','text','at','img'])
         && idOk(d)
-        && d.by == me() && str(d.text, 1, 500) && d.at == request.time
+        && d.by == me() && d.at == request.time
+        // 文字だけ、または画像つき（画像は同じ書き込みで自分が上げたもの）
+        && (str(d.text, 1, 500) || (str(d.text, 0, 500) && 'img' in d))
+        && (!('img' in d) || (d.img is string && d.img.size() < 40
+            && getAfter(/databases/$(database)/documents/imgs/$(d.img)).data.by == me()))
         && throttled()
         && d.name == getAfter(userPath()).data.name
         && d.shop == getAfter(userPath()).data.shop;
@@ -306,6 +310,35 @@ service cloud.firestore {
 
     // ---------- 通報（管理者だけが読める・同じ看板へは1人1回） ----------
     // お問い合わせ：ログインした人が送れて、運営者だけが読める
+    // ---------- チャットの画像（ブラウザで小さくしてから保存・1分に1枚まで） ----------
+    match /imgLimit/{uid} {
+      allow read: if false;
+      allow create, update: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['at']) && request.resource.data.at == request.time
+        && (resource == null || resource.data.at + duration.value(60, 's') < request.time);
+    }
+    match /imgs/{iid} {
+      allow read: if resource.data.sc == 'chat'
+        || (signedIn() && resource.data.sc == 'dm'
+            && me() in get(/databases/$(database)/documents/dms/$(resource.data.ref)).data.members)
+        || (signedIn() && resource.data.sc == 'grp'
+            && me() in get(gPath(resource.data.ref)).data.members)
+        || isAdmin();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['by','at','data','w','h','sc','ref'])
+        && request.resource.data.by == me() && request.resource.data.at == request.time
+        && request.resource.data.data is string && request.resource.data.data.size() <= 300000
+        && request.resource.data.data.matches('^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$')
+        && request.resource.data.w is int && request.resource.data.w > 0 && request.resource.data.w <= 1280
+        && request.resource.data.h is int && request.resource.data.h > 0 && request.resource.data.h <= 1280
+        && request.resource.data.sc in ['chat','dm','grp'] && request.resource.data.ref is string
+        && getAfter(/databases/$(database)/documents/imgLimit/$(me())).data.at == request.time
+        && (request.resource.data.sc == 'chat'
+            || (request.resource.data.sc == 'dm' && me() in getAfter(/databases/$(database)/documents/dms/$(request.resource.data.ref)).data.members)
+            || (request.resource.data.sc == 'grp' && me() in get(gPath(request.resource.data.ref)).data.members));
+      allow delete: if signedIn() && (resource.data.by == me() || isAdmin());
+    }
+
     match /contact/{cid} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['by','byName','kind','text','reply','at'])
