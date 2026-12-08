@@ -50,7 +50,7 @@ const D={
 "Xのアカウント情報を取得できませんでした":"Couldn't get your X account","ログイン処理でエラーが起きました":"Login error","ログアウトする？":"Log out?","ログアウトしました":"Logged out","ログイン中":"Logged in",
 // チャット
 "みんなの広場":"Lounge","メッセージ":"Messages","通報（管理者だけに見えます）":"Reports (admin only)","戻る":"Back",
-"新しい書き込みをお知らせ：":"New post alerts: ","ブラウザ通知をオンにする":"Turn on browser notifications","ブラウザ通知：オン":"Browser notifications: on","ブラウザ通知はブロック中（ブラウザの設定で許可）":"Notifications blocked (allow them in browser settings)",
+"新しい書き込みをお知らせ：":"New post alerts: ","ブラウザ通知をオンにする":"Turn on browser notifications","通知をオンにする":"Turn on","通知：オン":"Notifications: on","ブラウザ通知：オン":"Browser notifications: on","ブラウザ通知はブロック中（ブラウザの設定で許可）":"Notifications blocked (allow them in browser settings)",
 "このページを開いている間、新しい書き込みを通知します":"You'll be notified of new posts while this page is open",
 "表示名：":"Name: ","未設定":"Not set","ログインしていません":"Not logged in","変更":"Change","表示名（20文字まで）":"Display name (up to 20 characters)",
 "私の店（自分が登録した看板から選べます）":"My shop (choose from spots you added)","選ばない":"None","保存":"Save","絵文字":"Emoji","絵文字を入れる":"Insert emoji",
