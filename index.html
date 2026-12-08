@@ -913,6 +913,13 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
 new ChipsC().addTo(map);
 // 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
 const popMaxH=()=>Math.max(220,map.getSize().y-70);
+// 看板を開いたあとに地図の大きさが変わっても（スマホで一覧が閉じるなど）、看板全体が見える位置まで動かす
+function fitPopup(){const p=map._popup;if(!p||!p._container||!map.hasLayer(p))return;const r=p._container.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect();let dy=0,dx=0;
+  if(r.top<m.top+8)dy=r.top-(m.top+8);else if(r.bottom>m.bottom-8)dy=Math.min(r.bottom-(m.bottom-8),r.top-(m.top+8));
+  if(r.left<m.left+8)dx=r.left-(m.left+8);else if(r.right>m.right-8)dx=r.right-(m.right-8);
+  if(Math.abs(dx)>2||Math.abs(dy)>2)map.panBy([dx,dy],{animate:true,duration:.25})}
+map.on("popupopen",()=>{setTimeout(fitPopup,350);setTimeout(fitPopup,900)});
+map.on("resize",()=>{setTimeout(fitPopup,200)});
 map.on("resize",()=>{const h=popMaxH();for(const mk of markers.values()){const pp=mk.getPopup&&mk.getPopup();if(pp)pp.options.maxHeight=h}});
 // 地図のすみのBOくん：押すと豆知識・使い方のコツを話す
 const BO_TIPS=[
