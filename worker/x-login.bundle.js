@@ -1793,9 +1793,14 @@ var SITES = {
   "https://giuliav6-ai.github.io": "https://giuliav6-ai.github.io/jpyc-map/",
   "https://jpyc-map.pages.dev": "https://jpyc-map.pages.dev/"
 }, DEFAULT_ORIGIN = "https://jpyc-map.pages.dev", siteOf = (origin) => Object.prototype.hasOwnProperty.call(SITES, origin) ? origin : null, x_login_default = {
+  // 毎日 3:00（日本時間）に自動バックアップ
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message)));
+  },
   async fetch(req, env) {
     let url = new URL(req.url);
     try {
+      if (url.pathname === "/backup/run") return json(await backupOnce(env));
       if (url.pathname === "/status") return cors(json({ x: await xPaused(env) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/login") return await login(url, env);
@@ -1993,6 +1998,62 @@ function readServiceAccount(raw) {
   let email = (raw.match(/"client_email"\s*:\s*"([^"]+)"/) || [])[1], key = (raw.match(/"private_key"\s*:\s*"([^"]+)"/) || [])[1];
   if (!email || !key) throw new Error("FB_SERVICE_ACCOUNT is not readable");
   return { client_email: email, private_key: key };
+}
+var PROJECT = "jpyc-map", FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`, BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact"], BACKUP_DAYS = 30;
+async function signJwt(env, payload) {
+  let sa = readServiceAccount(env.FB_SERVICE_ACCOUNT), input = b64urlStr(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64urlStr(JSON.stringify({ iss: sa.client_email, ...payload })), pem = sa.private_key.replace(/\\n/g, `
+`).replace(/-----[^-]+-----/g, "").replace(/\s+/g, ""), der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, !1, ["sign"]);
+  return input + "." + b64url(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(input)));
+}
+async function googleToken(env) {
+  let now = Math.floor(Date.now() / 1e3), assertion = await signJwt(env, { scope: "https://www.googleapis.com/auth/datastore", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }), r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + assertion
+  }), j = await r.json();
+  if (!j.access_token) throw new Error("token " + r.status);
+  return j.access_token;
+}
+async function listCol(tok, col) {
+  let out = [], page = "";
+  for (let i = 0; i < 100; i++) {
+    let r = await fetch(`${FS}/${col}?pageSize=300${page ? "&pageToken=" + encodeURIComponent(page) : ""}`, { headers: { authorization: "Bearer " + tok } });
+    if (!r.ok) throw new Error(col + " " + r.status);
+    let j = await r.json();
+    if (out.push(...j.documents || []), !j.nextPageToken) break;
+    page = j.nextPageToken;
+  }
+  return out;
+}
+async function listGroup(tok, id) {
+  let r = await fetch(`${FS}:runQuery`, {
+    method: "POST",
+    headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: id, allDescendants: !0 }] } })
+  });
+  if (!r.ok) throw new Error(id + " " + r.status);
+  return (await r.json()).map((x) => x.document).filter(Boolean);
+}
+var jstDate = (t = Date.now()) => new Date(t + 9 * 36e5).toISOString().slice(0, 10);
+async function backup(env) {
+  if (!env.STATE) throw new Error("no KV");
+  let tok = await googleToken(env), data = { at: Date.now(), project: PROJECT };
+  for (let c of BACKUP_COLS) data[c] = await listCol(tok, c);
+  data.comments = await listGroup(tok, "comments");
+  let counts = Object.fromEntries([...BACKUP_COLS, "comments"].map((c) => [c, data[c].length])), day = jstDate();
+  return await env.STATE.put("backup:" + day, JSON.stringify(data), { expirationTtl: BACKUP_DAYS * 86400 + 3600 }), await env.STATE.put("backup:last", JSON.stringify({ day, at: data.at, counts })), { day, counts };
+}
+async function backupOnce(env) {
+  try {
+    let last = JSON.parse(await env.STATE.get("backup:last") || "null");
+    if (last && last.day === jstDate()) return { ok: !0, already: !0, ...last };
+  } catch {
+  }
+  try {
+    return { ok: !0, ...await backup(env) };
+  } catch (e) {
+    return console.log("backup", e && e.message), { ok: !1, error: String(e && e.message || e) };
+  }
 }
 async function firebaseCustomToken(env, uid, claims) {
   let sa = readServiceAccount(env.FB_SERVICE_ACCOUNT), now = Math.floor(Date.now() / 1e3), header = { alg: "RS256", typ: "JWT" }, payload = {

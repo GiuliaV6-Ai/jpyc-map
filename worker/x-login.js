@@ -24,9 +24,13 @@ const DEFAULT_ORIGIN = "https://jpyc-map.pages.dev";
 const siteOf = (origin) => (Object.prototype.hasOwnProperty.call(SITES, origin) ? origin : null);
 
 export default {
+  // 毎日 3:00（日本時間）に自動バックアップ
+  async scheduled(event, env, ctx) { ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message))); },
   async fetch(req, env) {
     const url = new URL(req.url);
     try {
+      // 今日のバックアップがまだなら取る（1日1回まで。中身は返さず件数だけ）
+      if (url.pathname === "/backup/run") return json(await backupOnce(env));
       if (url.pathname === "/status") return cors(json({ x: (await xPaused(env)) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/login") return await login(url, env);
@@ -238,6 +242,63 @@ function readServiceAccount(raw) {
 }
 
 // Firebase カスタムトークン（RS256 の JWT）を作る
+// ---- 自動バックアップ（Firestore → Workers KV に30日分）----
+// 1対1メッセージとグループは個人のやりとりなので含めない
+const PROJECT = "jpyc-map";
+const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+const BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact"];
+const BACKUP_DAYS = 30;
+async function signJwt(env, payload) {
+  const sa = readServiceAccount(env.FB_SERVICE_ACCOUNT);
+  const input = b64urlStr(JSON.stringify({ alg: "RS256", typ: "JWT" })) + "." + b64urlStr(JSON.stringify({ iss: sa.client_email, ...payload }));
+  const pem = sa.private_key.replace(/\\n/g, "\n").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  return input + "." + b64url(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(input)));
+}
+async function googleToken(env) {
+  const now = Math.floor(Date.now() / 1000);
+  const assertion = await signJwt(env, { scope: "https://www.googleapis.com/auth/datastore", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 });
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: "grant_type=" + encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer") + "&assertion=" + assertion });
+  const j = await r.json();
+  if (!j.access_token) throw new Error("token " + r.status);
+  return j.access_token;
+}
+async function listCol(tok, col) {
+  const out = []; let page = "";
+  for (let i = 0; i < 100; i++) {
+    const r = await fetch(`${FS}/${col}?pageSize=300${page ? "&pageToken=" + encodeURIComponent(page) : ""}`, { headers: { authorization: "Bearer " + tok } });
+    if (!r.ok) throw new Error(col + " " + r.status);
+    const j = await r.json(); out.push(...(j.documents || []));
+    if (!j.nextPageToken) break; page = j.nextPageToken;
+  }
+  return out;
+}
+async function listGroup(tok, id) {
+  const r = await fetch(`${FS}:runQuery`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: id, allDescendants: true }] } }) });
+  if (!r.ok) throw new Error(id + " " + r.status);
+  return (await r.json()).map((x) => x.document).filter(Boolean);
+}
+const jstDate = (t = Date.now()) => new Date(t + 9 * 3600e3).toISOString().slice(0, 10);
+async function backup(env) {
+  if (!env.STATE) throw new Error("no KV");
+  const tok = await googleToken(env);
+  const data = { at: Date.now(), project: PROJECT };
+  for (const c of BACKUP_COLS) data[c] = await listCol(tok, c);
+  data.comments = await listGroup(tok, "comments");
+  const counts = Object.fromEntries([...BACKUP_COLS, "comments"].map((c) => [c, data[c].length]));
+  const day = jstDate();
+  await env.STATE.put("backup:" + day, JSON.stringify(data), { expirationTtl: BACKUP_DAYS * 86400 + 3600 });
+  await env.STATE.put("backup:last", JSON.stringify({ day, at: data.at, counts }));
+  return { day, counts };
+}
+async function backupOnce(env) {
+  try { const last = JSON.parse((await env.STATE.get("backup:last")) || "null"); if (last && last.day === jstDate()) return { ok: true, already: true, ...last }; } catch {}
+  try { return { ok: true, ...(await backup(env)) }; } catch (e) { console.log("backup", e && e.message); return { ok: false, error: String(e && e.message || e) }; }
+}
+
 async function firebaseCustomToken(env, uid, claims) {
   const sa = readServiceAccount(env.FB_SERVICE_ACCOUNT);
   const now = Math.floor(Date.now() / 1000);
