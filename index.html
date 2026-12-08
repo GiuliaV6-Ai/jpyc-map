@@ -307,6 +307,7 @@ button{cursor:pointer}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+#cTabs button{white-space:nowrap;min-width:0;font-size:clamp(12px,3.6vw,15px);padding-left:4px;padding-right:4px}
 .sheet{z-index:1200}
 #pEdit{flex:none;white-space:nowrap;min-width:52px}
 @media(max-width:600px){.card h2.dela{font-size:clamp(17px,5.4vw,22px);line-height:1.3;text-wrap:balance}}
@@ -861,7 +862,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=66"></script>
+<script src="i18n.js?v=67"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -1848,7 +1849,7 @@ function openChat(v){
   $("cBack").hidden=!sub;$("cTabs").style.display=sub?"none":"flex";
   [...$("cTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===v.type));
   $("onl").hidden=v.type!=="lounge";onlUI();
-  $("cTitle").textContent=v.type==="lounge"?"みんなの広場":v.type==="inbox"?"メッセージ":v.type==="reports"?"管理（管理者だけに見えます）":v.title;
+  $("cTitle").textContent=v.type==="lounge"?"みんなの広場":v.type==="inbox"?"メッセージ":v.type==="reports"?"管理画面":v.title;
   $("cs").style.display=v.type==="inbox"||v.type==="reports"||v.type==="groups"?"none":"flex";
   if(v.type==="groups"){$("cTitle").textContent="グループ";$("cm").className="msgs inbox";renderGroups();return}
   $("cm").className=v.type==="inbox"?"msgs inbox":v.type==="reports"?"msgs reports":"msgs";
