@@ -299,6 +299,14 @@ button{cursor:pointer}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{border:2px solid #000;background:#000;flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+.boc{display:flex;align-items:flex-end;gap:8px;margin:0 0 14px 10px!important}
+#boBtn{width:58px;height:58px;padding:0;border:2px solid #000;background:#000;border-radius:3px;box-shadow:0 3px 0 #000;cursor:pointer;flex:none}#boBtn img{display:block;width:54px;height:54px}
+#boBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.boSay{position:relative;margin:0 0 6px;max-width:min(260px,60vw);background:#fff;color:#000;border:2px solid #000;padding:8px 10px;font-size:13px;line-height:1.6;box-shadow:0 3px 0 #000;cursor:pointer}
+.boSay::before{content:"";position:absolute;left:-9px;bottom:12px;border:8px solid transparent;border-right-color:#000;border-left:0}
+.boSay[hidden]{display:none}.boSay.in{animation:boIn .25s ease-out}@keyframes boIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.boSay.in{animation:none}}
+.popOpen .boc{display:none}
 .msn{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border:2px solid #000;background:#fff;padding:6px 10px;margin-bottom:8px;font-size:14px}
 .msn .done{background:#d3121a;color:#fff;padding:0 8px;font-weight:700}.msn .todo{border:2px solid #000;padding:0 6px;font-size:12px;font-weight:700}.msn small{flex-basis:100%;color:var(--mute);font-size:12px}
 .sei{margin:0 0 8px}.sei summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0}
@@ -726,7 +734,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=49"></script>
+<script src="i18n.js?v=50"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -774,6 +782,35 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;$("fm").value=$("fm").value===b.dataset.m?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"))});return d}});
 new ChipsC().addTo(map);
+// 地図のすみのBOくん：押すと豆知識・使い方のコツを話す
+const BO_TIPS=[
+  "やあ、BOくんだよ。押すたびに、JPYCの豆知識や使い方のコツを話すよ。",
+  "JPYCは、1JPYC＝1円の日本円ステーブルコインだよ。",
+  "お店で使えたら、看板の「ツカエタ」を押してね。スタンプ帳にスタンプがたまるよ。",
+  "払う前に、お店がどのチェーンで受け取れるか確かめよう。看板に書いてあるよ。",
+  "送金には、チェーンごとの手数料（ガス代）がかかることがあるよ。そのチェーンの通貨を少し用意しておくと安心。",
+  "送ったJPYCは取り消せないよ。送り先のアドレスは、最初と最後の数文字を見比べて確かめよう。",
+  "「JPYCをあげる」というDMや、ウォレットの秘密の言葉（シードフレーズ）を聞いてくる人には、ぜったいに教えちゃだめだよ。",
+  "看板の「ここへ行く」を押すと、地図アプリで道順が出るよ。",
+  "「近くのお店（現在地）」を押すと、近い順に並ぶよ。",
+  "BOくんおみくじは1日1回。ラッキーなお店を占うよ。",
+  "スタンプ帳の「制覇マップ」で、JPYCを使った都道府県が赤くなるよ。全部うめられるかな？",
+  "キッチンカーや屋台は、看板が「営業中！」になっているときに行こう。",
+  "電波が弱いところでも、前に見た地図とお店は見られるよ。",
+  "文字が小さいときは「文字：標準」を押すと大きくなるよ。",
+  "行きつけのお店がまだJPYC未対応なら、「お店にJPYCをおすすめ」でカードを作って見せてみよう。",
+  "お店の人なら、いちばん下の「店主の方へ」から、かんたんに看板を立てられるよ。"];
+let boTipI=0,boTipT=0;
+const BoC=L.Control.extend({options:{position:"bottomleft"},onAdd(){
+  const d=L.DomUtil.create("div","boc");d.innerHTML='<button type="button" id="boBtn" aria-label="BOくんのひとこと" title="BOくんのひとこと"><img src="bo.webp" alt="" width="52" height="52"></button><p class="boSay" id="boSay" role="status" hidden></p>';
+  L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
+new BoC().addTo(map);
+function boSay(i){const b=$("boSay");b.textContent=BO_TIPS[i];b.hidden=false;b.classList.remove("in");void b.offsetWidth;b.classList.add("in");clearTimeout(boTipT);boTipT=setTimeout(()=>{b.hidden=true},12000)}
+$("boBtn").onclick=()=>{boTipI=boTipI%(BO_TIPS.length-1)+1;boSay(boTipI)};
+$("boSay").onclick=()=>{$("boSay").hidden=true};
+map.on("click popupopen",()=>{$("boSay").hidden=true});
+// はじめての人には一度だけあいさつ
+if(!lsGet("jpyc-bo-hi"))setTimeout(()=>{if(!document.querySelector(".sheet.open")){boSay(0);lsSet("jpyc-bo-hi",1)}},2500);
 // 地図の枠そのものが横や縦にずれないようにする（ボタンを押したときにずれて別の場所が見える不具合の対策）
 {const mc=map.getContainer();mc.addEventListener("scroll",()=>{if(mc.scrollLeft||mc.scrollTop){mc.scrollLeft=0;mc.scrollTop=0}},{passive:true});
  const fitChips=()=>{const c=$("mchips");if(c)c.style.maxWidth=Math.max(160,mc.clientWidth-120)+"px"};fitChips();map.on("resize",fitChips);}
