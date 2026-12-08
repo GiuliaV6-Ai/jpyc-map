@@ -57,7 +57,7 @@ const D={
 "メッセージを入力":"Type a message","ログインすると書き込めます":"Log in to post","送信":"Send","Shift+Enterで改行":"Shift+Enter for a new line","改行はそのまま、送るときは「送信」":"Enter adds a new line; tap “Send” to post",
 "入力欄を広げる":"Expand","元の大きさに戻す":"Shrink","リアクションを付ける":"Add a reaction","新着":"New","お相手":"Contact","読み込めませんでした。":"Couldn't load.",
 "まだ書き込みがありません。JPYCを使えるお店どうし、気軽にあいさつしてみましょう。":"No posts yet. Say hello!","この店への最初の書き込みをどうぞ。使えた感想や情報など。":"Be the first to post about this shop — how paying went, tips and more.",
-"最初のメッセージを送ってみましょう。":"Send the first message.","Xでログインすると、お店の人と1対1でやりとりできます。":"Log in to message shop owners one-on-one.",
+"最初のメッセージを送ってみましょう。":"Send the first message.","ログインすると、お店の人と1対1でやりとりできます。":"Log in to message shop owners one-on-one.",
 "まだメッセージはありません。店主が登録した看板の「店主にメッセージ」から、お店の人と直接やりとりできます。":"No messages yet. Use “Message the owner” on spots registered by their owners to contact the shop directly.",
 "よく使う":"Popular","お金・お店":"Money & shops","食べ物":"Food","あいさつ":"Greetings",
 "リアクションできませんでした":"Couldn't add the reaction","表示名を決めてください":"Please set a display name","保存しました":"Saved","保存できませんでした":"Couldn't save",
@@ -83,7 +83,7 @@ const D={
 "Safariの下にある共有ボタン（□↑）→「ホーム画面に追加」で追加できます":"In Safari, tap Share (□↑) → “Add to Home Screen”","更新できませんでした":"Couldn't update","営業終了にしました":"Marked as closed",
 "お気に入りに追加しました（絞り込みの「★お気に入り」で一覧できます）":"Added to favorites (see them with the “★ Favorites” filter)","お気に入りから外しました":"Removed from favorites",
 "表示できませんでした。「元の投稿を開く」から見てください。":"Couldn't show it. Use “Open the original post”.",
-"お店":"Shop","⚠ ネットショップ・ECサイトの一覧です。リンク先は運営が確認していないので、URL（ドメイン）を確かめてからご利用ください。":"⚠ Online shops & e-commerce sites. Links are not checked by the operator — check the URL (domain) before using.","すべて":"All","＋ 登録":"＋ Add","ネットショップを登録":"Add an online shop","開く ↗":"Open ↗","グループ":"Groups","🔗 招待リンク":"🔗 Invite link","集合を変更":"Edit meetup","退出":"Leave","グループを削除":"Delete group","本当に削除する":"Delete?","本当に退出する":"Leave?",
+"お店":"Shop","お試し表示では、チャットは使えません。":"Chat isn't available in demo mode.","⚠ ネットショップ・ECサイトの一覧です。リンク先は運営が確認していないので、URL（ドメイン）を確かめてからご利用ください。":"⚠ Online shops & e-commerce sites. Links are not checked by the operator — check the URL (domain) before using.","すべて":"All","＋ 登録":"＋ Add","ネットショップを登録":"Add an online shop","開く ↗":"Open ↗","グループ":"Groups","🔗 招待リンク":"🔗 Invite link","集合を変更":"Edit meetup","退出":"Leave","グループを削除":"Delete group","本当に削除する":"Delete?","本当に退出する":"Leave?",
 "👥 グループを作る":"👥 Create a group","👥 集合場所・日時を変更":"👥 Edit meeting place & time","招待リンクを送った友達だけが入れるチャットです（最大20人）。お店に集まるときにどうぞ。":"A chat only for friends you send the invite link to (up to 20). Handy for meeting up at a shop.",
 "グループ名 *":"Group name *","例：土曜のカフェ会":"e.g. Saturday café meetup","集合場所（地図のお店から選べます）":"Meeting place (choose a spot on the map)","決めない":"Not decided","日時（任意）":"Date & time (optional)","作る":"Create",
 "グループ名を入れてください":"Please enter a group name","👥 ここに集まる":"👥 Meet here","＋ グループを作る":"＋ Create a group","集合場所・日時は未定":"Meeting place & time not set","地図で見る":"Show on map",
@@ -122,6 +122,8 @@ const D={
 "閉店・使えない":"Closed / not accepted","情報がまちがい":"Wrong info","いたずら・不適切":"Spam / inappropriate","看板と通報を削除しました":"Spot and reports deleted","片付けました":"Dismissed","できませんでした":"Failed"
 };
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
+// 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
+for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
 Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
