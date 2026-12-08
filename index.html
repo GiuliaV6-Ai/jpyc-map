@@ -866,7 +866,7 @@ map.on("click popupopen",()=>{$("boSay").hidden=true});
 if(!lsGet("jpyc-bo-hi"))setTimeout(()=>{if(!document.querySelector(".sheet.open")){boSay(0);lsSet("jpyc-bo-hi",1)}},2500);
 // 地図の枠そのものが横や縦にずれないようにする（ボタンを押したときにずれて別の場所が見える不具合の対策）
 {const mc=map.getContainer();mc.addEventListener("scroll",()=>{if(mc.scrollLeft||mc.scrollTop){mc.scrollLeft=0;mc.scrollTop=0}},{passive:true});
- const fitChips=()=>{const c=$("mchips");if(!c)return;const lay=document.querySelector(".leaflet-top.leaflet-right");const rw=lay?lay.offsetWidth:70;c.style.maxWidth=Math.max(150,mc.clientWidth-62-rw-14)+"px"};fitChips();map.on("resize",fitChips);}
+ const fitChips=()=>{const c=$("mchips");if(!c)return;const lay=document.querySelector(".leaflet-top.leaflet-right");const rw=lay?lay.offsetWidth:70;c.style.width=Math.max(150,mc.clientWidth-62-rw-14)+"px"};fitChips();map.on("resize",fitChips);}
 map.on("popupopen",()=>$("map").classList.add("popOpen"));map.on("popupclose",()=>$("map").classList.remove("popOpen"));
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
