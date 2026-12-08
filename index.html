@@ -830,7 +830,7 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   d.innerHTML=[["open","🟢","今営業中"],["promo","🎁","キャンペーン"],["fav","★","お気に入り"],["new","🆕","新着"]].map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span aria-hidden="true">${i}</span><span>${t}</span></button>`).join("");
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;$("fm").value=$("fm").value===b.dataset.m?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"));
-    const mo=$("fm").value;if(mo){const n=filtered().length,lb=b.textContent.trim();say(n?`${lb}：${n}か所を表示しています（もう一度押すと元に戻ります）`:`${lb}のお店は、いまはありません（もう一度押すと元に戻ります）`,3500)}else say("すべてのお店を表示しています",2000)});return d}});
+    const mo=$("fm").value;if(mo){const n=filtered().length,lb=b.lastElementChild.textContent.trim();say(n?`${lb}：${n}か所を表示しています（もう一度押すと元に戻ります）`:`${lb}のお店は、いまはありません（もう一度押すと元に戻ります）`,3500)}else say("すべてのお店を表示しています",2000)});return d}});
 new ChipsC().addTo(map);
 // 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
 const popMaxH=()=>Math.max(220,map.getSize().y-70);
