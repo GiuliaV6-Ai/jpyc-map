@@ -301,6 +301,23 @@ button{cursor:pointer}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+.qrow{display:none}
+@media(max-width:600px){
+  /* 並び順：件数 → タブ → しぼりこみボタン → (しぼりこみ) → お店の一覧 → そのほかのボタン → 案内 */
+  .side>.sum{order:0}.side>.tabs2{order:1}.side>.qrow{order:2}.side>.flt{order:3}.side>.cats{order:4}
+  .side>.list,.side>.netBox{order:5}.side>.near{order:6}.side>.foot{order:7}
+  .side.open .qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px;border-bottom:1px solid #000}
+  .netMode .side .qrow{display:none!important}
+  .qrow .btn{height:44px;font-size:15px;justify-content:center;gap:6px}
+  #fltT b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#d3121a;color:#fff;font-size:12px;padding:0 5px}#fltT b[hidden]{display:none}
+  #fltT .car{font-size:10px;transition:transform .2s}.fltOpen #fltT .car{transform:rotate(180deg)}
+  .side:not(.fltOpen)>.flt:not(.nflt),.side:not(.fltOpen)>.cats{display:none!important}
+  #nearB{display:none}
+  .near{border-top:2px solid #000;background:var(--tint)}
+  /* お店の一覧を押しやすく */
+  .list li{padding-top:12px;padding-bottom:12px}
+  .list b{font-size:17px}
+}
 /* iPhone：ヘッダーのロゴが切れないように（ボタンを少し小さく・文字：大でもヘッダーは標準サイズ） */
 @media(max-width:600px){
   html.big .top{zoom:1}
@@ -525,6 +542,7 @@ body{background:#fff;color:#000}
       <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込み" aria-label="ショップ名で絞り込み"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" aria-label="ネットショップを登録">＋ 登録</button></div>
       <ul class="netList" id="netList"></ul>
     </div>
+    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 しぼりこみ<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button></div>
     <div class="flt">
       <input id="fq" type="search" placeholder="名前・住所" aria-label="お店の名前・住所でしぼりこむ">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
@@ -814,7 +832,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=60"></script>
+<script src="i18n.js?v=61"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -1979,6 +1997,17 @@ $("shIg").onclick=async()=>{try{await navigator.clipboard.writeText(shText()+"\n
 $("shXb").onclick=()=>$("shS").classList.remove("open");$("shS").addEventListener("click",e=>{if(e.target.id==="shS")$("shS").classList.remove("open")});
 $("shQD").addEventListener("toggle",async()=>{if(!$("shQD").open||$("shQR").firstChild)return;
   try{const q=await loadQR(),qr=q(0,"M");qr.addData(SITE_URL);qr.make();$("shQR").innerHTML=qr.createImgTag(8,8,"JPYCツカエルMAPのQRコード")}catch{$("shQR").textContent=SITE_URL}});
+
+// ---------- スマホ：しぼりこみはたたんでおき、お店の一覧をすぐ見せる ----------
+const fltIds=["fq","fp","fc","fm","fn"];
+function fltCount(){const n=fltIds.filter(i=>$(i).value).length;$("fltN").textContent=n;$("fltN").hidden=!n}
+function setFlt(open){document.querySelector(".side").classList.toggle("fltOpen",open);$("fltT").setAttribute("aria-expanded",open)}
+$("fltT").onclick=()=>setFlt(!document.querySelector(".side").classList.contains("fltOpen"));
+$("nearQ").onclick=()=>$("nearB").click();
+new MutationObserver(()=>$("nearQ").classList.toggle("on",$("nearB").classList.contains("on"))).observe($("nearB"),{attributes:true,attributeFilter:["class"]});
+fltIds.forEach(i=>{$(i).addEventListener("input",fltCount);$(i).addEventListener("change",fltCount)});
+$("cats").addEventListener("click",()=>setTimeout(fltCount,0));
+fltCount();if(fltIds.some(i=>$(i).value))setFlt(true);
 
 // どの画面にも右上に「×」（下の「やめる」「閉じる」まで行かなくても閉じられる）
 for(const sh of document.querySelectorAll(".sheet")){
