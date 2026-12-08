@@ -745,7 +745,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=53"></script>
+<script src="i18n.js?v=54"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -1787,7 +1787,7 @@ $("cs").addEventListener("submit",async e=>{
   e.preventDefault();if(!needLogin())return;const text=[...$("ct").value.trim()].slice(0,500).join("");const pim=view.type==="spot"?null:pendingImg;if(!text&&!pim)return;
   if(!profile.name){say("表示名を決めてください");editProfile();return}
   const msg={by:me,name:profile.name,shop:profile.shop||"",xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||"",text,at:F.serverTimestamp()};
-  const imgRef=pim?F.doc(F.collection(DB,"imgs")):null;if(imgRef)msg.img=imgRef.id;
+  const imgRef=pim?F.doc(F.collection(DB,"imgs")):null;if(imgRef){msg.img=imgRef.id;imgCache.set(imgRef.id,Promise.resolve(pim.data))}
   const lastT=text?[...text].slice(0,60).join(""):"📷 画像";
   const btn=e.submitter||$("cs").querySelector("button[type=submit]");btn.disabled=true;
   try{
@@ -1831,13 +1831,21 @@ $("imgF").onchange=async()=>{
   catch(e){console.error(e);say("この画像は読み込めませんでした")}
 };
 $("imgPvX").onclick=clearImg;
+// 送った直後は、まだサーバーに届いていないことがあるので、少し待って何度か読み直す
+async function fetchImg(id){
+  for(let k=0;k<5;k++){
+    try{const d=await F.getDoc(F.doc(DB,"imgs",id));if(d.exists())return d.data().data}catch(e){if(e&&e.code==="permission-denied"&&k>=2)return null}
+    await new Promise(r=>setTimeout(r,1200*(k+1)));
+  }
+  return null;
+}
 async function getImg(id){
-  if(!imgCache.has(id))imgCache.set(id,F.getDoc(F.doc(DB,"imgs",id)).then(d=>d.exists()?d.data().data:null).catch(()=>null));
+  if(!imgCache.has(id))imgCache.set(id,fetchImg(id).then(v=>{if(!v)setTimeout(()=>imgCache.delete(id),30000);return v}));
   return imgCache.get(id);
 }
 function loadImgs(root){
   for(const b of root.querySelectorAll(".mimg[data-img]:not([data-ok])")){
-    b.dataset.ok=1;getImg(b.dataset.img).then(src=>{if(!b.isConnected)return;b.innerHTML=src&&/^data:image\/(webp|jpeg);base64,/.test(src)?`<img src="${src}" alt="貼られた画像" loading="lazy">`:"<span>画像は削除されました</span>";if(!src)b.disabled=true;
+    b.dataset.ok=1;getImg(b.dataset.img).then(src=>{if(!b.isConnected)return;b.innerHTML=src&&/^data:image\/(webp|jpeg);base64,/.test(src)?`<img src="${src}" alt="貼られた画像" loading="lazy">`:"<span>画像を表示できませんでした</span>";if(!src)b.disabled=true;
       const el=$("cm");if(el.scrollHeight-el.scrollTop-el.clientHeight<400)el.scrollTop=el.scrollHeight})}
 }
 let ivwId="";
