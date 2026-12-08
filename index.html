@@ -298,12 +298,17 @@ button{cursor:pointer}
 .stpSum{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:13px;margin-bottom:8px}.stpSum b{font-size:22px}
 .stpSum .rk{background:var(--sign);border:2px solid #000;padding:0 8px;font-weight:700}
 .stpSum .bar{flex-basis:100%;height:8px;border:2px solid #000;background:#fff;display:block}.stpSum .bar i{display:block;height:100%;background:#d3121a}
-.stamps{list-style:none;margin:0 0 8px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;background:#fffbe6;border:2px dashed #000;max-height:46vh;overflow:auto}
+.stamps{list-style:none;margin:0 0 8px;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;background:#fffbe6;border:2px dashed #000;max-height:40dvh;overflow:auto}
 .st{width:84px;height:84px;border-radius:50%;border:3px solid #d3121a;color:#d3121a;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;transform:rotate(var(--r,0deg));font-weight:700;font-size:12px;line-height:1.25;text-align:center;overflow:hidden;box-shadow:inset 0 0 0 2px #fffbe6,inset 0 0 0 4px #d3121a}
 .st span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}.st small{font-size:10px;margin-top:2px}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+/* iPhone：画面の上（ノッチ・アドレスバー）に「×」が隠れないように */
+.sheet{padding-top:max(16px,env(safe-area-inset-top))}
+.drawer{padding-top:env(safe-area-inset-top);height:100dvh;bottom:auto}
+.shX{position:sticky;top:0}
+@media(max-width:600px){.sheet{padding-top:max(12px,env(safe-area-inset-top))}.card{max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - 8px)}}
 .qrow{display:none}
 @media(max-width:600px){.listOpen .boc{display:none}}
 @media(max-width:600px){
@@ -362,7 +367,7 @@ a.btn{text-decoration:none}
 .imgPv img{width:48px;height:48px;object-fit:cover;border:2px solid #000}.imgPv span{flex:1}.imgPv button{width:32px;height:32px;border:2px solid #000;background:#fff;border-radius:3px;font-weight:700}
 .mimg{display:block;margin:4px 0 0;padding:0;border:2px solid #000;background:#fff;border-radius:3px;max-width:min(240px,70%);cursor:zoom-in;overflow:hidden}
 .m.me .mimg{margin-left:auto}.mimg img{display:block;width:100%;height:auto;max-height:260px;object-fit:cover}.mimg span{display:block;padding:10px 12px;font-size:12px;color:var(--mute)}
-.ivw{max-width:min(96vw,900px)}.ivw img{display:block;max-width:100%;max-height:75vh;margin:0 auto 8px;border:2px solid #000}
+.ivw{max-width:min(96vw,900px)}.ivw img{display:block;max-width:100%;max-height:70dvh;margin:0 auto 8px;border:2px solid #000}
 .boc{display:flex;align-items:flex-end;gap:8px;margin:0 0 14px 10px!important}
 #boBtn{width:58px;height:58px;padding:0;border:0;background:none;cursor:pointer;flex:none;filter:drop-shadow(0 2px 2px #0006)}#boBtn img{display:block;width:54px;height:54px}
 #boBtn:active{transform:translateY(2px)}
@@ -391,7 +396,8 @@ a.btn{text-decoration:none}
 .fk.fkpop{animation:fkp .4s ease-out}@keyframes fkp{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.shake,.fk.fkpop{animation:none}}
 .cvs{width:100%;max-width:360px;height:auto;display:block;margin:6px auto;border:2px solid #000}
-#ivS .card,#ctS .card,#stS .card{max-height:92vh;overflow:auto}
+#ivS .card,#ctS .card,#stS .card{max-height:calc(100dvh - 24px);overflow:auto}
+@media(max-width:600px){#ivS .card,#ctS .card,#stS .card{max-height:88dvh}}
 .credit{text-align:right;margin-top:-4px;font-size:11px}
 .newsB{position:relative}.newsB i{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
 .news{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:2px}
