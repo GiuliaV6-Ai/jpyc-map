@@ -2167,7 +2167,7 @@ function openInstall(){
   else if(instEvt)h=`<p>下のボタンを押すと、ホーム画面（アプリ一覧）に追加できます。</p><button type="button" class="btn hot" id="inGo">ホーム画面に追加する</button>`;
   else h=`<ol class="steps"><li>ブラウザの右上のメニュー <span class="ico">⋮</span> を押します。</li><li><b>「ホーム画面に追加」</b>または<b>「アプリをインストール」</b>を押します。</li><li>「追加」「インストール」を押せば完了です。</li></ol>`;
   $("inBody").innerHTML=h;$("inS").classList.add("open");
-  const g=$("inGo");if(g)g.onclick=async()=>{instEvt.prompt();const r=await instEvt.userChoice;instEvt=null;if(r.outcome==="accepted"){$("instB").hidden=true;$("inS").classList.remove("open");say("ホーム画面に追加しました")}};
+  const g=$("inGo");if(g)g.onclick=async()=>{instEvt.prompt();const r=await instEvt.userChoice;instEvt=null;if(r.outcome==="accepted"){$("inS").classList.remove("open");say("ホーム画面に追加しました")}};
 }
 $("instB").onclick=openInstall;$("inX").onclick=()=>$("inS").classList.remove("open");$("inS").addEventListener("click",e=>{if(e.target.id==="inS")$("inS").classList.remove("open")});
 document.addEventListener("click",e=>{if(e.target.closest("[data-install]")){e.preventDefault();openInstall()}});
