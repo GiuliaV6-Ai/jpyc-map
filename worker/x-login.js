@@ -31,6 +31,8 @@ export default {
     try {
       // 今日のバックアップがまだなら取る（1日1回まで。中身は返さず件数だけ）
       if (url.pathname === "/backup/run") return json(await backupOnce(env));
+      // 最新のバックアップの日時と件数だけ（中身は出さない）
+      if (url.pathname === "/backup/last") return cors(json(JSON.parse((await env.STATE.get("backup:last")) || "{}")), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/status") return cors(json({ x: (await xPaused(env)) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/login") return await login(url, env);

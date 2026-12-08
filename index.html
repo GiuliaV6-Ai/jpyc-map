@@ -323,6 +323,10 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .livebox{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .livebox select{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:14px}
 .list .mtag{grid-column:2;font-size:12px;font-weight:700;color:#c26a00}
+.ntf[hidden]{display:none!important}
+.msgs.reports li.adm{background:var(--tint);border:2px solid #000}
+.adm dl{margin:6px 0 0;display:grid;gap:2px}.adm dt{font-size:12px;color:var(--mute);margin-top:6px}.adm dd{margin:0;font-size:14px;line-height:1.7}
+#ntfI{font-size:16px;position:relative}#ntfI.on{background:var(--sign)}
 .ntf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
 .ntf button{height:30px;border-radius:15px;border:1px solid var(--line);background:var(--soft);font-size:12px;font-weight:700;padding:0 10px}
 .ntf button.on{background:var(--sign);color:#000;border-color:#000}
@@ -447,9 +451,9 @@ body{background:#fff;color:#000}
 </div>
 
 <section class="drawer" id="chat" aria-label="チャット">
-  <div class="dh"><button type="button" id="cBack" hidden aria-label="戻る">←</button><h2 class="dela" id="cTitle">チャット</h2><button type="button" id="cX" aria-label="閉じる">×</button></div>
-  <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場<i id="lBadge"></i></button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="groups">グループ<i id="gBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>通報<i id="rBadge"></i></button></div>
-  <div class="ntf" id="ntf"><span id="ntfS">新しい書き込みをお知らせ：</span><button type="button" id="ntfB">ブラウザ通知をオンにする</button></div>
+  <div class="dh"><button type="button" id="cBack" hidden aria-label="戻る">←</button><h2 class="dela" id="cTitle">チャット</h2><button type="button" id="ntfI" aria-label="新しい書き込みのお知らせの設定" aria-expanded="false" title="お知らせの設定">🔔<i id="ntfDot" hidden></i></button><button type="button" id="cX" aria-label="閉じる">×</button></div>
+  <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場<i id="lBadge"></i></button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="groups">グループ<i id="gBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>管理<i id="rBadge"></i></button></div>
+  <div class="ntf" id="ntf" hidden><span id="ntfS">新しい書き込みがあったとき、ブラウザでお知らせできます（このページを開いている間）。</span><button type="button" id="ntfB">ブラウザ通知をオンにする</button></div>
   <div class="gbar" id="gbar" hidden><div id="gInfo"></div><div class="gacts"><button type="button" id="gInv">🔗 招待リンク</button><button type="button" id="gEdit" hidden>集合を変更</button><button type="button" id="gLeave">退出</button></div><div id="gMem" translate="no"></div></div>
   <div class="onl" id="onl" hidden><button type="button" id="onlB" aria-expanded="false"><i class="dot" aria-hidden="true"></i><span id="onlN">今オンライン 0人</span></button><div id="onlL" hidden translate="no"></div></div>
   <div class="prof"><span>表示名：<b id="pName">未設定</b><span id="pShop"></span></span><button type="button" id="pEdit">変更</button></div>
@@ -642,7 +646,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=38"></script>
+<script src="i18n.js?v=40"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -1423,7 +1427,7 @@ function openChat(v){
   $("cBack").hidden=!sub;$("cTabs").style.display=sub?"none":"flex";
   [...$("cTabs").children].forEach(b=>b.classList.toggle("on",b.dataset.t===v.type));
   $("onl").hidden=v.type!=="lounge";onlUI();
-  $("cTitle").textContent=v.type==="lounge"?"みんなの広場":v.type==="inbox"?"メッセージ":v.type==="reports"?"通報（管理者だけに見えます）":v.title;
+  $("cTitle").textContent=v.type==="lounge"?"みんなの広場":v.type==="inbox"?"メッセージ":v.type==="reports"?"管理（管理者だけに見えます）":v.title;
   $("cs").style.display=v.type==="inbox"||v.type==="reports"||v.type==="groups"?"none":"flex";
   if(v.type==="groups"){$("cTitle").textContent="グループ";$("cm").className="msgs inbox";renderGroups();return}
   $("cm").className=v.type==="inbox"?"msgs inbox":v.type==="reports"?"msgs reports":"msgs";
@@ -1623,13 +1627,35 @@ function watchReports(){
     if(view.type==="reports")renderReports();
   },e=>console.error(e));
 }
+// 管理のまとめ：新着・長く確認されていない看板・バックアップ
+let adminBk=null,adminBkAt=0;
+async function loadBackupInfo(){if(Date.now()-adminBkAt<300000)return;adminBkAt=Date.now();
+  try{adminBk=await fetch(window.X_LOGIN_URL.replace(/\/$/,"")+"/backup/last",{cache:"no-store"}).then(r=>r.json())}catch{adminBk=null}
+  if(view.type==="reports")renderReports()}
+function adminSummary(){
+  const now=Date.now(),DAY=864e5;
+  const ns=spots.filter(s=>now-s.at<7*DAY).sort((a,b)=>b.at-a.at),nn=onlineList.filter(o=>now-o.at<7*DAY).sort((a,b)=>b.at-a.at);
+  const stale=spots.filter(s=>now-(s.okAt?ms(s.okAt):s.at)>90*DAY).sort((a,b)=>(a.okAt?ms(a.okAt):a.at)-(b.okAt?ms(b.okAt):b.at));
+  const bk=adminBk&&adminBk.day?`${esc(adminBk.day)} ${esc(hm(adminBk.at))}（看板 ${adminBk.counts.spots}・ネット ${adminBk.counts.online}・広場 ${adminBk.counts.chat}・ユーザー ${adminBk.counts.users}）`:"確認中…";
+  const sp=x=>`<button type="button" class="lnk" data-av="${esc(x.id)}" translate="no">${esc(x.name)}</button>`;
+  const on=x=>`<button type="button" class="lnk" data-an="${esc(x.id)}" translate="no">${esc(x.name)}</button>`;
+  return `<li class="adm"><b>まとめ</b>
+    <dl><dt>登録</dt><dd>看板 ${spots.length}・ネットショップ ${onlineList.length}</dd>
+    <dt>新着（7日）</dt><dd>${ns.length+nn.length?[...ns.map(sp),...nn.map(on)].join("　"):"なし"}</dd>
+    <dt>確認が古い（90日以上「ツカエタ」なし）</dt><dd>${stale.length?stale.slice(0,20).map(sp).join("　"):"なし"}</dd>
+    <dt>最新のバックアップ</dt><dd>${bk}</dd></dl></li>`;
+}
 function renderReports(){
+  loadBackupInfo();
   const cq=contacts.map((c,i)=>`<li><b>📩 お問い合わせ（${esc(CQK[c.kind]||c.kind)}）</b><span translate="no">${esc(c.text)}</span>${c.reply?`<br>返信先：<span translate="no">${esc(c.reply)}</span>`:""}<br><small>${esc(c.byName||"")} ・ ${esc(fmt(c.at))}</small>
     <div class="row"><button data-cqok="${i}">片付ける</button></div></li>`).join("");
-  $("cm").innerHTML=cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
+  $("cm").innerHTML=adminSummary()+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
     <div class="row"><button data-rv="${i}">看板を見る</button><button data-rdel="${i}">看板を削除</button><button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
 }
 $("cm").addEventListener("click",async e=>{
+  const av=e.target.closest("[data-av]"),an=e.target.closest("[data-an]");
+  if(av){const s=spots.find(x=>x.id===av.dataset.av);if(s){$("chat").classList.remove("open");focusSpot(s)}return}
+  if(an){const o=onlineList.find(x=>x.id===an.dataset.an);if(o){$("chat").classList.remove("open");if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();setNetMode(true);$("nq").value=o.name;renderNet()}return}
   const v=e.target.closest("[data-rv]"),d=e.target.closest("[data-rdel]"),k=e.target.closest("[data-rok]"),q=e.target.closest("[data-cqok]");
   if(q){const c=contacts[+q.dataset.cqok];if(c){try{await F.deleteDoc(c.ref);say("片付けました")}catch{say("できませんでした")}}}
   if(v){const r=reports[+v.dataset.rv];const mk=r&&markers.get(r.spot);const on=r&&onlineList.find(o=>o.id===r.spot);
@@ -1759,7 +1785,10 @@ function ntfUI(){
   if(!("Notification" in window)){$("ntf").style.display="none";return}
   if(Notification.permission==="denied"){b.textContent="ブラウザ通知はブロック中（ブラウザの設定で許可）";b.disabled=true;return}
   b.classList.toggle("on",notifyOn());b.textContent=notifyOn()?"ブラウザ通知：オン":"ブラウザ通知をオンにする";
+  $("ntfI").classList.toggle("on",notifyOn());
 }
+// お知らせの設定は🔔を押したときだけ出す（いつも出ていると気になるため）
+$("ntfI").onclick=()=>{const o=$("ntf").hidden;$("ntf").hidden=!o;$("ntfI").setAttribute("aria-expanded",o)};
 $("ntfB").onclick=async()=>{
   if(notifyOn()){try{localStorage.setItem("jpyc-notify","off")}catch{}ntfUI();return}
   try{localStorage.setItem("jpyc-notify","on")}catch{}
