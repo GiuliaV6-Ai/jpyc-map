@@ -187,8 +187,9 @@ const R=[
 ];
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
-  let v=D[k];
-  if(v===undefined)for(const [re,f] of R){const m=k.match(re);if(m){v=typeof f==="function"?f(...m):k.replace(re,f);break}}
+  const KO=lang==="ko"&&window.I18N_KO,DD=KO?KO.D:D,RR=KO?KO.R:R;
+  let v=DD[k];
+  if(v===undefined)for(const [re,f] of RR){const m=k.match(re);if(m){v=typeof f==="function"?f(...m):k.replace(re,f);break}}
   if(v===undefined||v===null)return null;
   return s.replace(k,v);
 }
@@ -196,27 +197,28 @@ function tr(s){
 const H={
  payHint:'<span class="vtag">Verified</span> The person who added this spot proved they own this address by signing with their wallet.<br>Before sending, check with the shop that the <b>token is JPYC</b>, the <b>chain</b> is right, and the <b>amount</b>. Transfers cannot be undone.',
  payOff:'Only spots added after <b>logging in with a wallet</b> can show a payment QR (only a verified address can be listed, to prevent impersonation).',
- help:'<h2 class="dela" id="hpT">How to use</h2>\n    <p class="hint">A community map of places in Japan where you can pay with JPYC (a Japanese yen stablecoin). No login needed to browse.<br><b>This is an unofficial site, not affiliated with JPYC Inc.</b></p>\n    <h3>🔍 Find places</h3>\n    <ul><li>Yellow “HERE!” signs on the map are places that accept JPYC. Tap one for details.</li>\n    <li>Type a shop name, address or place in the search box to jump there.</li>\n    <li>Tap “Open now”, “Campaign”, “Favorites” or “New” at the top left of the map to show only matching signs. Tap again to reset.</li>\n    <li>“Show list” → “🔍 Filter” lets you filter by prefecture, category and accepted chain (e.g. Polygon).</li>\n    <li>“📍 Near me” sorts shops by distance from where you are.</li>\n    <li>Tap ☆ on a sign to add it to <b>Favorites</b> (saved on this device).</li>\n    <li>Tap the logo at the top left any time to go back to the start.</li></ul>\n    <h3>💴 Pay & go</h3>\n    <ul><li>Shops with “<b>Pay with JPYC (QR)</b>” show a QR you can scan with your wallet. Check the token, chain and amount with the staff before sending. Transfers can\'t be undone.</li>\n    <li>“<b>Directions</b>” opens your map app with a route.</li>\n    <li>Tap “<b>Paid with JPYC</b>” if it worked, or “<b>Couldn\'t pay</b>” if it didn\'t. It helps the next visitor.</li></ul>\n    <h3>🧘 Fun with BO</h3>\n    <ul><li>Each “Paid with JPYC” adds a stamp to your <b>stamp book</b>. Your title goes up with the number of shops, and prefectures turn red on the <b>conquest map</b>. There\'s a monthly mission too.</li>\n    <li>Your first “Paid with JPYC” earns a <b>first-time certificate</b> you can save and share on X.</li>\n    <li>“<b>Fortune</b>” once a day: your fortune, a word of wisdom from BO and your lucky shop type.</li>\n    <li>Tap BO at the bottom left of the map for JPYC tips.</li></ul>\n    <h3>🛒 Online</h3>\n    <ul><li>Use the “<b>Online</b>” tab above the list to find or add online shops and services that accept JPYC (not shown on the map).</li>\n    <li>Links are not verified by the operators. Check the URL (domain) before using.</li></ul>\n    <h3>📍 Add a place</h3>\n    <p><button type="button" class="btn hot" data-guide>For shop owners: quick setup</button></p>\n    <ul><li>After logging in (X, wallet or Google, all free), tap “<b>+ Add a sign</b>”. You can also zoom in and tap the spot on the map.</li>\n    <li>Owners can add hours, closed days, campaigns and a photo (an X or Instagram post URL) under “More details”.</li>\n    <li>For a temporary closure or a move, use “<b>Edit</b>” → “Shop notice” on the sign.</li>\n    <li>Choose your sign as “<b>My shop</b>” in your chat profile to get an owner badge and receive “<b>Message the owner</b>”.</li>\n    <li>Only signs created after <b>logging in with a wallet</b> can show a payment QR.</li>\n    <li>No register yet? The free JPYC register “<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>” is available (a personal open-source project, not an official JPYC service). Choose “Reji register” under payment method.</li>\n    <li>Food trucks: tick “Mobile”. On the day you open, tap “<b>Open here now</b>” to move the sign to where you are.</li>\n    <li>If your favorite shop doesn\'t take JPYC yet, make a QR card with “<b>Suggest JPYC to a shop</b>”.</li></ul>\n    <h3>💬 Chat</h3>\n    <ul><li>There\'s the “Lounge”, a board for each shop and one-to-one “Messages” with owners. Use 📷 to post images (resized automatically).</li>\n    <li>“<b>Groups</b>” are private chats for friends you invite by link. Create one with a meeting spot from “👥 Meet here” on a sign.</li>\n    <li>Tap 🔔 to get browser notifications for new posts.</li></ul>\n    <h3>✨ More</h3>\n    <ul><li>“<b>📲 Add to Home Screen</b>” lets you open it in one tap like an app. With a weak signal, the last info you viewed is shown.</li>\n    <li>“<b>📣 Share this site</b>” lets you spread the word via X, LINE, Facebook, Instagram or a QR code.</li>\n    <li>“<b>日本語</b>” at the top right switches back to Japanese. The text-size button makes text bigger.</li>\n    <li>Report wrong info or abuse with “<b>Report</b>” on the sign.</li>\n    <li>For anything else, use <button type="button" class="lnk" data-contact>Contact</button>. See also the <a href="terms.html" target="_blank" rel="noopener">Terms & Privacy</a>.</li></ul>\n',
+ help:'<h2 class="dela" id="hpT">How to use</h2>\n    <p class="hint">A community map of places in Japan where you can pay with JPYC (a Japanese yen stablecoin). No login needed to browse.<br><b>This is an unofficial site, not affiliated with JPYC Inc.</b></p>\n    <h3>🔍 Find places</h3>\n    <ul><li>Yellow “HERE!” signs on the map are places that accept JPYC. Tap one for details.</li>\n    <li>Type a shop name, address or place in the search box to jump there.</li>\n    <li>Tap “Open now”, “Campaign”, “Favorites” or “New” at the top left of the map to show only matching signs. Tap again to reset.</li>\n    <li>“Show list” → “🔍 Filter” lets you filter by prefecture, category and accepted chain (e.g. Polygon).</li>\n    <li>“📍 Near me” sorts shops by distance from where you are.</li>\n    <li>Tap ☆ on a sign to add it to <b>Favorites</b> (saved on this device).</li>\n    <li>Tap the logo at the top left any time to go back to the start.</li></ul>\n    <h3>💴 Pay & go</h3>\n    <ul><li>Shops with “<b>Pay with JPYC (QR)</b>” show a QR you can scan with your wallet. Check the token, chain and amount with the staff before sending. Transfers can\'t be undone.</li>\n    <li>“<b>Directions</b>” opens your map app with a route.</li>\n    <li>Tap “<b>Paid with JPYC</b>” if it worked, or “<b>Couldn\'t pay</b>” if it didn\'t. It helps the next visitor.</li></ul>\n    <h3>🧘 Fun with BO</h3>\n    <ul><li>Each “Paid with JPYC” adds a stamp to your <b>stamp book</b>. Your title goes up with the number of shops, and prefectures turn red on the <b>conquest map</b>. There\'s a monthly mission too.</li>\n    <li>Your first “Paid with JPYC” earns a <b>first-time certificate</b> you can save and share on X.</li>\n    <li>“<b>Fortune</b>” once a day: your fortune, a word of wisdom from BO and your lucky shop type.</li>\n    <li>Tap BO at the bottom left of the map for JPYC tips.</li></ul>\n    <h3>🛒 Online</h3>\n    <ul><li>Use the “<b>Online</b>” tab above the list to find or add online shops and services that accept JPYC (not shown on the map).</li>\n    <li>Links are not verified by the operators. Check the URL (domain) before using.</li></ul>\n    <h3>📍 Add a place</h3>\n    <p><button type="button" class="btn hot" data-guide>For shop owners: quick setup</button></p>\n    <ul><li>After logging in (X, wallet or Google, all free), tap “<b>+ Add a sign</b>”. You can also zoom in and tap the spot on the map.</li>\n    <li>Owners can add hours, closed days, campaigns and a photo (an X or Instagram post URL) under “More details”.</li>\n    <li>For a temporary closure or a move, use “<b>Edit</b>” → “Shop notice” on the sign.</li>\n    <li>Choose your sign as “<b>My shop</b>” in your chat profile to get an owner badge and receive “<b>Message the owner</b>”.</li>\n    <li>Only signs created after <b>logging in with a wallet</b> can show a payment QR.</li>\n    <li>No register yet? The free JPYC register “<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>” is available (a personal open-source project, not an official JPYC service). Choose “Reji register” under payment method.</li>\n    <li>Food trucks: tick “Mobile”. On the day you open, tap “<b>Open here now</b>” to move the sign to where you are.</li>\n    <li>If your favorite shop doesn\'t take JPYC yet, make a QR card with “<b>Suggest JPYC to a shop</b>”.</li></ul>\n    <h3>💬 Chat</h3>\n    <ul><li>There\'s the “Lounge”, a board for each shop and one-to-one “Messages” with owners. Use 📷 to post images (resized automatically).</li>\n    <li>“<b>Groups</b>” are private chats for friends you invite by link. Create one with a meeting spot from “👥 Meet here” on a sign.</li>\n    <li>Tap 🔔 to get browser notifications for new posts.</li></ul>\n    <h3>✨ More</h3>\n    <ul><li>“<b>📲 Add to Home Screen</b>” lets you open it in one tap like an app. With a weak signal, the last info you viewed is shown.</li>\n    <li>“<b>📣 Share this site</b>” lets you spread the word via X, LINE, Facebook, Instagram or a QR code.</li>\n    <li>The <b>🌐</b> button at the top right switches between 日本語, English and 한국어. The text-size button makes text bigger.</li>\n    <li>Report wrong info or abuse with “<b>Report</b>” on the sign.</li>\n    <li>For anything else, use <button type="button" class="lnk" data-contact>Contact</button>. See also the <a href="terms.html" target="_blank" rel="noopener">Terms & Privacy</a>.</li></ul>\n',
  rejiHint:'No register yet? The free JPYC register “<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>” is an option (independent open source, not an official JPYC Inc. service).',
  mobHint:'On days you open, tap “Open here now” on your spot. It moves to your location and shows as open.'
 };
 let lang="ja";
-try{const q=new URLSearchParams(location.search).get("lang");const s=localStorage.getItem("jpyc-lang");lang=q==="en"||q==="ja"?q:(s||(/^ja/i.test(navigator.language||"ja")?"ja":"en"))}catch{}
+try{const q=new URLSearchParams(location.search).get("lang");const s=localStorage.getItem("jpyc-lang");const nl=navigator.language||"ja";lang=["ja","en","ko"].includes(q)?q:(["ja","en","ko"].includes(s)?s:(/^ja/i.test(nl)?"ja":/^ko/i.test(nl)?"ko":"en"))}catch{}
+if(lang==="ko"&&!window.I18N_KO)lang="en";
 const ATTRS=["placeholder","aria-label","title"];
 const done=new Map();// テキストノード → {ja,en}
 const skip=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest('[translate="no"],script,style,textarea')};
 function doText(n){
-  if(lang!=="en"||skip(n))return;
+  if(lang==="ja"||skip(n))return;
   const rec=done.get(n);if(rec&&n.data===rec.en)return;
   const t=tr(n.data);if(t===null){if(rec)done.delete(n);return}
   done.set(n,{ja:n.data,en:t});n.data=t;
 }
 function doAttr(el,a){
-  if(lang!=="en"||skip(el))return;
+  if(lang==="ja"||skip(el))return;
   const v=el.getAttribute(a);if(v===null)return;const t=tr(v);if(t===null)return;
   el.setAttribute("data-ja-"+a,v);el.setAttribute(a,t);
 }
-function doBlock(el){if(lang!=="en"||!H[el.dataset.i18n]||el._ja!==undefined)return;el._ja=el.innerHTML;el.innerHTML=H[el.dataset.i18n]}
+function doBlock(el){const HH=lang==="ko"&&window.I18N_KO?window.I18N_KO.H:H;if(lang==="ja"||!HH[el.dataset.i18n]||el._ja!==undefined)return;el._ja=el.innerHTML;el.innerHTML=HH[el.dataset.i18n]}
 function walk(root){
   if(root.nodeType===3){doText(root);return}
   if(root.nodeType!==1)return;
@@ -226,7 +228,7 @@ function walk(root){
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))doText(n);
 }
 const mo=new MutationObserver(list=>{
-  if(lang!=="en")return;
+  if(lang==="ja")return;
   for(const m of list){
     if(m.type==="characterData")doText(m.target);
     else if(m.type==="attributes")doAttr(m.target,m.attributeName);
@@ -239,19 +241,32 @@ function revert(){
   for(const a of ATTRS)document.querySelectorAll("[data-ja-"+a+"]").forEach(el=>{el.setAttribute(a,el.getAttribute("data-ja-"+a));el.removeAttribute("data-ja-"+a)});
   document.querySelectorAll("[data-i18n]").forEach(el=>{if(el._ja!==undefined){el.innerHTML=el._ja;delete el._ja}});
 }
-function label(){const b=document.getElementById("langB");if(b){const sm=matchMedia("(max-width:600px)").matches;b.textContent=lang==="en"?"日本語":(sm?"EN":"English");b.setAttribute("aria-label",lang==="en"?"日本語で表示":"Show in English")}}
+const NAMES={ja:"日本語",en:"English",ko:"한국어"},SHORT={ja:"JA",en:"EN",ko:"KO"};
+function label(){const b=document.getElementById("langB");if(b){b.textContent="🌐 "+SHORT[lang];b.setAttribute("aria-label","言語 / Language / 언어："+NAMES[lang]);b.setAttribute("aria-haspopup","menu")}}
 function set(l){
-  lang=l==="en"?"en":"ja";try{localStorage.setItem("jpyc-lang",lang)}catch{}
+  lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
-  if(lang==="en"){walk(document.body)}else revert();
+  revert();if(lang!=="ja")walk(document.body);
   label();
   mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
   window.dispatchEvent(new Event("langchange"));
 }
+// 言語のメニュー（日本語・English・한국어）
+function menu(){
+  let m=document.getElementById("langM");
+  if(m){m.remove();return}
+  const b=document.getElementById("langB");if(!b)return;
+  m=document.createElement("div");m.id="langM";m.setAttribute("role","menu");m.setAttribute("translate","no");
+  m.innerHTML=["ja","en","ko"].map(l=>`<button type="button" role="menuitemradio" aria-checked="${l===lang}" data-l="${l}" lang="${l}">${l===lang?"✓ ":""}${NAMES[l]}</button>`).join("");
+  document.body.appendChild(m);const r=b.getBoundingClientRect();
+  m.style.top=(r.bottom+6)+"px";m.style.right=Math.max(8,innerWidth-r.right)+"px";
+  m.addEventListener("click",e=>{const x=e.target.closest("[data-l]");if(x){set(x.dataset.l);m.remove()}});
+  setTimeout(()=>document.addEventListener("click",function f(e){if(!e.target.closest("#langM,#langB")){m.remove();document.removeEventListener("click",f)}}),0);
+}
 window.I18N={get lang(){return lang},set,tr};
 document.documentElement.lang=lang;
-if(lang==="en")walk(document.body);
+if(lang!=="ja")walk(document.body);
 label();matchMedia("(max-width:600px)").addEventListener?.("change",label);
 mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
-document.getElementById("langB")?.addEventListener("click",()=>set(lang==="en"?"ja":"en"));
+document.getElementById("langB")?.addEventListener("click",menu);
 })();

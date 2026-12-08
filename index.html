@@ -309,6 +309,10 @@ body:has(#map.popOpen) #addB{display:none!important}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+#langM{position:fixed;z-index:5100;display:grid;background:#fff;border:2px solid #000;box-shadow:3px 3px 0 #000;border-radius:3px;min-width:140px}
+#langM button{height:44px;border:0;border-bottom:1px solid #000;background:#fff;color:#000;font:700 15px "Noto Sans JP",sans-serif;text-align:left;padding:0 14px;cursor:pointer}
+#langM button:last-child{border-bottom:0}#langM button[aria-checked="true"]{background:var(--sign)}
+#langB{white-space:nowrap}
 #cTabs button{white-space:nowrap;min-width:0;font-size:clamp(12px,3.6vw,15px);padding-left:4px;padding-right:4px}
 .sheet{z-index:1200}
 #pEdit{flex:none;white-space:nowrap;min-width:52px}
@@ -548,7 +552,7 @@ body{background:#fff;color:#000}
     <button class="btn alt" type="submit">探す</button>
   </form>
   <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">？</button>
-  <button class="btn alt langB" id="langB" type="button" translate="no" lang="en">English</button>
+  <button class="btn alt langB" id="langB" type="button" translate="no">🌐 JA</button>
   <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
   <button class="btn alt chatB ico" id="chatB" type="button" hidden>チャット<i id="badge"></i></button>
   <button class="btn hot" id="addB" type="button">＋ ここ！を立てる</button>
@@ -804,7 +808,7 @@ body{background:#fff;color:#000}
     <h3>✨ そのほか</h3>
     <ul><li>「<b>📲 ホーム画面に追加</b>」で、アプリのように1タップで開けます。電波が弱いときは、前回見た情報を表示します。</li>
     <li>「<b>📣 このサイトをみんなに知らせる</b>」で、X・LINE・Facebook・Instagram・QRコードで広められます。</li>
-    <li>右上の「<b>EN</b>」で英語表示に切り替えられます。「<b>文字：標準</b>」を押すと文字が大きくなります。</li>
+    <li>右上の「<b>🌐</b>」で、English（英語）・한국어（韓国語）に切り替えられます。「<b>文字：標準</b>」を押すと文字が大きくなります。</li>
     <li>まちがった情報やいたずらは、看板の「<b>通報</b>」から管理者に知らせてください。</li>
     <li>そのほかのご連絡は<button type="button" class="lnk" data-contact>お問い合わせ</button>から。<a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>もご覧ください。</li></ul>
   </div><div class="acts"><button type="button" class="btn alt" id="bigB" aria-pressed="false">文字を大きくする</button><button type="button" class="btn hot" id="hpX">はじめる</button></div></div>
@@ -864,7 +868,8 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=67"></script>
+<script src="i18n-ko.js?v=1"></script>
+<script src="i18n.js?v=68"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -979,7 +984,7 @@ async function geocode(q){
   const raw=String(q||"").normalize("NFKC").trim();q=norm(q);if(!q)return null;
   try{const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q));const j=await r.json();
     if(Array.isArray(j)&&j.length){const f=j[0];return{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],label:f.properties.title}}}catch{}
-  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=jp&accept-language="+(window.I18N&&I18N.lang==="en"?"en":"ja")+"&q="+encodeURIComponent(raw));const j=await r.json();
+  try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=jp&accept-language="+(window.I18N&&I18N.lang!=="ja"?I18N.lang:"ja")+"&q="+encodeURIComponent(raw));const j=await r.json();
     if(Array.isArray(j)&&j.length){const f=j[0];return{lat:+f.lat,lng:+f.lon,label:String(f.display_name||"").split(",").slice(0,3).join(",")}}}catch{}
   return null;
 }
@@ -2030,8 +2035,9 @@ function shLinks(){
   $("shFb").href="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(u);
 }
 function openShare(){
-  const en=window.I18N&&I18N.lang==="en";
-  if(!$("shT").value||$("shT").dataset.en!==String(en)){$("shT").value=en?"JPYC Map: find shops in Japan that accept JPYC, the yen stablecoin 🗾\nCollect stamps, draw a daily fortune with BO, and more. Free, no login needed to browse 👇":SHARE_TXT;$("shT").dataset.en=String(en)}
+  const lg=(window.I18N&&I18N.lang)||"ja";
+  const TXT={en:"JPYC Map: find shops in Japan that accept JPYC, the yen stablecoin 🗾\nCollect stamps, draw a daily fortune with BO, and more. Free, no login needed to browse 👇",ko:"JPYC를 쓸 수 있는 일본의 가게를 한눈에 볼 수 있는 지도 ‘JPYC 맵’ 🗾\n내 주변 가게 찾기, ‘썼어요’로 스탬프 모으기, BO의 오미쿠지도. 보기만 할 때는 로그인 없이 무료예요 👇"};
+  if(!$("shT").value||$("shT").dataset.en!==lg){$("shT").value=TXT[lg]||SHARE_TXT;$("shT").dataset.en=lg}
   shLinks();
   $("shNative").hidden=!navigator.share;$("shS").classList.add("open");
 }
@@ -2384,7 +2390,7 @@ async function openPhoto(s){
       await loadScript("https://www.instagram.com/embed.js");window.instgrm&&window.instgrm.Embeds.process();
     }else{
       const u=s.photo.replace("://x.com","://twitter.com").split("?")[0];
-      b.innerHTML=`<blockquote class="twitter-tweet" data-lang="${window.I18N&&I18N.lang==="en"?"en":"ja"}" data-dnt="true"><a href="${esc(u)}"></a></blockquote>`;
+      b.innerHTML=`<blockquote class="twitter-tweet" data-lang="${window.I18N&&I18N.lang!=="ja"?I18N.lang:"ja"}" data-dnt="true"><a href="${esc(u)}"></a></blockquote>`;
       await loadScript("https://platform.twitter.com/widgets.js");window.twttr&&window.twttr.widgets&&window.twttr.widgets.load(b);
     }
   }catch{b.textContent="表示できませんでした。「元の投稿を開く」から見てください。"}
