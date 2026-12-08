@@ -1376,9 +1376,17 @@ const demoStore=()=>{
     {id:"d9",name:"見本カフェ",addr:"北海道札幌市中央区",cat:"カフェ・バー",how:"店頭でQR・アドレス提示",note:"",url:"",lat:43.0618,lng:141.3545,pref:1,by:"demo-i",at:t,ok:["a"],ng:[]},
     {id:"d10",name:"サンプル民宿",addr:"沖縄県那覇市",cat:"宿泊・観光",how:"請求書・送金",note:"",url:"",lat:26.2124,lng:127.6792,pref:47,by:"demo-j",at:t,ok:[],ng:[]},
   ];
-  me="demo";render();
+  me="demo";
+  // 画面の確認用：?demo&owner で「ログインした店主」、?demo&owner&admin で管理者としてお試し表示（保存はされません）
+  const qp=new URLSearchParams(location.search);
+  if(qp.has("owner")){
+    Object.assign(spots[0],{by:"demo",pay:A,payNet:["Polygon","Ethereum"],hours:"10:00-19:00",promo:"JPYC払いでドリンク1杯サービス",promoUntil:t+7*864e5});
+    profile={name:"お試し店主",shopId:"d1",shop:"サンプル珈琲店",xh:"",xid:"",wa:A};owners.set("demo","d1");
+    if(qp.has("admin"))admin=true;
+    setTimeout(()=>{try{showProfile();authUI();render()}catch(e){console.error(e)}},0);
+  }else $("addB").style.display="none";
+  render();
   $("mode").textContent="デモ表示：架空のお店の見本です（実際の登録ではありません）。";
-  $("addB").style.display="none";
   return{add:async()=>{},update:async()=>{},vote:async()=>{},del:async()=>{}};
 };
 if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"demo",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();store=demoStore();window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
