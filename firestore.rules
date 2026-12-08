@@ -30,7 +30,7 @@ service cloud.firestore {
 
     // ---------- 看板 ----------
     function spotOk(d) {
-      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt'])
+      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt','st','stNote','stUntil'])
         && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
@@ -51,6 +51,10 @@ service cloud.firestore {
         && str(d.get('hoursNote', ''), 0, 60)
         && str(d.get('promo', ''), 0, 60)
         && d.get('promoUntil', 0) is number && d.get('promoUntil', 0) <= request.time.toMillis() + 7776000000
+        // お店のお知らせ：臨時休業（終わりは最長180日先）・移転
+        && d.get('st', '') in ['', '休業', '移転']
+        && str(d.get('stNote', ''), 0, 100)
+        && d.get('stUntil', 0) is number && d.get('stUntil', 0) <= request.time.toMillis() + 15638400000
         && str(d.get('photo', ''), 0, 200)
         && (d.get('photo', '') == '' || d.get('photo', '').matches('^https://((www[.])?(x|twitter)[.]com/[A-Za-z0-9_]{1,15}/status/[0-9]+|(www[.])?instagram[.]com/(p|reel)/[A-Za-z0-9_-]+)/?([?][^ <>"]*)?$'));
     }
