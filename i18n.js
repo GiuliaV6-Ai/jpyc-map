@@ -243,10 +243,12 @@ function revert(){
 }
 const NAMES={ja:"日本語",en:"English",ko:"한국어"},SHORT={ja:"JA",en:"EN",ko:"KO"};
 function label(){const b=document.getElementById("langB");if(b){b.textContent="🌐 "+SHORT[lang];b.setAttribute("aria-label","言語 / Language / 언어："+NAMES[lang]);b.setAttribute("aria-haspopup","menu")}}
+// 韓国語のときは、見出し用の太いハングルの文字（Black Han Sans）を読み込む
+function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const l=document.createElement("link");l.id="koFont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap";document.head.appendChild(l)}
 function set(l){
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
-  revert();if(lang!=="ja")walk(document.body);
+  revert();koFont();if(lang!=="ja")walk(document.body);
   label();
   mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
   window.dispatchEvent(new Event("langchange"));
@@ -265,7 +267,7 @@ function menu(){
 }
 window.I18N={get lang(){return lang},set,tr};
 document.documentElement.lang=lang;
-if(lang!=="ja")walk(document.body);
+koFont();if(lang!=="ja")walk(document.body);
 label();matchMedia("(max-width:600px)").addEventListener?.("change",label);
 mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 document.getElementById("langB")?.addEventListener("click",menu);
