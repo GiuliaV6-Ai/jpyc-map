@@ -269,6 +269,14 @@ button{cursor:pointer}
 .netList small{display:block;margin-top:4px;font-size:12px}
 .nets legend{font-size:13px;font-weight:700;margin-bottom:4px}#oNet{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:600px){.side:not(.open) .tabs2,.side:not(.open) .netBox{display:none!important}.netMode .side .foot{display:none}}
+.guide .steps{list-style:none;margin:10px 0;padding:0;display:grid;gap:0}
+.guide .steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px dashed #000}
+.guide .steps li:first-child{border-top:0}
+.guide .steps b{width:26px;height:26px;border:2px solid #000;border-radius:3px;display:grid;place-items:center;font-size:12px;background:#fff}
+.guide .steps b.ok{background:var(--sign)}.guide .steps b.warn{background:var(--hot);color:#fff}
+.guide .steps li.done strong{text-decoration:line-through;text-decoration-thickness:2px}
+.guide .steps p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.guide .steps .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.guide .steps .row .btn{height:38px;font-size:14px}
 .gbar{padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;display:grid;gap:6px}
 .gacts{display:flex;flex-wrap:wrap;gap:6px}.gacts button{height:30px;padding:0 10px;border-radius:15px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:700 12px "Noto Sans JP",sans-serif;cursor:pointer}
 #gMem{color:var(--mute);font-size:12px}
@@ -433,7 +441,7 @@ body{background:#fff;color:#000}
     <ul class="list" id="list"></ul>
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p>※<b>非公式</b>のコミュニティマップです。JPYC株式会社とは関係がありません。</p>
-      <p><a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
+      <p><button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
   </aside>
 </div>
 </div>
@@ -521,6 +529,15 @@ body{background:#fff;color:#000}
     <div class="acts"><button type="button" class="btn" id="nwX">閉じる</button></div>
   </div>
 </div>
+<div class="sheet" id="sgS" role="dialog" aria-modal="true" aria-labelledby="sgH">
+  <div class="card guide">
+    <h2 class="dela" id="sgH">店主のかんたん登録</h2>
+    <p class="hint">お店をJPYCツカエルMAPに載せる手順です。上から順に進めると、3分ほどで支払いQRつきの看板ができます。終わった手順には印が付きます。</p>
+    <div id="sgPick"></div>
+    <ol class="steps" id="sgL"></ol>
+    <div class="acts"><button type="button" class="btn" id="sgX">閉じる</button></div>
+  </div>
+</div>
 <div class="sheet" id="grS" role="dialog" aria-modal="true" aria-labelledby="grH">
   <form class="card" id="grF">
     <h2 class="dela" id="grH">👥 グループを作る</h2>
@@ -559,6 +576,7 @@ body{background:#fff;color:#000}
     <ul><li>一覧の上の「<b>ネットで使える</b>」タブで、JPYCで払えるネットショップ・ECサイト・オンラインサービスを探したり登録したりできます（地図には出ません）。</li>
     <li>リンク先は運営が確認したものではありません。URL（ドメイン）を確かめてからお使いください。</li></ul>
     <h3>📍 お店を登録する</h3>
+    <p><button type="button" class="btn hot" data-guide>店主の方へ：かんたん登録を始める</button></p>
     <ul><li>「<b>ログイン</b>」（X・ウォレット・Google、どれも無料）のあと、「<b>＋ ここ！を立てる</b>」から登録します。地図を拡大して場所をタップしても始められます。</li>
     <li>店主の方は「くわしい情報」で営業時間・定休日・キャンペーン・写真（XかInstagramの投稿URL）を載せられます。</li>
     <li>チャットのプロフィールで「<b>私の店</b>」に自分の看板を選ぶと、店主バッジが付き、お客さんから「<b>店主にメッセージ</b>」が届くようになります。</li>
@@ -624,7 +642,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=37"></script>
+<script src="i18n.js?v=38"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -763,6 +781,7 @@ function popHtml(s){
   <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small></div>`;
 }
 function render(){
+  shopGuide();
   for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   for(const b of $("cats").children){const on=b.dataset.cat===$("fc").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   const seen=new Set();
@@ -1117,6 +1136,64 @@ async function tryJoin(){
   catch(err){console.error(err);say("招待リンクが無効か、グループが満員（20人）です",6000)}
 }
 setTimeout(()=>{let v=null;try{v=localStorage.getItem("jpyc-join")}catch{}if(v&&fb&&!me){say("グループに参加するには、ログインしてください",6000);openLoginMenu()}},2500);
+
+// ---- 店主のかんたん登録（手順を1つずつ。終わったものに印）
+let sgSpot="";
+const mySpots=()=>me?spots.filter(x=>x.by===me):[];
+function openGuide(){closeHelp?.();$("sgS").classList.add("open");shopGuide()}
+const closeGuide=()=>$("sgS").classList.remove("open");
+function shopGuide(){
+  if(!$("sgS").classList.contains("open"))return;
+  const mine=mySpots();if(!mine.some(x=>x.id===sgSpot))sgSpot=(mine.find(x=>x.id===profile.shopId)||mine[0]||{}).id||"";
+  const sp=mine.find(x=>x.id===sgSpot);
+  const isW=!!(me&&profile.wa),hasQR=!!(sp&&sp.pay&&sp.pay===sp.wa),isMine=!!(sp&&profile.shopId===sp.id),hasMore=!!(sp&&(sp.open||sp.promo||sp.photo||sp.hoursNote));
+  $("sgPick").innerHTML=mine.length>1?`<label class="fld"><span>どの看板の手順を見ますか</span><select id="sgSel">${mine.map(x=>`<option value="${esc(x.id)}"${x.id===sgSpot?" selected":""}>${esc(x.name)}</option>`).join("")}</select></label>`:"";
+  const st=(done,warn)=>done?'<b class="ok" aria-label="完了">済</b>':warn?'<b class="warn" aria-label="注意">！</b>':'<b class="todo" aria-hidden="true"></b>';
+  const step=(done,title,body,btns,warn)=>`<li class="${done?"done":""}">${st(done,warn)}<div><strong>${title}</strong><p>${body}</p>${btns?`<div class="row">${btns}</div>`:""}</div></li>`;
+  const L=[];
+  L.push(step(isW,"ウォレットでログイン",
+    !me?"支払いQRを出すには、ウォレット（MetaMaskなど）でのログインが必要です。ガス代はかかりません。"
+    :isW?`${esc(shortWa(profile.wa))} でログイン中です。`
+    :"今はXかGoogleでログインしています。看板は立てられますが、支払いQRを出すにはウォレットでログインし直してください。",
+    !me?'<button type="button" class="btn hot" data-sg="wallet">ウォレットでログイン</button><button type="button" class="btn alt" data-sg="login">ほかの方法でログイン</button>':"",me&&!isW));
+  L.push(step(!!sp,"お店の看板を立てる",
+    sp?`「${esc(sp.name)}」を登録済みです。`:"店名・住所・払い方を入れます。お店の中にいるなら「今いる場所」が早いです。",
+    me&&!sp?'<button type="button" class="btn hot" data-sg="here">今いる場所で立てる</button><button type="button" class="btn alt" data-sg="new">住所で立てる</button>':sp?'<button type="button" class="btn alt" data-sg="show">地図で見る</button>':""));
+  L.push(step(hasQR,"支払いQRを出す",
+    hasQR?"看板に「JPYCで払う（QR）」が出ています。":isW?"看板を編集して「JPYCの受け取り」にチェックを入れ、受け取るチェーンを選びます。":"ウォレットでログインすると設定できます。",
+    sp&&isW&&!hasQR?'<button type="button" class="btn hot" data-sg="edit">看板を編集する</button>':""));
+  L.push(step(isMine,"「私の店」に設定する",
+    isMine?"店主バッジが付き、お客さんから「店主にメッセージ」が届きます。":"自分のお店だと示します。チャットに店主バッジが付き、お客さんからメッセージを受け取れます。",
+    sp&&!isMine?'<button type="button" class="btn hot" data-sg="mine">この看板を私の店にする</button>':""));
+  L.push(step(hasMore,"営業時間・キャンペーン・写真（任意）",
+    hasMore?"くわしい情報が載っています。":"営業時間を入れると「今営業中」に出ます。期限つきのキャンペーンや、XかInstagramの写真も載せられます。",
+    sp?'<button type="button" class="btn alt" data-sg="more">くわしい情報を入れる</button>':""));
+  L.push(step(false,"お客さんに知らせる",
+    "看板へのリンクをXやお店のSNSで紹介してください。英語表示にも対応しているので、訪日客にも届きます。",
+    sp?'<button type="button" class="btn alt" data-sg="x">Xでシェア</button><button type="button" class="btn alt" data-sg="copy">リンクをコピー</button>':""));
+  $("sgL").innerHTML=L.join("");
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-guide]")){e.preventDefault();openGuide()}});
+$("sgX").onclick=closeGuide;$("sgS").addEventListener("click",e=>{if(e.target.id==="sgS")closeGuide()});
+$("sgS").addEventListener("change",e=>{if(e.target.id==="sgSel"){sgSpot=e.target.value;shopGuide()}});
+$("sgL").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-sg]");if(!b)return;const a=b.dataset.sg;const sp=mySpots().find(x=>x.id===sgSpot);
+  if(a==="wallet"){closeGuide();loginWallet();return}
+  if(a==="login"){closeGuide();openLoginMenu();return}
+  if(a==="new"){closeGuide();openForm(null);return}
+  if(a==="here"){closeGuide();await openForm(null);setTimeout(()=>$("iGeo").click(),200);return}
+  if(!sp)return;
+  if(a==="show"){closeGuide();focusSpot(sp);return}
+  if(a==="edit"){closeGuide();await openForm(sp);setTimeout(()=>{$("iP")?.scrollIntoView({block:"center"})},200);return}
+  if(a==="more"){closeGuide();await openForm(sp);setTimeout(()=>{$("moreD").open=true;$("moreD").scrollIntoView({block:"start"})},200);return}
+  if(a==="mine"){if(!profile.name){say("表示名を決めてください");editProfile();return}
+    try{const upd={shopId:sp.id,shop:sp.name.slice(0,60)};await F.setDoc(F.doc(DB,"users",me),upd,{merge:true});profile={...profile,...upd};showProfile();render();shopGuide();say("「私の店」に設定しました")}
+    catch(err){console.error(err);say("設定できませんでした")}return}
+  if(a==="x"){window.open(shareUrl(sp),"_blank","noopener");return}
+  if(a==="copy"){navigator.clipboard.writeText(spotUrl(sp)).then(()=>say("リンクをコピーしました")).catch(()=>say(spotUrl(sp),8000));return}
+});
+// jpyc-map.pages.dev/shop または ?guide=shop で開く
+if(new URLSearchParams(location.search).get("guide")==="shop"){history.replaceState(null,"",location.pathname+location.hash);try{localStorage.setItem("jpyc-help","1")}catch{}setTimeout(openGuide,1200)}
 
 // ---- オンライン中の人（ログインしてページを見ている人。3分以内）
 // 書き込みはページを開いている間だけ、2分に1回まで（無料枠の範囲）
