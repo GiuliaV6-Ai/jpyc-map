@@ -669,7 +669,7 @@ body{background:#fff;color:#000}
 <div class="sheet" id="grS" role="dialog" aria-modal="true" aria-labelledby="grH">
   <form class="card" id="grF">
     <h2 class="dela" id="grH">👥 グループを作る</h2>
-    <p class="hint">招待リンクを送った友達だけが入れるチャットです（最大20人）。お店に集まるときにどうぞ。</p>
+    <p class="hint">招待リンクを送った友だちだけが入れるチャットです（最大20人）。お店に集まるときにどうぞ。</p>
     <label class="fld"><span>グループ名 *</span><input id="grN" maxlength="30" required placeholder="例：土曜のカフェ会"></label>
     <label class="fld"><span>集合場所（地図のお店から選べます）</span><select id="grP"><option value="">決めない</option></select></label>
     <label class="fld"><span>日時（任意）</span><input id="grT" type="datetime-local"></label>
@@ -749,9 +749,9 @@ body{background:#fff;color:#000}
   <form class="card" id="okF">
     <h2 class="dela" id="okH">ツカエタ！ありがとう</h2>
     <div class="okBo"><img src="bo-face.webp?v=2" alt="" width="52" height="52"><p><b>スタンプゲット！</b><span id="okStN"></span><button type="button" class="lnk" id="okStB">スタンプ帳を見る</button></p></div>
-    <p class="hint"><b id="okN" translate="no"></b> の掲示板に、使えたときの一言を残せます（任意）。次に行く人の参考になります。</p>
+    <p class="hint"><b id="okN" translate="no"></b> の掲示板に、使えたときのひとことを残せます（任意）。次に行く人の参考になります。</p>
     <div class="okq" id="okQ"><button type="button" data-q="Polygonで払えた">Polygonで払えた</button><button type="button" data-q="Kaiaで払えた">Kaiaで払えた</button><button type="button" data-q="スムーズだった">スムーズだった</button><button type="button" data-q="少額から使えた">少額から使えた</button></div>
-    <label class="fld"><span>一言（200文字まで）</span><textarea id="okT" maxlength="200" rows="2" placeholder="例：レジでQRを出してもらって1分で完了"></textarea></label>
+    <label class="fld"><span>ひとこと（200文字まで）</span><textarea id="okT" maxlength="200" rows="2" placeholder="例：レジでQRを出してもらって1分で完了"></textarea></label>
     <div class="acts"><button type="button" class="btn alt" id="okX">今回はなし</button><button type="submit" class="btn hot">掲示板に残す</button></div>
   </form>
 </div>
@@ -856,7 +856,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=63"></script>
+<script src="i18n.js?v=64"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -1475,11 +1475,11 @@ let groups=[],unsubGroups=null,grEditing=null;
 const grpUnread=()=>{const r=getRead();return groups.filter(g=>g.lastBy&&g.lastBy!==me&&ms(g.lastAt)>(r[g.id]||0)).length};
 const meetText=g=>[g.spotName?"📍 "+g.spotName:"",g.meetAt?"🕒 "+new Date(g.meetAt).toLocaleString("ja-JP",{month:"numeric",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit"}):""].filter(Boolean).join("　");
 function renderGroups(){
-  if(!me){$("cm").innerHTML='<li class="note2">ログインすると、友達だけのグループを作れます。</li>';return}
+  if(!me){$("cm").innerHTML='<li class="note2">ログインすると、友だちだけのグループを作れます。</li>';return}
   const r=getRead();
   $("cm").innerHTML='<li class="gnew"><button type="button" id="gNewB" class="btn hot">＋ グループを作る</button></li>'+(groups.length?groups.map(g=>{const n=g.lastBy!==me&&ms(g.lastAt)>(r[g.id]||0);
     return `<li><button data-g="${esc(g.id)}"><b><span translate="no">${esc(g.name)}</span> <small>${g.members.length}人</small>${n?' <span class="new">新着</span>':""}</b><span translate="no">${esc(meetText(g))}</span><span>${esc(fmt(g.lastAt))}　<span translate="no">${esc(g.lastText||"")}</span></span></button></li>`}).join("")
-    :'<li class="note2">まだグループはありません。作ったら「招待リンク」を友達に送ってください。リンクを開いてログインした人だけが入れます。</li>');
+    :'<li class="note2">まだグループはありません。作ったら「招待リンク」を友だちに送ってください。リンクを開いてログインした人だけが入れます。</li>');
 }
 function grpBar(){
   const g=groups.find(x=>x.id===view.gid);if(!g)return;
@@ -1524,7 +1524,7 @@ async function shareInvite(gid,name,token){
   try{if(!token)token=(await F.getDoc(F.doc(DB,"groups",gid,"keys","main"))).data().token}catch{say("招待リンクを作れませんでした");return}
   const url=SITE_URL+"#join-"+gid+"-"+token;const text=`「${name}」グループへの招待です（JPYCツカエルMAP）`;
   if(navigator.share){try{await navigator.share({title:name,text,url});return}catch(e){if(e&&e.name==="AbortError")return}}
-  try{await navigator.clipboard.writeText(url);say("招待リンクをコピーしました。LINEなどで友達に送ってください",5000)}catch{prompt("招待リンク（コピーして送ってください）",url)}
+  try{await navigator.clipboard.writeText(url);say("招待リンクをコピーしました。LINEなどで友だちに送ってください",5000)}catch{prompt("招待リンク（コピーして送ってください）",url)}
 }
 $("gInv").onclick=()=>{const g=groups.find(x=>x.id===view.gid);if(g)shareInvite(g.id,g.name)};
 $("gLeave").onclick=async()=>{
@@ -1572,7 +1572,7 @@ function shopGuide(){
     sp?`「${esc(sp.name)}」を登録済みです。`:"店名・住所・払い方を入れます。お店の中にいるなら「今いる場所」が早いです。",
     me&&!sp?'<button type="button" class="btn hot" data-sg="here">今いる場所で立てる</button><button type="button" class="btn alt" data-sg="new">住所で立てる</button>':sp?'<button type="button" class="btn alt" data-sg="show">地図で見る</button>':""));
   L.push(step(hasQR,"支払いQRを出す",
-    hasQR?"看板に「JPYCで払う（QR）」が出ています。":isW?"看板を編集して「JPYCの受け取り」にチェックを入れ、受け取るチェーンを選びます。":"ウォレットでログインすると設定できます。",
+    hasQR?"看板に「JPYCで払う（QR）」が出ています。":isW?"看板を編集して「JPYCの受け取り」にチェックを入れ、受け取るチェーンを選びます。チェーンを選んでおくと、「Polygonで払える」などでしぼりこむ人にも見つけてもらえます。":"ウォレットでログインすると設定できます。",
     sp&&isW&&!hasQR?'<button type="button" class="btn hot" data-sg="edit">看板を編集する</button>':""));
   L.push(step(isMine,"「私の店」に設定する",
     isMine?"店主バッジが付き、お客さんから「店主にメッセージ」が届きます。":"自分のお店だと示します。チャットに店主バッジが付き、お客さんからメッセージを受け取れます。",
