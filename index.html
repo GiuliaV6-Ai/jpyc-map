@@ -232,7 +232,7 @@ button{cursor:pointer}
 #nearB,.near .shareB,.near .instBtn{grid-column:1/-1}
 .instBtn{background:#1a3c8f;color:#fff;border:2px solid #000}.instBtn[hidden]{display:none!important}.near .instBtn{order:-1}
 #instQ{grid-column:1/-1;height:40px!important;font-size:14px!important}
-@media(max-width:600px){.near .instBtn{display:none!important}}
+.near .instBtn{display:none!important}
 @media(min-width:601px){.near .instBtn{order:0}}
 .near .btn.on{background:var(--sign);color:#000}
 .list .dist{grid-column:2;font-size:12px;font-weight:700;color:var(--hot)}
@@ -325,11 +325,12 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 @media(max-width:600px){.sheet{padding-top:max(12px,env(safe-area-inset-top))}.card{max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - 8px)}}
 .qrow{display:none}
 @media(max-width:600px){.listOpen .boc{display:none}}
-@media(max-width:600px){
-  /* 並び順：件数 → タブ → しぼりこみボタン → (しぼりこみ) → お店の一覧 → そのほかのボタン → 案内 */
+@media all{
+  /* 並び順（スマホもパソコンも）：件数 → タブ → しぼりこみボタン → (しぼりこみ) → お店の一覧 → そのほかのボタン → 案内 */
   .side>.sum{order:0}.side>.tabs2{order:1}.side>.qrow{order:2}.side>.flt{order:3}.side>.cats{order:4}
   .side>.list,.side>.netBox{order:5}.side>.near{order:6}.side>.foot{order:7}
-  .side.open .qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px;border-bottom:1px solid #000}
+  .side .qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px;border-bottom:1px solid #000}
+  @media(max-width:600px){.side:not(.open) .qrow{display:none}}
   .netMode .side .qrow{display:none!important}
   .qrow .btn{height:44px;font-size:15px;justify-content:center;gap:6px}
   #fltT b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:#d3121a;color:#fff;font-size:12px;padding:0 5px}#fltT b[hidden]{display:none}
@@ -362,7 +363,7 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
   html.big .mchips{zoom:1}
 }
 /* スマホ・タブレット：一覧の部分全体を1つのスクロールにする（中の一覧だけが縮んで動かなくなるのを防ぐ） */
-@media(max-width:860px){
+@media all{
   .side{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
   .side>*{flex-shrink:0}
   .side .list,.side .netList{flex:none;overflow:visible}
