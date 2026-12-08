@@ -130,6 +130,7 @@ const D={
 "例：12/8(日) 渋谷○○マルシェ 11〜16時\n毎週水曜 ○○駅前 11:30〜14:00":"e.g. Sun 12/8, ○○ Market in Shibuya, 11:00–16:00\nEvery Wed, ○○ Station, 11:30–14:00",
 "閉店・使えない":"Closed / not accepted","情報がまちがい":"Wrong info","いたずら・不適切":"Spam / inappropriate","看板と通報を削除しました":"Spot and reports deleted","片付けました":"Dismissed","できませんでした":"Failed"
 };
+Object.assign(D,{"🔔 新着のお知らせ": "🔔 New shop alerts", "新着のお知らせ": "New shop alerts", "選んだ都道府県に新しいお店が登録されたら、サイトを開いたときにBOくんがお知らせします。チャットの🔔で通知をオンにしていると、開いている間はブラウザの通知も届きます。": "When a new shop is added in a prefecture you pick, BO-kun tells you the next time you open the site. If notifications are on (🔔 in chat), you also get a browser notification while the site is open.", "📍 今いる都道府県を選ぶ": "📍 Pick my current prefecture", "すべて外す": "Clear all", "北海道・東北": "Hokkaido & Tohoku", "関東": "Kanto", "中部": "Chubu", "近畿": "Kinki", "中国": "Chugoku", "四国": "Shikoku", "九州・沖縄": "Kyushu & Okinawa", "まだ選ばれていません。": "Nothing selected yet.", "この辺りには、まだお店がないみたい…": "No shops around here yet…", "3km以内には、まだお店がないみたい…": "No shops within 3 km yet…", "よく行くお店に、JPYCを教えてあげよう！": "Tell your favorite shops about JPYC!", "JPYCをおすすめ": "Recommend JPYC", "お店を登録": "Add a shop", "できたら知らせて": "Tell me when one opens", "見守り中の都道府県に登録されました。": "Added in a prefecture you're watching.", "この都道府県には、まだお店がありません": "No shops in this prefecture yet", "よく行くお店にJPYCを教えてあげませんか？": "Why not tell your favorite shops about JPYC?", "都道府県がわかりませんでした": "Couldn't tell which prefecture this is", "新しいお店が登録されました": "A new shop was added"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -137,6 +138,11 @@ Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
 const R=[
+ [/^🔔 新着のお知らせ（(\d+)）$/,"🔔 New shop alerts ($1)"],
+ [/^(\d+)つの都道府県を見守り中です。$/,(m,n)=>`Watching ${n} prefecture${n==="1"?"":"s"}.`],
+ [/^いちばん近いお店へ（(.+)）$/,"Go to the nearest shop ($1)"],
+ [/^🆕 新しいお店が (\d+) 件！$/,(m,n)=>`🆕 ${n} new shop${n==="1"?"":"s"}!`],
+ [/^(.+)に新しいお店ができたら、お知らせします$/,(m,p)=>`We'll let you know when a new shop opens in ${D[p]||p}`],
  [/^「ツカエタ」(\d+)件（登録 (.+)）$/,"$1 paid with JPYC (listed $2)"],
  [/^(\w+)で払えるお店：(\d+)か所（受け取りチェーンが登録されているお店だけ）$/,"Shops accepting $1: $2 (only shops that listed their chain)"],
  [/^(\w+)で払えると登録されたお店は、まだありません$/,"No shops have listed $1 yet"],
@@ -245,7 +251,11 @@ const NAMES={ja:"日本語",en:"English",ko:"한국어"},SHORT={ja:"JA",en:"EN",
 function label(){const b=document.getElementById("langB");if(b){b.textContent="🌐 "+SHORT[lang];b.setAttribute("aria-label","言語 / Language / 언어："+NAMES[lang]);b.setAttribute("aria-haspopup","menu")}}
 // 韓国語のときは、見出し用の太いハングルの文字（Black Han Sans）を読み込む
 function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const l=document.createElement("link");l.id="koFont";l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap";document.head.appendChild(l)}
+let koP=null;
 function set(l){
+  if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=3";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
   revert();koFont();if(lang!=="ja")walk(document.body);
