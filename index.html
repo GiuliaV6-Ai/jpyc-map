@@ -1798,12 +1798,12 @@ $("cs").addEventListener("submit",async e=>{
       batch.set(F.doc(DB,"dms",view.rid),room,{merge:true});
     }
     if(view.type==="grp")batch.update(F.doc(DB,"groups",view.gid),{lastAt:F.serverTimestamp(),lastText:lastT,lastBy:me,["names."+me]:profile.name});
-    if(pim){batch.set(F.doc(DB,"imgLimit",me),{at:F.serverTimestamp()});batch.set(imgRef,{by:me,at:F.serverTimestamp(),data:pim.data,w:pim.w,h:pim.h,sc:view.type==="dm"?"dm":view.type==="grp"?"grp":"chat",ref:view.type==="dm"?view.rid:view.type==="grp"?view.gid:""})}
+    if(pim){batch.set(F.doc(DB,"imgLimit",me),{at:F.serverTimestamp()});{const mm=pim.data.match(/^data:image\/(webp|jpeg);base64,(.+)$/);batch.set(imgRef,{by:me,at:F.serverTimestamp(),t:mm[1],b64:mm[2],w:pim.w,h:pim.h,sc:view.type==="dm"?"dm":view.type==="grp"?"grp":"chat",ref:view.type==="dm"?view.rid:view.type==="grp"?view.gid:""})}}
     batch.set(F.doc(msgCol(view)),msg);
     batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});
     await batch.commit();$("ct").value="";clearImg();$("cs").classList.remove("big");$("ctBig").textContent="入力欄を広げる";fitCt();$("emo").classList.remove("open");$("emoB").setAttribute("aria-expanded",false);
     if(view.pending){delete view.pending;openChat(view)}
-  }catch(err){console.error(err);say(err.code==="permission-denied"?(pim?"送信できませんでした（画像は1分に1枚までです）":"送信できませんでした（連続投稿は3秒あけてください）"):"送信できませんでした")}
+  }catch(err){console.error(err);say(err.code==="permission-denied"?(pim?"送信できませんでした（画像は1分に1枚までです）"+(pim?"［"+(err.code||"")+"］":""):"送信できませんでした（連続投稿は3秒あけてください）"):"送信できませんでした"+(pim?"［"+(err.code||err.message||"")+"］":""))}
   finally{btn.disabled=false}
 });
 
@@ -1834,7 +1834,7 @@ $("imgPvX").onclick=clearImg;
 // 送った直後は、まだサーバーに届いていないことがあるので、少し待って何度か読み直す
 async function fetchImg(id){
   for(let k=0;k<5;k++){
-    try{const d=await F.getDoc(F.doc(DB,"imgs",id));if(d.exists())return d.data().data}catch(e){if(e&&e.code==="permission-denied"&&k>=2)return null}
+    try{const d=await F.getDoc(F.doc(DB,"imgs",id));if(d.exists()){const x=d.data();if((x.t==="webp"||x.t==="jpeg")&&typeof x.b64==="string"&&/^[A-Za-z0-9+/=]+$/.test(x.b64))return `data:image/${x.t};base64,${x.b64}`;return null}}catch(e){if(e&&e.code==="permission-denied"&&k>=2)return null}
     await new Promise(r=>setTimeout(r,1200*(k+1)));
   }
   return null;

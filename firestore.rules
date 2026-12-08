@@ -325,10 +325,11 @@ service cloud.firestore {
             && me() in get(gPath(resource.data.ref)).data.members)
         || isAdmin();
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['by','at','data','w','h','sc','ref'])
+        && request.resource.data.keys().hasOnly(['by','at','b64','t','w','h','sc','ref'])
         && request.resource.data.by == me() && request.resource.data.at == request.time
-        && request.resource.data.data is string && request.resource.data.data.size() <= 300000
-        && request.resource.data.data.matches('^data:image/(webp|jpeg);base64,[A-Za-z0-9+/=]+$')
+        // 画像の中身（base64）は長いので、ルールでは長さと種類だけ確かめる（表示する側でも確かめる）
+        && request.resource.data.b64 is string && request.resource.data.b64.size() > 0 && request.resource.data.b64.size() <= 300000
+        && request.resource.data.t in ['webp','jpeg']
         && request.resource.data.w is int && request.resource.data.w > 0 && request.resource.data.w <= 1280
         && request.resource.data.h is int && request.resource.data.h > 0 && request.resource.data.h <= 1280
         && request.resource.data.sc in ['chat','dm','grp'] && request.resource.data.ref is string
