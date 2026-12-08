@@ -247,7 +247,8 @@ button{cursor:pointer}
 .tabs2 button.on{background:var(--sign);color:#14161d}
 .tabs2 button+button{border-left:2px solid #14161d}
 .netMode .side>.flt,.netMode .side>.cats,.netMode .side>.near,.netMode #list{display:none}
-.netBox .hint{margin:0 16px 6px;font-size:12px}.netBox .warn{margin:0 16px 8px}
+.netBox .warn{margin:0 16px 6px;font-size:11px;line-height:1.5}
+.nflt{display:flex!important;gap:6px;flex-wrap:nowrap!important}.nflt input{flex:1 1 auto;min-width:0}.nflt select{flex:0 0 auto;width:auto;max-width:34%}.nflt .btn{flex:none;height:auto;padding:0 12px;font-size:13px;white-space:nowrap}
 .netList li.net{display:block;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line)}
 .netList .nrow{display:flex;align-items:center;gap:8px}
 .netList .nsum{all:unset;box-sizing:border-box;flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:2px 8px;cursor:pointer;padding:4px 0}
@@ -371,10 +372,8 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
     <div class="sum"><div class="n dela" id="cnt">0<small>か所</small></div><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
     <div class="tabs2" role="tablist"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">🗺 地図のお店</button><button type="button" role="tab" id="tabNet" aria-selected="false">🛒 ネットで使える<span id="netN"></span></button></div>
     <div class="netBox" id="netBox" hidden>
-      <p class="hint">ネットショップ・ECサイト・オンラインサービスなど、ネットでJPYCが使えるところの一覧です。</p>
-      <p class="hint warn">⚠ リンク先は運営が確認したものではありません。偽サイトに注意し、URL（ドメイン）を確かめてからお使いください。</p>
-      <div class="flt"><input id="nq" type="search" placeholder="ショップ名で絞り込み" aria-label="ショップ名で絞り込み"><select id="ng" aria-label="ジャンル"><option value="">すべてのジャンル</option></select></div>
-      <div class="near"><button type="button" class="btn hot" id="netAdd">＋ ネットショップを登録</button></div>
+      <p class="hint warn">⚠ ネットショップ・ECサイトの一覧です。リンク先は運営が確認していないので、URL（ドメイン）を確かめてからご利用ください。</p>
+      <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込み" aria-label="ショップ名で絞り込み"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" aria-label="ネットショップを登録">＋ 登録</button></div>
       <ul class="netList" id="netList"></ul>
     </div>
     <div class="flt">
@@ -579,7 +578,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 </form>
 </div>
 
-<script src="i18n.js?v=34"></script>
+<script src="i18n.js?v=35"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>

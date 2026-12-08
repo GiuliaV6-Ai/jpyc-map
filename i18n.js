@@ -83,7 +83,7 @@ const D={
 "Safariの下にある共有ボタン（□↑）→「ホーム画面に追加」で追加できます":"In Safari, tap Share (□↑) → “Add to Home Screen”","更新できませんでした":"Couldn't update","営業終了にしました":"Marked as closed",
 "お気に入りに追加しました（絞り込みの「★お気に入り」で一覧できます）":"Added to favorites (see them with the “★ Favorites” filter)","お気に入りから外しました":"Removed from favorites",
 "表示できませんでした。「元の投稿を開く」から見てください。":"Couldn't show it. Use “Open the original post”.",
-"お店":"Shop","開く ↗":"Open ↗","グループ":"Groups","🔗 招待リンク":"🔗 Invite link","集合を変更":"Edit meetup","退出":"Leave","グループを削除":"Delete group","本当に削除する":"Delete?","本当に退出する":"Leave?",
+"お店":"Shop","⚠ ネットショップ・ECサイトの一覧です。リンク先は運営が確認していないので、URL（ドメイン）を確かめてからご利用ください。":"⚠ Online shops & e-commerce sites. Links are not checked by the operator — check the URL (domain) before using.","すべて":"All","＋ 登録":"＋ Add","ネットショップを登録":"Add an online shop","開く ↗":"Open ↗","グループ":"Groups","🔗 招待リンク":"🔗 Invite link","集合を変更":"Edit meetup","退出":"Leave","グループを削除":"Delete group","本当に削除する":"Delete?","本当に退出する":"Leave?",
 "👥 グループを作る":"👥 Create a group","👥 集合場所・日時を変更":"👥 Edit meeting place & time","招待リンクを送った友達だけが入れるチャットです（最大20人）。お店に集まるときにどうぞ。":"A chat only for friends you send the invite link to (up to 20). Handy for meeting up at a shop.",
 "グループ名 *":"Group name *","例：土曜のカフェ会":"e.g. Saturday café meetup","集合場所（地図のお店から選べます）":"Meeting place (choose a spot on the map)","決めない":"Not decided","日時（任意）":"Date & time (optional)","作る":"Create",
 "グループ名を入れてください":"Please enter a group name","👥 ここに集まる":"👥 Meet here","＋ グループを作る":"＋ Create a group","集合場所・日時は未定":"Meeting place & time not set","地図で見る":"Show on map",
