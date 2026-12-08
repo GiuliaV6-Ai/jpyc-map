@@ -300,6 +300,11 @@ button{cursor:pointer}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+@media(max-width:600px){
+  .mchips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .mchips button{justify-content:center;height:32px;padding:0 6px;font-size:12px;min-width:0;overflow:hidden}
+  html.big .mchips{zoom:1}
+}
 /* スマホ・タブレット：一覧の部分全体を1つのスクロールにする（中の一覧だけが縮んで動かなくなるのを防ぐ） */
 @media(max-width:860px){
   .side{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -866,7 +871,7 @@ map.on("click popupopen",()=>{$("boSay").hidden=true});
 if(!lsGet("jpyc-bo-hi"))setTimeout(()=>{if(!document.querySelector(".sheet.open")){boSay(0);lsSet("jpyc-bo-hi",1)}},2500);
 // 地図の枠そのものが横や縦にずれないようにする（ボタンを押したときにずれて別の場所が見える不具合の対策）
 {const mc=map.getContainer();mc.addEventListener("scroll",()=>{if(mc.scrollLeft||mc.scrollTop){mc.scrollLeft=0;mc.scrollTop=0}},{passive:true});
- const fitChips=()=>{const c=$("mchips");if(!c)return;const lay=document.querySelector(".leaflet-top.leaflet-right");const rw=lay?lay.offsetWidth:70;c.style.width=Math.max(150,mc.clientWidth-62-rw-14)+"px"};fitChips();map.on("resize",fitChips);}
+ const fitChips=()=>{const c=$("mchips");if(!c)return;const lay=document.querySelector(".leaflet-top.leaflet-right");const rw=lay?lay.offsetWidth:70;const z=parseFloat(getComputedStyle(c).zoom)||1;c.style.width=Math.max(150,(mc.clientWidth-62-rw-14)/z)+"px"};fitChips();map.on("resize",fitChips);setTimeout(fitChips,500);setTimeout(fitChips,2000);new MutationObserver(fitChips).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});}
 map.on("popupopen",()=>$("map").classList.add("popOpen"));map.on("popupclose",()=>$("map").classList.remove("popOpen"));
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
