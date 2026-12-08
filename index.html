@@ -346,8 +346,8 @@ a.btn{text-decoration:none}
 .omBox #omR{width:100%;display:flex;flex-direction:column;align-items:center;gap:8px}
 .fk{font-size:64px;margin:0;color:#d3121a;line-height:1;text-align:center}
 .shake{animation:shk .9s ease-in-out}@keyframes shk{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(6deg)}}
-.fk.pop{animation:fkp .4s ease-out}@keyframes fkp{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.shake,.fk.pop{animation:none}}
+.fk.fkpop{animation:fkp .4s ease-out}@keyframes fkp{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.shake,.fk.fkpop{animation:none}}
 .cvs{width:100%;max-width:360px;height:auto;display:block;margin:6px auto;border:2px solid #000}
 #ivS .card,#ctS .card,#stS .card{max-height:92vh;overflow:auto}
 .credit{text-align:right;margin-top:-4px;font-size:11px}
@@ -1157,7 +1157,7 @@ function pickFortune(){let r=Math.random()*100;for(const f of FORTUNE){if((r-=f[
 function showFortune(o,fresh){
   const f=FORTUNE.find(x=>x[0]===o.f)||FORTUNE[3],z=ZEN[o.z]||ZEN[0],c=LUCKY.find(x=>x[0]===o.c)||LUCKY[0];
   const n=spots.filter(x=>x.cat===c[0]&&!stOn(x)).length;
-  $("omR").innerHTML=`<p class="fk dela${fresh?" pop":""}">${esc(f[0])}</p><p class="fkS">${esc(f[2])}</p>
+  $("omR").innerHTML=`<p class="fk dela${fresh?" fkpop":""}">${esc(f[0])}</p><p class="fkS">${esc(f[2])}</p>
     <div class="zen"><small>BOくんのありがたいひとこと</small><b>${esc(z[0])}</b><span class="yomi">${esc(z[1])}</span><span>${esc(z[2])}</span></div>
     <div class="lucky"><small>今日のラッキーなジャンル</small><b><i style="background:${catSt(c[0])[0]}">${catSt(c[0])[1]}</i>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`
     +(n?`<button type="button" class="btn alt" data-omcat="${esc(c[0])}">${esc(c[0])}のお店を見る（${n}か所）</button>`:"");
