@@ -409,6 +409,7 @@ body{background:#fff;color:#000}
 .dh button{box-shadow:2px 2px 0 #000}
 .ntf button{font-weight:700}
 .ntf button{flex:none;white-space:nowrap;height:auto;min-height:32px;padding:4px 12px}
+.ntf button[hidden],#ntfI[hidden]{display:none}
 .ntf span{flex:1;min-width:0;line-height:1.5}
 </style>
 </head>
@@ -648,7 +649,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=41"></script>
+<script src="i18n.js?v=42"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -1784,8 +1785,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)markSeen()
 const notifyOn=()=>"Notification" in window&&Notification.permission==="granted"&&(()=>{try{return localStorage.getItem("jpyc-notify")!=="off"}catch{return true}})();
 function ntfUI(){
   const b=$("ntfB");
-  if(!("Notification" in window)){$("ntf").style.display="none";return}
-  if(Notification.permission==="denied"){b.textContent="ブラウザ通知はブロック中（ブラウザの設定で許可）";b.disabled=true;return}
+  if(!("Notification" in window)){$("ntf").style.display="none";$("ntfI").hidden=true;return}
+  if(Notification.permission==="denied"){$("ntfS").textContent="お知らせは、このブラウザでブロックされています。使うときは、ブラウザの設定でこのサイトの通知を許可してください。";b.hidden=true;return}
   b.classList.toggle("on",notifyOn());b.textContent=notifyOn()?"通知：オン":"通知をオンにする";
   $("ntfI").classList.toggle("on",notifyOn());
 }
