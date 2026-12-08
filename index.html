@@ -242,6 +242,8 @@ button{cursor:pointer}
 .mchips button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;border:2px solid #000;background:#fff;color:#000;font:700 13px "Noto Sans JP",sans-serif;box-shadow:0 2px 0 #000;cursor:pointer;white-space:nowrap}
 .mchips button.on{background:var(--sign)}
 .popOpen .mchips{display:none}
+/* スマホ：看板を開いている間は、地図のボタンを隠して看板の×や☆を押しやすく */
+@media(max-width:600px){.popOpen .leaflet-control-zoom,.popOpen .locB,.popOpen .leaflet-top.leaflet-right{display:none}}
 .legal p{margin:4px 0}.legal a,.lnk{color:inherit;font-weight:700}
 .lnk{background:none;border:0;padding:0;font:inherit;font-size:inherit;text-decoration:underline;cursor:pointer}
 .hint.small{font-size:12px}
@@ -280,7 +282,7 @@ button{cursor:pointer}
 .guide .steps li:first-child{border-top:0}
 .guide .steps b{width:26px;height:26px;border:2px solid #000;border-radius:3px;display:grid;place-items:center;font-size:12px;background:#fff}
 .guide .steps b.ok{background:var(--sign)}.guide .steps b.warn{background:var(--hot);color:#fff}
-.guide .steps li.done strong{text-decoration:line-through;text-decoration-thickness:2px}
+.guide .steps li.done strong{color:var(--mute)}
 .guide .steps p{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .guide .steps .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.guide .steps .row .btn{height:38px;font-size:14px}
 .gbar{padding:8px 14px;border-bottom:1px solid var(--line);font-size:13px;display:grid;gap:6px}
@@ -305,6 +307,9 @@ button{cursor:pointer}
 .st.no{border:2px dashed #bbb;box-shadow:none;background:url(bo-line.png) center/auto 70% no-repeat;opacity:.35}
 .okBo{display:flex;gap:8px;align-items:center;background:#fffbe6;border:2px solid #000;padding:6px 8px;margin:6px 0}.okBo img{flex:none}.okBo p{margin:0;font-size:13px;display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
 #stShare[hidden]{display:none}
+.sheet{z-index:1200}
+#pEdit{flex:none;white-space:nowrap;min-width:52px}
+@media(max-width:600px){.card h2.dela{font-size:clamp(17px,5.4vw,22px);line-height:1.3;text-wrap:balance}}
 /* iPhone：画面の上（ノッチ・アドレスバー）に「×」が隠れないように */
 .sheet{padding-top:max(16px,env(safe-area-inset-top))}
 .drawer{padding-top:env(safe-area-inset-top);height:100dvh;bottom:auto}
@@ -629,7 +634,7 @@ body{background:#fff;color:#000}
     <label class="fld"><span>ショップ名 *</span><input id="oN" maxlength="60" required placeholder="例：○○オンラインストア"></label>
     <label class="fld"><span>URL（https://〜） *</span><input id="oU" type="url" maxlength="200" required placeholder="https://example.com/"></label>
     <label class="fld"><span>ジャンル</span><select id="oG"></select></label>
-    <label class="fld"><span>ひとこと（200文字まで）</span><textarea id="oM" maxlength="200" rows="2" placeholder="例：決済画面でJPYC（Polygon）を選べます。送料無料あり。"></textarea></label>
+    <label class="fld"><span>ひとこと（200文字まで）</span><textarea id="oM" maxlength="200" rows="2" placeholder="例：決済画面でJPYC（Polygon）を選べます"></textarea></label>
     <fieldset class="fld nets"><legend>使えるチェーン（分かれば）</legend><div id="oNet"></div></fieldset>
     <p class="err" id="oE" role="alert"></p>
     <div class="acts"><button type="button" class="btn alt" id="oX">やめる</button><button type="submit" class="btn hot" id="oS">登録する</button></div>
@@ -642,7 +647,7 @@ body{background:#fff;color:#000}
     <label class="fld"><span>内容の種類</span><select id="cqK">
       <option value="fix">掲載内容の訂正</option><option value="delete">掲載・データの削除の依頼</option><option value="bug">不具合の報告</option><option value="other">そのほか</option></select></label>
     <label class="fld"><span>内容（1000文字まで）</span><textarea id="cqT" maxlength="1000" rows="5" required placeholder="例：○○店の住所がまちがっています。正しくは…"></textarea></label>
-    <label class="fld"><span>返信先（任意・100文字まで）</span><input id="cqR" maxlength="100" placeholder="例：X の @ユーザー名、メールアドレス"></label>
+    <label class="fld"><span>返信先（任意・100文字まで）</span><input id="cqR" maxlength="100" placeholder="例：Xの@ユーザー名、メール"></label>
     <p class="hint small">返信が必要な場合だけ書いてください。運営者だけが読めます。</p>
     <p class="err" id="cqE" role="alert"></p>
     <div class="acts"><button type="button" class="btn alt" id="cqX">閉じる</button><button type="submit" class="btn hot">送信する</button></div>
@@ -829,16 +834,16 @@ body{background:#fff;color:#000}
   <fieldset class="stF" id="stF" hidden><legend>お店のお知らせ（休業・移転）</legend>
     <div class="two"><label class="fld"><span>状態</span><select id="iSt"><option value="">ふだんどおり営業</option><option value="休業">臨時休業</option><option value="移転">移転しました</option></select></label>
     <label class="fld" id="iSUw"><span>休業の終わり（わかれば）</span><input type="date" id="iSU"></label></div>
-    <label class="fld"><span>ひとこと</span><input id="iSN" maxlength="100" placeholder="例：店主の体調不良のため／新住所：〇〇市〇〇町1-2"></label>
+    <label class="fld"><span>ひとこと</span><input id="iSN" maxlength="100" placeholder="例：新住所 〇〇市〇〇町1-2"></label>
     <p class="hint">移転したときは、新しい場所に看板を立て直してから、こちらを「移転しました」にして新住所を書くと親切です。</p>
   </fieldset>
   <details class="more" id="moreD"><summary>くわしい情報（任意）：営業時間・キャンペーン・写真</summary>
     <div class="two"><label class="fld"><span>開店</span><input type="time" id="iOpen"></label><label class="fld"><span>閉店</span><input type="time" id="iClose"></label></div>
     <div class="fld"><span style="display:block;font-size:13px;font-weight:700">定休日</span><div class="days" id="iDays"></div></div>
-    <label class="fld"><span>営業時間の補足</span><input id="iHN" maxlength="60" placeholder="例：ラストオーダー19:30、祝日は不定休"></label>
+    <label class="fld"><span>営業時間の補足</span><input id="iHN" maxlength="60" placeholder="例：LO 19:30／祝日は不定休"></label>
     <label class="fld"><span>キャンペーン（店主のみ）</span><input id="iPromo" maxlength="60" placeholder="例：JPYC払いで10%オフ"></label>
     <label class="fld"><span>キャンペーンの期限</span><input type="date" id="iPU"></label>
-    <label class="fld"><span>写真：XかInstagramの投稿URL</span><input id="iPh" type="url" maxlength="200" placeholder="https://x.com/…/status/… または https://www.instagram.com/p/…"></label>
+    <label class="fld"><span>写真：XかInstagramの投稿URL</span><input id="iPh" type="url" maxlength="200" placeholder="XかInstagramの投稿のURL"></label>
   </details>
   <label class="chk"><input type="checkbox" id="iMob"> 移動販売（キッチンカー・屋台・イベント出店）</label>
   <div class="mobf" id="mobF"><label class="fld"><span>出店予定（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：12/8(日) 渋谷○○マルシェ 11〜16時&#10;毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
@@ -856,7 +861,7 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script src="i18n.js?v=65"></script>
+<script src="i18n.js?v=66"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script src="config.js"></script>
@@ -2349,7 +2354,7 @@ const hoursText=s=>(s.open&&s.close?` ${s.open}〜${s.close}`:"")+((s.closed||[]
 const ago=t=>{const d=Math.floor((Date.now()-t)/86400000);return d<=0?"今日":d===1?"昨日":d+"日前"};
 const md=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()};
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-function checkText(s){const t=s.okAt?ms(s.okAt):0;return t?`最後に「ツカエタ」：${esc(md(t))}（${esc(ago(t))}）`:`まだ「ツカエタ」はありません（登録 ${s.at?esc(md(s.at)):""}）`}
+function checkText(s){const t=s.okAt?ms(s.okAt):0,n=(s.ok||[]).length;return t?`最後に「ツカエタ」：${esc(md(t))}（${esc(ago(t))}）`:n?`「ツカエタ」${n}件（登録 ${s.at?esc(md(s.at)):""}）`:`まだ「ツカエタ」はありません（登録 ${s.at?esc(md(s.at)):""}）`}
 const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 // お店のお知らせ：臨時休業（期限が来たら自動で解除）・移転
 const stOn=s=>!!(s&&(s.st==="移転"||(s.st==="休業"&&(!s.stUntil||s.stUntil>Date.now()))));
