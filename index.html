@@ -244,6 +244,8 @@ button{cursor:pointer}
 .popOpen .mchips{display:none}
 /* スマホ：看板を開いている間は、地図のボタンを隠して看板の×や☆を押しやすく */
 @media(max-width:600px){.popOpen .leaflet-control-zoom,.popOpen .locB,.popOpen .leaflet-top.leaflet-right{display:none}}
+.leaflet-container a.leaflet-popup-close-button{width:36px;height:36px;font:700 26px/34px sans-serif;color:#000;right:2px;top:2px}
+body:has(#map.popOpen) #addB{display:none!important}
 .legal p{margin:4px 0}.legal a,.lnk{color:inherit;font-weight:700}
 .lnk{background:none;border:0;padding:0;font:inherit;font-size:inherit;text-decoration:underline;cursor:pointer}
 .hint.small{font-size:12px}
