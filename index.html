@@ -393,6 +393,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .wtc fieldset{border:2px solid #000;margin:0 0 8px;padding:6px 10px 8px}.wtc legend{font-weight:700;font-size:13px;padding:0 4px}
 .wtc .wg{display:flex;flex-wrap:wrap;gap:6px}.wtc label{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:3px;padding:4px 8px;font-size:14px;cursor:pointer}
 .wtc label:has(input:checked){background:var(--sign);color:#000;border-color:#000;font-weight:700}.wtc input{accent-color:#000;margin:0}
+.boSay:has(.beB){max-width:min(310px,76vw)}
 .boSay .beT{display:block}.boSay .beS{display:block;font-size:12px;color:#444}.boSay .beB{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .boSay .beX{border:2px solid #000;background:var(--sign);color:#000;font:700 12px/1.3 inherit;padding:6px 8px;border-radius:3px;box-shadow:0 2px 0 #000;cursor:pointer}
 .boSay .beX:active{transform:translateY(2px);box-shadow:none}
@@ -1480,7 +1481,8 @@ const demoStore=()=>{
   }else $("addB").style.display="none";
   render();
   $("mode").textContent="デモ表示：架空のお店の見本です（実際の登録ではありません）。";
-  return{add:async()=>{},update:async()=>{},vote:async()=>{},del:async()=>{}};
+  // お試しモードでも「ツカエタ」は画面の上では反映する（保存はしない）。スタンプ帳とミッションの表示を合わせるため
+  return{add:async()=>{},update:async()=>{},vote:async(id,ok,ng,stamp)=>{const s=spots.find(x=>x.id===id);if(s){s.ok=ok;s.ng=ng;if(stamp)s.okAt=Date.now();render()}},del:async()=>{}};
 };
 if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"demo",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();store=demoStore();window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
 else if(window.FIREBASE_CONFIG){
