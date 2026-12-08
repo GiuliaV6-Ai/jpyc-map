@@ -142,7 +142,7 @@ const R=[
  [/^(\w+)で払えると登録されたお店は、まだありません$/,"No shops have listed $1 yet"],
  [/^(.+)：(\d+)か所を表示しています（もう一度押すと元に戻ります）$/,"$1: showing $2 (tap again to reset)"],
  [/^(.+)のお店は、いまはありません（もう一度押すと元に戻ります）$/,"No shops for $1 right now (tap again to reset)"],
- [/^(.+)のお店を見る（(\d+)か所）$/,"See $1 shops ($2)"],
+ [/^(.+)のお店を見る（(\d+)か所）$/,(m,c,n)=>`See ${D[c]||c} shops (${n})`],
  [/^(\d+)月のミッション$/,(m,n)=>`Mission for ${["","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+n]}`],
  [/^これまでの達成：(\d+)回$/,"Completed so far: $1"],
  [/^（全部で(\d+)個）$/,"($1 in total)"],
