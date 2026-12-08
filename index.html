@@ -1048,11 +1048,17 @@ const pinKey=s=>(stOn(s)?"Z"+s.st+(s.stUntil||0):"")+(s.cat||"")+(s.mobile?(isLi
 // ---- 住所検索（国土地理院 住所検索API / 逆ジオコーダ）
 async function geocode(q){
   const raw=String(q||"").normalize("NFKC").trim();q=norm(q);if(!q)return null;
+  // 国土地理院の住所検索は「渋谷駅」でも先頭に別の県の「渋谷」が来ることがあるので、
+  // 名前がぴったり合うものを優先し、駅名・施設名のような言葉は OpenStreetMap でも探す
+  const gsi=f=>({lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],label:f.properties.title});
+  let first=null;
   try{const r=await fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q));const j=await r.json();
-    if(Array.isArray(j)&&j.length){const f=j[0];return{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],label:f.properties.title}}}catch{}
+    if(Array.isArray(j)&&j.length){
+      const hit=j.find(f=>{const t=norm(f.properties.title);return t===q||t.endsWith(q)});if(hit)return gsi(hit);
+      first=gsi(j[0]);if(/\d|[一二三四五六七八九十]丁目|[都道府県市区町村郡]/.test(q))return first}}catch{}
   try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=jp&accept-language="+(window.I18N&&I18N.lang!=="ja"?I18N.lang:"ja")+"&q="+encodeURIComponent(raw));const j=await r.json();
     if(Array.isArray(j)&&j.length){const f=j[0];return{lat:+f.lat,lng:+f.lon,label:String(f.display_name||"").split(",").slice(0,3).join(",")}}}catch{}
-  return null;
+  return first;
 }
 async function reverse(ll){
   try{await loadCity();const r=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${ll.lat}&lon=${ll.lng}`);const j=await r.json();
