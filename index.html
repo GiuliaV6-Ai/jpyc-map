@@ -485,6 +485,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 #map.far .spin{transform:scale(.8)}#map.vfar .spin{display:none}
 .btn .ic,.near .ic{width:20px;height:20px;flex:none;vertical-align:-4px;margin-right:6px}
 #wtB,#themeB{display:inline-flex;align-items:center;justify-content:center}
+#map:not(.photo) .leaflet-tile-pane{filter:saturate(.45) brightness(1.04)}/* 地図の色を少し落として、黄色い看板を目立たせる */
 .pop details.more{margin-top:8px;border-top:2px dashed #000;padding-top:6px}
 .pop details.more>summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0;list-style:none}
 .pop details.more>summary::before{content:"＋ "}.pop details.more[open]>summary::before{content:"－ "}
