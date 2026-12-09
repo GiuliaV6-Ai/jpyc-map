@@ -480,11 +480,6 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .spin::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-5px;border:5px solid transparent;border-top:6px solid #ff8a00}
 .spin.td{background:#ff8a00;border-style:solid;border-color:#000}.spin.td span{color:#000}.spin.td::after{border-top-color:#000}
 #map.far .spin{transform:scale(.8)}#map.vfar .spin{display:none}
-/* ---- 暗い画面：全体を反転して暗くし、看板・写真・ロゴなど色を保ちたいものは戻す ---- */
-html.dark{filter:invert(1) hue-rotate(180deg)}
-html.dark body{background:#e6e7ec}
-html.dark img,html.dark video,html.dark canvas,html.dark iframe,html.dark .pin,html.dark .spin,html.dark .clu,html.dark .top,html.dark #map.photo .leaflet-tile-pane,html.dark .ci,html.dark .stamp{filter:invert(1) hue-rotate(180deg)}
-html.dark .pin img,html.dark .pin .ci,html.dark .top img,html.dark .clu img{filter:none}
 .pop details.more{margin-top:8px;border-top:2px dashed #000;padding-top:6px}
 .pop details.more>summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0;list-style:none}
 .pop details.more>summary::before{content:"＋ "}.pop details.more[open]>summary::before{content:"－ "}
@@ -587,6 +582,312 @@ body{background:#fff;color:#000}
 .ntf button{flex:none;white-space:nowrap;height:auto;min-height:32px;padding:4px 12px}
 .ntf button[hidden],#ntfI[hidden]{display:none}
 .ntf span{flex:1;min-width:0;line-height:1.5}
+</style>
+<style id="darkCSS">
+/* 暗い画面（自動生成：白い面を暗く、黒い文字と線を明るく。看板・ヘッダーの黄色はそのまま） */
+html.dark{color-scheme:dark;--bg:#16181f;--ink:#f2f2ee;--mute:#b6b9c6;--line:#5c6070;--soft:#232633;--tint:#3b3412}
+html.dark body{background:#16181f;color:#f2f2ee}
+html.dark #emoT button,
+html.dark #instHintX,
+html.dark #langM,
+html.dark #langM button,
+html.dark #shQR,
+html.dark .addr,
+html.dark .boSay,
+html.dark .btn.alt,
+html.dark .card,
+html.dark .cats button,
+html.dark .dh button,
+html.dark .drawer,
+html.dark .emo,
+html.dark .emo .grid button:focus-visible,
+html.dark .emo .grid button:hover,
+html.dark .emo .tabs2 button,
+html.dark .emoB,
+html.dark .find input,
+html.dark .fld input,
+html.dark .fld select,
+html.dark .fld textarea,
+html.dark .flt input,
+html.dark .flt select,
+html.dark .gacts button,
+html.dark .guide .steps b,
+html.dark .imgPv button,
+html.dark .inbox li button:hover,
+html.dark .instHint,
+html.dark .leaflet-control-layers,
+html.dark .leaflet-popup-content-wrapper,
+html.dark .leaflet-popup-tip,
+html.dark .list li button:focus-visible,
+html.dark .list li button:hover,
+html.dark .live.offc,
+html.dark .livebox select,
+html.dark .lucky,
+html.dark .m .bub,
+html.dark .mchips button,
+html.dark .mimg,
+html.dark .msg,
+html.dark .msn,
+html.dark .netList .t2,
+html.dark .ntf button,
+html.dark .okq button,
+html.dark .pf,
+html.dark .pf input,
+html.dark .pf select,
+html.dark .plan,
+html.dark .pop .meta span,
+html.dark .pop .row a,
+html.dark .pop .row button,
+html.dark .pop .schI,
+html.dark .prof button,
+html.dark .qrbox,
+html.dark .reports li .row button,
+html.dark .rx,
+html.dark .rxp,
+html.dark .rxp button:hover,
+html.dark .say,
+html.dark .schF .schR .schX,
+html.dark .send textarea,
+html.dark .shX,
+html.dark .side,
+html.dark .side .tabs2 button,
+html.dark .side>.sum,
+html.dark .st.cl,
+html.dark .steps .ico,
+html.dark .stpSum .bar,
+html.dark .tabs2 button,
+html.dark .zen{background-color:#232633}
+html.dark #emoT button,
+html.dark #langM button,
+html.dark .boSay,
+html.dark .boSay .beX,
+html.dark .btn.alt,
+html.dark .card,
+html.dark .cats button,
+html.dark .dh,
+html.dark .dh button,
+html.dark .drawer,
+html.dark .emo .tabs2 button.on,
+html.dark .emoB,
+html.dark .empty strong,
+html.dark .find input,
+html.dark .fld input,
+html.dark .fld select,
+html.dark .fld textarea,
+html.dark .flt input,
+html.dark .flt select,
+html.dark .gacts button,
+html.dark .leaflet-bar a,
+html.dark .leaflet-container a.leaflet-popup-close-button,
+html.dark .leaflet-control-layers,
+html.dark .leaflet-popup-content-wrapper,
+html.dark .live.on,
+html.dark .m .who .own,
+html.dark .m .who b,
+html.dark .m.me .bub,
+html.dark .mchips button,
+html.dark .msg,
+html.dark .near .btn.on,
+html.dark .netList .row .btn.on,
+html.dark .news a,
+html.dark .ntf button,
+html.dark .ntf button.on,
+html.dark .okq button,
+html.dark .pop .payb,
+html.dark .pop .row a,
+html.dark .pop .row button,
+html.dark .pop .row button.on,
+html.dark .pop .schI,
+html.dark .prof b,
+html.dark .prof button,
+html.dark .rx,
+html.dark .rx.on,
+html.dark .send textarea,
+html.dark .shX,
+html.dark .side .tabs2 button,
+html.dark .sideT,
+html.dark .t2.fav,
+html.dark .tabs button.on,
+html.dark .tabs2 button,
+html.dark .tabs2 button.on,
+html.dark .tag,
+html.dark .wtc label:has(input:checked){color:#f2f2ee}
+html.dark #emoT button,
+html.dark #instHintX,
+html.dark #langM,
+html.dark #langM button,
+html.dark #lmX,
+html.dark .boSay,
+html.dark .boSay .beX,
+html.dark .boSay::before,
+html.dark .btn,
+html.dark .btn.hot,
+html.dark .card,
+html.dark .cats,
+html.dark .cats button,
+html.dark .cats button.on,
+html.dark .cvs,
+html.dark .dh button,
+html.dark .drawer,
+html.dark .emo .tabs2 button,
+html.dark .emo .tabs2 button.on,
+html.dark .emoB,
+html.dark .find input,
+html.dark .fld input,
+html.dark .fld select,
+html.dark .fld textarea,
+html.dark .flt,
+html.dark .flt input,
+html.dark .flt select,
+html.dark .gacts button,
+html.dark .guide .steps b,
+html.dark .guide .steps li,
+html.dark .imgPv,
+html.dark .imgPv button,
+html.dark .imgPv img,
+html.dark .instBtn,
+html.dark .instHint,
+html.dark .ivw img,
+html.dark .leaflet-bar,
+html.dark .leaflet-control-layers,
+html.dark .leaflet-popup-content-wrapper,
+html.dark .list li+li,
+html.dark .lucky,
+html.dark .m .bub,
+html.dark .mchips button,
+html.dark .mimg,
+html.dark .msg,
+html.dark .msgs.reports li.adm,
+html.dark .msn,
+html.dark .msn .todo,
+html.dark .near,
+html.dark .netList .btn.go,
+html.dark .netList .t2.new,
+html.dark .netList li.net,
+html.dark .news a,
+html.dark .ntf button,
+html.dark .ntf button.on,
+html.dark .okBo,
+html.dark .okq button,
+html.dark .pop .meta span,
+html.dark .pop .payb,
+html.dark .pop .promo,
+html.dark .pop .row a,
+html.dark .pop .row button,
+html.dark .pop .row button.on,
+html.dark .pop .schI,
+html.dark .pop a.go,
+html.dark .pop details.more,
+html.dark .prof button,
+html.dark .rx,
+html.dark .rx.on,
+html.dark .rxp,
+html.dark .say,
+html.dark .say::before,
+html.dark .schF .schR .schX,
+html.dark .send textarea,
+html.dark .shX,
+html.dark .side,
+html.dark .side .qrow,
+html.dark .side .tabs2,
+html.dark .side .tabs2 button+button,
+html.dark .side>.sum,
+html.dark .sideT,
+html.dark .stF,
+html.dark .stamps,
+html.dark .stb,
+html.dark .steps .ico,
+html.dark .stpSum .bar,
+html.dark .stpSum .rk,
+html.dark .sum,
+html.dark .tabs button.on,
+html.dark .tabs2,
+html.dark .tabs2 button+button,
+html.dark .tiles i.on,
+html.dark .wtc fieldset,
+html.dark .wtc label:has(input:checked),
+html.dark .zen{border-color:#cfd2da}
+html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+html.dark #map.photo .leaflet-tile-pane{filter:brightness(.8)}
+html.dark .leaflet-container{background:#1b1e27}
+html.dark .leaflet-bar a,html.dark .leaflet-control-layers{background:#232633;color:#f2f2ee;border-color:#cfd2da}
+html.dark .leaflet-control-attribution{background:rgba(22,24,31,.8)!important;color:#ccc}html.dark .leaflet-control-attribution a{color:#9cc3ff}
+html.dark .leaflet-popup-tip{background:#232633}
+html.dark input,html.dark select,html.dark textarea{background:#232633;color:#f2f2ee;border-color:#cfd2da}
+html.dark a{color:#9cc3ff}html.dark .pop a.go,html.dark .btn a{color:inherit}
+html.dark .on,html.dark .hot,html.dark .payb,html.dark [aria-pressed="true"]{color:#000}
+/* 色つきの面（黄色・赤など）は元の色に戻す */
+html.dark .btn{background:#000;color:#fff}
+html.dark .btn.hot{background:var(--hot);color:#fff}
+html.dark #map{background:#cfe3f5}
+html.dark .tag{background:var(--sign);color:#000}
+html.dark .sideT{background:var(--sign);color:#000}
+html.dark .pop .row button.on{background:var(--sign);color:#000}
+html.dark .sheet{background:#0007}
+html.dark .chatB i{background:var(--hot);color:#fff}
+html.dark .dh{background:var(--sign);color:#000}
+html.dark .m .who .own{background:var(--sign);color:#000}
+html.dark .m.me .bub{background:#000;color:#fff}
+html.dark .emo .tabs2 button.on{background:var(--sign);color:#000}
+html.dark #lmX{background:#000;color:#fff}
+html.dark .rx.on{background:var(--sign);color:#000}
+html.dark .instBtn{background:#1a3c8f;color:#fff}
+html.dark .near .btn.on{background:var(--sign);color:#000}
+html.dark #mcT.on{background:var(--sign)}
+html.dark .mcM .mcAll{background:#f2f3f7!important}
+html.dark .mchips button.on{background:var(--sign)}
+html.dark .tabs2 button.on{background:var(--sign);color:#000}
+html.dark .netList .t2.new{background:var(--hot);color:#fff}
+html.dark .netList .row .btn.on{background:var(--sign);color:#000}
+html.dark .netList .btn.go{background:#000;color:#fff}
+html.dark .guide .steps b.ok{background:var(--sign)}
+html.dark .guide .steps b.warn{background:var(--hot);color:#fff}
+html.dark .onl .dot{background:#2ecc71}
+html.dark .stpSum .rk{background:var(--sign)}
+html.dark .stpSum .bar i{background:#d3121a}
+html.dark .stamps{background:#fffbe6}
+html.dark .st.no{background:url(bo-line.png) center/auto 70% no-repeat}
+html.dark .okBo{background:#fffbe6}
+html.dark #langM button[aria-checked="true"]{background:var(--sign)}
+html.dark #fltT b{background:#d3121a;color:#fff}
+html.dark .near{background:var(--tint)}
+html.dark .meta .chn{background:#eef4ff}
+html.dark #shX{background:#000;color:#fff}
+html.dark #shLine{background:#06c755;color:#fff}
+html.dark #shFb{background:#1877f2;color:#fff}
+html.dark #shIg{background:linear-gradient(45deg,#f9ce34,#ee2a7b 50%,#6228d7);color:#fff}
+html.dark .imgPv{background:var(--tint)}
+html.dark .wtc label:has(input:checked){background:var(--sign);color:#000}
+html.dark .boSay .beX{background:var(--sign);color:#000}
+html.dark .msn .done{background:#d3121a;color:#fff}
+html.dark .tiles i{background:#eee;color:#888}
+html.dark .tiles i.on{background:#d3121a;color:#fff}
+html.dark .lucky{background:#fffbe6}
+html.dark .newsB i{background:var(--hot)}
+html.dark .news .nw{background:var(--hot);color:#fff}
+html.dark .vtag{background:#1f9d55;color:#fff}
+html.dark .pop .payb{background:var(--sign)!important;color:#000!important}
+html.dark .stb{background:#ececec}
+html.dark .mtag.sttag{background:#ececec;color:#333}
+html.dark .live.on{background:#ff8a00;color:#000}
+html.dark .pop .schI.td{background:#ffe3c2}
+html.dark .msgs.reports li.adm{background:var(--tint)}
+html.dark #ntfI.on{background:var(--sign)}
+html.dark .ntf button.on{background:var(--sign);color:#000}
+html.dark .toast{background:#000;color:#fff}
+html.dark .pop a.go{background:#000;color:#fff}
+html.dark .pop .promo{background:var(--hot);color:#fff}
+html.dark .st.op{background:#1f9d55;color:#fff}
+html.dark .st.hol{background:#6b7080;color:#fff}
+html.dark .t2.new{background:#2563eb;color:#fff}
+html.dark .t2.pro{background:var(--hot);color:#fff}
+html.dark .t2.fav{background:#f5b700;color:#000}
+html.dark .leaflet-popup-tip{background:#000}
+html.dark .side .tabs2 button.on{background:var(--sign)}
+html.dark .cats button.on,html.dark .mchips button.on{background:var(--sign)}
+html.dark .m.me .bub{background:var(--sign);color:#000}
+html.dark .sheet{background:#0008}
+html.dark .emo .tabs2 button.on{background:var(--sign)}
 </style>
 </head>
 <body>
@@ -967,7 +1268,7 @@ const BASES={
   "淡い地図":L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:GSI}),
   "航空写真":L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:18,attribution:GSI+"（写真）"}),
 };
-let baseName="淡い地図";try{const b=localStorage.getItem("jpyc-base");if(b&&BASES[b])baseName=b}catch{}
+let baseName="淡い地図";try{const b=localStorage.getItem("jpyc-base");if(b&&BASES[b]&&(b!=="地図"||localStorage.getItem("jpyc-base-v")==="2"))baseName=b;localStorage.setItem("jpyc-base-v","2")}catch{}// 淡い地図を標準に（以前の「地図」は一度だけ淡い地図へ）
 BASES[baseName].addTo(map);
 // 現在地へ移動するボタン（ズームの下）
 const LocateC=L.Control.extend({options:{position:"topleft"},onAdd(){
@@ -1201,7 +1502,7 @@ function renderSched(list){
   schedLayer.clearLayers();schedMarks=[];const lim=ymd(Date.now()+6*86400000);
   for(const s of list){if(!s.mobile||stOn(s))continue;(s.sched||[]).forEach((x,i)=>{
     if(!x||!x.lat||typeof x.d!=="string"||x.d<ymd(Date.now())||x.d>lim)return;
-    const td=isToday(x),m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin${td?" td":""}"><b translate="no">${td?"今日":esc(schedDay(x))}</b><span>出店予定</span></div>`,iconSize:[70,34],iconAnchor:[35,42],popupAnchor:[0,-40]}),title:s.name,zIndexOffset:td?400:100});
+    const td=isToday(x),m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin${td?" td":""}"><b translate="no">${td?"今日":esc(schedDay(x))}</b><span>出店予定</span></div>`,iconSize:[70,34],iconAnchor:[35,42],popupAnchor:[0,-40]}),title:s.name,zIndexOffset:td?-50:-100});
     m._sid=s.id;m._si=i;
     m.bindPopup(`<div class="pop"><p class="k">📅 出店予定</p><h3 translate="no">${esc(s.name)}</h3><div class="a" translate="no">${td?"今日 ":""}${esc(schedDay(x))} ${esc(schedTime(x))}<br>${esc(x.p)}</div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{maxWidth:260});
     m.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{if(ev.target.closest("[data-shop]")){map.closePopup();const t=spots.find(y=>y.id===s.id);if(t)focusSpot(t)}}});
