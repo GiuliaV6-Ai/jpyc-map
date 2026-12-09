@@ -719,16 +719,16 @@ body{background:#fff;color:#000}
 <div class="sheet" id="wtS" role="dialog" aria-modal="true" aria-labelledby="wtH">
   <div class="card wtc">
     <h2 class="dela" id="wtH">新着のお知らせ</h2>
-    <p class="hint">選んだ都道府県に新しいお店が登録されたら、サイトを開いたときにBOくんがお知らせします。チャットの🔔で通知をオンにしていると、開いている間はブラウザの通知も届きます。</p>
-    <p><button type="button" class="btn alt" id="wtHere">📍 今いる都道府県を選ぶ</button></p>
-    <div id="wtL"></div>
-    <p class="hint" id="wtN"></p>
+    <p class="hint">選んだ都道府県に新しいお店が登録されたら、サイトを開いたときにBOくんがお知らせします。</p>
     <div class="pushBox">
       <h3>📱⌚ スマホ・Apple Watchに通知</h3>
       <p class="hint">サイトを閉じていても、選んだ都道府県に新しいお店ができたら通知が届きます。iPhoneに届いた通知は、Apple Watchにも出ます。</p>
       <p class="hint" id="pushSt"></p>
       <div class="pushB"><button type="button" class="btn hot" id="pushOn">通知を受け取る</button><button type="button" class="btn alt" id="pushTest" hidden>テスト通知を送る</button><button type="button" class="btn alt" id="pushOff" hidden>通知を止める</button><button type="button" class="btn alt" id="pushInst" hidden>📲 ホーム画面に追加</button></div>
     </div>
+    <p><button type="button" class="btn alt" id="wtHere">📍 今いる都道府県を選ぶ</button></p>
+    <div id="wtL"></div>
+    <p class="hint" id="wtN"></p>
     <div class="acts"><button type="button" class="btn alt" id="wtClr">すべて外す</button><button type="button" class="btn hot" id="wtX">閉じる</button></div>
   </div>
 </div>
@@ -897,8 +897,8 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=5"><\/script>')})()</script>
-<script src="i18n.js?v=73"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=6"><\/script>')})()</script>
+<script src="i18n.js?v=74"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>

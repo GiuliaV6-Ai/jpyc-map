@@ -1,11 +1,11 @@
 // ホーム画面に追加（アプリ化）・電波が弱いとき用。
 // サイト本体は「最新を取りに行き、だめなら前回の分」。
 // 地図タイルは見た場所を端末に残し（上限あり）、ライブラリは一度取ったものを使い回す。
-const CACHE = "jpyc-map-v123";
+const CACHE = "jpyc-map-v124";
 const LIB = "jpyc-lib-v1";
 const TILES = "jpyc-tiles-v1";
 const TILE_MAX = 1500;
-const SHELL = ["./", "./index.html", "./config.js", "./cities.json", "./manifest.webmanifest", "./icons/icon-192.png", "./bo.webp?v=2", "./bo-face.webp?v=2", "./bo-line.png", "./i18n-ko.js?v=5"];
+const SHELL = ["./", "./index.html", "./config.js", "./cities.json", "./manifest.webmanifest", "./icons/icon-192.png", "./bo.webp?v=2", "./bo-face.webp?v=2", "./bo-line.png", "./i18n-ko.js?v=6"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
   const keep = [CACHE, LIB, TILES];
