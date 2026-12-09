@@ -5,7 +5,7 @@
 <script>
 try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList.add("big")}catch(e){}
 // iPhoneのSafariで、下のバーがページに重なる版（Safari 26以降・ホーム画面から開いたときは除く）
-// iPhoneのSafariでは「100dvh」が実際に見えている高さより大きくなることがあるので、見えている高さを使う
+// iPhoneのSafariでは「var(--vvh,100dvh)」が実際に見えている高さより大きくなることがあるので、見えている高さを使う
 (function(){var r=document.documentElement;function f(){var h=Math.round((window.visualViewport&&visualViewport.scale===1?visualViewport.height:0)||window.innerHeight);if(h>200)r.style.setProperty("--vvh",h+"px")}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,300)});if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))f()})})();
 try{var ua=navigator.userAgent,vm=ua.match(/Version\/(\d+)/),sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(/iPhone/.test(ua)&&vm&&+vm[1]>=26&&!sa&&!/CriOS|FxiOS|EdgiOS/.test(ua))document.documentElement.classList.add("iosbar")}catch(e){}
 // 暗い画面：自動（端末の設定に合わせる）／暗い／明るい
@@ -162,7 +162,7 @@ button{cursor:pointer}
 .pop small{color:var(--mute);font-size:12px}
 .sheet{position:fixed;inset:0;z-index:1000;background:#0007;display:none;align-items:center;justify-content:center;padding:16px}
 .sheet.open{display:flex}
-.card{background:var(--bg);color:var(--ink);border-radius:16px;width:min(480px,100%);max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:3px solid #000;box-shadow:0 6px 0 #000}
+.card{background:var(--bg);color:var(--ink);border-radius:16px;width:min(480px,100%);max-height:calc(var(--vvh,100dvh) - 32px);overflow:auto;padding:20px;border:3px solid #000;box-shadow:0 6px 0 #000}
 .card h2{margin:0 0 4px;font-size:26px;line-height:1.1}
 .card h2 b{color:var(--hot);font-weight:400}
 .card .hint{margin:0 0 12px;color:var(--mute);font-size:13px}
@@ -345,7 +345,7 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 .sheet{padding-top:max(16px,env(safe-area-inset-top))}
 .drawer{padding-top:env(safe-area-inset-top);height:var(--vvh,100dvh);bottom:auto}
 .shX{position:sticky;top:0}
-@media(max-width:600px){.sheet{padding-top:max(12px,env(safe-area-inset-top))}.card{max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - 8px)}}
+@media(max-width:600px){.sheet{padding-top:max(12px,env(safe-area-inset-top))}.card{max-height:calc(var(--vvh,100dvh) - max(12px,env(safe-area-inset-top)) - 8px)}}
 .qrow{display:none}
 @media(max-width:600px){.listOpen .boc{display:none}}
 @media all{
@@ -441,7 +441,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .fk.fkpop{animation:fkp .4s ease-out}@keyframes fkp{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.shake,.fk.fkpop{animation:none}}
 .cvs{width:100%;max-width:360px;height:auto;display:block;margin:6px auto;border:2px solid #000}
-#ivS .card,#ctS .card,#stS .card{max-height:calc(100dvh - 24px);overflow:auto}
+#ivS .card,#ctS .card,#stS .card{max-height:calc(var(--vvh,100dvh) - 24px);overflow:auto}
 @media(max-width:600px){#ivS .card,#ctS .card,#stS .card{max-height:88dvh}}
 .credit{text-align:right;margin-top:-4px;font-size:11px}
 .newsB{position:relative}.newsB i{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
@@ -455,7 +455,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .okq button{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
 #iGeo{white-space:nowrap}
 html.big .top,html.big .side,html.big .sheet .card,html.big .drawer,html.big .leaflet-popup-content,html.big .toast,html.big .mchips{zoom:1.15}
-html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
+html.big .sheet .card{max-height:calc((var(--vvh,100dvh) - 32px)/1.15)}
 @media(max-width:600px){html.big .sheet .card{max-height:calc(88dvh/1.15)}html.big .side.open{max-height:calc(62dvh/1.15)}.mchips button{height:30px;padding:0 8px;font-size:12px}}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e8,0 0 12px #1a73e8}
 .rp label{display:flex;gap:8px;align-items:center;min-height:40px;font-size:15px}
