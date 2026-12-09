@@ -184,6 +184,8 @@ const R=[
  [/^ツカエナカッタ (\d+)$/,"Didn't work $1"],
  [/^登録 ([\d/]+)(\s*・)?$/,"Added $1$2"],
  [/^ここから (.+)$/,"$1 away"],
+ [/^(\d+)都道府県＋ネット(\d+)店でJPYCがツカエル！$/,(m,n,k)=>`JPYC accepted in ${n} prefecture${n==="1"?"":"s"} + ${k} online shop${k==="1"?"":"s"}!`],
+ [/^ネット(\d+)店でJPYCがツカエル！$/,(m,k)=>`JPYC accepted at ${k} online shop${k==="1"?"":"s"}!`],
  [/^(\d+)都道府県でJPYCがツカエル！$/,(m,n)=>`JPYC accepted in ${n} prefecture${n==="1"?"":"s"}!`],
  [/^「(.+)」へのお支払い先$/,"Pay to “$1”"],
  [/^受け取れるチェーン：(.*)$/,(m,r)=>"Accepted chains: "+(r==="お店の人に確認してください"?"please ask the shop":r.split("・").join(", "))],

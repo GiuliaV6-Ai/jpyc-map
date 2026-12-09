@@ -1285,8 +1285,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=19"><\/script>')})()</script>
-<script src="i18n.js?v=88"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=20"><\/script>')})()</script>
+<script src="i18n.js?v=89"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1622,7 +1622,7 @@ function render(){
   const f=filtered().sort(nearFrom?(a,b)=>distM(nearFrom,a)-distM(nearFrom,b):(a,b)=>(b.at||0)-(a.at||0));
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
-  $("sumP").textContent=spots.length?`${np}都道府県でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。";
+  sumText();
   $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?"この都道府県には、まだお店がありません":"条件に合う場所はありません"):"まだ看板がありません"}</strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。"):"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
 }
@@ -1996,6 +1996,7 @@ else if(window.FIREBASE_CONFIG){
     if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
 
+function sumText(){const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;let nn=0;try{nn=onlineList.length}catch{}$("sumP").textContent=spots.length?(nn?`${np}都道府県＋ネット${nn}店でJPYCがツカエル！`:`${np}都道府県でJPYCがツカエル！`):(nn?`ネット${nn}店でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。")}
 // ---- ネットで使える（地図とは別の一覧）
 let onlineList=[],netMode=false,onEditing=null;
 GENRES.forEach(g=>{$("ng").add(new Option(g,g));$("oG").add(new Option(g,g))});
@@ -2010,7 +2011,7 @@ const hostOf=u=>{try{return new URL(u).hostname}catch{return""}};
 // 20件ずつ表示。1件はコンパクトに（名前・ジャンル・ツカエタ数・開く）、タップでくわしく
 const NET_PAGE=20;let netShow=NET_PAGE;const netOpen=new Set();
 function renderNet(){
-  $("netN").textContent=onlineList.length?" "+onlineList.length:"";
+  $("netN").textContent=onlineList.length?" "+onlineList.length:"";sumText();
   if(!netMode)return;
   const q=norm($("nq").value),g=$("ng").value;
   const L2=onlineList.filter(o=>(!g||o.genre===g)&&(!q||norm(o.name+o.note+hostOf(o.url)).includes(q)))
