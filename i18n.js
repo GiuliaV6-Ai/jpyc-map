@@ -147,6 +147,7 @@ Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
 const R=[
+ [/^(\d\d:\d\d)まで$/,"till $1"],
  [/^新着のお知らせ（(\d+)）$/,"New shop alerts ($1)"],
  [/^次の出店予定が(\d+)件入っています。$/,(m,n)=>`${n} upcoming date${n==="1"?"":"s"} added.`],
  [/^(.+)：(\d+)か所を表示しています$/,"$1: showing $2"],
@@ -268,7 +269,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=18";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=19";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
