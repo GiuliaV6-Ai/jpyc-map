@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <script>
 try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList.add("big")}catch(e){}
+// iPhoneのSafariで、下のバーがページに重なる版（Safari 26以降・ホーム画面から開いたときは除く）
+try{var ua=navigator.userAgent,vm=ua.match(/Version\/(\d+)/),sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(/iPhone/.test(ua)&&vm&&+vm[1]>=26&&!sa&&!/CriOS|FxiOS|EdgiOS/.test(ua))document.documentElement.classList.add("iosbar")}catch(e){}
 // 暗い画面：自動（端末の設定に合わせる）／暗い／明るい
 (function(){var t="auto";try{t=localStorage.getItem("jpyc-theme")||"auto"}catch(e){}
   var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
@@ -116,11 +118,11 @@ button{cursor:pointer}
   #loginB.ico::before,#chatB.ico::before{content:"";display:block;width:21px;height:21px;background:currentColor;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}#loginB.ico::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4' fill='none' stroke='black' stroke-width='2.4'/%3E%3Cpath d='M4 21c1-4.3 4-6.3 8-6.3s7 2 8 6.3' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4' fill='none' stroke='black' stroke-width='2.4'/%3E%3Cpath d='M4 21c1-4.3 4-6.3 8-6.3s7 2 8 6.3' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}#chatB.ico::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 5h17v11.5H9.5L4.5 20.5z' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M8 9.5h8M8 12.8h5' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 5h17v11.5H9.5L4.5 20.5z' fill='none' stroke='black' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cpath d='M8 9.5h8M8 12.8h5' stroke='black' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E")}
   #helpB,#langB{min-width:36px;padding:0 6px;justify-content:center}
   #loginB{max-width:92px;overflow:hidden;text-overflow:ellipsis}
-  .side{padding-bottom:env(safe-area-inset-bottom)}
-  .card{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .side{padding-bottom:var(--sab)}
+  .card{padding-bottom:calc(20px + var(--sab))}
   .livebox select{font-size:16px}
   .find{order:5;flex:1 1 100%}.find input{height:40px}.find .btn{height:40px}
-  #addB{position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:700;height:48px;padding:0 16px;font-size:15px;border-radius:24px;box-shadow:0 4px 0 #000}
+  #addB{position:fixed;right:12px;bottom:calc(76px + var(--sab));z-index:700;height:48px;padding:0 16px;font-size:15px;border-radius:24px;box-shadow:0 4px 0 #000}
   .side{max-height:none}
   .side:not(.open) .flt,.side:not(.open) .cats,.side:not(.open) .near,.side:not(.open) .list,.side:not(.open) .foot{display:none}
   .side.open{max-height:62dvh}
@@ -373,7 +375,7 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 }
 .meta .chn{background:#eef4ff}
 .steps{margin:6px 0 10px;padding-left:1.4em;display:grid;gap:8px;line-height:1.7}.steps .ico{display:inline-block;border:2px solid #000;border-radius:4px;padding:0 6px;font-weight:700;background:#fff}
-.instHint{position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #000;box-shadow:3px 3px 0 #000;padding:8px 10px;border-radius:3px}
+.instHint{position:fixed;left:10px;right:10px;bottom:calc(84px + var(--sab));z-index:900;display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #000;box-shadow:3px 3px 0 #000;padding:8px 10px;border-radius:3px}
 .instHint[hidden]{display:none}.instHint p{flex:1;margin:0;font-size:13px;font-weight:700;line-height:1.4}.instHint .btn{height:36px;padding:0 12px;font-size:13px}
 #instHintX{width:32px;height:32px;border:2px solid #000;background:#fff;border-radius:3px;font-weight:700}
 @media(max-width:600px){
@@ -509,6 +511,11 @@ html.dark .today{background:#232633;color:#f2f2ee;border-color:#cfd2da}html.dark
 html.dark .today li button{background:#3b3412;color:#f2f2ee;border-color:#cfd2da}html.dark .today li.ac button{background:#232633}html.dark .today li button .td2{color:#c8cbd6}
 html.dark .today .tdTip{background:#16181f}
 /* ---- iPhoneできれいに見せるための調整 ---- */
+:root{--sab:env(safe-area-inset-bottom)}
+/* iPhoneのSafari（新しい版）は下のバーが画面の上に重なるので、その分だけ下をあける */
+html.iosbar{--sab:max(env(safe-area-inset-bottom),64px)}
+.send{padding-bottom:calc(10px + var(--sab))}
+
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{overscroll-behavior:none}
 button,a,summary,label,.pin,.clu{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -537,7 +544,7 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .ntf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
 .ntf button{height:30px;border-radius:15px;border:1px solid var(--line);background:var(--soft);font-size:12px;font-weight:700;padding:0 10px}
 .ntf button.on{background:var(--sign);color:#000;border-color:#000}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);z-index:1200;width:min(440px,calc(100% - 24px));background:#000;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px #0005;display:flex;gap:10px;align-items:center;transition:transform .3s ease;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(20px + var(--sab));transform:translateX(-50%) translateY(140%);z-index:1200;width:min(440px,calc(100% - 24px));background:#000;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px #0005;display:flex;gap:10px;align-items:center;transition:transform .3s ease;cursor:pointer}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .toast b{color:var(--sign)}.toast .tt{flex:1;min-width:0;font-size:14px;line-height:1.4}
 .toast .tt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d8dbe5}
