@@ -479,7 +479,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .spin b{display:block;font-size:12px}.spin span{display:block;font-size:9px;font-weight:700;color:#b35a00}
 .spin::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-5px;border:5px solid transparent;border-top:6px solid #ff8a00}
 .spin.td{background:#ff8a00;border-style:solid;border-color:#000}.spin.td span{color:#000}.spin.td::after{border-top-color:#000}
-#map.far .spin{transform:scale(.8)}
+#map.far .spin{transform:scale(.8)}#map.vfar .spin{display:none}
 /* ---- 暗い画面：全体を反転して暗くし、看板・写真・ロゴなど色を保ちたいものは戻す ---- */
 html.dark{filter:invert(1) hue-rotate(180deg)}
 html.dark body{background:#e6e7ec}
@@ -1085,7 +1085,7 @@ map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{
 const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:z=>z>=FAR_Z?85:40,iconCreateFunction:c=>L.divIcon({html:`<div class="clu"><span>${c.getChildCount()}<small>ツカエル</small></span></div>`,className:"",iconSize:[46,46]})});
 map.addLayer(clusters);
 // 地図を広く見ているあいだは、看板を小さな丸にして重なりを減らす（近づくと看板に戻る）
-function farMode(){$("map").classList.toggle("far",map.getZoom()<FAR_Z)}
+function farMode(){const z=map.getZoom();$("map").classList.toggle("far",z<FAR_Z);$("map").classList.toggle("vfar",z<11)}
 map.on("zoomend",farMode);farMode();
 const pinIcon=(t,s)=>{
   let cls="pin",k="ここ！",sub="JPYC ツカエル！";
@@ -1231,7 +1231,7 @@ function render(){
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const m=markers.get(b.dataset.go);if(m)clusters.zoomToShowLayer(m,()=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
-map.on("popupopen",e=>{const dt=e.popup.getElement().querySelector("details.more");if(dt)dt.addEventListener("toggle",()=>{try{e.popup.update()}catch{}setTimeout(fitPopup,60)});});
+map.on("popupopen",e=>{const dt=e.popup.getElement().querySelector("details.more");if(dt)dt.addEventListener("toggle",()=>{try{e.popup._updateLayout();e.popup._updatePosition()}catch{}setTimeout(fitPopup,60)});});
 map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   const v=ev.target.closest("[data-v]"),ed=ev.target.closest("[data-e]"),dl=ev.target.closest("[data-d]");
   if(v)vote(v.dataset.id,v.dataset.v);
