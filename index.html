@@ -498,7 +498,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .ntf[hidden]{display:none!important}
 .msgs.reports li.adm{background:var(--tint);border:2px solid #000}
 .adm dl{margin:6px 0 0;display:grid;gap:2px}.adm dt{font-size:12px;color:var(--mute);margin-top:6px}.adm dd{margin:0;font-size:14px;line-height:1.7}
-#ntfI{font-size:16px;position:relative}#ntfI.on{background:var(--sign)}
+#ntfI{font-size:16px;position:relative;color:#000;display:inline-grid;place-items:center}#ntfI.on{background:var(--sign);color:#000}#ntfI.on .bell path:first-child{fill:currentColor}
 .ntf{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
 .ntf button{height:30px;border-radius:15px;border:1px solid var(--line);background:var(--soft);font-size:12px;font-weight:700;padding:0 10px}
 .ntf button.on{background:var(--sign);color:#000;border-color:#000}
@@ -875,7 +875,7 @@ html.dark .mtag.sttag{background:#ececec;color:#333}
 html.dark .live.on{background:#ff8a00;color:#000}
 html.dark .pop .schI.td{background:#ffe3c2}
 html.dark .msgs.reports li.adm{background:var(--tint)}
-html.dark #ntfI.on{background:var(--sign)}
+html.dark #ntfI.on{background:var(--sign);color:#000}
 html.dark .ntf button.on{background:var(--sign);color:#000}
 html.dark .toast{background:#000;color:#fff}
 html.dark .pop a.go{background:#000;color:#fff}
@@ -936,7 +936,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </div>
 
 <section class="drawer" id="chat" aria-label="チャット">
-  <div class="dh"><button type="button" id="cBack" hidden aria-label="戻る">←</button><h2 class="dela" id="cTitle">チャット</h2><button type="button" id="ntfI" aria-label="新しい書き込みのお知らせの設定" aria-expanded="false" title="お知らせの設定">🔔<i id="ntfDot" hidden></i></button><button type="button" id="cX" aria-label="閉じる">×</button></div>
+  <div class="dh"><button type="button" id="cBack" hidden aria-label="戻る">←</button><h2 class="dela" id="cTitle">チャット</h2><button type="button" id="ntfI" aria-label="新しい書き込みのお知らせの設定" aria-expanded="false" title="お知らせの設定"><svg class="bell" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M9.8 20.3a2.3 2.3 0 0 0 4.4 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg><i id="ntfDot" hidden></i></button><button type="button" id="cX" aria-label="閉じる">×</button></div>
   <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場<i id="lBadge"></i></button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="groups">グループ<i id="gBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>管理<i id="rBadge"></i></button></div>
   <div class="ntf" id="ntf" hidden><span id="ntfS">新しい書き込みがあったとき、ブラウザでお知らせできます（このページを開いている間）。</span><button type="button" id="ntfB">通知をオンにする</button></div>
   <div class="gbar" id="gbar" hidden><div id="gInfo"></div><div class="gacts"><button type="button" id="gInv">🔗 招待リンク</button><button type="button" id="gEdit" hidden>集合を変更</button><button type="button" id="gLeave">退出</button></div><div id="gMem" translate="no"></div></div>
