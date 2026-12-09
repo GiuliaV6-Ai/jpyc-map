@@ -131,6 +131,7 @@ const D={
 "閉店・使えない":"Closed / not accepted","情報がまちがい":"Wrong info","いたずら・不適切":"Spam / inappropriate","看板と通報を削除しました":"Spot and reports deleted","片付けました":"Dismissed","できませんでした":"Failed"
 };
 Object.assign(D,{"🔔 新着のお知らせ": "🔔 New shop alerts", "新着のお知らせ": "New shop alerts", "選んだ都道府県に新しいお店が登録されたら、サイトを開いたときにBOくんがお知らせします。チャットの🔔で通知をオンにしていると、開いている間はブラウザの通知も届きます。": "When a new shop is added in a prefecture you pick, BO-kun tells you the next time you open the site. If notifications are on (🔔 in chat), you also get a browser notification while the site is open.", "📍 今いる都道府県を選ぶ": "📍 Pick my current prefecture", "すべて外す": "Clear all", "北海道・東北": "Hokkaido & Tohoku", "関東": "Kanto", "中部": "Chubu", "近畿": "Kinki", "中国": "Chugoku", "四国": "Shikoku", "九州・沖縄": "Kyushu & Okinawa", "まだ選ばれていません。": "Nothing selected yet.", "この辺りには、まだお店がないみたい…": "No shops around here yet…", "3km以内には、まだお店がないみたい…": "No shops within 3 km yet…", "よく行くお店に、JPYCを教えてあげよう！": "Tell your favorite shops about JPYC!", "JPYCをおすすめ": "Recommend JPYC", "お店を登録": "Add a shop", "できたら知らせて": "Tell me when one opens", "見守り中の都道府県に登録されました。": "Added in a prefecture you're watching.", "この都道府県には、まだお店がありません": "No shops in this prefecture yet", "よく行くお店にJPYCを教えてあげませんか？": "Why not tell your favorite shops about JPYC?", "都道府県がわかりませんでした": "Couldn't tell which prefecture this is", "新しいお店が登録されました": "A new shop was added"});
+Object.assign(D,{"しぼる": "Filter", "移動販売：出店予定あり": "Mobile: has upcoming dates", "📅 出店予定": "📅 Upcoming dates", "今日": "Today", "くわしく": "More", "いつもの出店": "Usual spots", "お店の看板を見る": "View the shop", "出店予定（日付と場所）": "Upcoming dates (date & place)", "＋ 出店予定を追加": "＋ Add a date", "場所に住所・駅名・施設名を入れると、地図のその場所に「出店予定」の札が出ます（今日から7日分）。10件まで入れられます。": "Enter an address, station or venue as the place and an \"upcoming\" tag shows there on the map (for the next 7 days). Up to 10 dates.", "いつもの出店（任意）": "Usual spots (optional)", "例：毎週水曜 ○○駅前 11:30〜14:00": "e.g. Every Wed, in front of XX Station 11:30–14:00", "場所（例：代々木公園 / 渋谷区神南1-1）": "Place (e.g. Yoyogi Park / 1-1 Jinnan, Shibuya)", "日付": "Date", "始まり": "Start", "終わり": "End", "この予定を消す": "Remove this date", "場所": "Place", "出店予定は、日付と場所の両方を入れてください": "Enter both a date and a place for each upcoming date", "出店予定は10件までです": "Up to 10 upcoming dates", "🌙 画面：自動": "🌙 Screen: Auto", "🌙 画面：暗い": "🌙 Screen: Dark", "☀️ 画面：明るい": "☀️ Screen: Light", "画面の明るさを端末の設定に合わせます": "Following your device's light/dark setting", "暗い画面にしました": "Switched to dark screen", "明るい画面にしました": "Switched to light screen"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -138,6 +139,9 @@ Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
 const R=[
+ [/^(.+)：(\d+)か所を表示しています$/,"$1: showing $2"],
+ [/^(.+)のお店は、いまはありません$/,"No shops for $1 right now"],
+ [/^ほか(\d+)件$/,"$1 more"],
  [/^🔔 新着のお知らせ（(\d+)）$/,"🔔 New shop alerts ($1)"],
  [/^(\d+)つの都道府県を見守り中です。$/,(m,n)=>`Watching ${n} prefecture${n==="1"?"":"s"}.`],
  [/^いちばん近いお店へ（(.+)）$/,"Go to the nearest shop ($1)"],
@@ -254,7 +258,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=8";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=9";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();

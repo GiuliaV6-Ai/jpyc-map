@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <script>
 try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList.add("big")}catch(e){}
+// 暗い画面：自動（端末の設定に合わせる）／暗い／明るい
+(function(){var t="auto";try{t=localStorage.getItem("jpyc-theme")||"auto"}catch(e){}
+  var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");
+  function ap(){var d=t==="dark"||(t==="auto"&&mq&&mq.matches);document.documentElement.classList.toggle("dark",!!d)}
+  window.__theme={get:function(){return t},set:function(v){t=v;try{localStorage.setItem("jpyc-theme",v)}catch(e){}ap()}};
+  ap();if(mq&&mq.addEventListener)mq.addEventListener("change",ap)})();
 // 旧アドレス（GitHub Pages）→ 新アドレス（Cloudflare Pages）へ自動で移動。お気に入りと言語の設定も持っていく
 (function(){
   var NEW="https://jpyc-map.pages.dev/";
@@ -231,7 +237,7 @@ button{cursor:pointer}
 .leaflet-control-layers label{display:flex;align-items:center;gap:4px;min-height:28px;cursor:pointer}
 .near{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
 .near .btn{height:auto;min-height:40px;font-size:14px;line-height:1.25;white-space:normal;padding:6px 8px;min-width:0}
-#nearB,.near .shareB,.near .instBtn,.near #fontB{grid-column:1/-1}
+#nearB,.near .shareB,.near .instBtn{grid-column:1/-1}
 .instBtn{background:#1a3c8f;color:#fff;border:2px solid #000}.instBtn[hidden]{display:none!important}.near .instBtn{order:-1}
 #instQ{grid-column:1/-1;height:40px!important;font-size:14px!important}
 .near .instBtn{display:none!important}
@@ -240,7 +246,15 @@ button{cursor:pointer}
 .list .dist{grid-column:2;font-size:12px;font-weight:700;color:var(--hot)}
 .locB a{font-size:20px;line-height:30px;font-weight:700}.locB a.busy{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.mchips{display:flex;gap:6px;flex-wrap:wrap;clear:none!important;position:absolute;left:52px;top:0;margin:10px 0 0 6px!important;pointer-events:none}.mchips button{pointer-events:auto}
+.mchips{display:block;clear:none!important;position:absolute;left:52px;top:0;margin:10px 0 0 6px!important;pointer-events:none;width:auto!important}.mchips button{pointer-events:auto}
+#mcT .mcA{font-size:11px;margin-left:2px}#mcT.on{background:var(--sign)}
+.mcM{margin-top:6px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.mcM[hidden]{display:none}
+.mcM button{min-width:150px;justify-content:flex-start}.mcM .mcAll{background:#f2f3f7!important}
+/* 広く見ているときの看板：カテゴリの小さな丸（真ん中が場所） */
+#map.far .pin:not(.tmp){width:24px;height:24px;padding:0;margin:48px 0 0 31px;border-radius:50%;box-shadow:0 2px 0 #000;overflow:hidden;animation:none}
+#map.far .pin:not(.tmp) .k,#map.far .pin:not(.tmp) .t,#map.far .pin:not(.tmp) .pb,#map.far .pin:not(.tmp)::after{display:none}
+#map.far .pin .ci{position:static;width:100%;height:100%;border:0;border-radius:0;font-size:12px}
+#map.far .pin.mob{outline:3px solid #ff8a00;outline-offset:1px}#map.far .pin.off{opacity:.6}
 .mchips button{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border-radius:16px;border:2px solid #000;background:#fff;color:#000;font:700 13px "Noto Sans JP",sans-serif;box-shadow:0 2px 0 #000;cursor:pointer;white-space:nowrap}
 .mchips button.on{background:var(--sign)}
 .popOpen .mchips{display:none}
@@ -360,8 +374,8 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 .instHint[hidden]{display:none}.instHint p{flex:1;margin:0;font-size:13px;font-weight:700;line-height:1.4}.instHint .btn{height:36px;padding:0 12px;font-size:13px}
 #instHintX{width:32px;height:32px;border:2px solid #000;background:#fff;border-radius:3px;font-weight:700}
 @media(max-width:600px){
-  .mchips{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .mchips button{justify-content:center;height:32px;padding:0 6px;font-size:12px;min-width:0;overflow:hidden}
+  .mchips{display:block}
+  .mchips button{height:32px;padding:0 10px;font-size:12px}
   html.big .mchips{zoom:1}
 }
 /* スマホ・タブレット：一覧の部分全体を1つのスクロールにする（中の一覧だけが縮んで動かなくなるのを防ぐ） */
@@ -458,6 +472,27 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .stF{border:2px solid #000;padding:6px 10px 2px;margin:8px 0}.stF legend{font-weight:700;font-size:13px;padding:0 4px}.stF[hidden],#iSUw[hidden]{display:none}
 .live{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
 .live.on{background:#ff8a00;color:#000}.live.offc{background:var(--soft);color:var(--mute)}
+.schF .schR{display:grid;grid-template-columns:1fr auto auto auto auto;gap:4px;align-items:center;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed #999}
+.schF .schR input{min-width:0;font-size:14px;padding:6px}.schF .schR .schp{grid-column:1/5}.schF .schR .schX{grid-column:5;grid-row:1/3;width:36px;height:36px;border:2px solid #000;background:#fff;font-size:18px;border-radius:3px;cursor:pointer}
+.schF #schAdd{width:100%}
+.spin{position:relative;background:#fff;border:2px dashed #ff8a00;border-radius:6px;padding:2px 6px;text-align:center;line-height:1.15;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap;color:#000}
+.spin b{display:block;font-size:12px}.spin span{display:block;font-size:9px;font-weight:700;color:#b35a00}
+.spin::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-5px;border:5px solid transparent;border-top:6px solid #ff8a00}
+.spin.td{background:#ff8a00;border-style:solid;border-color:#000}.spin.td span{color:#000}.spin.td::after{border-top-color:#000}
+#map.far .spin{transform:scale(.8)}
+/* ---- 暗い画面：全体を反転して暗くし、看板・写真・ロゴなど色を保ちたいものは戻す ---- */
+html.dark{filter:invert(1) hue-rotate(180deg)}
+html.dark body{background:#e6e7ec}
+html.dark img,html.dark video,html.dark canvas,html.dark iframe,html.dark .pin,html.dark .spin,html.dark .clu,html.dark .top,html.dark #map.photo .leaflet-tile-pane,html.dark .ci,html.dark .stamp{filter:invert(1) hue-rotate(180deg)}
+html.dark .pin img,html.dark .pin .ci,html.dark .top img,html.dark .clu img{filter:none}
+.pop details.more{margin-top:8px;border-top:2px dashed #000;padding-top:6px}
+.pop details.more>summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0;list-style:none}
+.pop details.more>summary::before{content:"＋ "}.pop details.more[open]>summary::before{content:"－ "}
+.pop details.more>summary::-webkit-details-marker{display:none}
+.pop .sch{margin:6px 0;display:flex;flex-direction:column;gap:4px}.pop .sch b{font-size:13px}
+.pop .schI{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;border:2px solid #000;background:#fff;padding:4px 8px;border-radius:3px;font:inherit;cursor:pointer;color:#000}
+.pop .schI:disabled{cursor:default;opacity:1}.pop .schI.td{background:#ffe3c2;border-color:#ff8a00}
+.pop .schD{font-weight:700;font-size:13px}.pop .schP{font-size:12px}
 .plan{margin:6px 0;padding:6px 8px;border-left:3px solid #ff8a00;background:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .livebox{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .livebox select{height:36px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:14px}
@@ -583,11 +618,11 @@ body{background:#fff;color:#000}
       <input id="fq" type="search" placeholder="名前・住所" aria-label="お店の名前・住所でしぼりこむ">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
       <select id="fc" aria-label="カテゴリ"><option value="">全カテゴリ</option></select>
-      <select id="fm" aria-label="お店の種類"><option value="">すべてのお店</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
+      <select id="fm" aria-label="お店の種類"><option value="">すべてのお店</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="sched">移動販売：出店予定あり</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
       <select id="fn" aria-label="受け取れるチェーン"><option value="">全チェーン</option></select>
     </div>
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すとしぼりこみ）"></div>
-    <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳</button><button type="button" class="btn alt" id="omB">おみくじ</button><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">🔔 新着のお知らせ</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
+    <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳</button><button type="button" class="btn alt" id="omB">おみくじ</button><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">🔔 新着のお知らせ</button><button type="button" class="btn alt" id="themeB">🌙 画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
     <ul class="list" id="list"></ul>
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p>※<b>非公式</b>のコミュニティマップです。JPYC株式会社とは関係がありません。</p>
@@ -874,7 +909,13 @@ body{background:#fff;color:#000}
     <label class="fld"><span>写真：XかInstagramの投稿URL</span><input id="iPh" type="url" maxlength="200" placeholder="XかInstagramの投稿のURL"></label>
   </details>
   <label class="chk"><input type="checkbox" id="iMob"> 移動販売（キッチンカー・屋台・イベント出店）</label>
-  <div class="mobf" id="mobF"><label class="fld"><span>出店予定（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：12/8(日) 渋谷○○マルシェ 11〜16時&#10;毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
+  <div class="mobf" id="mobF">
+    <fieldset class="fld schF"><legend>出店予定（日付と場所）</legend>
+      <div id="schL"></div>
+      <button type="button" class="btn alt" id="schAdd">＋ 出店予定を追加</button>
+      <p class="hint">場所に住所・駅名・施設名を入れると、地図のその場所に「出店予定」の札が出ます（今日から7日分）。10件まで入れられます。</p>
+    </fieldset>
+    <label class="fld"><span>いつもの出店（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
     <p class="hint" data-i18n="mobHint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
   <label class="fld"><span>メモ</span><textarea id="iM" maxlength="300" placeholder="例：レジでQRを提示。500円から。"></textarea></label>
   <label class="fld"><span>お店のURL（https://〜）</span><input id="iU" type="url" maxlength="200" placeholder="https://"></label>
@@ -889,8 +930,8 @@ body{background:#fff;color:#000}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=8"><\/script>')})()</script>
-<script src="i18n.js?v=76"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=9"><\/script>')})()</script>
+<script src="i18n.js?v=77"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -917,6 +958,8 @@ PREFS.forEach((p,i)=>$("fp").add(new Option(p,i+1)));
 let cityP=null;const loadCity=()=>cityP||(cityP=fetch("cities.json").then(r=>r.json()).then(j=>CITY=j).catch(()=>{cityP=null}));// 住所の自動入力のときだけ読む
 
 // ---- 地図（地理院タイル）
+const FAR_Z=14;
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const map=L.map("map",{minZoom:5,maxZoom:18,zoomSnap:.5,maxBounds:[[18,118],[50,158]]}).setView([37.2,137.5],5);
 const GSI='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
 const BASES={
@@ -924,7 +967,7 @@ const BASES={
   "淡い地図":L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png",{maxZoom:18,attribution:GSI}),
   "航空写真":L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg",{maxZoom:18,attribution:GSI+"（写真）"}),
 };
-let baseName="地図";try{const b=localStorage.getItem("jpyc-base");if(b&&BASES[b])baseName=b}catch{}
+let baseName="淡い地図";try{const b=localStorage.getItem("jpyc-base");if(b&&BASES[b])baseName=b}catch{}
 BASES[baseName].addTo(map);
 // 現在地へ移動するボタン（ズームの下）
 const LocateC=L.Control.extend({options:{position:"topleft"},onAdd(){
@@ -932,12 +975,18 @@ const LocateC=L.Control.extend({options:{position:"topleft"},onAdd(){
   L.DomEvent.disableClickPropagation(d);L.DomEvent.on(d.firstChild,"click",e=>{L.DomEvent.preventDefault(e);goHere()});return d}});
 new LocateC().addTo(map);
 // よく使う絞り込みを地図の上に
+const MCHIPS=[["open","🟢","今営業中"],["promo","🎁","キャンペーン"],["sched","📅","出店予定"],["fav","★","お気に入り"],["new","🆕","新着"]];
 const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   const d=L.DomUtil.create("div","mchips");d.id="mchips";
-  d.innerHTML=[["open","🟢","今営業中"],["promo","🎁","キャンペーン"],["fav","★","お気に入り"],["new","🆕","新着"]].map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span aria-hidden="true">${i}</span><span>${t}</span></button>`).join("");
+  d.innerHTML=`<button type="button" id="mcT" aria-expanded="false" aria-controls="mcM"><span aria-hidden="true">🔍</span><span id="mcL">しぼる</span><span class="mcA" aria-hidden="true">▾</span></button><div class="mcM" id="mcM" hidden>`+MCHIPS.map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")+`<button type="button" data-m="" class="mcAll"><span>すべてのお店</span></button></div>`;
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
-  d.addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;$("fm").value=$("fm").value===b.dataset.m?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"));
-    const mo=$("fm").value;if(mo){const n=filtered().length,lb=b.lastElementChild.textContent.trim();say(n?`${lb}：${n}か所を表示しています（もう一度押すと元に戻ります）`:`${lb}のお店は、いまはありません（もう一度押すと元に戻ります）`,3500)}else say("すべてのお店を表示しています",2000)});return d}});
+  const close=()=>{$("mcM").hidden=true;$("mcT").setAttribute("aria-expanded","false")};
+  d.addEventListener("click",e=>{
+    if(e.target.closest("#mcT")){const o=$("mcM").hidden;$("mcM").hidden=!o;$("mcT").setAttribute("aria-expanded",String(o));return}
+    const b=e.target.closest("[data-m]");if(!b)return;close();
+    $("fm").value=b.dataset.m;$("fm").dispatchEvent(new Event("input"));
+    const mo=$("fm").value;if(mo){const n=filtered().length,lb=b.lastElementChild.textContent.trim();say(n?`${lb}：${n}か所を表示しています`:`${lb}のお店は、いまはありません`,3000)}else say("すべてのお店を表示しています",2000)});
+  map.on("click movestart",close);return d}});
 new ChipsC().addTo(map);
 // 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
 const popMaxH=()=>Math.max(220,map.getSize().y-70);
@@ -1033,8 +1082,11 @@ map.on("popupopen",()=>$("map").classList.add("popOpen"));map.on("popupclose",()
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
 map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{}});
-const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:50,iconCreateFunction:c=>L.divIcon({html:`<div class="clu"><span>${c.getChildCount()}<small>ツカエル</small></span></div>`,className:"",iconSize:[46,46]})});
+const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:z=>z>=FAR_Z?85:40,iconCreateFunction:c=>L.divIcon({html:`<div class="clu"><span>${c.getChildCount()}<small>ツカエル</small></span></div>`,className:"",iconSize:[46,46]})});
 map.addLayer(clusters);
+// 地図を広く見ているあいだは、看板を小さな丸にして重なりを減らす（近づくと看板に戻る）
+function farMode(){$("map").classList.toggle("far",map.getZoom()<FAR_Z)}
+map.on("zoomend",farMode);farMode();
 const pinIcon=(t,s)=>{
   let cls="pin",k="ここ！",sub="JPYC ツカエル！";
   if(t)cls+=" tmp";
@@ -1093,7 +1145,7 @@ $("findF").addEventListener("submit",async e=>{e.preventDefault();
 let nearFrom=null,meMarker=null;
 const distM=(a,b)=>{const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t,x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";
-const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value,ch=$("fn").value;return spots.filter(s=>(!ch||(s.payNet||[]).includes(ch))&&(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr+(s.plan||"")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))))};
+const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value,ch=$("fn").value;return spots.filter(s=>(!ch||(s.payNet||[]).includes(ch))&&(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr+(s.plan||"")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0)))};
 const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
 // 自分のウォレットで払えるチェーンで絞り込み（選んだチェーンは覚えておく）
 $("fn").innerHTML='<option value="">全チェーン</option>'+NETS.map(n=>`<option value="${n}">${n}で払える</option>`).join("");
@@ -1106,34 +1158,61 @@ const SITE_URL=new URL("./",location.origin+location.pathname).href;
 const goUrl=s=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lat+","+s.lng)+(nearFrom?"&origin="+encodeURIComponent(nearFrom.lat+","+nearFrom.lng):"");
 const spotUrl=s=>SITE_URL+"s/"+encodeURIComponent(s.id);// シェア用ページ（お店の名前入りカードが出る）→ 開くと #spot-ID へ
 const shareUrl=s=>"https://x.com/intent/post?text="+encodeURIComponent(`ここ！JPYCツカエル！\n${s.name}（${(PREFS[s.pref-1]||"")}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(spotUrl(s));
+// ---- 移動販売の出店予定（日付・時間・場所。場所がわかれば地図にも出す）
+const schedOf=s=>(s&&s.mobile&&Array.isArray(s.sched)?s.sched:[]).filter(x=>x&&typeof x.d==="string"&&x.d>=ymd(new Date())).sort((a,b)=>(a.d+(a.s||"")).localeCompare(b.d+(b.s||"")));
+const schedDay=x=>{const [y,m,d]=x.d.split("-").map(Number);const L=(window.I18N&&I18N.lang)||"ja";return new Date(y,m-1,d).toLocaleDateString(L==="en"?"en-US":L==="ko"?"ko-KR":"ja-JP",{month:"numeric",day:"numeric",weekday:"short"})};
+const schedTime=x=>x.s||x.e?`${x.s||""}〜${x.e||""}`:"";
+const isToday=x=>x.d===ymd(new Date());
+function schedHtml(s){const L=schedOf(s);if(!L.length)return"";
+  return `<div class="sch"><b>📅 出店予定</b>${L.slice(0,4).map((x,i)=>`<button type="button" class="schI${isToday(x)?" td":""}" data-sch="${esc(s.id)}" data-si="${s.sched.indexOf(x)}"${x.lat?"":" disabled"}><span class="schD" translate="no">${isToday(x)?"今日 ":""}${esc(schedDay(x))} ${esc(schedTime(x))}</span><span class="schP" translate="no">${esc(x.p)}</span></button>`).join("")}${L.length>4?`<small>ほか${L.length-4}件</small>`:""}</div>`}
 function popHtml(s){
   const ok=s.ok||[],ng=s.ng||[],mine=me&&s.by===me,u=typeof s.url==="string"&&/^https:\/\//.test(s.url)?s.url:"";
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
   const os=openState(s);
+  // まず要点（名前・払い方・ツカエタ・経路）。そのほかは「くわしく」に入れる
   return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">ここ！JPYCツカエル！</p><h3 translate="no">${esc(s.name)}</h3><div class="a" translate="no">${esc(s.addr)}</div>
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
-  ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}${s.hoursNote?`<div class="chk2" translate="no">${esc(s.hoursNote)}</div>`:""}
+  ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
+  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${schedHtml(s)}`:""}
+  <div class="meta">${s.how?`<span>${esc(s.how)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}</div>
   <div class="chk2">${checkText(s)}</div>
-  ${s.photo&&PHOTO_RE.test(s.photo)?`<div class="row"><button data-ph="${esc(s.id)}">写真を見る（${/instagram/.test(s.photo)?"Instagram":"X"}）</button></div>`:""}
-  <div class="meta">${s.cat?`<span>${esc(s.cat)}</span>`:""}${s.how?`<span>${esc(s.how)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}</div>
-  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${s.plan?`<div class="plan"><span>出店予定</span>\n<span translate="no">${esc(s.plan)}</span></div>`:""}`:""}
-  ${s.note?`<div class="note" translate="no">${esc(s.note)}</div>`:""}
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
-  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button><button data-gm="${esc(s.id)}">👥 ここに集まる</button>${s.by&&s.by!==me&&owners.get(s.by)===s.id?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
-  <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
-  <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}${(mine||admin)?`<button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button>`:""}</div>
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
+  <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
+  ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
+  <details class="more"><summary>くわしく</summary>
+  ${s.hoursNote?`<div class="chk2" translate="no">${esc(s.hoursNote)}</div>`:""}
+  ${s.cat?`<div class="meta"><span>${esc(s.cat)}</span></div>`:""}
+  ${s.mobile&&s.plan?`<div class="plan"><span>いつもの出店</span>\n<span translate="no">${esc(s.plan)}</span></div>`:""}
+  ${s.note?`<div class="note" translate="no">${esc(s.note)}</div>`:""}
+  ${s.photo&&PHOTO_RE.test(s.photo)?`<div class="row"><button data-ph="${esc(s.id)}">写真を見る（${/instagram/.test(s.photo)?"Instagram":"X"}）</button></div>`:""}
+  ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button><button data-gm="${esc(s.id)}">👥 ここに集まる</button>${s.by&&s.by!==me&&owners.get(s.by)===s.id?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
+  <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}</div>
   <div class="row"><a href="${esc(shareUrl(s))}" target="_blank" rel="noopener">Xでシェア</a><button data-cp="${esc(s.id)}">リンクをコピー</button>${fb&&s.by!==me?`<button data-rp="${esc(s.id)}">通報</button>`:""}</div>
-  <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small></div>`;
+  <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small>
+  </details></div>`;
+}
+// 出店予定の小さな札（今日から7日分・場所がわかるものだけ）
+const schedLayer=L.layerGroup().addTo(map);let schedMarks=[];
+function renderSched(list){
+  schedLayer.clearLayers();schedMarks=[];const lim=ymd(Date.now()+6*86400000);
+  for(const s of list){if(!s.mobile||stOn(s))continue;(s.sched||[]).forEach((x,i)=>{
+    if(!x||!x.lat||typeof x.d!=="string"||x.d<ymd(Date.now())||x.d>lim)return;
+    const td=isToday(x),m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin${td?" td":""}"><b translate="no">${td?"今日":esc(schedDay(x))}</b><span>出店予定</span></div>`,iconSize:[70,34],iconAnchor:[35,42],popupAnchor:[0,-40]}),title:s.name,zIndexOffset:td?400:100});
+    m._sid=s.id;m._si=i;
+    m.bindPopup(`<div class="pop"><p class="k">📅 出店予定</p><h3 translate="no">${esc(s.name)}</h3><div class="a" translate="no">${td?"今日 ":""}${esc(schedDay(x))} ${esc(schedTime(x))}<br>${esc(x.p)}</div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{maxWidth:260});
+    m.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{if(ev.target.closest("[data-shop]")){map.closePopup();const t=spots.find(y=>y.id===s.id);if(t)focusSpot(t)}}});
+    schedLayer.addLayer(m);schedMarks.push(m)})}
 }
 function render(){
   shopGuide();watchSoon();
   for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
+  {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"しぼる"}}
   for(const b of $("cats").children){const on=b.dataset.cat===$("fc").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
-  const seen=new Set(),fset=new Set(filtered().map(x=>x.id));
+  const seen=new Set(),fl=filtered(),fset=new Set(fl.map(x=>x.id));renderSched(fl);
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
     if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{maxWidth:300,maxHeight:popMaxH(),autoPanPadding:[12,12]});markers.set(s.id,m);clusters.addLayer(m)}
@@ -1152,11 +1231,13 @@ function render(){
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const m=markers.get(b.dataset.go);if(m)clusters.zoomToShowLayer(m,()=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
+map.on("popupopen",e=>{const dt=e.popup.getElement().querySelector("details.more");if(dt)dt.addEventListener("toggle",()=>{try{e.popup.update()}catch{}setTimeout(fitPopup,60)});});
 map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   const v=ev.target.closest("[data-v]"),ed=ev.target.closest("[data-e]"),dl=ev.target.closest("[data-d]");
   if(v)vote(v.dataset.id,v.dataset.v);
   const fv=ev.target.closest("[data-fav]");if(fv){toggleFav(fv.dataset.fav);fv.classList.toggle("on",favs.has(fv.dataset.fav));fv.textContent=favs.has(fv.dataset.fav)?"★":"☆"}
   const phb=ev.target.closest("[data-ph]");if(phb){const s=spots.find(x=>x.id===phb.dataset.ph);if(s)openPhoto(s)}
+  const shb=ev.target.closest("[data-sch]");if(shb&&!shb.disabled){const s=spots.find(x=>x.id===shb.dataset.sch),x=s&&s.sched&&s.sched[+shb.dataset.si];if(x&&x.lat){map.closePopup();map.flyTo([x.lat,x.lng],16,{duration:.8});map.once("moveend",()=>{const mk=schedMarks.find(m=>m._sid===s.id&&m._si===+shb.dataset.si);if(mk)mk.openPopup()})}}
   const lv=ev.target.closest("[data-live]"),en=ev.target.closest("[data-end]");
   if(lv){const sel=ev.currentTarget.querySelector(`[data-lh="${CSS.escape(lv.dataset.live)}"]`);goLive(lv.dataset.live,+(sel?.value||3))}
   if(en)endLive(en.dataset.end);
@@ -1174,6 +1255,16 @@ map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
 
 // ---- 登録フォーム
 function setTmp(ll){if(tmp)tmp.setLatLng(ll);else tmp=L.marker(ll,{icon:pinIcon(1),draggable:true,zIndexOffset:1000}).addTo(map)}
+// 出店予定の入力欄（1件ぶん）
+function addSchRow(x){
+  if($("schL").children.length>=10){say("出店予定は10件までです",3000);return}
+  const r=document.createElement("div");r.className="schR";
+  r.innerHTML=`<input type="date" class="schd" aria-label="日付"><input type="time" class="schs" aria-label="始まり"><span aria-hidden="true">〜</span><input type="time" class="sche" aria-label="終わり"><button type="button" class="schX" aria-label="この予定を消す">×</button><input class="schp" maxlength="60" placeholder="場所（例：代々木公園 / 渋谷区神南1-1）" aria-label="場所">`;
+  r.querySelector(".schd").min=ymd(Date.now());
+  if(x){r.querySelector(".schd").value=x.d||"";r.querySelector(".schs").value=x.s||"";r.querySelector(".sche").value=x.e||"";r.querySelector(".schp").value=x.p||"";r.dataset.p=x.p||"";if(x.lat){r.dataset.lat=x.lat;r.dataset.lng=x.lng}}
+  r.querySelector(".schX").onclick=()=>r.remove();
+  $("schL").appendChild(r);if(!x)r.querySelector(".schd").focus()}
+$("schAdd").onclick=()=>addSchRow(null);
 async function openForm(s,ll){
   editing=s||null;$("fE").textContent="";
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>ここ！</b>JPYCツカエル！";
@@ -1185,7 +1276,7 @@ async function openForm(s,ll){
   $("iPromo").value=s?.promo||"";$("iPU").value=s?.promoUntil?ymd(s.promoUntil):"";$("iPh").value=s?.photo||"";
   $("moreD").open=!!(s&&(s.open||s.promo||s.photo||(s.closed||[]).length));
   $("stF").hidden=!s;$("iSt").value=s?.st||"";$("iSU").value=s?.stUntil?ymd(s.stUntil):"";$("iSN").value=s?.stNote||"";$("iSUw").hidden=$("iSt").value!=="休業";
-  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("mobF").classList.toggle("open",!!s?.mobile);
+  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);
   $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||["Polygon"]).includes(n)?" checked":""}> ${n}</label>`).join("");
   const canPay=!!profile.wa&&(!s||s.by===me);
   $("payOn").hidden=!canPay;$("payOff").hidden=canPay;
@@ -1237,6 +1328,19 @@ $("form").addEventListener("submit",async e=>{
     if(body.stUntil>Date.now()+180*86400000){$("fE").textContent="休業の終わりは180日以内にしてください（わからなければ空のままで大丈夫です）";return}
   }
   body.mobile=$("iMob").checked;body.plan=body.mobile?[...$("iPlan").value.trim()].slice(0,200).join(""):"";
+  body.sched=[];
+  if(body.mobile){
+    for(const r of $("schL").querySelectorAll(".schR")){
+      const d=r.querySelector(".schd").value,p=[...r.querySelector(".schp").value.trim()].slice(0,60).join(""),st=r.querySelector(".schs").value,en=r.querySelector(".sche").value;
+      if(!d&&!p)continue;
+      if(!d||!p){$("fE").textContent="出店予定は、日付と場所の両方を入れてください";return}
+      if(d<ymd(Date.now()))continue;
+      const x={d,s:/^\d\d:\d\d$/.test(st)?st:"",e:/^\d\d:\d\d$/.test(en)?en:"",p};
+      if(r.dataset.p===p&&r.dataset.lat){x.lat=+r.dataset.lat;x.lng=+r.dataset.lng}
+      else{try{const g=await geocode(p);if(g&&g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154){x.lat=+(+g.lat).toFixed(6);x.lng=+(+g.lng).toFixed(6)}}catch{}}
+      body.sched.push(x)}
+    body.sched=body.sched.sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).slice(0,10);
+  }
   if(!editing)body.liveUntil=0;else if(!body.mobile)body.liveUntil=0;
   if(fb){
     const keepPay=editing&&editing.by!==me;// 管理者が他人の看板を直すときは支払い先に触らない
@@ -1466,7 +1570,7 @@ const demoStore=()=>{
     {id:"d3",name:"見本ラーメン",addr:"東京都渋谷区道玄坂二丁目",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6585,lng:139.6970,pref:13,by:"demo-c",at:t-3*86400000,ok:["a","b"],ng:[]},
     {id:"d4",name:"サンプル雑貨店",addr:"東京都渋谷区神宮前六丁目",cat:"小売・ショップ",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6680,lng:139.7040,pref:13,by:"demo-d",at:t-4*86400000,ok:["a"],ng:[]},
     {id:"d5",name:"デモ古着屋",addr:"東京都渋谷区神宮前四丁目",cat:"小売・ショップ",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6700,lng:139.7075,pref:13,by:"demo-e",at:t-5*86400000,ok:["a","b"],ng:[]},
-    {id:"d6",name:"見本キッチンカー",addr:"東京都渋谷区神南二丁目",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6635,lng:139.6955,pref:13,by:"demo-f",at:t-86400000,ok:["a","b","c"],ng:[],mobile:true,liveUntil:t+3*3600000,plan:"毎週日曜 代々木公園前 11〜16時"},
+    {id:"d6",name:"見本キッチンカー",addr:"東京都渋谷区神南二丁目",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:35.6635,lng:139.6955,pref:13,by:"demo-f",at:t-86400000,ok:["a","b","c"],ng:[],mobile:true,liveUntil:t+3*3600000,plan:"毎週日曜 代々木公園前 11〜16時",sched:[{d:ymd(t),s:"11:00",e:"15:00",p:"代々木公園 けやき並木",lat:35.6694,lng:139.6981},{d:ymd(t+2*86400000),s:"11:30",e:"14:00",p:"渋谷区役所前",lat:35.6618,lng:139.6982}]},
     {id:"d7",name:"サンプル居酒屋",addr:"大阪府大阪市北区梅田",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:34.7025,lng:135.4959,pref:27,by:"demo-g",at:t,ok:["a"],ng:[]},
     {id:"d8",name:"デモ書店",addr:"福岡県福岡市中央区天神",cat:"小売・ショップ",how:"ECサイト決済",note:"",url:"",lat:33.5904,lng:130.4017,pref:40,by:"demo-h",at:t,ok:[],ng:[]},
     {id:"d9",name:"見本カフェ",addr:"北海道札幌市中央区",cat:"カフェ・バー",how:"店頭でQR・アドレス提示",note:"",url:"",lat:43.0618,lng:141.3545,pref:1,by:"demo-i",at:t,ok:["a"],ng:[]},
@@ -1776,6 +1880,11 @@ setTimeout(()=>loadNews().then(newsDot),2500);
 function bigUI(){const on=document.documentElement.classList.contains("big");$("bigB").textContent=on?"文字を標準に戻す":"文字を大きくする";$("bigB").setAttribute("aria-pressed",on);$("fontB").textContent=on?"文字：大":"文字：標準"}
 function toggleBig(){const on=!document.documentElement.classList.contains("big");document.documentElement.classList.toggle("big",on);try{localStorage.setItem("jpyc-big",on?"1":"0")}catch{}bigUI();map.invalidateSize()}
 $("bigB").onclick=toggleBig;$("fontB").onclick=toggleBig;bigUI();
+// 暗い画面の切りかえ（自動→暗い→明るい）
+const THEMES={auto:"🌙 画面：自動",dark:"🌙 画面：暗い",light:"☀️ 画面：明るい"};
+function themeUI(){const t=window.__theme?__theme.get():"auto";$("themeB").textContent=THEMES[t]||THEMES.auto}
+$("themeB").onclick=()=>{if(!window.__theme)return;const n={auto:"dark",dark:"light",light:"auto"}[__theme.get()]||"auto";__theme.set(n);themeUI();say({auto:"画面の明るさを端末の設定に合わせます",dark:"暗い画面にしました",light:"明るい画面にしました"}[n],2500)};themeUI();
+map.on("baselayerchange",e=>$("map").classList.toggle("photo",e.name==="航空写真"));$("map").classList.toggle("photo",baseName==="航空写真");
 
 // ---- 使い方（初めての人には1回だけ自動で出す）
 function openHelp(){$("hpS").classList.add("open");$("hpS").querySelector(".card").scrollTop=0;try{localStorage.setItem("jpyc-help","1")}catch{}}
@@ -2456,7 +2565,6 @@ const hoursText=s=>(s.open&&s.close?` ${s.open}〜${s.close}`:"")+((s.closed||[]
 // ---- 確認日・新着・キャンペーン
 const ago=t=>{const d=Math.floor((Date.now()-t)/86400000);return d<=0?"今日":d===1?"昨日":d+"日前"};
 const md=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()};
-const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function checkText(s){const t=s.okAt?ms(s.okAt):0,n=(s.ok||[]).length;return t?`最後に「ツカエタ」：${esc(md(t))}（${esc(ago(t))}）`:n?`「ツカエタ」${n}件（登録 ${s.at?esc(md(s.at)):""}）`:`まだ「ツカエタ」はありません（登録 ${s.at?esc(md(s.at)):""}）`}
 const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 // お店のお知らせ：臨時休業（期限が来たら自動で解除）・移転

@@ -29,8 +29,22 @@ service cloud.firestore {
     }
 
     // ---------- 看板 ----------
+    function hhmm(t) { return t == '' || (t is string && t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')); }
+    function schedOk(x) {
+      return x is map && x.keys().hasOnly(['d','s','e','p','lat','lng']) && x.keys().hasAll(['d','p'])
+        && x.d is string && x.d.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
+        && hhmm(x.get('s', '')) && hhmm(x.get('e', '')) && str(x.p, 1, 60)
+        && (!('lat' in x) || (x.lat is number && x.lat >= 20 && x.lat <= 46 && x.get('lng', 0) is number && x.get('lng', 0) >= 122 && x.get('lng', 0) <= 154));
+    }
+    function schedListOk(l) {
+      return l is list && l.size() <= 10
+        && (l.size() < 1 || schedOk(l[0])) && (l.size() < 2 || schedOk(l[1])) && (l.size() < 3 || schedOk(l[2]))
+        && (l.size() < 4 || schedOk(l[3])) && (l.size() < 5 || schedOk(l[4])) && (l.size() < 6 || schedOk(l[5]))
+        && (l.size() < 7 || schedOk(l[6])) && (l.size() < 8 || schedOk(l[7])) && (l.size() < 9 || schedOk(l[8]))
+        && (l.size() < 10 || schedOk(l[9]));
+    }
     function spotOk(d) {
-      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt','st','stNote','stUntil'])
+      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt','st','stNote','stUntil','sched'])
         && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
@@ -51,6 +65,8 @@ service cloud.firestore {
         && str(d.get('hoursNote', ''), 0, 60)
         && str(d.get('promo', ''), 0, 60)
         && d.get('promoUntil', 0) is number && d.get('promoUntil', 0) <= request.time.toMillis() + 7776000000
+        // 移動販売の出店予定（10件まで。日付・時間・場所。場所の座標は任意）
+        && schedListOk(d.get('sched', []))
         // お店のお知らせ：臨時休業（終わりは最長180日先）・移転
         && d.get('st', '') in ['', '休業', '移転']
         && str(d.get('stNote', ''), 0, 100)
