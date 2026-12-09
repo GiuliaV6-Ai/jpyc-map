@@ -5,6 +5,8 @@
 <script>
 try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList.add("big")}catch(e){}
 // iPhoneのSafariで、下のバーがページに重なる版（Safari 26以降・ホーム画面から開いたときは除く）
+// iPhoneのSafariでは「100dvh」が実際に見えている高さより大きくなることがあるので、見えている高さを使う
+(function(){var r=document.documentElement;function f(){var h=Math.round((window.visualViewport&&visualViewport.scale===1?visualViewport.height:0)||window.innerHeight);if(h>200)r.style.setProperty("--vvh",h+"px")}f();addEventListener("resize",f);addEventListener("orientationchange",function(){setTimeout(f,300)});if(window.visualViewport)visualViewport.addEventListener("resize",function(){if(!document.activeElement||!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))f()})})();
 try{var ua=navigator.userAgent,vm=ua.match(/Version\/(\d+)/),sa=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;if(/iPhone/.test(ua)&&vm&&+vm[1]>=26&&!sa&&!/CriOS|FxiOS|EdgiOS/.test(ua))document.documentElement.classList.add("iosbar")}catch(e){}
 // 暗い画面：自動（端末の設定に合わせる）／暗い／明るい
 (function(){var t="auto";try{t=localStorage.getItem("jpyc-theme")||"auto"}catch(e){}
@@ -65,7 +67,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--sign);outline-offset:2px}
 .dela{font-family:"Dela Gothic One","Noto Sans JP",sans-serif;font-weight:400}
-.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr);height:var(--vvh,100dvh)}
 .top{display:flex;align-items:center;gap:10px 12px;padding:10px max(2vw,12px);background:var(--sign);color:#000;flex-wrap:wrap}
 .logo{font-size:22px;line-height:1.05;margin:0;white-space:nowrap}
 .logo b{color:var(--hot);font-weight:400}
@@ -341,7 +343,7 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 @media(max-width:600px){.card h2.dela{font-size:clamp(17px,5.4vw,22px);line-height:1.3;text-wrap:balance}}
 /* iPhone：画面の上（ノッチ・アドレスバー）に「×」が隠れないように */
 .sheet{padding-top:max(16px,env(safe-area-inset-top))}
-.drawer{padding-top:env(safe-area-inset-top);height:100dvh;bottom:auto}
+.drawer{padding-top:env(safe-area-inset-top);height:var(--vvh,100dvh);bottom:auto}
 .shX{position:sticky;top:0}
 @media(max-width:600px){.sheet{padding-top:max(12px,env(safe-area-inset-top))}.card{max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - 8px)}}
 .qrow{display:none}
@@ -512,8 +514,6 @@ html.dark .today li button{background:#3b3412;color:#f2f2ee;border-color:#cfd2da
 html.dark .today .tdTip{background:#16181f}
 /* ---- iPhoneできれいに見せるための調整 ---- */
 :root{--sab:env(safe-area-inset-bottom)}
-/* iPhoneのSafari（新しい版）は下のバーが画面の上に重なるので、その分だけ下をあける */
-html.iosbar{--sab:max(env(safe-area-inset-bottom),64px)}
 .send{padding-bottom:calc(10px + var(--sab))}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
