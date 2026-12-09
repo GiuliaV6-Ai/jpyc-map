@@ -101,6 +101,7 @@ H:{
     <li>“<b>📣 이 사이트를 알리기</b>”로 X·LINE·Facebook·Instagram·QR 코드로 널리 알릴 수 있습니다.</li>
     <li>오른쪽 위의 언어 버튼으로 日本語·English·한국어를 바꿀 수 있습니다. 글자 크기 버튼을 누르면 글자가 커집니다.</li>
     <li>“<b>🌙 화면</b>”으로 어두운 화면으로 바꿀 수 있습니다(자동은 기기 설정에 맞춥니다).</li>
+    <li>JPYC로 동료의 새로운 도전을 응원하고 싶다면 BushiDAO의 “<a href="https://gpro8.github.io/sukedachi-site/" target="_blank" rel="noopener">스케다치(助太刀)</a>”도 이용해 보세요 (별도 사이트입니다).</li>
     <li>틀린 정보나 장난은 간판의 “<b>＋자세히</b>” → “<b>신고</b>”로 관리자에게 알려 주세요.</li>
     <li>그 밖의 연락은 <button type="button" class="lnk" data-contact>문의</button>에서. <a href="terms.html" target="_blank" rel="noopener">이용약관·개인정보처리방침</a>도 확인해 주세요.</li></ul>
 `}
@@ -125,3 +126,4 @@ window.I18N_KO.R.unshift([/^次の出店予定が(\d+)件入っています。$/
 Object.assign(window.I18N_KO.D,{"画面：自動": "화면: 자동", "画面：暗い": "화면: 어둡게", "画面：明るい": "화면: 밝게"});
 window.I18N_KO.R.unshift([/^新着のお知らせ（(\d+)）$/,"새 가게 알림 ($1)"]);
 Object.assign(window.I18N_KO.D,{"タップしてログイン":"눌러서 로그인"});
+Object.assign(window.I18N_KO.D,{"JPYCで、仲間の新しい挑戦を応援できるサイト": "JPYC로 동료의 새로운 도전을 응원할 수 있는 사이트"});
