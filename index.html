@@ -343,7 +343,7 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 .qrow{display:none}
 @media(max-width:600px){.listOpen .boc{display:none}}
 @media all{
-  /* 並び順（スマホもパソコンも）：件数 → タブ → しぼりこみボタン → (しぼりこみ) → お店の一覧 → そのほかのボタン → 案内 */
+  /* 並び順（スマホもパソコンも）：件数 → タブ → 絞り込みボタン → (絞り込み) → お店の一覧 → そのほかのボタン → 案内 */
   .side>.sum{order:0}.side>.tabs2{order:1}.side>.qrow{order:2}.side>.flt{order:3}.side>.cats{order:4}
   .side>.list,.side>.netBox{order:5}.side>.near{order:6}.side>.foot{order:7}
   .side .qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px;border-bottom:1px solid #000}
@@ -937,18 +937,18 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="tabs2" role="tablist"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">地図のお店</button><button type="button" role="tab" id="tabNet" aria-selected="false">ネットで使える<span id="netN"></span></button></div>
     <div class="netBox" id="netBox" hidden>
       <p class="hint warn">⚠ ネットショップ・ECサイトの一覧です。リンク先は運営が確認していないので、URL（ドメイン）を確かめてからご利用ください。</p>
-      <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名でしぼりこむ" aria-label="ショップ名でしぼりこむ"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" aria-label="ネットショップを登録">＋ 登録</button></div>
+      <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" aria-label="ネットショップを登録">＋ 登録</button></div>
       <ul class="netList" id="netList"></ul>
     </div>
-    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 しぼりこみ<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
+    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
     <div class="flt">
-      <input id="fq" type="search" placeholder="名前・住所" aria-label="お店の名前・住所でしぼりこむ">
+      <input id="fq" type="search" placeholder="名前・住所" aria-label="お店の名前・住所で絞り込む">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
       <select id="fc" aria-label="カテゴリ"><option value="">全カテゴリ</option></select>
       <select id="fm" aria-label="お店の種類"><option value="">すべてのお店</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="sched">移動販売：出店予定あり</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
       <select id="fn" aria-label="受け取れるチェーン"><option value="">全チェーン</option></select>
     </div>
-    <div class="cats" id="cats" aria-label="カテゴリの色分け（押すとしぼりこみ）"></div>
+    <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
     <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳</button><button type="button" class="btn alt" id="omB">おみくじ</button><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">新着のお知らせ</button><button type="button" class="btn alt" id="themeB">画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
     <ul class="list" id="list"></ul>
     <div class="foot" id="mode">読み込み中…</div>
@@ -1158,9 +1158,9 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <h3>🔍 お店を探す</h3>
     <ul><li>地図の黄色い看板「<b>ここ！</b>」が、JPYCを使える場所です。押すとくわしく見られます。</li>
     <li>上の検索欄に店名・住所・地名を入れると、その場所へ移動します。</li>
-    <li>地図の左上の「<b>🔍 しぼる</b>」から「今営業中」「キャンペーン」「出店予定」「お気に入り」「新着」を選ぶと、合う看板だけが地図に残ります。「すべてのお店」で元に戻ります。</li>
+    <li>地図の左上の「<b>🔍 絞る</b>」から「今営業中」「キャンペーン」「出店予定」「お気に入り」「新着」を選ぶと、合う看板だけが地図に残ります。「すべてのお店」で元に戻ります。</li>
     <li>地図を広く見ているときは、看板が小さな黄色い印になります。近づくといつもの看板に戻ります。</li>
-    <li>「<b>一覧を開く</b>」→「<b>🔍 しぼりこみ</b>」で、都道府県・カテゴリ・払えるチェーン（Polygonなど）でもしぼりこめます。</li>
+    <li>「<b>一覧を開く</b>」→「<b>🔍 絞り込み</b>」で、都道府県・カテゴリ・払えるチェーン（Polygonなど）でも絞り込めます。</li>
     <li>「<b>📍 近くのお店</b>」を押すと、今いる場所から近い順に並びます。</li>
     <li>看板を押すと、まず大事なこと（払い方・ツカエタ・経路）だけが出ます。掲示板・Googleマップ・シェアなどは「<b>＋くわしく</b>」を押すと出ます。</li>
     <li>看板の☆を押すと<b>お気に入り</b>に入ります（この端末に保存されます）。</li>
@@ -1265,8 +1265,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=17"><\/script>')})()</script>
-<script src="i18n.js?v=86"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=18"><\/script>')})()</script>
+<script src="i18n.js?v=87"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1314,7 +1314,7 @@ new LocateC().addTo(map);
 const MCHIPS=[["open","🟢","今営業中"],["promo","🎁","キャンペーン"],["sched","📅","出店予定"],["fav","★","お気に入り"],["new","🆕","新着"]];
 const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   const d=L.DomUtil.create("div","mchips");d.id="mchips";
-  d.innerHTML=`<button type="button" id="mcT" aria-expanded="false" aria-controls="mcM"><span aria-hidden="true">🔍</span><span id="mcL">しぼる</span><span class="mcA" aria-hidden="true">▾</span></button><div class="mcM" id="mcM" hidden>`+MCHIPS.map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")+`<button type="button" data-m="" class="mcAll"><span>すべてのお店</span></button></div>`;
+  d.innerHTML=`<button type="button" id="mcT" aria-expanded="false" aria-controls="mcM"><span aria-hidden="true">🔍</span><span id="mcL">絞る</span><span class="mcA" aria-hidden="true">▾</span></button><div class="mcM" id="mcM" hidden>`+MCHIPS.map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")+`<button type="button" data-m="" class="mcAll"><span>すべてのお店</span></button></div>`;
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   const close=()=>{$("mcM").hidden=true;$("mcT").setAttribute("aria-expanded","false")};
   d.addEventListener("click",e=>{
@@ -1587,7 +1587,7 @@ function renderSched(list){
 function render(){
   shopGuide();watchSoon();todayAuto();
   for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
-  {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"しぼる"}}
+  {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"絞る"}}
   for(const b of $("cats").children){const on=b.dataset.cat===$("fc").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   const seen=new Set(),fl=filtered(),fset=new Set(fl.map(x=>x.id));renderSched(fl);
   for(const s of spots){
@@ -1604,7 +1604,7 @@ function render(){
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   $("sumP").textContent=spots.length?`${np}都道府県でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。";
   $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":"移動販売・本日は終了"}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
-    `<li class="empty"><strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?"この都道府県には、まだお店がありません":"条件に合う場所はありません"):"まだ看板がありません"}</strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"しぼりこみを変えてみてください。"):"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
+    `<li class="empty"><strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?"この都道府県には、まだお店がありません":"条件に合う場所はありません"):"まだ看板がありません"}</strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。"):"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const m=markers.get(b.dataset.go);if(m)clusters.zoomToShowLayer(m,()=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
@@ -2159,7 +2159,7 @@ function shopGuide(){
     sp?`「${esc(sp.name)}」を登録済みです。`:"店名・住所・払い方を入れます。お店の中にいるなら「今いる場所」が早いです。",
     me&&!sp?'<button type="button" class="btn hot" data-sg="here">今いる場所で立てる</button><button type="button" class="btn alt" data-sg="new">住所で立てる</button>':sp?'<button type="button" class="btn alt" data-sg="show">地図で見る</button>':""));
   L.push(step(hasQR,"支払いQRを出す",
-    hasQR?"看板に「JPYCで払う（QR）」が出ています。":isW?"看板を編集して「JPYCの受け取り」にチェックを入れ、受け取るチェーンを選びます。チェーンを選んでおくと、「Polygonで払える」などでしぼりこむ人にも見つけてもらえます。":"ウォレットでログインすると設定できます。",
+    hasQR?"看板に「JPYCで払う（QR）」が出ています。":isW?"看板を編集して「JPYCの受け取り」にチェックを入れ、受け取るチェーンを選びます。チェーンを選んでおくと、「Polygonで払える」などで絞り込む人にも見つけてもらえます。":"ウォレットでログインすると設定できます。",
     sp&&isW&&!hasQR?'<button type="button" class="btn hot" data-sg="edit">看板を編集する</button>':""));
   L.push(step(isMine,"「私の店」に設定する",
     isMine?"店主バッジが付き、お客さんから「店主にメッセージ」が届きます。":"自分のお店だと示します。チャットに店主バッジが付き、お客さんからメッセージを受け取れます。",
@@ -2623,7 +2623,7 @@ $("shXb").onclick=()=>$("shS").classList.remove("open");$("shS").addEventListene
 $("shQD").addEventListener("toggle",async()=>{if(!$("shQD").open||$("shQR").firstChild)return;
   try{const q=await loadQR(),qr=q(0,"M");qr.addData(SITE_URL);qr.make();$("shQR").innerHTML=qr.createImgTag(8,8,"JPYCツカエルMAPのQRコード")}catch{$("shQR").textContent=SITE_URL}});
 
-// ---------- スマホ：しぼりこみはたたんでおき、お店の一覧をすぐ見せる ----------
+// ---------- スマホ：絞り込みはたたんでおき、お店の一覧をすぐ見せる ----------
 const fltIds=["fq","fp","fc","fm","fn"];
 function fltCount(){const n=fltIds.filter(i=>$(i).value).length;$("fltN").textContent=n;$("fltN").hidden=!n}
 function setFlt(open){document.querySelector(".side").classList.toggle("fltOpen",open);$("fltT").setAttribute("aria-expanded",open)}
