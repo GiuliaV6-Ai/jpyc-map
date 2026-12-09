@@ -1467,7 +1467,7 @@ const schedDay=x=>{const [y,m,d]=x.d.split("-").map(Number);const L=(window.I18N
 const schedTime=x=>x.s||x.e?`${x.s||""}〜${x.e||""}`:"";
 const isToday=x=>x.d===ymd(new Date());
 function schedHtml(s){const L=schedOf(s);if(!L.length)return"";
-  return `<div class="sch"><b>📅 出店予定</b>${L.slice(0,4).map((x,i)=>`<button type="button" class="schI${isToday(x)?" td":""}" data-sch="${esc(s.id)}" data-si="${s.sched.indexOf(x)}"${x.lat?"":" disabled"}><span class="schD" translate="no">${isToday(x)?"今日 ":""}${esc(schedDay(x))} ${esc(schedTime(x))}</span><span class="schP" translate="no">${esc(x.p)}</span></button>`).join("")}${L.length>4?`<small>ほか${L.length-4}件</small>`:""}</div>`}
+  return `<div class="sch"><b>📅 出店予定</b>${L.slice(0,4).map((x,i)=>`<button type="button" class="schI${isToday(x)?" td":""}" data-sch="${esc(s.id)}" data-si="${s.sched.indexOf(x)}"${x.lat?"":" disabled"}><span class="schD">${isToday(x)?"<span>今日</span> ":""}<span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}</span></span><span class="schP" translate="no">${esc(x.p)}</span></button>`).join("")}${L.length>4?`<small>ほか${L.length-4}件</small>`:""}</div>`}
 function popHtml(s){
   const ok=s.ok||[],ng=s.ng||[],mine=me&&s.by===me,u=typeof s.url==="string"&&/^https:\/\//.test(s.url)?s.url:"";
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
@@ -1504,9 +1504,9 @@ function renderSched(list){
   schedLayer.clearLayers();schedMarks=[];const lim=ymd(Date.now()+6*86400000);
   for(const s of list){if(!s.mobile||stOn(s))continue;(s.sched||[]).forEach((x,i)=>{
     if(!x||!x.lat||typeof x.d!=="string"||x.d<ymd(Date.now())||x.d>lim)return;
-    const td=isToday(x),m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin${td?" td":""}"><b translate="no">${td?"今日":esc(schedDay(x))}</b><span>出店予定</span></div>`,iconSize:[70,34],iconAnchor:[35,42],popupAnchor:[0,-40]}),title:s.name,zIndexOffset:td?-50:-100});
+    const td=isToday(x),m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin${td?" td":""}">${td?"<b>今日</b>":`<b translate="no">${esc(schedDay(x))}</b>`}<span>出店予定</span></div>`,iconSize:[70,34],iconAnchor:[35,42],popupAnchor:[0,-40]}),title:s.name,zIndexOffset:td?-50:-100});
     m._sid=s.id;m._si=i;
-    m.bindPopup(`<div class="pop"><p class="k">📅 出店予定</p><h3 translate="no">${esc(s.name)}</h3><div class="a" translate="no">${td?"今日 ":""}${esc(schedDay(x))} ${esc(schedTime(x))}<br>${esc(x.p)}</div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{maxWidth:260});
+    m.bindPopup(`<div class="pop"><p class="k">📅 出店予定</p><h3 translate="no">${esc(s.name)}</h3><div class="a">${td?"<span>今日</span> ":""}<span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br>${esc(x.p)}</span></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{maxWidth:260});
     m.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{if(ev.target.closest("[data-shop]")){map.closePopup();const t=spots.find(y=>y.id===s.id);if(t)focusSpot(t)}}});
     schedLayer.addLayer(m);schedMarks.push(m)})}
 }
