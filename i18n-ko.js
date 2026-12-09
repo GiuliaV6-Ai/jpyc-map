@@ -124,3 +124,4 @@ Object.assign(window.I18N_KO.D,{"出店予定を入れる（移動販売）": "�
 window.I18N_KO.R.unshift([/^次の出店予定が(\d+)件入っています。$/,"다음 출점 일정이 $1건 들어 있어요."]);
 Object.assign(window.I18N_KO.D,{"画面：自動": "화면: 자동", "画面：暗い": "화면: 어둡게", "画面：明るい": "화면: 밝게"});
 window.I18N_KO.R.unshift([/^新着のお知らせ（(\d+)）$/,"새 가게 알림 ($1)"]);
+Object.assign(window.I18N_KO.D,{"タップしてログイン":"눌러서 로그인"});

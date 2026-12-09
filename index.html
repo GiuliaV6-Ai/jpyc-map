@@ -1241,8 +1241,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=11"><\/script>')})()</script>
-<script src="i18n.js?v=80"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=12"><\/script>')})()</script>
+<script src="i18n.js?v=81"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2337,8 +2337,10 @@ function authUI(){
   b.textContent=me?idLabel(profile):"ログイン";b.classList.toggle("ico",!!me);b.setAttribute("aria-label",me?idLabel(profile)+"（ログイン中）":"ログイン");
   $("addB").style.display=me?"":"none";
   $("mode").innerHTML=me?`<b>${esc(idLabel(profile))}</b> でログイン中。お支払い前にお店でもご確認ください。`:"見るだけならログイン不要。看板を立てる・投票・チャットは「ログイン」から（X・ウォレット・Google）。";
-  $("cs").querySelector("textarea").placeholder=me?"メッセージを入力":"ログインすると書き込めます";
+  $("cs").querySelector("textarea").placeholder=me?"メッセージを入力":"タップしてログイン";
 }
+// ログインしていないときに書き込み欄を押したら、ログインの選び方を出す
+$("cs").addEventListener("pointerdown",e=>{if(!me&&fb&&e.target.closest("textarea,button[type=submit]")){e.preventDefault();openLoginMenu()}});
 $("loginB").onclick=async()=>{
   const b=$("loginB");
   if(!me){$("lmNote").textContent="";openLoginMenu();return}

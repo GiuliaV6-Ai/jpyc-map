@@ -134,6 +134,7 @@ Object.assign(D,{"🔔 新着のお知らせ": "🔔 New shop alerts", "新着�
 Object.assign(D,{"しぼる": "Filter", "移動販売：出店予定あり": "Mobile: has upcoming dates", "📅 出店予定": "📅 Upcoming dates", "今日": "Today", "くわしく": "More", "いつもの出店": "Usual spots", "お店の看板を見る": "View the shop", "出店予定（日付と場所）": "Upcoming dates (date & place)", "＋ 出店予定を追加": "＋ Add a date", "場所に住所・駅名・施設名を入れると、地図のその場所に「出店予定」の札が出ます（今日から7日分）。10件まで入れられます。": "Enter an address, station or venue as the place and an \"upcoming\" tag shows there on the map (for the next 7 days). Up to 10 dates.", "いつもの出店（任意）": "Usual spots (optional)", "例：毎週水曜 ○○駅前 11:30〜14:00": "e.g. Every Wed, in front of XX Station 11:30–14:00", "場所（例：代々木公園 / 渋谷区神南1-1）": "Place (e.g. Yoyogi Park / 1-1 Jinnan, Shibuya)", "日付": "Date", "始まり": "Start", "終わり": "End", "この予定を消す": "Remove this date", "場所": "Place", "出店予定は、日付と場所の両方を入れてください": "Enter both a date and a place for each upcoming date", "出店予定は10件までです": "Up to 10 upcoming dates", "🌙 画面：自動": "🌙 Screen: Auto", "🌙 画面：暗い": "🌙 Screen: Dark", "☀️ 画面：明るい": "☀️ Screen: Light", "画面の明るさを端末の設定に合わせます": "Following your device's light/dark setting", "暗い画面にしました": "Switched to dark screen", "明るい画面にしました": "Switched to light screen"});
 Object.assign(D,{"出店予定を入れる（移動販売）": "Add upcoming dates (mobile shops)", "日付・時間・場所を入れると、地図のその場所に「出店予定」の札が出て、お客さんが会いに来やすくなります。": "Enter dates, times and places and an \"upcoming\" tag appears there on the map, so customers can find you.", "出店予定を入れる": "Add upcoming dates"});
 Object.assign(D,{"画面：自動": "Screen: Auto", "画面：暗い": "Screen: Dark", "画面：明るい": "Screen: Light"});
+Object.assign(D,{"タップしてログイン":"Tap to log in"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -262,7 +263,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=11";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=12";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
