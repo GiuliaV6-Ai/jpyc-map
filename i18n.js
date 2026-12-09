@@ -224,7 +224,7 @@ function doText(n){
   done.set(n,{ja:n.data,en:t});n.data=t;
 }
 function doAttr(el,a){
-  if(lang==="ja"||skip(el))return;
+  if(lang==="ja"||!el||el.closest('[translate="no"],script,style'))return;// 入力欄（textarea）の中身は訳さないが、案内文（placeholder）は訳す
   const v=el.getAttribute(a);if(v===null)return;const t=tr(v);if(t===null)return;
   el.setAttribute("data-ja-"+a,v);el.setAttribute(a,t);
 }
