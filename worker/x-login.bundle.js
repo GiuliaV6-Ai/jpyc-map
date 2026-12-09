@@ -2909,16 +2909,64 @@ async function vapidKeys(env) {
   return JSON.parse(await env.STATE.get("push:vapid") || JSON.stringify(k));
 }
 async function vapidAuth(endpoint, vk, now = Math.floor(Date.now() / 1e3)) {
-  const input = b64urlStr(JSON.stringify({ typ: "JWT", alg: "ES256" })) + "." + b64urlStr(JSON.stringify({ aud: new URL(endpoint).origin, exp: now + 12 * 3600, sub: "https://jpyc-map.pages.dev/" }));
+  const input = b64urlStr(JSON.stringify({ typ: "JWT", alg: "ES256" })) + "." + b64urlStr(JSON.stringify({ aud: new URL(endpoint).origin, exp: now + 3600, sub: "https://jpyc-map.pages.dev" }));
   const key = await crypto.subtle.importKey("jwk", vk.priv, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(input));
   return `vapid t=${input}.${b64url(sig)}, k=${vk.pub}`;
 }
-async function sendPush(endpoint, vk) {
-  const r = await fetch(endpoint, { method: "POST", headers: { Authorization: await vapidAuth(endpoint, vk), TTL: "86400", Urgency: "normal", "Content-Length": "0" } });
-  if (r.status >= 400) console.log("push send", r.status, new URL(endpoint).hostname);
-  return r.status;
+var u8 = (b) => Uint8Array.from(atob(String(b).replace(/-/g, "+").replace(/_/g, "/") + "===".slice((String(b).length + 3) % 4)), (c) => c.charCodeAt(0));
+var cat = (...a) => {
+  const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0));
+  let i = 0;
+  for (const x of a) {
+    o.set(x, i);
+    i += x.length;
+  }
+  return o;
+};
+async function hkdf(salt, ikm, info, len) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
 }
+async function encryptPush(keys, text) {
+  const ua = u8(keys.p256dh), auth = u8(keys.auth);
+  const as = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey("raw", as.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdh2 = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, as.privateKey, 256));
+  const ikm = await hkdf(auth, ecdh2, cat(enc.encode("WebPush: info\0"), ua, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, enc.encode("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(enc.encode(text), new Uint8Array([2]))));
+  const head = new Uint8Array(21);
+  head.set(salt, 0);
+  new DataView(head.buffer).setUint32(16, 4096);
+  head[20] = 65;
+  return cat(head, asPub, ct);
+}
+async function sendPush(sub, vk, msg) {
+  const endpoint = sub.e;
+  const headers = { Authorization: await vapidAuth(endpoint, vk), TTL: "86400", Urgency: "high" };
+  let body = null;
+  if (msg && sub.k && sub.k.p256dh && sub.k.auth) {
+    body = await encryptPush(sub.k, JSON.stringify(msg));
+    headers["Content-Encoding"] = "aes128gcm";
+    headers["Content-Type"] = "application/octet-stream";
+  } else headers["Content-Length"] = "0";
+  const r = await fetch(endpoint, { method: "POST", headers, body });
+  let why = "";
+  if (r.status >= 400) {
+    try {
+      why = (await r.text()).slice(0, 200);
+    } catch {
+    }
+    console.log("push send", r.status, new URL(endpoint).hostname, why);
+  }
+  return { status: r.status, why };
+}
+var shopMsg = (T, list) => ({ title: T.t(list.length), body: list[0].name + (list.length > 1 ? T.more(list.length - 1) : ""), url: "./#spot-" + encodeURIComponent(list[0].id) });
 var PUSH_TXT = {
   ja: { t: (n) => n > 1 ? `\u65B0\u3057\u3044\u304A\u5E97\u304C${n}\u4EF6` : "\u65B0\u3057\u3044\u304A\u5E97\u304C\u3067\u304D\u307E\u3057\u305F", more: (n) => ` \u307B\u304B${n}\u4EF6`, test: ["\u30C6\u30B9\u30C8\u901A\u77E5", "\u901A\u77E5\u306F\u5C4A\u3044\u3066\u3044\u307E\u3059\u3002\u65B0\u3057\u3044\u304A\u5E97\u304C\u3067\u304D\u305F\u3089\u3001\u3053\u3053\u3067\u304A\u77E5\u3089\u305B\u3057\u307E\u3059\u3002"] },
   en: { t: (n) => n > 1 ? `${n} new shops` : "A new shop was added", more: (n) => ` and ${n} more`, test: ["Test notification", "Notifications are working. We'll tell you here when a new shop is added."] },
@@ -2944,7 +2992,8 @@ async function pushApi(path, req, env) {
       await env.STATE.delete("sub:" + id);
       return json({ ok: true, off: true });
     }
-    await env.STATE.put("sub:" + id, JSON.stringify({ e: endpoint, p: prefs, l: lang, t: Date.now() }), { expirationTtl: 400 * 86400 });
+    const k = body.sub && body.sub.keys && typeof body.sub.keys.p256dh === "string" && typeof body.sub.keys.auth === "string" ? { p256dh: body.sub.keys.p256dh.slice(0, 200), auth: body.sub.keys.auth.slice(0, 100) } : null;
+    await env.STATE.put("sub:" + id, JSON.stringify({ e: endpoint, k, p: prefs, l: lang, t: Date.now() }), { expirationTtl: 400 * 86400 });
     return json({ ok: true });
   }
   if (path === "/push/unsub") {
@@ -2958,9 +3007,11 @@ async function pushApi(path, req, env) {
     if (Date.now() - (sub.tt || 0) < 6e4) return json({ error: "wait" }, 429);
     sub.tt = Date.now();
     await env.STATE.put("sub:" + id, JSON.stringify(sub), { expirationTtl: 400 * 86400 });
-    await env.STATE.put("msg:" + id, JSON.stringify([{ test: 1 }]), { expirationTtl: 86400 });
-    const st = await sendPush(endpoint, await vapidKeys(env));
-    return json({ ok: st < 300, status: st });
+    const T = PUSH_TXT[sub.l || "ja"];
+    if (!sub.k) await env.STATE.put("msg:" + id, JSON.stringify([{ test: 1 }]), { expirationTtl: 86400 });
+    const res = await sendPush(sub, await vapidKeys(env), { title: T.test[0], body: T.test[1], url: "./" });
+    if (res.status === 404 || res.status === 410) await env.STATE.delete("sub:" + id);
+    return json({ ok: res.status < 300, status: res.status, why: res.why });
   }
   if (path === "/push/msg") {
     const sub = JSON.parse(await env.STATE.get("sub:" + id) || "null");
@@ -2969,8 +3020,7 @@ async function pushApi(path, req, env) {
     if (list.length) await env.STATE.delete("msg:" + id);
     if (list[0] && list[0].test) return json({ title: T.test[0], body: T.test[1], url: "./" });
     if (!list.length) return json({ title: T.t(1), body: "", url: "./" });
-    const top = list[0];
-    return json({ title: T.t(list.length), body: top.name + (list.length > 1 ? T.more(list.length - 1) : ""), url: "./#spot-" + encodeURIComponent(top.id) });
+    return json(shopMsg(T, list));
   }
   return json({ error: "not_found" }, 404);
 }
@@ -3007,10 +3057,12 @@ async function pushCheck(env) {
     const mine = nw.filter((s) => sub.p.includes(s.pref)).map(({ id: id2, name, pref }) => ({ id: id2, name, pref }));
     if (!mine.length) continue;
     const id = k.slice(4);
-    const prev = JSON.parse(await env.STATE.get("msg:" + id) || "[]").filter((m) => !m.test);
-    await env.STATE.put("msg:" + id, JSON.stringify([...mine, ...prev].slice(0, 10)), { expirationTtl: 7 * 86400 });
-    const st = await sendPush(sub.e, vk);
-    if (st === 404 || st === 410) {
+    if (!sub.k) {
+      const prev = JSON.parse(await env.STATE.get("msg:" + id) || "[]").filter((m) => !m.test);
+      await env.STATE.put("msg:" + id, JSON.stringify([...mine, ...prev].slice(0, 10)), { expirationTtl: 7 * 86400 });
+    }
+    const { status } = await sendPush(sub, vk, shopMsg(PUSH_TXT[sub.l] || PUSH_TXT.ja, mine));
+    if (status === 404 || status === 410) {
       await env.STATE.delete(k);
       await env.STATE.delete("msg:" + id);
     }
@@ -3018,6 +3070,7 @@ async function pushCheck(env) {
 }
 export {
   x_login_default as default,
+  encryptPush,
   parseNews,
   recoverAddress,
   vapidAuth,
