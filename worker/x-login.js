@@ -30,7 +30,7 @@ export default {
     if (event.cron === "0 18 * * *") ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message)));
     else ctx.waitUntil(pushCheck(env).catch((e) => console.log("push", e && e.message)));
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     try {
       // 今日のバックアップがまだなら取る（1日1回まで。中身は返さず件数だけ）
@@ -44,7 +44,7 @@ export default {
       if (url.pathname.startsWith("/push/")) {
         const origin = siteOf(req.headers.get("Origin") || "");
         if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
-        return cors(await pushApi(url.pathname, req, env), origin);
+        return cors(await pushApi(url.pathname, req, env, ctx), origin);
       }
       if (url.pathname.startsWith("/wallet/")) {
         const origin = siteOf(req.headers.get("Origin") || "");
@@ -393,7 +393,7 @@ const PUSH_TXT = {
   en: { t: (n) => n > 1 ? `${n} new shops` : "A new shop was added", more: (n) => ` and ${n} more`, test: ["Test notification", "Notifications are working. We'll tell you here when a new shop is added."] },
   ko: { t: (n) => n > 1 ? `새 가게 ${n}곳` : "새 가게가 생겼어요", more: (n) => ` 외 ${n}곳`, test: ["테스트 알림", "알림이 잘 와요. 새 가게가 생기면 여기서 알려 드릴게요."] },
 };
-async function pushApi(path, req, env) {
+async function pushApi(path, req, env, ctx) {
   if (!env.STATE) return json({ error: "no_kv" }, 500);
   if (path === "/push/key") return json({ key: (await vapidKeys(env)).pub });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -417,9 +417,15 @@ async function pushApi(path, req, env) {
     sub.tt = Date.now(); await env.STATE.put("sub:" + id, JSON.stringify(sub), { expirationTtl: 400 * 86400 });
     const T = PUSH_TXT[sub.l || "ja"];
     if (!sub.k) await env.STATE.put("msg:" + id, JSON.stringify([{ test: 1 }]), { expirationTtl: 86400 });
-    const res = await sendPush(sub, await vapidKeys(env), { title: T.test[0], body: T.test[1], url: "./" });
-    if (res.status === 404 || res.status === 410) await env.STATE.delete("sub:" + id);
-    return json({ ok: res.status < 300, status: res.status, why: res.why });
+    // 10秒後に送る（そのあいだに画面をロックすると、Apple Watch にも出るのを確かめられる）
+    const vk = await vapidKeys(env);
+    const run = (async () => {
+      await new Promise((r) => setTimeout(r, 10000));
+      const res = await sendPush(sub, vk, { title: T.test[0], body: T.test[1], url: "./" });
+      if (res.status === 404 || res.status === 410) await env.STATE.delete("sub:" + id);
+    })().catch((e) => console.log("push test", e && e.message));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(run); else await run;
+    return json({ ok: true, later: 10 });
   }
   if (path === "/push/msg") {
     const sub = JSON.parse((await env.STATE.get("sub:" + id)) || "null");

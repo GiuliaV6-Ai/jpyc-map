@@ -2536,7 +2536,7 @@ var x_login_default = {
     if (event.cron === "0 18 * * *") ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message)));
     else ctx.waitUntil(pushCheck(env).catch((e) => console.log("push", e && e.message)));
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     try {
       if (url.pathname === "/backup/run") return json(await backupOnce(env));
@@ -2548,7 +2548,7 @@ var x_login_default = {
       if (url.pathname.startsWith("/push/")) {
         const origin = siteOf(req.headers.get("Origin") || "");
         if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
-        return cors(await pushApi(url.pathname, req, env), origin);
+        return cors(await pushApi(url.pathname, req, env, ctx), origin);
       }
       if (url.pathname.startsWith("/wallet/")) {
         const origin = siteOf(req.headers.get("Origin") || "");
@@ -2972,7 +2972,7 @@ var PUSH_TXT = {
   en: { t: (n) => n > 1 ? `${n} new shops` : "A new shop was added", more: (n) => ` and ${n} more`, test: ["Test notification", "Notifications are working. We'll tell you here when a new shop is added."] },
   ko: { t: (n) => n > 1 ? `\uC0C8 \uAC00\uAC8C ${n}\uACF3` : "\uC0C8 \uAC00\uAC8C\uAC00 \uC0DD\uACBC\uC5B4\uC694", more: (n) => ` \uC678 ${n}\uACF3`, test: ["\uD14C\uC2A4\uD2B8 \uC54C\uB9BC", "\uC54C\uB9BC\uC774 \uC798 \uC640\uC694. \uC0C8 \uAC00\uAC8C\uAC00 \uC0DD\uAE30\uBA74 \uC5EC\uAE30\uC11C \uC54C\uB824 \uB4DC\uB9B4\uAC8C\uC694."] }
 };
-async function pushApi(path, req, env) {
+async function pushApi(path, req, env, ctx) {
   if (!env.STATE) return json({ error: "no_kv" }, 500);
   if (path === "/push/key") return json({ key: (await vapidKeys(env)).pub });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -3009,9 +3009,15 @@ async function pushApi(path, req, env) {
     await env.STATE.put("sub:" + id, JSON.stringify(sub), { expirationTtl: 400 * 86400 });
     const T = PUSH_TXT[sub.l || "ja"];
     if (!sub.k) await env.STATE.put("msg:" + id, JSON.stringify([{ test: 1 }]), { expirationTtl: 86400 });
-    const res = await sendPush(sub, await vapidKeys(env), { title: T.test[0], body: T.test[1], url: "./" });
-    if (res.status === 404 || res.status === 410) await env.STATE.delete("sub:" + id);
-    return json({ ok: res.status < 300, status: res.status, why: res.why });
+    const vk = await vapidKeys(env);
+    const run = (async () => {
+      await new Promise((r) => setTimeout(r, 1e4));
+      const res = await sendPush(sub, vk, { title: T.test[0], body: T.test[1], url: "./" });
+      if (res.status === 404 || res.status === 410) await env.STATE.delete("sub:" + id);
+    })().catch((e) => console.log("push test", e && e.message));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(run);
+    else await run;
+    return json({ ok: true, later: 10 });
   }
   if (path === "/push/msg") {
     const sub = JSON.parse(await env.STATE.get("sub:" + id) || "null");
