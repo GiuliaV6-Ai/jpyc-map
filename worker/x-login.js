@@ -25,7 +25,11 @@ const siteOf = (origin) => (Object.prototype.hasOwnProperty.call(SITES, origin) 
 
 export default {
   // 毎日 3:00（日本時間）に自動バックアップ
-  async scheduled(event, env, ctx) { ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message))); },
+  // 15分ごと: 新しいお店を見て、見守り中の人に通知（Web Push）
+  async scheduled(event, env, ctx) {
+    if (event.cron === "0 18 * * *") ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message)));
+    else ctx.waitUntil(pushCheck(env).catch((e) => console.log("push", e && e.message)));
+  },
   async fetch(req, env) {
     const url = new URL(req.url);
     try {
@@ -37,6 +41,11 @@ export default {
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
+      if (url.pathname.startsWith("/push/")) {
+        const origin = siteOf(req.headers.get("Origin") || "");
+        if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
+        return cors(await pushApi(url.pathname, req, env), origin);
+      }
       if (url.pathname.startsWith("/wallet/")) {
         const origin = siteOf(req.headers.get("Origin") || "");
         if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
@@ -320,4 +329,103 @@ async function firebaseCustomToken(env, uid, claims) {
   const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(input));
   return input + "." + b64url(sig);
+}
+
+// ---- 新着のお知らせ（Web Push）----
+// 見守る都道府県を選んだ人のスマホに、新しいお店ができたら通知する。
+// iPhoneに届いた通知は Apple Watch にも出る。
+// 通知の中身は送らず（空のプッシュ）、受け取った側が /push/msg で取りに来る。
+// 鍵（VAPID）は初回に作って KV に置く。秘密の値を手で登録する必要はない。
+const PUSH_HOSTS = ["fcm.googleapis.com", "push.services.mozilla.com", "push.apple.com", "notify.windows.com"];
+const PUSH_MAX_SUBS = 5000;
+const okEndpoint = (e) => { try { const u = new URL(e); return u.protocol === "https:" && PUSH_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith("." + h)); } catch { return false; } };
+async function subId(endpoint) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(endpoint)))].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join(""); }
+async function vapidKeys(env) {
+  const got = await env.STATE.get("push:vapid");
+  if (got) return JSON.parse(got);
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const k = { priv: await crypto.subtle.exportKey("jwk", kp.privateKey), pub: b64url(await crypto.subtle.exportKey("raw", kp.publicKey)) };
+  await env.STATE.put("push:vapid", JSON.stringify(k));
+  return JSON.parse((await env.STATE.get("push:vapid")) || JSON.stringify(k));
+}
+export async function vapidAuth(endpoint, vk, now = Math.floor(Date.now() / 1000)) {
+  const input = b64urlStr(JSON.stringify({ typ: "JWT", alg: "ES256" })) + "." + b64urlStr(JSON.stringify({ aud: new URL(endpoint).origin, exp: now + 12 * 3600, sub: "https://jpyc-map.pages.dev/" }));
+  const key = await crypto.subtle.importKey("jwk", vk.priv, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, enc.encode(input));
+  return `vapid t=${input}.${b64url(sig)}, k=${vk.pub}`;
+}
+async function sendPush(endpoint, vk) {
+  const r = await fetch(endpoint, { method: "POST", headers: { Authorization: await vapidAuth(endpoint, vk), TTL: "86400", Urgency: "normal", "Content-Length": "0" } });
+  if (r.status >= 400) console.log("push send", r.status, new URL(endpoint).hostname);
+  return r.status;
+}
+const PUSH_TXT = {
+  ja: { t: (n) => n > 1 ? `新しいお店が${n}件` : "新しいお店ができました", more: (n) => ` ほか${n}件`, test: ["テスト通知", "通知は届いています。新しいお店ができたら、ここでお知らせします。"] },
+  en: { t: (n) => n > 1 ? `${n} new shops` : "A new shop was added", more: (n) => ` and ${n} more`, test: ["Test notification", "Notifications are working. We'll tell you here when a new shop is added."] },
+  ko: { t: (n) => n > 1 ? `새 가게 ${n}곳` : "새 가게가 생겼어요", more: (n) => ` 외 ${n}곳`, test: ["테스트 알림", "알림이 잘 와요. 새 가게가 생기면 여기서 알려 드릴게요."] },
+};
+async function pushApi(path, req, env) {
+  if (!env.STATE) return json({ error: "no_kv" }, 500);
+  if (path === "/push/key") return json({ key: (await vapidKeys(env)).pub });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+  let body; try { body = await req.json(); } catch { return json({ error: "body" }, 400); }
+  const endpoint = String((body.sub && body.sub.endpoint) || body.endpoint || "");
+  if (!okEndpoint(endpoint)) return json({ error: "endpoint" }, 400);
+  const id = await subId(endpoint);
+  if (path === "/push/sub") {
+    const prefs = [...new Set((Array.isArray(body.prefs) ? body.prefs : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 47))];
+    const lang = ["ja", "en", "ko"].includes(body.lang) ? body.lang : "ja";
+    if (!prefs.length) { await env.STATE.delete("sub:" + id); return json({ ok: true, off: true }); }
+    await env.STATE.put("sub:" + id, JSON.stringify({ e: endpoint, p: prefs, l: lang, t: Date.now() }), { expirationTtl: 400 * 86400 });
+    return json({ ok: true });
+  }
+  if (path === "/push/unsub") { await env.STATE.delete("sub:" + id); await env.STATE.delete("msg:" + id); return json({ ok: true }); }
+  if (path === "/push/test") {
+    const sub = JSON.parse((await env.STATE.get("sub:" + id)) || "null");
+    if (!sub) return json({ error: "not_subscribed" }, 404);
+    if (Date.now() - (sub.tt || 0) < 60e3) return json({ error: "wait" }, 429);
+    sub.tt = Date.now(); await env.STATE.put("sub:" + id, JSON.stringify(sub), { expirationTtl: 400 * 86400 });
+    await env.STATE.put("msg:" + id, JSON.stringify([{ test: 1 }]), { expirationTtl: 86400 });
+    const st = await sendPush(endpoint, await vapidKeys(env));
+    return json({ ok: st < 300, status: st });
+  }
+  if (path === "/push/msg") {
+    const sub = JSON.parse((await env.STATE.get("sub:" + id)) || "null");
+    const T = PUSH_TXT[(sub && sub.l) || "ja"];
+    const list = JSON.parse((await env.STATE.get("msg:" + id)) || "[]");
+    if (list.length) await env.STATE.delete("msg:" + id);
+    if (list[0] && list[0].test) return json({ title: T.test[0], body: T.test[1], url: "./" });
+    if (!list.length) return json({ title: T.t(1), body: "", url: "./" });
+    const top = list[0];
+    return json({ title: T.t(list.length), body: top.name + (list.length > 1 ? T.more(list.length - 1) : ""), url: "./#spot-" + encodeURIComponent(top.id) });
+  }
+  return json({ error: "not_found" }, 404);
+}
+const fval = (f) => f ? (f.stringValue ?? f.integerValue ?? f.doubleValue ?? "") : "";
+async function pushCheck(env) {
+  if (!env.STATE) return;
+  const last = +(await env.STATE.get("push:lastAt")) || 0;
+  if (!last) { await env.STATE.put("push:lastAt", String(Date.now())); return; }
+  const tok = await googleToken(env);
+  const r = await fetch(`${FS}:runQuery`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "spots" }], where: { fieldFilter: { field: { fieldPath: "at" }, op: "GREATER_THAN", value: { integerValue: String(last) } } }, limit: 50 } }) });
+  if (!r.ok) throw new Error("spots " + r.status);
+  const nw = (await r.json()).map((x) => x.document).filter(Boolean).map((d) => ({ id: d.name.split("/").pop(), name: String(fval(d.fields.name)).slice(0, 60), pref: +fval(d.fields.pref), at: +fval(d.fields.at) }))
+    .filter((s) => s.name && s.pref && s.at > last).sort((a, b) => b.at - a.at);
+  if (!nw.length) return;
+  await env.STATE.put("push:lastAt", String(Math.max(...nw.map((s) => s.at))));
+  const keys = []; let cursor;
+  do { const l = await env.STATE.list({ prefix: "sub:", cursor }); keys.push(...l.keys.map((k) => k.name)); cursor = l.list_complete ? null : l.cursor; } while (cursor && keys.length < PUSH_MAX_SUBS);
+  if (!keys.length) return;
+  const vk = await vapidKeys(env);
+  for (const k of keys) {
+    const sub = JSON.parse((await env.STATE.get(k)) || "null"); if (!sub) continue;
+    const mine = nw.filter((s) => sub.p.includes(s.pref)).map(({ id, name, pref }) => ({ id, name, pref }));
+    if (!mine.length) continue;
+    const id = k.slice(4);
+    const prev = JSON.parse((await env.STATE.get("msg:" + id)) || "[]").filter((m) => !m.test);
+    await env.STATE.put("msg:" + id, JSON.stringify([...mine, ...prev].slice(0, 10)), { expirationTtl: 7 * 86400 });
+    const st = await sendPush(sub.e, vk);
+    if (st === 404 || st === 410) { await env.STATE.delete(k); await env.STATE.delete("msg:" + id); }
+  }
 }
