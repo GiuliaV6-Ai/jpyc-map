@@ -1171,7 +1171,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <li>支払い用QRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです。</li>
     <li>レジがまだのお店は、無料のJPYCレジ「<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>」も使えます（個人のオープンソースで、JPYC社の公式サービスではありません）。使う場合は「払い方」で「Rejiレジ」を選んでください。</li>
     <li>キッチンカーは「移動販売」にチェックします。出店した日に看板の「<b>今ここで営業中</b>」を押すと、その場所に看板が移ります。</li>
-    <li>移動販売は「<b>＋ 出店予定を追加</b>」で、日付・時間・場所を3か月先まで20件入れられます。場所に住所・駅名・施設名を入れると、地図のその場所に「出店予定」の札が出ます（3か月先まで）。</li>
+    <li>移動販売は「<b>＋ 出店予定を追加</b>」で、日付・時間・場所を1か月先まで30件入れられます。場所に住所・駅名・施設名を入れると、地図のその場所に「出店予定」の札が出ます（1か月先まで）。</li>
     <li>行きつけのお店がまだJPYCに対応していないときは、「<b>お店にJPYCをおすすめ</b>」でQR付きのカードを作って見せられます。</li></ul>
     <h3>💬 チャット</h3>
     <ul><li>「みんなの広場」、お店ごとの「掲示板」、店主との1対1の「メッセージ」があります。📷で画像も貼れます（自動で小さくします）。</li>
@@ -1231,7 +1231,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <fieldset class="fld schF"><legend>出店予定（日付と場所）</legend>
       <div id="schL"></div>
       <button type="button" class="btn alt" id="schAdd">＋ 出店予定を追加</button>
-      <p class="hint">場所に住所・駅名・施設名を入れると、地図のその場所に「出店予定」の札が出ます。3か月先まで、20件まで入れられます。</p>
+      <p class="hint">場所に住所・駅名・施設名を入れると、地図のその場所に「出店予定」の札が出ます。1か月先まで、30件まで入れられます。</p>
     </fieldset>
     <label class="fld"><span>いつもの出店（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
     <p class="hint" data-i18n="mobHint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
@@ -1248,8 +1248,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=14"><\/script>')})()</script>
-<script src="i18n.js?v=83"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=15"><\/script>')})()</script>
+<script src="i18n.js?v=84"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1481,7 +1481,7 @@ const goUrl=s=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURICo
 const spotUrl=s=>SITE_URL+"s/"+encodeURIComponent(s.id);// シェア用ページ（お店の名前入りカードが出る）→ 開くと #spot-ID へ
 const shareUrl=s=>"https://x.com/intent/post?text="+encodeURIComponent(`ここ！JPYCツカエル！\n${s.name}（${(PREFS[s.pref-1]||"")}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(spotUrl(s));
 // ---- 移動販売の出店予定（日付・時間・場所。場所がわかれば地図にも出す）
-const schedMax=()=>{const d=new Date();d.setMonth(d.getMonth()+3);return ymd(d.getTime())};// 出店予定は3か月先まで
+const schedMax=()=>{const d=new Date();d.setMonth(d.getMonth()+1);return ymd(d.getTime())};// 出店予定は1か月先まで
 const schedOf=s=>(s&&s.mobile&&Array.isArray(s.sched)?s.sched:[]).filter(x=>x&&typeof x.d==="string"&&x.d>=ymd(new Date())).sort((a,b)=>(a.d+(a.s||"")).localeCompare(b.d+(b.s||"")));
 const schedDay=x=>{const [y,m,d]=x.d.split("-").map(Number);const L=(window.I18N&&I18N.lang)||"ja";return new Date(y,m-1,d).toLocaleDateString(L==="en"?"en-US":L==="ko"?"ko-KR":"ja-JP",{month:"numeric",day:"numeric",weekday:"short"})};
 const schedTime=x=>x.s||x.e?`${x.s||""}〜${x.e||""}`:"";
@@ -1518,7 +1518,7 @@ function popHtml(s){
   <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small>
   </details></div>`;
 }
-// 出店予定の小さな札（3か月先まで・場所がわかるものだけ）
+// 出店予定の小さな札（1か月先まで・場所がわかるものだけ）
 const schedLayer=L.layerGroup().addTo(map);let schedMarks=[];
 function renderSched(list){
   schedLayer.clearLayers();schedMarks=[];const lim=schedMax();
@@ -1583,7 +1583,7 @@ map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
 function setTmp(ll){if(tmp)tmp.setLatLng(ll);else tmp=L.marker(ll,{icon:pinIcon(1),draggable:true,zIndexOffset:1000}).addTo(map)}
 // 出店予定の入力欄（1件ぶん）
 function addSchRow(x){
-  if($("schL").children.length>=20){say("出店予定は20件までです",3000);return}
+  if($("schL").children.length>=30){say("出店予定は30件までです",3000);return}
   const r=document.createElement("div");r.className="schR";
   r.innerHTML=`<input type="date" class="schd" aria-label="日付"><input type="time" class="schs" aria-label="始まり"><span aria-hidden="true">〜</span><input type="time" class="sche" aria-label="終わり"><button type="button" class="schX" aria-label="この予定を消す">×</button><input class="schp" maxlength="60" placeholder="場所（例：代々木公園 / 渋谷区神南1-1）" aria-label="場所">`;
   r.querySelector(".schd").min=ymd(Date.now());r.querySelector(".schd").max=schedMax();
@@ -1661,12 +1661,12 @@ $("form").addEventListener("submit",async e=>{
       if(!d&&!p)continue;
       if(!d||!p){$("fE").textContent="出店予定は、日付と場所の両方を入れてください";return}
       if(d<ymd(Date.now()))continue;
-      if(d>schedMax()){$("fE").textContent="出店予定は3か月先までです";return}
+      if(d>schedMax()){$("fE").textContent="出店予定は1か月先までです";return}
       const x={d,s:/^\d\d:\d\d$/.test(st)?st:"",e:/^\d\d:\d\d$/.test(en)?en:"",p};
       if(r.dataset.p===p&&r.dataset.lat){x.lat=+r.dataset.lat;x.lng=+r.dataset.lng}
       else{try{const g=await geocode(p);if(g&&g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154){x.lat=+(+g.lat).toFixed(6);x.lng=+(+g.lng).toFixed(6)}}catch{}}
       body.sched.push(x)}
-    body.sched=body.sched.sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).slice(0,20);
+    body.sched=body.sched.sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).slice(0,30);
   }
   if(!editing)body.liveUntil=0;else if(!body.mobile)body.liveUntil=0;
   if(fb){
