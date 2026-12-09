@@ -490,6 +490,22 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .foot .suke a::after{content:"↗";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:700}
 .foot .suke b{font-size:15px}.foot .suke span{font-size:12px;color:#444;padding-right:20px}
 html.dark .foot .suke a{background:#232633;color:#f2f2ee;border-color:#cfd2da}html.dark .foot .suke span{color:#c8cbd6}
+/* ---- BOくんの今日の案内 ---- */
+.today{position:absolute;left:8px;bottom:76px;z-index:1000;width:min(400px,calc(100% - 16px));background:#fff;color:#000;border:3px solid #000;border-radius:8px;box-shadow:4px 4px 0 #000;padding:10px 12px 12px;max-height:min(70%,520px);overflow:auto;font-size:14px}
+.today[hidden]{display:none}
+.today .tdHd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.today .tdHd img{width:36px;height:36px;flex:none}
+.today h2{margin:0;font-size:16px;flex:1}.today #tdX{width:36px;height:36px;border:2px solid #000;background:#fff;border-radius:4px;font-size:18px;cursor:pointer;flex:none}
+.today ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.today li button{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;border:2px solid #000;border-radius:4px;background:#fffbe0;padding:6px 10px;font:inherit;color:#000;cursor:pointer;gap:1px}
+.today li button .tk{font-size:11px;font-weight:700;background:#000;color:#ffd60a;padding:1px 6px;border-radius:2px}
+.today li button b{font-size:15px}.today li button .td2{font-size:12px;color:#333}
+.today li.ac button{background:#fff}
+.today .tdTip{margin:8px 0 0;font-size:13px;line-height:1.6;padding:8px 10px;background:#f4f5f8;border-radius:4px}
+.today .tdEm{margin:0;font-size:13px;line-height:1.6}
+.today .tdB{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.today .tdB .btn{flex:1 1 120px;min-height:40px;font-size:13px}
+html.dark .today{background:#232633;color:#f2f2ee;border-color:#cfd2da}html.dark .today #tdX{background:#232633;color:#f2f2ee;border-color:#cfd2da}
+html.dark .today li button{background:#3b3412;color:#f2f2ee;border-color:#cfd2da}html.dark .today li.ac button{background:#232633}html.dark .today li button .td2{color:#c8cbd6}
+html.dark .today .tdTip{background:#16181f}
 .pop details.more{margin-top:8px;border-top:2px dashed #000;padding-top:6px}
 .pop details.more>summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0;list-style:none}
 .pop details.more>summary::before{content:"＋ "}.pop details.more[open]>summary::before{content:"－ "}
@@ -1158,7 +1174,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <ul><li>「<b>ツカエタ</b>」を押すと、<b>スタンプ帳</b>にそのお店のスタンプが押されます。回ったお店の数で称号が上がり、使った都道府県は<b>制覇マップ</b>で赤くなります。毎月のミッションもあります。</li>
     <li>はじめて「ツカエタ」を押すと、<b>はじめての記念証</b>がもらえます。画像を保存してXで自慢できます。</li>
     <li>「<b>おみくじ</b>」は1日1回。今日の運勢と、BOくんのありがたいひとこと、ラッキーなジャンルが出ます。</li>
-    <li>地図の左下のBOくんを押すと、JPYCの豆知識や使い方のコツを教えてくれます。</li></ul>
+    <li>地図の左下のBOくんを押すと「<b>今日の案内</b>」が開きます。☆のお店の今日の出店・キャンペーン・営業中、見守り中の県の新着、近くのお店などを1枚にまとめ、JPYCの豆知識も教えてくれます。知らせることがある日は、1日1回自動で開きます。</li></ul>
     <h3>🛒 ネットで使える</h3>
     <ul><li>一覧の上の「<b>ネットで使える</b>」タブで、JPYCで払えるネットショップ・ECサイト・オンラインサービスを探したり、登録したりできます（地図には出ません）。</li>
     <li>リンク先は運営が確認したものではありません。URL（ドメイン）を確かめてからお使いください。</li></ul>
@@ -1248,8 +1264,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=15"><\/script>')})()</script>
-<script src="i18n.js?v=84"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=16"><\/script>')})()</script>
+<script src="i18n.js?v=85"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1340,11 +1356,42 @@ const BO_TIPS=[
   "お店の人なら、いちばん下の「店主の方へ」から、かんたんに看板を立てられるよ。"];
 let boTipI=0,boTipT=0;
 const BoC=L.Control.extend({options:{position:"bottomleft"},onAdd(){
-  const d=L.DomUtil.create("div","boc");d.innerHTML='<button type="button" id="boBtn" aria-label="BOくんのひとこと" title="BOくんのひとこと"><img src="bo-face.webp?v=2" alt="" width="52" height="52"></button><p class="boSay" id="boSay" role="status" hidden></p>';
+  const d=L.DomUtil.create("div","boc");d.innerHTML='<button type="button" id="boBtn" aria-label="BOくんの今日の案内" title="BOくんの今日の案内"><img src="bo-face.webp?v=2" alt="" width="52" height="52"></button><p class="boSay" id="boSay" role="status" hidden></p>';
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
 new BoC().addTo(map);
 function boSay(i){const b=$("boSay");b.textContent=BO_TIPS[i];b.hidden=false;b.classList.remove("in");void b.offsetWidth;b.classList.add("in");clearTimeout(boTipT);boTipT=setTimeout(()=>{b.hidden=true},12000)}
-$("boBtn").onclick=()=>{boTipI=boTipI%(BO_TIPS.length-1)+1;boSay(boTipI)};
+$("boBtn").onclick=()=>{if(!$("today").hidden){$("today").hidden=true;return}$("boSay").hidden=true;openToday()};
+// ---- BOくんの今日の案内：☆のお店・見守る都道府県・近くのお店から、今日あなたに関係あることを1枚にまとめる
+const todayBox=document.createElement("section");todayBox.className="today";todayBox.id="today";todayBox.hidden=true;todayBox.setAttribute("aria-labelledby","tdH");
+todayBox.innerHTML=`<div class="tdHd"><img src="bo-face.webp?v=2" alt="" width="36" height="36"><h2 id="tdH">BOくんの今日の案内</h2><button type="button" id="tdX" aria-label="閉じる">×</button></div><ul id="tdL"></ul><p class="tdTip" id="tdTip"></p><div class="tdB"><button type="button" class="btn alt" id="tdNear">📍 近くのお店を見る</button><button type="button" class="btn alt" id="tdOm">おみくじ</button></div>`;
+$("map").appendChild(todayBox);L.DomEvent.disableClickPropagation(todayBox);L.DomEvent.disableScrollPropagation(todayBox);
+function todayItems(){
+  const L=[],t=ymd(Date.now()),fav=spots.filter(s=>favs.has(s.id)&&!stOn(s));
+  for(const s of fav){if(!s.mobile)continue;
+    if(isLive(s))L.push({k:"今ここで営業中",s,d:hm(s.liveUntil)+"まで"});
+    else{const x=schedOf(s).find(x=>x.d===t);if(x)L.push({k:"今日の出店",s,d:(schedTime(x)+" "+x.p).trim()})}}
+  for(const s of fav)if(promoOn(s))L.push({k:"キャンペーン中",s,d:s.promo});
+  for(const s of fav){const o=openState(s);if(o.k==="op")L.push({k:"☆ 営業中",s,d:o.label})}
+  if(nearFrom)filtered().filter(s=>!stOn(s)).map(s=>[s,distM(nearFrom,s)]).filter(x=>x[1]<1500).sort((a,b)=>a[1]-b[1]).slice(0,2).forEach(([s,d])=>L.push({k:"近くのお店",s,d:kmTxt(d)}));
+  if(watch.size){const wk=Date.now()-7*864e5,nw=spots.filter(s=>watch.has(+s.pref)&&s.at&&ms(s.at)>wk&&!stOn(s)).sort((a,b)=>ms(b.at)-ms(a.at));if(nw.length)L.push({k:"見守り中の県の新着",s:nw[0],d:nw.length>1?`ほか${nw.length-1}件`:""})}
+  const seen=new Set();return L.filter(x=>{const key=x.s.id;if(seen.has(key))return false;seen.add(key);return true}).slice(0,5)}
+function openToday(auto){
+  const L=todayItems();
+  const extra=[];const om=lsGet("jpyc-omikuji",null);if(!om||om.d!==todayKey())extra.push('<li class="ac"><button type="button" data-tdo="om"><span class="tk">今日</span><b>おみくじがまだです</b><span class="td2">BOくんのひとことを引いてみよう</span></button></li>');
+  $("tdL").innerHTML=L.map(x=>`<li><button type="button" data-td="${esc(x.s.id)}"><span class="tk">${esc(x.k)}</span><b translate="no">${esc(x.s.name)}</b>${x.d?`<span class="td2" translate="no">${esc(x.d)}</span>`:""}</button></li>`).join("")+extra.join("");
+  if(!L.length)$("tdL").insertAdjacentHTML("afterbegin",`<li><p class="tdEm">${favs.size||watch.size?"今日は、☆のお店や見守り中の県からのお知らせはありません。":"お店に☆を付けたり、「新着のお知らせ」で都道府県を選んだりすると、ここに今日のあなた向けの情報が出ます。"}</p></li>`);
+  boTipI=boTipI%(BO_TIPS.length-1)+1;$("tdTip").textContent=BO_TIPS[boTipI];
+  $("tdNear").hidden=!!nearFrom;$("today").hidden=false;if(!auto)$("tdX").focus()}
+$("tdX").onclick=()=>{$("today").hidden=true};
+$("tdL").addEventListener("click",e=>{const b=e.target.closest("[data-td]");if(b){const s=spots.find(x=>x.id===b.dataset.td);$("today").hidden=true;if(s)focusSpot(s);return}
+  if(e.target.closest('[data-tdo="om"]')){$("today").hidden=true;openOmikuji()}});
+$("tdNear").onclick=()=>{$("today").hidden=true;$("nearQ").click()};$("tdOm").onclick=()=>{$("today").hidden=true;openOmikuji()};
+map.on("click",()=>{$("today").hidden=true});
+// 1日1回、知らせることがあるときだけ自動で開く
+let todayDone=false;
+function todayAuto(){if(todayDone||!spots.length)return;todayDone=true;setTimeout(()=>{
+  if(lsGet("jpyc-today","")===todayKey()||document.querySelector(".sheet.open")||!$("boSay").hidden&&$("boSay").textContent===BO_TIPS[0])return;
+  if(!todayItems().length)return;lsSet("jpyc-today",todayKey());openToday(true)},3500)}
 $("boSay").onclick=e=>{
   const a=e.target.closest("[data-boadd],[data-bonear],[data-invite],[data-bowatch]");
   if(a&&a.dataset.invite!==undefined)openInvite();
@@ -1534,7 +1581,7 @@ function renderSched(list){
     schedLayer.addLayer(m);schedMarks.push(m)})}
 }
 function render(){
-  shopGuide();watchSoon();
+  shopGuide();watchSoon();todayAuto();
   for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"しぼる"}}
   for(const b of $("cats").children){const on=b.dataset.cat===$("fc").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
