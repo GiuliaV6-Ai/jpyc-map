@@ -339,6 +339,10 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 @media(max-width:600px){.card h2.dela{font-size:clamp(17px,5.4vw,22px);line-height:1.3;text-wrap:balance}}
 /* iPhone：画面の上（ノッチ・アドレスバー）に「×」が隠れないように */
 .sheet{padding-top:max(16px,env(safe-area-inset-top))}
+.regSteps{margin:4px 0 6px;padding:10px 12px 10px 30px;background:#fff8d6;border:2px solid #000;border-radius:8px;font-size:15px;line-height:1.55}.regSteps li{margin:2px 0}.regSteps small{display:block;font-size:12px;color:#555}
+#form .acts{position:sticky;bottom:-1px;background:#fff;margin:10px -4px 0;padding:10px 4px calc(10px + var(--sab));border-top:2px solid #000;z-index:3}
+html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{color:#c9c9c0}html.dark #form .acts{background:#232633;border-top-color:#cfd2da}
+.regB{display:block;width:auto;margin:8px 14px 4px;font-size:16px;padding:12px}
 .disc{display:inline-block;font-size:12px;line-height:1.6;margin-top:4px}
 .drawer{padding-top:env(safe-area-inset-top);top:0;bottom:0;height:auto;max-height:100dvh}
 .shX{position:sticky;top:0}
@@ -944,7 +948,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <button class="btn alt langB" id="langB" type="button" translate="no">🌐 JA</button>
   <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
   <button class="btn alt chatB ico" id="chatB" type="button" hidden>チャット<i id="badge"></i></button>
-  <button class="btn hot" id="addB" type="button">＋ ここ！を立てる</button>
+  <button class="btn hot" id="addB" type="button">＋ お店を登録</button>
 </header>
 <div class="main">
   <div class="wrap"><div id="map" aria-label="日本地図"></div><div class="msg" id="msg" role="status"></div></div>
@@ -957,6 +961,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
       <ul class="netList" id="netList"></ul>
     </div>
     <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
+    <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
     <div class="flt">
       <input id="fq" type="search" placeholder="名前・住所" aria-label="お店の名前・住所で絞り込む">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
@@ -1197,7 +1202,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <li>リンク先は運営が確認したものではありません。URL（ドメイン）を確かめてからお使いください。</li></ul>
     <h3>📍 お店を登録する</h3>
     <p><button type="button" class="btn hot" data-guide>店主の方へ：かんたん登録を始める</button></p>
-    <ul><li>「<b>ログイン</b>」（X・ウォレット・Google、どれも無料）のあと、「<b>＋ ここ！を立てる</b>」から登録します。地図を拡大して場所を押しても始められます。</li>
+    <ul><li>「<b>ログイン</b>」（X・ウォレット・Google、どれも無料）のあと、「<b>＋ お店を登録</b>」から登録します。地図を拡大して場所を押しても始められます。</li>
     <li>店主の方は「くわしい情報」で、営業時間・定休日・キャンペーン・写真（XかInstagramの投稿URL）を載せられます。</li>
     <li>臨時休業や移転のときは、看板の「<b>編集</b>」→「お店のお知らせ」で表示できます。</li>
     <li>チャットのプロフィールで「<b>私の店</b>」に自分の看板を選ぶと、店主バッジが付き、お客さんから「<b>店主にメッセージ</b>」が届くようになります。</li>
@@ -1237,7 +1242,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="fT">
 <form class="card" id="form" autocomplete="off">
   <h2 class="dela" id="fT"><b>ここ！</b>JPYCツカエル！</h2>
-  <p class="hint">白い看板をドラッグすると位置を微調整できます。</p>
+  <ol class="regSteps" id="regSteps"><li>お店の名前と住所を入れる<small>必須はこの2つだけ</small></li><li>地図の白い看板の位置を確かめる<small>ずれていたらドラッグで直せます</small></li><li>いちばん下の「地図に登録する」を押す</li></ol>
+  <p class="hint" id="regHint">ほかの項目は空のままでも大丈夫です。あとから「編集」で足せます。</p>
   <label class="fld"><span>お店・場所の名前 *</span><input id="iN" required maxlength="60" placeholder="例：カフェ○○ 本店"></label>
   <label class="fld"><span>住所 *</span><span class="adr"><input id="iA" required maxlength="120" placeholder="例：東京都渋谷区神南1-1-1"><button class="btn alt" type="button" id="iGeo" title="今いる場所を住所と看板の位置にします">📍 今いる場所</button><button class="btn alt" type="button" id="iAB">地図へ</button></span></label>
   <div class="two">
@@ -1277,12 +1283,12 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="hint" id="payOff" data-i18n="payOff">支払いQRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです（なりすまし防止のため、本人確認できたアドレスしか載せられません）。</p>
   </fieldset>
   <p class="err" id="fE"></p>
-  <div class="acts"><button class="btn alt" type="button" id="fX">やめる</button><button class="btn hot" type="submit" id="fS">看板を立てる</button></div>
+  <div class="acts"><button class="btn alt" type="button" id="fX">やめる</button><button class="btn hot" type="submit" id="fS">地図に登録する</button></div>
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=22"><\/script>')})()</script>
-<script src="i18n.js?v=91"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=23"><\/script>')})()</script>
+<script src="i18n.js?v=92"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1660,8 +1666,8 @@ function addSchRow(x){
 $("schAdd").onclick=()=>addSchRow(null);
 async function openForm(s,ll){
   editing=s||null;$("fE").textContent="";
-  $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>ここ！</b>JPYCツカエル！";
-  $("fS").textContent=s?"保存する":"看板を立てる";
+  $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>お店を地図に登録</b>";$("regSteps").hidden=$("regHint").hidden=!!s;
+  $("fS").textContent=s?"保存する":"地図に登録する";
   $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";
   $("iDays").innerHTML=WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${(s?.closed||[]).includes(i)?" checked":""}> ${d}</label>`).join("");
   $("iOpen").value=s?.open||"";$("iClose").value=s?.close||"";$("iHN").value=s?.hoursNote||"";
@@ -1682,7 +1688,7 @@ async function openForm(s,ll){
 function closeForm(){$("sheet").classList.remove("open");if(editing)markers.get(editing.id)?.setOpacity(1);editing=null;if(tmp){map.removeLayer(tmp);tmp=null}}
 $("fX").onclick=closeForm;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("open"))closeForm()});
-$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"){$("sheet").classList.remove("open");say("看板を動かしたら「＋ ここ！を立てる」で入力に戻れます",3500)}});
+$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"){$("sheet").classList.remove("open");say("看板を動かしたら「＋ お店を登録」で入力に戻れます",3500)}});
 $("iGeo").onclick=async()=>{
   const b=$("iGeo");b.disabled=true;b.textContent="確認中…";
   try{const h=await getHere();setTmp([h.lat,h.lng]);map.setView([h.lat,h.lng],18);showMe(h.lat,h.lng);
@@ -1691,7 +1697,8 @@ $("iGeo").onclick=async()=>{
   catch(err){geoErr(err)}finally{b.disabled=false;b.textContent="📍 今いる場所"}
 };
 $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").textContent="住所から場所を特定できませんでした。看板をドラッグして合わせてください。";return}
-  $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ ここ！を立てる」で戻る",4500)};
+  $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ お店を登録」で戻る",4500)};
+document.addEventListener("click",e=>{if(e.target.closest("[data-reg]")){if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick()}});
 $("addB").onclick=()=>{if(!needLogin())return;if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
 map.on("click",e=>{if($("sheet").classList.contains("open"))return;if(tmp){tmp.setLatLng(e.latlng);return}
   if(fb&&!me)return;
@@ -2324,7 +2331,7 @@ const idLabel=p=>p.xh?"@"+p.xh:p.wa?shortWa(p.wa):(p.name||"ログイン中");
 
 // ---- ログイン（X / ウォレット / Google）
 let AUTH=null,unsubRooms=null;
-function needLogin(){if(!fb||me)return true;say("ログインすると使えます",3500);openLoginMenu();return false}
+function needLogin(){if(!fb||me)return true;say("ログインが必要です（無料・すぐできます）",4000);openLoginMenu();return false}
 function openLoginMenu(){$("lm").classList.add("open");$("lm").querySelector("button").focus();checkXStatus()}
 // Xログインの休止（無料クレジットが尽きたとき）を確認して、ボタンに出す
 let xPaused=false;

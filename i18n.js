@@ -10,7 +10,7 @@ const WD={"日":"Sun","月":"Mon","火":"Tue","水":"Wed","木":"Thu","金":"Fri
 const D={
 // ヘッダー・地図
 "ここ！":"HERE!","JPYCツカエルMAP":"JPYC Map","住所・地名で探す（例：渋谷区神南1-1）":"Search a place (e.g. Shibuya, Kyoto Station)","住所・地名で探す":"Search a place","探す":"Search",
-"ログイン":"Log in","チャット":"Chat","＋ ここ！を立てる":"＋ Add a spot","日本地図":"Map of Japan","登録スポット一覧":"Spot list",
+"ログイン":"Log in","チャット":"Chat","日本地図":"Map of Japan","登録スポット一覧":"Spot list",
 "地図":"Map","淡い地図":"Light map","航空写真":"Aerial photo","地理院タイル":"GSI Tiles","（写真）":" (photo)",
 "ツカエル":"spots","JPYC ツカエル！":"JPYC OK!","営業中！":"OPEN!","移動販売":"Food truck","本日は終了":"Closed today","特典":"DEAL",
 // 一覧
@@ -75,7 +75,7 @@ const D={
 "キャンペーンの期限を入れてください":"Please set an end date for the deal","キャンペーンの期限は90日以内にしてください":"Deals can run up to 90 days","受け取れるチェーンを1つ以上選んでください":"Choose at least one chain",
 "更新しました":"Updated","ここ！JPYCツカエル！ を立てました":"Spot added!","保存できませんでした。もう一度お試しください":"Couldn't save. Please try again","記録できませんでした":"Couldn't record",
 "削除しました":"Deleted","削除できませんでした":"Couldn't delete","住所から場所を特定できませんでした。看板をドラッグして合わせてください。":"Couldn't find that address. Drag the pin to the right place.",
-"看板を動かしたら「＋ ここ！を立てる」で入力に戻れます":"After moving the pin, tap “＋ Add a spot” to return to the form","看板を置きました。ドラッグで調整し「＋ ここ！を立てる」で戻る":"Pin placed. Drag to adjust, then tap “＋ Add a spot”",
+"看板を動かしたら「＋ お店を登録」で入力に戻れます":"After moving the pin, tap “＋ Add a shop” to return to the form","看板を置きました。ドラッグで調整し「＋ お店を登録」で戻る":"Pin placed. Drag to adjust, then tap “＋ Add a shop”",
 "もう少し拡大してからタップすると看板を立てられます":"Zoom in a little more, then tap to add a spot",
 // その他のお知らせ
 "見つかりませんでした。別の書き方で試してください":"Not found. Try another name or a Japanese address","リンクをコピーしました":"Link copied","この端末では現在地を使えません":"Location isn't available on this device",
@@ -141,6 +141,7 @@ Object.assign(D,{"場所に住所・駅名・施設名を入れると、地図�
 Object.assign(D,{"BOくんの今日の案内": "Today with BO-kun", "今ここで営業中": "Open here now", "今日の出店": "Here today", "キャンペーン中": "Campaign", "☆ 営業中": "☆ Open now", "近くのお店": "Nearby", "見守り中の県の新着": "New in your prefectures", "おみくじがまだです": "No fortune yet today", "BOくんのひとことを引いてみよう": "Draw BO-kun's word of the day", "📍 近くのお店を見る": "📍 Shops near me", "今日は、☆のお店や見守り中の県からのお知らせはありません。": "No news from your ☆ shops or watched prefectures today.", "お店に☆を付けたり、「新着のお知らせ」で都道府県を選んだりすると、ここに今日のあなた向けの情報が出ます。": "Add ☆ to shops or pick prefectures in “New shop alerts” and today's news for you appears here.", "BOくんの今日の案内 ": "Today with BO-kun"});
 Object.assign(D,{"今日の案内を見る":"See today"});
 Object.assign(D,{"※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。": "※ This service (its content and works) is not official content of JPYC Inc.", "※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。": "※ \"JPYC\" is a stablecoin provided by JPYC Inc.", "※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。": "※ JPYC and the JPYC logo are registered trademarks of JPYC Inc."});
+Object.assign(D,{"＋ お店を登録": "＋ Add a shop", "お店を地図に登録": "Add a shop to the map", "お店の名前と住所を入れる": "Enter the shop's name and address", "必須はこの2つだけ": "Only these two are required", "地図の白い看板の位置を確かめる": "Check where the white pin is on the map", "ずれていたらドラッグで直せます": "Drag it if it's in the wrong place", "いちばん下の「地図に登録する」を押す": "Tap “Add to map” at the bottom", "ほかの項目は空のままでも大丈夫です。あとから「編集」で足せます。": "You can leave everything else blank and add it later with “Edit”.", "地図に登録する": "Add to map", "＋ お店を地図に登録する（無料）": "＋ Add a shop to the map (free)", "ログインが必要です（無料・すぐできます）": "Please log in (free, takes a moment)"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
