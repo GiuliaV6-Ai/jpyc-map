@@ -143,6 +143,7 @@ Object.assign(D,{"今日の案内を見る":"See today"});
 Object.assign(D,{"※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。": "※ This service (its content and works) is not official content of JPYC Inc.", "※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。": "※ \"JPYC\" is a stablecoin provided by JPYC Inc.", "※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。": "※ JPYC and the JPYC logo are registered trademarks of JPYC Inc."});
 Object.assign(D,{"＋ お店を登録": "＋ Add a shop", "お店を地図に登録": "Add a shop to the map", "お店の名前と住所を入れる": "Enter the shop's name and address", "必須はこの2つだけ": "Only these two are required", "地図の白い看板の位置を確かめる": "Check where the white pin is on the map", "ずれていたらドラッグで直せます": "Drag it if it's in the wrong place", "いちばん下の「地図に登録する」を押す": "Tap “Add to map” at the bottom", "ほかの項目は空のままでも大丈夫です。あとから「編集」で足せます。": "You can leave everything else blank and add it later with “Edit”.", "地図に登録する": "Add to map", "＋ お店を地図に登録する（無料）": "＋ Add a shop to the map (free)", "ログインが必要です（無料・すぐできます）": "Please log in (free, takes a moment)"});
 Object.assign(D,{"＋ ネットショップを登録する（無料）": "＋ Add an online shop (free)", "ショップ名とURLを入れる": "Enter the shop name and URL", "ジャンルと使えるチェーンを選ぶ": "Choose the genre and chains", "分からなければそのままで大丈夫です": "Leave them as they are if you're not sure", "いちばん下の「登録する」を押す": "Tap “Add” at the bottom"});
+Object.assign(D,{"BushiDAO 助太刀":"BushiDAO Sukedachi"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
