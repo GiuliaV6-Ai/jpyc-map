@@ -140,6 +140,7 @@ Object.assign(D,{"場所に住所・駅名・施設名を入れると、地図�
 Object.assign(D,{"場所に住所・駅名・施設名を入れると、地図のその場所に「出店予定」の札が出ます。1か月先まで、30件まで入れられます。": "Enter an address, station or venue as the place and an \"upcoming\" tag shows there on the map. Up to 30 dates, up to 1 month ahead.", "出店予定は30件までです": "Up to 30 upcoming dates", "出店予定は1か月先までです": "Upcoming dates can be up to 1 month ahead"});
 Object.assign(D,{"BOくんの今日の案内": "Today with BO-kun", "今ここで営業中": "Open here now", "今日の出店": "Here today", "キャンペーン中": "Campaign", "☆ 営業中": "☆ Open now", "近くのお店": "Nearby", "見守り中の県の新着": "New in your prefectures", "おみくじがまだです": "No fortune yet today", "BOくんのひとことを引いてみよう": "Draw BO-kun's word of the day", "📍 近くのお店を見る": "📍 Shops near me", "今日は、☆のお店や見守り中の県からのお知らせはありません。": "No news from your ☆ shops or watched prefectures today.", "お店に☆を付けたり、「新着のお知らせ」で都道府県を選んだりすると、ここに今日のあなた向けの情報が出ます。": "Add ☆ to shops or pick prefectures in “New shop alerts” and today's news for you appears here.", "BOくんの今日の案内 ": "Today with BO-kun"});
 Object.assign(D,{"今日の案内を見る":"See today"});
+Object.assign(D,{"※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。": "※ This service (its content and works) is not official content of JPYC Inc.", "※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。": "※ \"JPYC\" is a stablecoin provided by JPYC Inc.", "※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。": "※ JPYC and the JPYC logo are registered trademarks of JPYC Inc."});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
