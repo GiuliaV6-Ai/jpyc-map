@@ -340,8 +340,8 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 /* iPhone：画面の上（ノッチ・アドレスバー）に「×」が隠れないように */
 .sheet{padding-top:max(16px,env(safe-area-inset-top))}
 .regSteps{margin:4px 0 6px;padding:10px 12px 10px 30px;background:#fff8d6;border:2px solid #000;border-radius:8px;font-size:15px;line-height:1.55}.regSteps li{margin:2px 0}.regSteps small{display:block;font-size:12px;color:#555}
-#form .acts{position:sticky;bottom:-1px;background:#fff;margin:10px -4px 0;padding:10px 4px calc(10px + var(--sab));border-top:2px solid #000;z-index:3}
-html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{color:#c9c9c0}html.dark #form .acts{background:#232633;border-top-color:#cfd2da}
+#form .acts,#onF .acts{position:sticky;bottom:-1px;background:#fff;margin:10px -4px 0;padding:10px 4px calc(10px + var(--sab));border-top:2px solid #000;z-index:3}
+html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{color:#c9c9c0}html.dark #form .acts,html.dark #onF .acts{background:#232633;border-top-color:#cfd2da}
 .regB{display:flex;align-items:center;justify-content:center;width:auto;min-height:52px;margin:8px 14px 4px;font-size:16px;padding:8px 12px;line-height:1.3;text-align:center}
 .disc{display:inline-block;font-size:12px;line-height:1.6;margin-top:4px}
 .drawer{padding-top:env(safe-area-inset-top);top:0;bottom:0;height:auto;max-height:100dvh}
@@ -957,7 +957,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="tabs2" role="tablist"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">地図のお店</button><button type="button" role="tab" id="tabNet" aria-selected="false">ネットで使える<span id="netN"></span></button></div>
     <div class="netBox" id="netBox" hidden>
       <p class="hint warn">⚠ ネットショップ・ECサイトの一覧です。リンク先は運営が確認していないので、URL（ドメイン）を確かめてからご利用ください。</p>
-      <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" aria-label="ネットショップを登録">＋ 登録</button></div>
+      <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" hidden aria-label="ネットショップを登録">＋ 登録</button></div>
       <ul class="netList" id="netList"></ul>
     </div>
     <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
@@ -1033,6 +1033,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <form class="card" id="onF" novalidate>
     <h2 class="dela" id="onH">🛒 ネットショップを登録</h2>
     <p class="hint">JPYCで支払えるネットショップ・ECサイト・オンラインサービス（予約、サブスク、デジタル素材など）を登録できます。地図には出ません。</p>
+    <ol class="regSteps" id="onSteps"><li>ショップ名とURLを入れる<small>必須はこの2つだけ</small></li><li>ジャンルと使えるチェーンを選ぶ<small>分からなければそのままで大丈夫です</small></li><li>いちばん下の「登録する」を押す</li></ol>
     <label class="fld"><span>ショップ名 *</span><input id="oN" maxlength="60" required placeholder="例：○○オンラインストア"></label>
     <label class="fld"><span>URL（https://〜） *</span><input id="oU" type="url" maxlength="200" required placeholder="https://example.com/"></label>
     <label class="fld"><span>ジャンル</span><select id="oG"></select></label>
@@ -1287,8 +1288,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=23"><\/script>')})()</script>
-<script src="i18n.js?v=92"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=24"><\/script>')})()</script>
+<script src="i18n.js?v=93"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1698,7 +1699,7 @@ $("iGeo").onclick=async()=>{
 };
 $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").textContent="住所から場所を特定できませんでした。看板をドラッグして合わせてください。";return}
   $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ お店を登録」で戻る",4500)};
-document.addEventListener("click",e=>{if(e.target.closest("[data-reg]")){if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-reg]")){if(netMode){openNetForm();return}if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick()}});
 $("addB").onclick=()=>{if(!needLogin())return;if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
 map.on("click",e=>{if($("sheet").classList.contains("open"))return;if(tmp){tmp.setLatLng(e.latlng);return}
   if(fb&&!me)return;
@@ -2008,6 +2009,7 @@ let onlineList=[],netMode=false,onEditing=null;
 GENRES.forEach(g=>{$("ng").add(new Option(g,g));$("oG").add(new Option(g,g))});
 function setNetMode(on){
   netMode=on;document.body.classList.toggle("netMode",on);$("netBox").hidden=!on;
+  const rb=document.querySelector("[data-reg]");if(rb)rb.textContent=on?"＋ ネットショップを登録する（無料）":"＋ お店を地図に登録する（無料）";
   $("tabMap").classList.toggle("on",!on);$("tabNet").classList.toggle("on",on);$("tabMap").setAttribute("aria-selected",!on);$("tabNet").setAttribute("aria-selected",on);
   if(on)renderNet();
 }
@@ -2060,7 +2062,7 @@ $("netList").addEventListener("click",async e=>{
 });
 function openNetForm(o){
   if(!needLogin())return;onEditing=o||null;$("oE").textContent="";
-  $("onH").textContent=o?"🛒 ネットショップを編集":"🛒 ネットショップを登録";$("oS").textContent=o?"保存する":"登録する";
+  $("onH").textContent=o?"🛒 ネットショップを編集":"🛒 ネットショップを登録";$("onSteps").hidden=!!o;$("oS").textContent=o?"保存する":"登録する";
   $("oN").value=o?.name||"";$("oU").value=o?.url||"";$("oG").value=o?.genre||GENRES[0];$("oM").value=o?.note||"";
   $("oNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(o?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
   $("onS").classList.add("open");setTimeout(()=>$("oN").focus(),50);
