@@ -28,13 +28,13 @@ const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile
 const toSpot = d => ({ id: d.id, name: val(d.f.name), addr: val(d.f.addr), cat: val(d.f.cat), how: val(d.f.how), note: val(d.f.note),
   pref: +val(d.f.pref) || 0, hours: val(d.f.hoursNote), st: val(d.f.st), mobile: val(d.f.mobile) === true, tags: val(d.f.tags), nets: arr(d.f.payNet) });
 
-function page({ origin, path, title, desc, h1, lead, body }) {
+function page({ origin, path, title, desc, h1, lead, body, noindex }) {
   const url = origin + path;
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(url)}">
+<link rel="canonical" href="${esc(url)}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ""}
 <meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(origin)}/og/all.jpg"><meta property="og:url" content="${esc(url)}">
@@ -59,7 +59,7 @@ footer{max-width:760px;margin:24px auto 0;padding:16px;font-size:12px;color:#555
 </style></head><body>
 <header><a href="/">ここ！JPYCツカエルMAP</a></header>
 <main>${h1 ? `<h1>${esc(h1)}</h1>` : ""}${lead ? `<p class="lead">${lead}</p>` : ""}${body}</main>
-<footer><p><a href="/area">都道府県・カテゴリから探す</a> ／ <a href="/">地図で探す</a> ／ <a href="/guide">JPYCはじめてガイド</a> ／ <a href="/terms.html">利用規約</a></p>
+<footer><p><a href="/area">都道府県・カテゴリから探す</a> ／ <a href="/">地図で探す</a> ／ <a href="/guide">JPYCはじめてガイド</a> ／ <a href="/terms">利用規約</a></p>
 <p>※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
 <p>掲載内容は利用者の登録によるものです。支払い方法や営業状況は、お出かけ前にお店へご確認ください。</p></footer>
 </body></html>`;
@@ -113,7 +113,7 @@ ${cats.length ? `<p class="meta">${cats.map(([c, n]) => `${c[2]} ${esc(c[0])} ${
 <a class="go alt" href="/#pref-${i + 1}">${esc(pref)}を地図で見る</a>
 ${shopList(list, origin)}
 ${list.length ? `<a class="go" href="/?guide=shop">＋ ${esc(pref)}のお店を地図に登録する（無料）</a>` : ""}`;
-    return html(page({ origin, path: "/area/" + SLUG[i], title: `${pref}でJPYCが使えるお店（${list.length}件）｜JPYCツカエルMAP`, desc: `${pref}でJPYCで支払えるお店・場所の一覧です。現在${list.length}件。住所・営業時間・払い方を確かめて、地図で場所を見られます。`, h1: `${pref}でJPYCが使えるお店（${list.length}件）`, lead: "", body }));
+    return html(page({ origin, path: "/area/" + SLUG[i], title: `${pref}でJPYCが使えるお店（${list.length}件）｜JPYCツカエルMAP`, desc: `${pref}でJPYCで支払えるお店・場所の一覧です。現在${list.length}件。住所・営業時間・払い方を確かめて、地図で場所を見られます。`, noindex: !list.length, h1: `${pref}でJPYCが使えるお店（${list.length}件）`, lead: "", body }));
   }
 
   // カテゴリのページ
@@ -122,7 +122,7 @@ ${list.length ? `<a class="go" href="/?guide=shop">＋ ${esc(pref)}のお店を�
     if (!c) return Response.redirect(origin + "/area", 302);
     const list = spots.filter(s => s.cat === c[0]).sort((a, b) => a.pref - b.pref || byName(a, b));
     const body = `<p class="crumb"><a href="/area">都道府県・カテゴリ</a> ＞ ${esc(c[0])}</p>${shopList(list, origin, { showPref: true })}${list.length ? `<a class="go" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>` : ""}`;
-    return html(page({ origin, path: "/area/cat/" + c[1], title: `JPYCが使える${c[0]}のお店（${list.length}件）｜JPYCツカエルMAP`, desc: `JPYCで支払える「${c[0]}」のお店の一覧です。現在${list.length}件。`, h1: `${c[2]} JPYCが使える「${c[0]}」（${list.length}件）`, lead: "", body }));
+    return html(page({ origin, path: "/area/cat/" + c[1], title: `JPYCが使える${c[0]}のお店（${list.length}件）｜JPYCツカエルMAP`, desc: `JPYCで支払える「${c[0]}」のお店の一覧です。現在${list.length}件。`, noindex: !list.length, h1: `${c[2]} JPYCが使える「${c[0]}」（${list.length}件）`, lead: "", body }));
   }
 
   // 入り口（/area）
