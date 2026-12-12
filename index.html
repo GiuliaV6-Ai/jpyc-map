@@ -1142,7 +1142,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="stpSum" id="stSum"></div>
     <div class="msn" id="stMs"></div>
     <ul class="stamps" id="stL"></ul>
-    <details class="sei ttl" id="stTtD" open><summary>🏅 称号（<span id="stTtN">0</span>/<span id="stTtM">0</span>）</summary><ul class="ttls" id="stTt"></ul><p class="hint small">登録・ツカエタ・使った都道府県・使えた報告の数でもらえます。</p></details>
+    <details class="sei ttl" id="stTtD" open><summary>🏅 称号 <span translate="no">(<span id="stTtN">0</span>/<span id="stTtM">0</span>)</span></summary><ul class="ttls" id="stTt"></ul><p class="hint small">登録・ツカエタ・使った都道府県・使えた報告の数でもらえます。</p></details>
     <details class="sei" id="stMapD"><summary>制覇マップ（<span id="stMapN">0</span>/47）</summary><div class="tiles" id="stMap" aria-label="JPYCを使った都道府県" translate="no"></div></details>
     <div class="row2"><button type="button" class="btn alt" id="stCert" hidden>はじめての記念証</button><button type="button" class="btn alt" data-invite>お店にJPYCをおすすめ</button></div>
     <p class="hint">お店でJPYCを使ったら、看板の「ツカエタ」を押すとスタンプが1つ押されます。同じお店は1つまでです。</p>
@@ -1345,8 +1345,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=34"><\/script>')})()</script>
-<script src="i18n.js?v=102"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=35"><\/script>')})()</script>
+<script src="i18n.js?v=103"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1762,7 +1762,7 @@ $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").t
 let feed=[],unsubFd=null,unsubFdLast=null;
 const DEMO_FEED=()=>[{id:"f1",name:"みかん",spot:"d1",spotName:"サンプル珈琲店",pref:13,text:"レジでQRを出してもらって1分で完了。スムーズでした！",photo:"",at:Date.now()-3600e3},{id:"f2",name:"たろう",spot:"d2",spotName:"デモベーカリー",pref:13,text:"Polygonで払えた",photo:"",at:Date.now()-86400e3}];
 function fdItem(f){const t=ms(f.at),mine=me&&f.by===me;return `<li><button type="button" class="lnk fdS" data-fdgo="${esc(f.spot)}" translate="no">✅ ${esc(f.spotName)}</button>${PREFS[f.pref-1]?` <small>${esc(PREFS[f.pref-1])}</small>`:""}
-  <p class="fdT" translate="no">${esc(f.text)}</p>${f.photo&&PHOTO_RE.test(f.photo)?`<a href="${esc(f.photo)}" target="_blank" rel="noopener nofollow" class="lnk">📷 写真を見る</a> `:""}<small><span translate="no">${esc(f.name||"")}</span>さん・${esc(md(t))}</small>${mine||admin?` <button type="button" class="lnk" data-fddel="${esc(f.id)}">削除</button>`:""}</li>`}
+  <p class="fdT" translate="no">${esc(f.text)}</p>${f.photo&&PHOTO_RE.test(f.photo)?`<a href="${esc(f.photo)}" target="_blank" rel="noopener nofollow" class="lnk">📷 写真を見る</a> `:""}<small><span translate="no">${esc(f.name||"")}</span><span>さん</span> <span translate="no">${esc(md(t))}</span></small>${mine||admin?` <button type="button" class="lnk" data-fddel="${esc(f.id)}">削除</button>`:""}</li>`}
 function renderFeed(){$("fdL").innerHTML=feed.length?feed.map(fdItem).join(""):'<li class="note2">まだ報告はありません。使えたお店で「ツカエタ」を押して、ひとことを残してみてください。</li>'}
 function fdLastText(f){$("fdLast").textContent=f?`「${f.spotName}」${f.text}`:"まだありません。使えたら「ツカエタ」でひとこと残してね"}
 function watchFeedLast(){if(DEMO){fdLastText(DEMO_FEED()[0]);return}if(!F||!DB||unsubFdLast)return;
