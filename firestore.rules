@@ -41,10 +41,12 @@ service cloud.firestore {
         && (l.size() < 1 || schedOk(l[0])) && (l.size() < 2 || schedOk(l[1])) && (l.size() < 3 || schedOk(l[2])) && (l.size() < 4 || schedOk(l[3])) && (l.size() < 5 || schedOk(l[4])) && (l.size() < 6 || schedOk(l[5])) && (l.size() < 7 || schedOk(l[6])) && (l.size() < 8 || schedOk(l[7])) && (l.size() < 9 || schedOk(l[8])) && (l.size() < 10 || schedOk(l[9])) && (l.size() < 11 || schedOk(l[10])) && (l.size() < 12 || schedOk(l[11])) && (l.size() < 13 || schedOk(l[12])) && (l.size() < 14 || schedOk(l[13])) && (l.size() < 15 || schedOk(l[14])) && (l.size() < 16 || schedOk(l[15])) && (l.size() < 17 || schedOk(l[16])) && (l.size() < 18 || schedOk(l[17])) && (l.size() < 19 || schedOk(l[18])) && (l.size() < 20 || schedOk(l[19])) && (l.size() < 21 || schedOk(l[20])) && (l.size() < 22 || schedOk(l[21])) && (l.size() < 23 || schedOk(l[22])) && (l.size() < 24 || schedOk(l[23])) && (l.size() < 25 || schedOk(l[24])) && (l.size() < 26 || schedOk(l[25])) && (l.size() < 27 || schedOk(l[26])) && (l.size() < 28 || schedOk(l[27])) && (l.size() < 29 || schedOk(l[28])) && (l.size() < 30 || schedOk(l[29]));
     }
     function spotOk(d) {
-      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt','st','stNote','stUntil','sched','tags'])
+      return d.keys().hasOnly(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt','st','stNote','stUntil','sched','tags','wallets'])
         && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.get('tags', ''), 0, 60)
+        && d.get('wallets', []) is list && d.get('wallets', []).size() <= 4
+        && d.get('wallets', []).toSet().difference(['HashPort Wallet','MynaWallet','MetaMask','その他のウォレット'].toSet()).size() == 0
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
         && d.cat in ['飲食','カフェ・バー','小売・ショップ','サービス','宿泊・観光','オンライン','その他']
         && d.how in ['店頭でQR・アドレス提示','Rejiレジ（金額入りQR）','請求書・送金','ECサイト決済','その他']
