@@ -24,9 +24,9 @@ async function listAll(col, fields) {
   return out;
 }
 
-const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile","tags","payNet"];
+const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile","tags","payNet","wallets"];
 const toSpot = d => ({ id: d.id, name: val(d.f.name), addr: val(d.f.addr), cat: val(d.f.cat), how: val(d.f.how), note: val(d.f.note),
-  pref: +val(d.f.pref) || 0, hours: val(d.f.hoursNote), st: val(d.f.st), mobile: val(d.f.mobile) === true, tags: val(d.f.tags), nets: arr(d.f.payNet) });
+  pref: +val(d.f.pref) || 0, hours: val(d.f.hoursNote), st: val(d.f.st), mobile: val(d.f.mobile) === true, tags: val(d.f.tags), nets: arr(d.f.payNet), wallets: arr(d.f.wallets) });
 
 function page({ origin, path, title, desc, h1, lead, body, noindex }) {
   const url = origin + path;
@@ -75,6 +75,7 @@ function shopList(list, origin, { showPref } = {}) {
 <p class="meta">${esc(s.addr)}</p>
 ${s.hours ? `<p class="meta">営業時間：${esc(s.hours)}</p>` : ""}
 ${s.how ? `<p class="meta">払い方：${esc(s.how)}${s.nets.length ? "（" + esc(s.nets.join("・")) + "）" : ""}</p>` : ""}
+${s.wallets.length ? `<p class="meta">払えるウォレット：${esc(s.wallets.join("・"))}</p>` : ""}
 ${s.tags ? `<p class="meta">キーワード：${esc(s.tags)}</p>` : ""}
 ${s.note ? `<p class="note">${esc(s.note.slice(0, 160))}</p>` : ""}
 <p class="meta"><a href="/#spot-${esc(s.id)}">地図で場所を見る</a></p></li>`;

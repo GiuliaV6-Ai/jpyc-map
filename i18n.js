@@ -149,6 +149,7 @@ Object.assign(D,{"💡 お店の情報を送る": "💡 Tell us about a shop", "
 Object.assign(D,{"JPYCはじめてガイド": "JPYC beginner's guide (Japanese)", "JPYCを持っていない・使い方がわからない方は ": "New to JPYC? See the ", "へ（手に入れ方・ガス代・お店での払い方）。": "(how to get it, gas fees, paying at shops)."});
 Object.assign(D,{"📘 JPYCはじめてガイド": "📘 JPYC beginner's guide (Japanese)", "手に入れ方・ガス代・お店での払い方": "How to get it, gas fees, paying at shops"});
 Object.assign(D,{"🎉 地図に載りました！": "🎉 It's on the map!", "登録ありがとうございます。": "Thanks for adding it.", "Xで知らせると、JPYCを持っている人がお店を見つけやすくなります。": "Sharing on X helps JPYC users find the shop.", "𝕏 Xで知らせる": "𝕏 Share on X", "リンクをコピー": "Copy link"});
+Object.assign(D,{"払えるウォレット（分かれば・いくつでも）": "Wallets you can pay with (if known, any number)", "その他のウォレット": "Other wallets"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
