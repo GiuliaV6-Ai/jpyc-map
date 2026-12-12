@@ -351,6 +351,8 @@ html.dark .fdStrip{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}html.da
 .ttls{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ttls li{border:2px dashed #bbb;border-radius:8px;padding:6px 8px;background:#f6f6f6;color:#888;line-height:1.35}.ttls li.on{border:2px solid #000;background:#fff8d6;color:#111}.ttls .ic{font-size:18px;margin-right:4px}.ttls b{font-size:13px}.ttls small{display:block;font-size:11px}.ttls small i{font-style:normal}
 html.dark .ttls li{background:#2b2e3a;color:#8a8d98;border-color:#555}html.dark .ttls li.on{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}
 .shrH{background:#fff1ec;border:2px solid #d84315;border-radius:8px;padding:8px 10px}html.dark .shrH{background:#3a2620;color:#f2f2ee}
+.boGuide{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.boGuide img{flex:none;width:96px;height:auto}.boGuide .say{position:relative;margin:0;background:#fff;border:2px solid #000;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.5}.boGuide .say::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#000;border-left:0}
+html.dark .boGuide .say{background:#2b2e3a;color:#f2f2ee;border-color:#cfd2da}
 .dnCard{text-align:center}.dnBo{display:block;margin:0 auto 4px;border-radius:50%}.dnCard .btn{display:block;width:100%;margin:8px 0;text-decoration:none;text-align:center}.dnX{background:#000!important;color:#fff!important;font-size:17px;padding:12px}
 .guideB{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 14px 8px;padding:8px 12px;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}.guideB small{font-size:12px;font-weight:500;opacity:.8}
 @media(max-width:600px){.side:not(.open) .guideB{display:none!important}}
@@ -1119,6 +1121,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="sgS" role="dialog" aria-modal="true" aria-labelledby="sgH">
   <div class="card guide">
     <h2 class="dela" id="sgH">店主のかんたん登録</h2>
+    <div class="boGuide"><img src="bo-guide.webp" alt="スマホの地図を見せて案内するBOくん" width="110" height="112" loading="lazy"><p class="say">お店を地図に載せるのは3分でできるよ。いっしょにやってみよう！</p></div>
     <p class="hint">お店をJPYCツカエルMAPに載せる手順です。上から順に進めると、3分ほどで支払いQRつきの看板ができます。終わった手順には印が付きます。</p>
     <div id="sgPick"></div>
     <ol class="steps" id="sgL"></ol>
@@ -1230,6 +1233,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="hpS" role="dialog" aria-modal="true" aria-labelledby="hpT">
   <div class="card help"><div id="hpB" data-i18n="help">
     <h2 class="dela" id="hpT">使い方</h2>
+    <div class="boGuide"><img src="bo-guide.webp" alt="スマホの地図を見せて案内するBOくん" width="110" height="112" loading="lazy"><p class="say">JPYCが使えるお店は、ぼくが地図で案内するよ！</p></div>
     <p class="hint">JPYC（日本円のステーブルコイン）で払えるお店を、みんなで地図に載せるサイトです。見るだけならログインは要りません。<br><small class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</small></p>
     <p class="hint">JPYCを持っていない・使い方がわからない方は <a href="/guide" target="_blank" rel="noopener">JPYCはじめてガイド</a> へ（手に入れ方・ガス代・お店での払い方）。</p>
     <h3>🔍 お店を探す</h3>
@@ -1347,8 +1351,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=36"><\/script>')})()</script>
-<script src="i18n.js?v=104"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=37"><\/script>')})()</script>
+<script src="i18n.js?v=105"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
