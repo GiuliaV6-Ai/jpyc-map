@@ -156,6 +156,7 @@ Object.assign(D,{"🏅 称号": "🏅 Titles", "さん": ""});
 Object.assign(D,{"神社・お寺": "Shrines & temples", "ここ！JPYCで納められます": "Here! Offerings accepted in JPYC", "ご縁運◎ 手を合わせると、心が整いそう。": "Good fortune ◎ A moment of prayer may calm your mind.", "⛩️ 神社・お寺は、寺社の方ご自身の登録か、寺社に確かめた情報だけを載せてください。お賽銭・御朱印・授与品・拝観料など、何に使えるかを「メモ」に書いてもらえると親切です。": "⛩️ For shrines and temples, please list only entries added by the shrine/temple itself or confirmed with them. It helps to note in “Memo” what JPYC can be used for (offerings, goshuin, charms, admission, etc.)."});
 Object.assign(D,{"JPYCが使えるお店は、ぼくが地図で案内するよ！": "I'll guide you to shops that take JPYC on the map!", "お店を地図に載せるのは3分でできるよ。いっしょにやってみよう！": "Adding your shop takes about 3 minutes. Let's do it together!", "スマホの地図を見せて案内するBOくん": "BO-kun showing the map on a phone"});
 Object.assign(D,{"JPYCわりかん（集金）": "JPYC Warikan (split bills, Japanese)", "ログインしました。JPYCわりかんに戻ります": "Logged in. Returning to JPYC Warikan."});
+Object.assign(D,{"💴 JPYCわりかん（集金）": "💴 JPYC Warikan (split bills, Japanese)", "飲み会や会費をJPYCで集める": "Collect party costs or fees in JPYC"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
