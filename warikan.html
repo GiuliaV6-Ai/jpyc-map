@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JPYCわりかん｜JPYCで割り勘・集金｜JPYCツカエルMAP</title>
+<meta name="robots" content="noindex,nofollow">
 <meta name="description" content="飲み会やサークルの会費を、JPYCでかんたんに集金。リンクやQRを送るだけで、払った人に自動で✓が付きます。お金は幹事のウォレットに直接届きます。">
 <link rel="canonical" href="https://jpyc-map.pages.dev/warikan">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
@@ -295,6 +296,9 @@ async function qrInto(el,text){try{const q=await loadQR();const qr=q(0,"M");qr.a
 // 画面の切り替え
 function route(){const h=location.hash.slice(1);if(h&&/^[A-Za-z0-9_-]{1,40}$/.test(h)&&h!=="new")openPay(h);else openNew()}
 window.addEventListener("hashchange",route);
+// 公開を一時停止中（運営の確認用に ?preview を付けたときだけ使える）
+const PAUSED=true;
+if(PAUSED&&!new URLSearchParams(location.search).has("preview")){$("mT").innerHTML="JPYCわりかんは、現在公開を停止しています。<br>再開までお待ちください。";show("vMsg");document.querySelector("#vMsg .btn").href="/";document.querySelector("#vMsg .btn").textContent="ツカエルMAPへ";throw 0}
 (async()=>{if(!DEMO){try{await initFb()}catch(e){console.error(e);$("mT").textContent="読み込めませんでした。電波の良いところでもう一度お試しください。";show("vMsg");return}}route()})();
 </script>
 </body>
