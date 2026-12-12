@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JPYCわりかん｜JPYCで割り勘・集金｜JPYCツカエルMAP</title>
+<meta name="description" content="飲み会やサークルの会費を、JPYCでかんたんに集金。リンクやQRを送るだけで、払った人に自動で✓が付きます。お金は幹事のウォレットに直接届きます。">
+<link rel="canonical" href="https://jpyc-map.pages.dev/warikan">
+<meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
+<meta property="og:title" content="JPYCわりかん｜JPYCで割り勘・集金"><meta property="og:description" content="リンクやQRを送るだけで、JPYCで割り勘・集金。払った人に自動で✓。">
+<meta property="og:image" content="https://jpyc-map.pages.dev/og/all.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png">
+<script src="/config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#111;background:#fffdf3;line-height:1.7}
+header{background:#ffd60a;border-bottom:3px solid #000;padding:10px 16px;display:flex;justify-content:space-between;align-items:center}
+header a{color:#000;text-decoration:none;font-weight:900}
+header small{font-weight:700;font-size:12px}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:24px;line-height:1.35;margin:6px 0 4px}
+h2{font-size:18px;margin:20px 0 8px}
+p{margin:0 0 10px}
+.hint{font-size:13px;color:#444}
+.card{background:#fff;border:2px solid #000;border-radius:12px;padding:14px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid #000;border-radius:8px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;text-align:center;font:inherit;font-size:16px;font-weight:900;padding:12px;border:2px solid #000;border-radius:10px;background:#e8173a;color:#fff;box-shadow:3px 3px 0 #000;cursor:pointer;text-decoration:none;margin:12px 0 0}
+.btn.alt{background:#fff;color:#000}
+.btn:disabled{opacity:.5}
+.per{background:#fff8d6;border:2px solid #000;border-radius:8px;padding:8px 12px;font-weight:900;margin:12px 0 0}
+.err{color:#c00;font-size:14px;min-height:1em;margin:8px 0 0}
+.addr{font-family:ui-monospace,monospace;font-size:13px;word-break:break-all;background:#f4f4f4;border-radius:6px;padding:6px 8px}
+.qr{width:200px;margin:8px auto}.qr svg{width:100%;height:auto}
+.big{font-size:28px;font-weight:900;margin:2px 0}
+.bar{height:12px;background:#eee;border:2px solid #000;border-radius:8px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#16a34a}
+ul.pays{list-style:none;margin:0;padding:0}ul.pays li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed #999;padding:8px 2px;font-size:15px}
+ul.pays small{color:#555}
+.ok{color:#16a34a;font-weight:900}.wait{color:#888}
+.row{display:flex;gap:8px}.row .btn{margin-top:8px}
+.bo{display:flex;align-items:center;gap:8px}.bo img{width:90px;height:auto;flex:none}.say{background:#fff;border:2px solid #000;border-radius:12px;padding:6px 10px;font-size:14px;margin:0}
+.note{background:#fff3f3;border:2px solid #c00;border-radius:10px;padding:10px 12px;font-size:13px}
+footer{max-width:560px;margin:20px auto 0;padding:16px;font-size:12px;color:#555;border-top:2px solid #000}
+footer a{color:#333}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><a href="/warikan">JPYCわりかん</a><small><a href="/">ここ！JPYCツカエルMAP</a></small></header>
+<main>
+
+<!-- 作る -->
+<section id="vNew" hidden>
+  <div class="bo"><div><h1>JPYCわりかん</h1><p class="say">リンクを送るだけで集金できるよ。払った人には自動で✓が付くよ！</p></div><img src="/bo-guide.webp" alt="案内するBOくん" width="90" height="92"></div>
+  <div class="card" id="needLogin" hidden>
+    <p><b>集金を作るにはログインが必要です。</b>払う人はログインなしで大丈夫です。</p>
+    <p class="hint">JPYCツカエルMAPでログインしてから、このページに戻ってきてください。</p>
+    <a class="btn" href="/?back=warikan">ツカエルMAPでログインする</a>
+  </div>
+  <form class="card" id="fNew" hidden novalidate>
+    <label for="nT">集金の名前</label><input id="nT" maxlength="40" required placeholder="例：12月の忘年会">
+    <div class="two">
+      <div><label for="nA">1人あたり（JPYC）</label><input id="nA" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="3000"></div>
+      <div><label for="nC">人数</label><input id="nC" type="number" inputmode="numeric" min="1" max="100" step="1" required placeholder="8"></div>
+    </div>
+    <label for="nTo">受け取るウォレットのアドレス（Polygon）</label><input id="nTo" maxlength="42" required placeholder="0x…" autocomplete="off" spellcheck="false">
+    <p class="hint">JPYCはこのアドレスに直接届きます。このページがお金を預かることはありません。</p>
+    <label for="nS">お店（任意）</label><input id="nS" maxlength="60" placeholder="例：サンプル居酒屋">
+    <div class="per" id="nPer">合計 0 JPYC</div>
+    <p class="err" id="nE" role="alert"></p>
+    <button class="btn" type="submit" id="nGo">集金リンクを作る</button>
+  </form>
+  <div id="myList"></div>
+</section>
+
+<!-- 集金のページ（払う人・幹事の両方） -->
+<section id="vPay" hidden>
+  <p class="hint" id="pBy"></p>
+  <h1 id="pT"></h1>
+  <p id="pShop" class="hint"></p>
+  <div class="card">
+    <p class="hint" style="margin:0">1人あたり</p>
+    <p class="big" id="pA"></p>
+    <p class="hint">チェーンは <b>Polygon</b>、トークンは <b>JPYC</b> です。</p>
+    <div class="bar"><i id="pBar" style="width:0"></i></div>
+    <p id="pProg" class="hint" style="margin:0"></p>
+  </div>
+
+  <div class="card" id="payBox">
+    <h2 style="margin-top:0">払う</h2>
+    <label for="pName">あなたの名前（幹事にわかる名前）</label><input id="pName" maxlength="20" placeholder="例：たろう">
+    <button class="btn" type="button" id="pWallet">ウォレットで払う</button>
+    <p class="hint">MetaMaskなどのウォレットアプリの中のブラウザでこのページを開くと、このボタンで払えます。</p>
+    <details><summary>ほかの方法で払う（アドレスに送る）</summary>
+      <p class="hint">下のアドレスに、Polygonチェーンで <b id="pA2"></b> を送ってください。送ったあと、送ったウォレットのアドレスを下に入れて「知らせる」を押すと、確認でき次第✓が付きます。</p>
+      <div class="qr" id="pQR"></div>
+      <p class="addr" id="pTo"></p>
+      <button class="btn alt" type="button" id="pCopy">アドレスをコピー</button>
+      <label for="pFrom">送ったウォレットのアドレス</label><input id="pFrom" maxlength="42" placeholder="0x…" autocomplete="off" spellcheck="false">
+      <button class="btn alt" type="button" id="pTell">払ったことを知らせる</button>
+    </details>
+    <p class="err" id="pE" role="alert"></p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">払った人</h2>
+    <ul class="pays" id="pL"><li class="wait">確認中…</li></ul>
+    <p class="hint">ブロックチェーンの記録で、実際に届いたものだけ✓になります（反映まで1〜2分かかることがあります）。</p>
+    <button class="btn alt" type="button" id="pRe">いまの状況を確かめる</button>
+  </div>
+
+  <div class="card" id="ownBox" hidden>
+    <h2 style="margin-top:0">幹事のメニュー</h2>
+    <div class="qr" id="oQR"></div>
+    <div class="row"><button class="btn alt" type="button" id="oCopy">リンクをコピー</button><a class="btn alt" id="oX" target="_blank" rel="noopener">Xで送る</a></div>
+    <button class="btn alt" type="button" id="oClose">集金を締め切る</button>
+    <button class="btn alt" type="button" id="oDel">この集金を削除</button>
+  </div>
+  <p class="note">名前と支払いの状況は、このリンクを知っている人なら誰でも見られます。送り先のアドレスとチェーン（Polygon）をよく確かめてから送ってください。送金は取り消せません。</p>
+</section>
+
+<section id="vMsg" hidden><div class="card"><p id="mT"></p><a class="btn alt" href="/warikan">JPYCわりかんのトップへ</a></div></section>
+</main>
+<footer>
+<p><a href="/">ツカエルMAPでJPYCが使えるお店を探す</a> ／ <a href="/guide">JPYCはじめてガイド</a> ／ <a href="/terms">利用規約</a></p>
+<p>JPYCわりかんは、支払いの状況を表示するだけの道具です。お金を預かったり、支払いを保証したりはしません。払い戻しや行き違いは、幹事と参加者で直接やりとりしてください。</p>
+<p>※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
+</footer>
+<script type="module">
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const JPYC="0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29",CHAIN=137,CHAIN_HEX="0x89";
+const TRANSFER="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+const RPCS=["https://polygon-bor-rpc.publicnode.com","https://polygon.drpc.org","https://1rpc.io/matic","https://polygon-rpc.com"];
+const ADDR=/^0x[0-9a-fA-F]{40}$/;
+const DEMO=new URLSearchParams(location.search).has("demo");
+const fmt=n=>Number(n).toLocaleString("ja-JP");
+const short=a=>a.slice(0,6)+"…"+a.slice(-4);
+const show=v=>{for(const s of ["vNew","vPay","vMsg"])$(s).hidden=s!==v};
+
+// ---- ブロックチェーンを読む（公開ノード。失敗したら次へ）
+let rpcI=0;
+async function rpc(method,params){
+  let last;for(let k=0;k<RPCS.length;k++){const u=RPCS[(rpcI+k)%RPCS.length];
+    try{const r=await fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({jsonrpc:"2.0",id:1,method,params})});const j=await r.json();if(j.error)throw new Error(j.error.message||"rpc");rpcI=(rpcI+k)%RPCS.length;return j.result}catch(e){last=e}}
+  throw last||new Error("rpc");
+}
+const topicAddr=a=>"0x"+"0".repeat(24)+a.toLowerCase().slice(2);
+// 受け取りアドレスに届いたJPYC（集金を作ったブロックから今まで）
+async function incoming(to,fromBlock){
+  const latest=parseInt(await rpc("eth_blockNumber",[]),16);let start=Math.max(fromBlock,latest-200000),step=3000;const out=[];
+  while(start<=latest){const end=Math.min(latest,start+step-1);
+    try{const logs=await rpc("eth_getLogs",[{address:JPYC,topics:[TRANSFER,null,topicAddr(to)],fromBlock:"0x"+start.toString(16),toBlock:"0x"+end.toString(16)}]);
+      for(const l of logs)out.push({from:"0x"+l.topics[1].slice(26),amount:Number(BigInt(l.data)/10n**15n)/1000,tx:l.transactionHash,block:parseInt(l.blockNumber,16)});start=end+1}
+    catch(e){if(step>500){step=Math.floor(step/2);continue}throw e}}
+  return out;
+}
+
+// ---- Firebase（ツカエルMAPと同じ。ログイン状態も共有）
+const V="10.12.2",base=`https://www.gstatic.com/firebasejs/${V}/`;
+let F,AU,auth,db,me=null,profile={};
+async function initFb(){
+  const [{initializeApp},A,FS]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
+  F=FS;AU=A;const app=initializeApp(window.FIREBASE_CONFIG);auth=A.getAuth(app);db=F.getFirestore(app);
+  await new Promise(res=>{const un=A.onAuthStateChanged(auth,async u=>{un();me=u?u.uid:null;if(me){try{const d=await F.getDoc(F.doc(db,"users",me));profile=d.exists()?d.data():{}}catch{}}res()})});
+}
+
+// ---- 作る画面
+function perText(){const a=Math.floor(+$("nA").value||0),c=Math.floor(+$("nC").value||0);$("nPer").textContent=a&&c?`合計 ${fmt(a*c)} JPYC（1人 ${fmt(a)} JPYC × ${c}人）`:"合計 0 JPYC"}
+async function openNew(){
+  show("vNew");
+  if(DEMO){$("fNew").hidden=false;$("nTo").value="0x1234567890abcdef1234567890abcdef12345678";return}
+  if(!me){$("needLogin").hidden=false;return}
+  $("fNew").hidden=false;if(profile.wa&&ADDR.test(profile.wa))$("nTo").value=profile.wa;
+  try{const q=await F.getDocs(F.query(F.collection(db,"warikan"),F.where("by","==",me),F.limit(20)));
+    const list=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at?.toMillis?.()||0)-(a.at?.toMillis?.()||0));
+    if(list.length)$("myList").innerHTML=`<h2>自分の集金</h2>`+list.map(w=>`<div class="card"><a href="/warikan#${esc(w.id)}"><b>${esc(w.title)}</b></a><br><small>1人 ${fmt(w.amount)} JPYC × ${w.count}人${w.closed?"（締め切り済み）":""}</small></div>`).join("")}catch(e){console.error(e)}
+}
+["nA","nC"].forEach(i=>$(i).addEventListener("input",perText));
+$("fNew").addEventListener("submit",async e=>{e.preventDefault();$("nE").textContent="";
+  const title=[...$("nT").value.trim()].slice(0,40).join(""),amount=Math.floor(+$("nA").value),count=Math.floor(+$("nC").value),to=$("nTo").value.trim(),shopName=[...$("nS").value.trim()].slice(0,60).join("");
+  if(!title){$("nE").textContent="集金の名前を入れてください";return}
+  if(!(amount>=1&&amount<=1000000)){$("nE").textContent="1人あたりの金額は1〜1,000,000で入れてください";return}
+  if(!(count>=1&&count<=100)){$("nE").textContent="人数は1〜100で入れてください";return}
+  if(!ADDR.test(to)){$("nE").textContent="受け取るアドレスは 0x から始まる42文字で入れてください";return}
+  if(DEMO){location.hash="demo";return}
+  $("nGo").disabled=true;
+  try{let block=0;try{block=parseInt(await rpc("eth_blockNumber",[]),16)}catch{}
+    if(!block){$("nE").textContent="ブロックチェーンにつながりませんでした。電波の良いところでもう一度お試しください";return}
+    const ref=F.doc(F.collection(db,"warikan")),batch=F.writeBatch(db);
+    batch.set(ref,{by:me,byName:[...(profile.name||"")].slice(0,20).join(""),title,amount,count,to,net:"Polygon",shopName,block,closed:false,at:F.serverTimestamp()});
+    batch.set(F.doc(db,"users",me),{last:F.serverTimestamp()},{merge:true});
+    await batch.commit();location.hash=ref.id}
+  catch(err){console.error(err);$("nE").textContent=err.code==="permission-denied"?"作れませんでした（続けて作るときは少し時間をあけてください）":"作れませんでした。もう一度お試しください"}
+  finally{$("nGo").disabled=false}});
+
+// ---- 集金のページ
+let W=null,claims=new Map(),unsubC=null;
+function pageUrl(){return location.origin+"/warikan#"+W.id}
+async function openPay(id){
+  show("vPay");$("pL").innerHTML='<li class="wait">確認中…</li>';
+  if(DEMO){W={id:"demo",by:"demo",byName:"幹事のみかん",title:"12月の忘年会",amount:3000,count:8,to:"0x1234567890abcdef1234567890abcdef12345678",shopName:"サンプル居酒屋",block:0,closed:false};
+    claims=new Map([["0xaaaa000000000000000000000000000000000001",{name:"たろう"}],["0xbbbb000000000000000000000000000000000002",{name:"はなこ"}]]);renderHead();
+    renderPays([{from:"0xaaaa000000000000000000000000000000000001",amount:3000},{from:"0xbbbb000000000000000000000000000000000002",amount:3000},{from:"0x8f3c00000000000000000000000000000000a21",amount:3000}]);$("ownBox").hidden=false;ownTools();return}
+  try{const d=await F.getDoc(F.doc(db,"warikan",id));if(!d.exists()){$("mT").textContent="この集金は見つかりませんでした（削除されたか、リンクがまちがっています）。";show("vMsg");return}W={id,...d.data()}}
+  catch(e){$("mT").textContent="読み込めませんでした。電波の良いところでもう一度お試しください。";show("vMsg");return}
+  renderHead();
+  if(unsubC)unsubC();unsubC=F.onSnapshot(F.collection(db,"warikan",id,"pays"),s=>{claims=new Map(s.docs.map(x=>[x.id.toLowerCase(),x.data()]));refresh()});
+  $("ownBox").hidden=W.by!==me;if(W.by===me)ownTools();
+  try{const n=localStorage.getItem("jpyc-wk-name");if(n)$("pName").value=n}catch{}
+}
+function renderHead(){
+  $("pBy").textContent=(W.byName?W.byName+"さん":"幹事")+"からの集金";$("pT").textContent=W.title;$("pShop").textContent=W.shopName?"お店："+W.shopName:"";
+  $("pA").textContent=fmt(W.amount)+" JPYC";$("pA2").textContent=fmt(W.amount)+" JPYC";$("pTo").textContent=W.to;
+  $("payBox").hidden=!!W.closed;if(W.closed)$("pE").textContent="";
+  document.title=W.title+"｜JPYCわりかん";
+  qrInto($("pQR"),`ethereum:${JPYC}@${CHAIN}/transfer?address=${W.to}&uint256=${BigInt(W.amount)*10n**18n}`);
+}
+let lastIn=[];
+async function refresh(){if(!W||DEMO)return;
+  try{lastIn=await incoming(W.to,W.block||0);renderPays(lastIn)}catch(e){console.error(e);$("pL").innerHTML='<li class="wait">ブロックチェーンの記録を読めませんでした。少し待ってから「いまの状況を確かめる」を押してください。</li>'}}
+function renderPays(list){
+  const by=new Map();for(const t of list){const k=t.from.toLowerCase();by.set(k,(by.get(k)||0)+t.amount)}
+  const rows=[...by].map(([a,sum])=>({a,sum,name:claims.get(a)?.name||""}));
+  const paid=rows.filter(r=>r.sum>=W.amount).length,total=rows.reduce((s,r)=>s+r.sum,0);
+  $("pBar").style.width=Math.min(100,Math.round(100*paid/W.count))+"%";
+  $("pProg").textContent=`${paid} / ${W.count}人　${fmt(Math.round(total))} / ${fmt(W.amount*W.count)} JPYC`;
+  const waitNames=[...claims].filter(([a])=>!by.has(a)).map(([,c])=>c.name);
+  $("pL").innerHTML=(rows.length?rows.map(r=>`<li><span>${r.sum>=W.amount?'<span class="ok">✓</span>':'<span class="wait">△</span>'} ${r.name?esc(r.name):`<small>${esc(short(r.a))}</small>`}</span><small>${fmt(Math.round(r.sum))} JPYC</small></li>`).join(""):"")
+    +(waitNames.length?`<li class="wait"><span>確認中：${waitNames.map(esc).join("、")}</span></li>`:"")
+    +(!rows.length&&!waitNames.length?'<li class="wait">まだ届いていません</li>':"")
+    +(paid<W.count?`<li class="wait"><span>まだの人 ${W.count-paid}人</span></li>`:'<li class="ok"><span>全員そろいました！</span></li>');
+}
+$("pRe").onclick=()=>{if(DEMO)return;$("pL").innerHTML='<li class="wait">確認中…</li>';refresh()};
+$("pCopy").onclick=async()=>{try{await navigator.clipboard.writeText(W.to);$("pE").textContent="アドレスをコピーしました"}catch{$("pE").textContent=W.to}};
+
+async function tell(from,tx){
+  const name=[...$("pName").value.trim()].slice(0,20).join("");
+  if(!name){$("pE").textContent="名前を入れてください（幹事がだれの支払いかわかるように）";return false}
+  try{localStorage.setItem("jpyc-wk-name",name)}catch{}
+  if(DEMO){$("pE").textContent="お試し表示なので保存はしていません";return true}
+  const a=from.toLowerCase();
+  try{await F.setDoc(F.doc(db,"warikan",W.id,"pays",a),{from:a,name,tx:tx||"",at:F.serverTimestamp()});return true}
+  catch(e){console.error(e);$("pE").textContent=e.code==="permission-denied"?"このアドレスはすでに知らせてあります":"知らせられませんでした。もう一度お試しください";return false}
+}
+$("pTell").onclick=async()=>{$("pE").textContent="";const f=$("pFrom").value.trim();if(!ADDR.test(f)){$("pE").textContent="送ったウォレットのアドレスを 0x から始まる42文字で入れてください";return}
+  if(await tell(f,"")){$("pE").textContent="知らせました。届いたことが確認できると✓が付きます";setTimeout(refresh,4000)}};
+$("pWallet").onclick=async()=>{$("pE").textContent="";
+  const eth=window.ethereum;if(!eth){$("pE").textContent="このブラウザではウォレットが見つかりません。ウォレットアプリの中のブラウザで開くか、「ほかの方法で払う」を使ってください";return}
+  if(!$("pName").value.trim()){$("pE").textContent="名前を入れてください（幹事がだれの支払いかわかるように）";return}
+  try{const [from]=await eth.request({method:"eth_requestAccounts"});
+    const cid=await eth.request({method:"eth_chainId"});
+    if(cid!==CHAIN_HEX){try{await eth.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]})}catch{$("pE").textContent="ウォレットをPolygonチェーンに切り替えてから、もう一度押してください";return}}
+    if(!confirm(`${W.to}\nに Polygon の JPYC を ${fmt(W.amount)} 送ります。よろしいですか？\n（送金は取り消せません）`))return;
+    const val=(BigInt(W.amount)*10n**18n).toString(16).padStart(64,"0");
+    const data="0xa9059cbb"+"0".repeat(24)+W.to.toLowerCase().slice(2)+val;
+    const tx=await eth.request({method:"eth_sendTransaction",params:[{from,to:JPYC,data}]});
+    await tell(from,tx);$("pE").textContent="送りました！届いたことが確認できると✓が付きます";setTimeout(refresh,8000)}
+  catch(e){console.error(e);$("pE").textContent=e&&e.code===4001?"キャンセルしました":"送れませんでした。ウォレットの画面を確かめてください"}};
+
+// 幹事
+function ownTools(){
+  qrInto($("oQR"),pageUrl());
+  $("oX").href="https://x.com/intent/post?text="+encodeURIComponent(`「${W.title}」の集金です（1人 ${fmt(W.amount)} JPYC）\n#JPYCわりかん`)+"&url="+encodeURIComponent(pageUrl());
+  $("oClose").textContent=W.closed?"集金を再開する":"集金を締め切る";
+}
+$("oCopy").onclick=async()=>{try{await navigator.clipboard.writeText(pageUrl());alert("リンクをコピーしました")}catch{prompt("リンク",pageUrl())}};
+$("oClose").onclick=async()=>{if(DEMO)return;try{await F.updateDoc(F.doc(db,"warikan",W.id),{closed:!W.closed});W.closed=!W.closed;renderHead();ownTools()}catch{alert("変更できませんでした")}};
+$("oDel").onclick=async()=>{if(DEMO)return;if(!confirm("この集金を削除しますか？（届いたJPYCはそのままです）"))return;try{await F.deleteDoc(F.doc(db,"warikan",W.id));location.hash="";route()}catch{alert("削除できませんでした")}};
+
+// QR
+let qrLib=null;
+function loadQR(){return qrLib||(qrLib=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";s.onload=()=>res(window.qrcode);s.onerror=rej;document.head.appendChild(s)}))}
+async function qrInto(el,text){try{const q=await loadQR();const qr=q(0,"M");qr.addData(text);qr.make();el.innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true})}catch{el.textContent=""}}
+
+// 画面の切り替え
+function route(){const h=location.hash.slice(1);if(h&&/^[A-Za-z0-9_-]{1,40}$/.test(h)&&h!=="new")openPay(h);else openNew()}
+window.addEventListener("hashchange",route);
+(async()=>{if(!DEMO){try{await initFb()}catch(e){console.error(e);$("mT").textContent="読み込めませんでした。電波の良いところでもう一度お試しください。";show("vMsg");return}}route()})();
+</script>
+</body>
+</html>

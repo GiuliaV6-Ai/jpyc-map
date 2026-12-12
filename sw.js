@@ -1,11 +1,11 @@
 // ホーム画面に追加（アプリ化）・電波が弱いとき用。
 // サイト本体は「最新を取りに行き、だめなら前回の分」。
 // 地図タイルは見た場所を端末に残し（上限あり）、ライブラリは一度取ったものを使い回す。
-const CACHE = "jpyc-map-v176";
+const CACHE = "jpyc-map-v177";
 const LIB = "jpyc-lib-v1";
 const TILES = "jpyc-tiles-v1";
 const TILE_MAX = 1500;
-const SHELL = ["./", "./index.html", "./config.js", "./cities.json", "./manifest.webmanifest", "./icons/icon-192.png", "./bo.webp?v=2", "./bo-face.webp?v=2", "./bo-line.png", "./i18n-ko.js?v=37"];
+const SHELL = ["./", "./index.html", "./config.js", "./cities.json", "./manifest.webmanifest", "./icons/icon-192.png", "./bo.webp?v=2", "./bo-face.webp?v=2", "./bo-line.png", "./i18n-ko.js?v=38"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
   const keep = [CACHE, LIB, TILES];
@@ -33,7 +33,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const u = new URL(req.url);
-  if (u.origin === location.origin && (u.pathname.startsWith("/s/")||u.pathname.startsWith("/area")||u.pathname.startsWith("/guide")||u.pathname==="/sitemap.xml")) return; // お店のシェア用ページはそのまま通す
+  if (u.origin === location.origin && (u.pathname.startsWith("/s/")||u.pathname.startsWith("/area")||u.pathname.startsWith("/guide")||u.pathname.startsWith("/warikan")||u.pathname==="/sitemap.xml")) return; // お店のシェア用ページはそのまま通す
   if (u.origin === location.origin) {
     e.respondWith(netFirst(req, CACHE, 4000, () => caches.match("./"), { cache: "no-cache" })); // 更新直後も古い版を混ぜない
   } else if (u.hostname === "cyberjapandata.gsi.go.jp") {

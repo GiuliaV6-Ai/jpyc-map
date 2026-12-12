@@ -15,7 +15,7 @@ export async function onRequestGet({ request }) {
       if (!j.nextPageToken) break; token = j.nextPageToken;
     }
   } catch {}
-  const urls = ["/", "/guide", "/area", "/area/net", ...SLUG.filter((_, i) => prefs.has(i + 1)).map(s => "/area/" + s), ...CATS.filter(c => cats.has(c)).map(c => "/area/cat/" + c), "/terms"];
+  const urls = ["/", "/guide", "/warikan", "/area", "/area/net", ...SLUG.filter((_, i) => prefs.has(i + 1)).map(s => "/area/" + s), ...CATS.filter(c => cats.has(c)).map(c => "/area/cat/" + c), "/terms"];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${o}${u}</loc></url>`).join("\n")}\n</urlset>\n`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
