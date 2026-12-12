@@ -48,7 +48,7 @@ service cloud.firestore {
         && d.get('wallets', []) is list && d.get('wallets', []).size() <= 4
         && d.get('wallets', []).toSet().difference(['HashPort Wallet','MynaWallet','MetaMask','その他のウォレット'].toSet()).size() == 0
         && str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
-        && d.cat in ['飲食','カフェ・バー','小売・ショップ','サービス','宿泊・観光','オンライン','その他']
+        && d.cat in ['飲食','カフェ・バー','小売・ショップ','サービス','宿泊・観光','神社・お寺','オンライン','その他']
         && d.how in ['店頭でQR・アドレス提示','Rejiレジ（金額入りQR）','請求書・送金','ECサイト決済','その他']
         && d.lat is number && d.lat >= 20 && d.lat <= 46
         && d.lng is number && d.lng >= 122 && d.lng <= 154
