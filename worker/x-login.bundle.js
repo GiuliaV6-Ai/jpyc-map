@@ -2542,6 +2542,12 @@ var x_login_default = {
       if (url.pathname === "/backup/last") return cors(json(JSON.parse(await env.STATE.get("backup:last") || "{}")), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/status") return cors(json({ x: await xPaused(env) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
+      if (url.pathname === "/tip") {
+        const origin = siteOf(req.headers.get("Origin") || "");
+        if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
+        if (req.method !== "POST" || !origin) return json({ error: "origin" }, 403);
+        return cors(await tip(req, env), origin);
+      }
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
       if (url.pathname.startsWith("/wallet/")) {
@@ -2791,7 +2797,7 @@ function readServiceAccount(raw) {
 }
 var PROJECT = "jpyc-map";
 var FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-var BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact"];
+var BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact", "tips"];
 var BACKUP_DAYS = 30;
 async function signJwt(env, payload) {
   const sa = readServiceAccount(env.FB_SERVICE_ACCOUNT);
@@ -2891,6 +2897,37 @@ async function pushCleanup(env) {
       cursor = l.list_complete ? null : l.cursor;
     } while (cursor);
   }
+}
+var clip = (v, n) => [...String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].slice(0, n).join("");
+async function tip(req, env) {
+  let b;
+  try {
+    const t = await req.text();
+    if (t.length > 4e3) return json({ error: "too_long" }, 413);
+    b = JSON.parse(t);
+  } catch {
+    return json({ error: "bad_request" }, 400);
+  }
+  if (b.hp) return json({ ok: true });
+  const name = clip(b.name, 60), place = clip(b.place, 120), note = clip(b.note, 300);
+  let link = clip(b.url, 200);
+  if (!name || !place) return json({ error: "required" }, 400);
+  if (link && !/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(link)) link = "";
+  const ip = req.headers.get("CF-Connecting-IP") || "0";
+  const ih = (await hmac2(env, "tip:" + ip)).slice(0, 16);
+  const kIp = "tip:ip:" + ih, kDay = "tip:day:" + jstDate();
+  const nIp = +(await env.STATE.get(kIp) || 0), nDay = +(await env.STATE.get(kDay) || 0);
+  if (nIp >= 5 || nDay >= 300) return json({ error: "busy" }, 429);
+  await env.STATE.put(kIp, String(nIp + 1), { expirationTtl: 3600 });
+  await env.STATE.put(kDay, String(nDay + 1), { expirationTtl: 2 * 86400 });
+  const tok = await googleToken(env);
+  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, ih: { stringValue: ih }, at: { timestampValue: (/* @__PURE__ */ new Date()).toISOString() } };
+  const r = await fetch(`${FS}/tips`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ fields }) });
+  if (!r.ok) {
+    console.log("tip", r.status, await r.text());
+    return json({ error: "save" }, 500);
+  }
+  return json({ ok: true });
 }
 export {
   x_login_default as default,

@@ -354,6 +354,11 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.by == me() || isAdmin());
     }
 
+    // ログインなしの「お店の情報提供」：中継サーバー（サービスアカウント）だけが書き込む。読めるのは管理者だけ
+    match /tips/{tid} {
+      allow read, delete: if isAdmin();
+    }
+
     match /contact/{cid} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['by','byName','kind','text','reply','at'])

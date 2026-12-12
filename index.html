@@ -343,6 +343,8 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 #form .acts,#onF .acts{position:sticky;bottom:-1px;background:#fff;margin:10px -4px 0;padding:10px 4px calc(10px + var(--sab));border-top:2px solid #000;z-index:3}
 html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{color:#c9c9c0}html.dark #form .acts,html.dark #onF .acts{background:#232633;border-top-color:#cfd2da}
 @media(max-width:600px){.side:not(.open) .regB{display:none!important}}
+.tipL{margin:0 14px 6px;text-align:center;font-size:14px}
+@media(max-width:600px){.side:not(.open) .tipL{display:none}}.netMode .tipL{display:none}
 .regB{display:flex;align-items:center;justify-content:center;width:auto;min-height:52px;margin:8px 14px 4px;font-size:16px;padding:8px 12px;line-height:1.3;text-align:center}
 .disc{display:inline-block;font-size:12px;line-height:1.6;margin-top:4px}
 .drawer{padding-top:env(safe-area-inset-top);top:0;bottom:0;height:auto;max-height:100dvh}
@@ -963,6 +965,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     </div>
     <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
     <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
+    <p class="tipL"><button type="button" class="lnk" data-tip>ログインしないで、お店の情報だけ送る</button></p>
     <div class="flt">
       <input id="fq" type="search" placeholder="名前・駅名・料理名" aria-label="お店の名前・住所・駅名・料理名で絞り込む">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
@@ -1042,6 +1045,20 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <fieldset class="fld nets"><legend>使えるチェーン（分かれば）</legend><div id="oNet"></div></fieldset>
     <p class="err" id="oE" role="alert"></p>
     <div class="acts"><button type="button" class="btn alt" id="oX">やめる</button><button type="submit" class="btn hot" id="oS">登録する</button></div>
+  </form>
+</div>
+<div class="sheet" id="tpS" role="dialog" aria-modal="true" aria-labelledby="tpH">
+  <form class="card" id="tpF" novalidate>
+    <h2 class="dela" id="tpH">💡 お店の情報を送る</h2>
+    <p class="hint">ログインなしで送れます。届いた情報は運営が確かめてから地図に載せます（数日かかることがあります）。</p>
+    <label class="fld"><span>お店の名前 *</span><input id="tpN" maxlength="60" required placeholder="例：カフェ○○ 本店"></label>
+    <label class="fld"><span>場所（住所・駅名・だいたいの場所） *</span><input id="tpP" maxlength="120" required placeholder="例：渋谷駅の近く／東京都渋谷区神南1-1-1"></label>
+    <label class="fld"><span>ひとこと（どうやって払えたか、など）</span><textarea id="tpM" maxlength="300" rows="2" placeholder="例：レジでQRを見せてHashPort Walletで払えました"></textarea></label>
+    <label class="fld"><span>お店のサイトやSNS（あれば）</span><input id="tpU" type="url" maxlength="200" placeholder="https://"></label>
+    <input id="tpHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+    <p class="hint small">送った内容は運営だけが読みます。あなたの名前や連絡先は送られません。</p>
+    <p class="err" id="tpE" role="alert"></p>
+    <div class="acts"><button type="button" class="btn alt" id="tpX">やめる</button><button type="submit" class="btn hot" id="tpG">送る</button></div>
   </form>
 </div>
 <div class="sheet" id="cqS" role="dialog" aria-modal="true" aria-labelledby="cqH">
@@ -1236,6 +1253,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
       <button type="button" class="btn alt" id="lmW">ウォレットでログイン（MetaMaskなど）</button>
       <button type="button" class="btn alt" id="lmG">Googleでログイン</button>
     </div>
+    <p class="hint"><button type="button" class="lnk" data-tip>ログインしないで、お店の情報だけ送る</button>（運営が確かめてから載せます）</p>
     <p class="hint" id="lmNote" role="status"></p>
     <p class="hint small">ログインすると、<a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシーポリシー</a>に同意したことになります。</p>
     <div class="acts"><button type="button" class="btn alt" id="lmC">閉じる</button></div>
@@ -1290,8 +1308,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=26"><\/script>')})()</script>
-<script src="i18n.js?v=95"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=27"><\/script>')})()</script>
+<script src="i18n.js?v=96"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1701,6 +1719,22 @@ $("iGeo").onclick=async()=>{
 };
 $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").textContent="住所から場所を特定できませんでした。看板をドラッグして合わせてください。";return}
   $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ お店を登録」で戻る",4500)};
+// ---- ログインなしの「お店の情報提供」（中継サーバー経由で運営に届く）
+function openTip(){$("lm").classList.remove("open");$("tpE").textContent="";["tpN","tpP","tpM","tpU","tpHp"].forEach(i=>$(i).value="");$("tpS").classList.add("open");setTimeout(()=>$("tpN").focus(),50)}
+const closeTip=()=>$("tpS").classList.remove("open");
+document.addEventListener("click",e=>{if(e.target.closest("[data-tip]"))openTip()});
+$("tpX").onclick=closeTip;$("tpS").addEventListener("click",e=>{if(e.target.id==="tpS")closeTip()});
+$("tpF").addEventListener("submit",async e=>{e.preventDefault();
+  const name=$("tpN").value.trim(),place=$("tpP").value.trim(),url=$("tpU").value.trim();
+  if(!name||!place){$("tpE").textContent="お店の名前と場所を入れてください";return}
+  if(url&&!/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(url)){$("tpE").textContent="URLは https:// から入れてください（なければ空のままで大丈夫です）";return}
+  if(DEMO){closeTip();say("お試し表示なので送信はしていません。本番ではこのまま運営に届きます",5000);return}
+  const btn=$("tpG");btn.disabled=true;$("tpE").textContent="";
+  try{const r=await fetch(window.X_LOGIN_URL.replace(/\/$/,"")+"/tip",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,place,note:$("tpM").value.trim(),url,hp:$("tpHp").value})});
+    if(r.status===429){$("tpE").textContent="続けて送られています。しばらくしてからもう一度お試しください";return}
+    if(!r.ok)throw 0;closeTip();say("ありがとうございます！運営が確かめてから地図に載せます",5000)}
+  catch{$("tpE").textContent="送れませんでした。電波の良いところでもう一度お試しください"}
+  finally{btn.disabled=false}});
 document.addEventListener("click",e=>{if(e.target.closest("[data-reg]")){if(netMode){openNetForm();return}if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick()}});
 $("addB").onclick=()=>{if(!needLogin())return;if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
 map.on("click",e=>{if($("sheet").classList.contains("open"))return;if(tmp){tmp.setLatLng(e.latlng);return}
@@ -2752,14 +2786,18 @@ $("rpF").addEventListener("submit",async e=>{
 // 管理者：通報一覧
 let reports=[],unsubRep=null;
 const RR={closed:"閉店・使えない",wrong:"情報がまちがい",abuse:"いたずら・不適切",other:"その他"};
-let contacts=[],unsubCq=null;
+let contacts=[],unsubCq=null,tips=[],unsubTp=null;
 const CQK={fix:"訂正",delete:"削除の依頼",bug:"不具合",other:"そのほか"};
-function repBadge(){const n=reports.length+contacts.length;$("rBadge").textContent=n?" "+n:""}
+function repBadge(){const n=reports.length+contacts.length+tips.length;$("rBadge").textContent=n?" "+n:""}
 function watchReports(){
-  if(unsubRep){unsubRep();unsubRep=null}if(unsubCq){unsubCq();unsubCq=null}reports=[];contacts=[];$("tRep").hidden=!admin;$("rBadge").textContent="";
+  if(unsubRep){unsubRep();unsubRep=null}if(unsubCq){unsubCq();unsubCq=null}if(unsubTp){unsubTp();unsubTp=null}reports=[];contacts=[];tips=[];$("tRep").hidden=!admin;$("rBadge").textContent="";
   if(!admin)return;
   unsubRep=F.onSnapshot(F.query(F.collection(DB,"reports"),F.orderBy("at","desc"),F.limit(200)),snap=>{
     reports=snap.docs.map(d=>({id:d.id,ref:d.ref,...d.data({serverTimestamps:"estimate"})}));repBadge();
+    if(view.type==="reports")renderReports();
+  },e=>console.error(e));
+  unsubTp=F.onSnapshot(F.query(F.collection(DB,"tips"),F.orderBy("at","desc"),F.limit(200)),snap=>{
+    tips=snap.docs.map(d=>({id:d.id,ref:d.ref,...d.data({serverTimestamps:"estimate"})}));repBadge();
     if(view.type==="reports")renderReports();
   },e=>console.error(e));
   unsubCq=F.onSnapshot(F.query(F.collection(DB,"contact"),F.orderBy("at","desc"),F.limit(200)),snap=>{
@@ -2789,14 +2827,20 @@ function renderReports(){
   loadBackupInfo();
   const cq=contacts.map((c,i)=>`<li><b>📩 お問い合わせ（${esc(CQK[c.kind]||c.kind)}）</b><span translate="no">${esc(c.text)}</span>${c.reply?`<br>返信先：<span translate="no">${esc(c.reply)}</span>`:""}<br><small>${esc(c.byName||"")} ・ ${esc(fmt(c.at))}</small>
     <div class="row"><button data-cqok="${i}">片付ける</button></div></li>`).join("");
-  $("cm").innerHTML=adminSummary()+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
-    <div class="row"><button data-rv="${i}">看板を見る</button><button data-rdel="${i}">看板を削除</button><button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
+  const tp=tips.map((t,i)=>`<li><b>💡 お店の情報提供：<span translate="no">${esc(t.name)}</span></b>場所：<span translate="no">${esc(t.place)}</span>${t.note?`<br><span translate="no">${esc(t.note)}</span>`:""}${t.url?`<br><a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" translate="no">${esc(t.url)}</a>`:""}<br><small>${esc(fmt(t.at))}${spots.some(s=>norm(s.name)===norm(t.name))?" ・ ⚠ 同じ名前の看板があります":""}</small>
+    <div class="row"><button data-tpreg="${i}">内容を確かめて登録</button><button data-tpok="${i}">片付ける</button></div></li>`).join("");
+  $("cm").innerHTML=adminSummary()+tp+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
+    <div class="row"><button data-rv="${i}">看板を見る</button><button data-rdel="${i}">看板を削除</button><button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq||tp?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
 }
 $("cm").addEventListener("click",async e=>{
   const av=e.target.closest("[data-av]"),an=e.target.closest("[data-an]");
   if(av){const s=spots.find(x=>x.id===av.dataset.av);if(s){$("chat").classList.remove("open");focusSpot(s)}return}
   if(an){const o=onlineList.find(x=>x.id===an.dataset.an);if(o){$("chat").classList.remove("open");if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();setNetMode(true);$("nq").value=o.name;renderNet()}return}
   const v=e.target.closest("[data-rv]"),d=e.target.closest("[data-rdel]"),k=e.target.closest("[data-rok]"),q=e.target.closest("[data-cqok]");
+  const tr=e.target.closest("[data-tpreg]"),tk=e.target.closest("[data-tpok]");
+  if(tk){const t=tips[+tk.dataset.tpok];if(t&&confirm("この情報提供を片付けますか？（登録した後や、載せないと決めたとき）")){try{await F.deleteDoc(t.ref);say("片付けました")}catch{say("できませんでした")}}return}
+  if(tr){const t=tips[+tr.dataset.tpreg];if(!t)return;$("chat").classList.remove("open");if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick();
+    setTimeout(()=>{$("iN").value=t.name||"";$("iA").value=t.place||"";$("iM").value=[t.note,t.url].filter(Boolean).join("\n").slice(0,300);say("情報提供の内容を入れました。住所と位置を確かめてから登録してください。登録後は管理画面で片付けてください",6000)},300);return}
   if(q){const c=contacts[+q.dataset.cqok];if(c){try{await F.deleteDoc(c.ref);say("片付けました")}catch{say("できませんでした")}}}
   if(v){const r=reports[+v.dataset.rv];const mk=r&&markers.get(r.spot);const on=r&&onlineList.find(o=>o.id===r.spot);
     if(!mk&&on){$("chat").classList.remove("open");setNetMode(true);$("nq").value=on.name;renderNet();return}
