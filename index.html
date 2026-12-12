@@ -942,7 +942,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <header class="top">
   <h1 class="logo dela"><a href="./" id="homeL" title="最初の画面に戻る" aria-label="JPYCツカエルMAP（最初の画面に戻る）"><b>ここ！</b>JPYCツカエルMAP</a></h1>
   <form class="find" id="findF" autocomplete="off">
-    <input id="q" type="search" placeholder="店名・住所・地名で探す" aria-label="店名・住所・地名で探す">
+    <input id="q" type="search" placeholder="店名・駅名・料理名・地名で探す" aria-label="店名・住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
   </form>
   <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">？</button>
@@ -964,7 +964,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
     <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
     <div class="flt">
-      <input id="fq" type="search" placeholder="名前・住所" aria-label="お店の名前・住所で絞り込む">
+      <input id="fq" type="search" placeholder="名前・駅名・料理名" aria-label="お店の名前・住所・駅名・料理名で絞り込む">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
       <select id="fc" aria-label="カテゴリ"><option value="">全カテゴリ</option></select>
       <select id="fm" aria-label="お店の種類"><option value="">すべてのお店</option><option value="fixed">固定のお店だけ</option><option value="live">移動販売：今営業中だけ</option><option value="mobile">移動販売：すべて</option><option value="sched">移動販売：出店予定あり</option><option value="open">今営業中のお店</option><option value="fav">★お気に入り</option><option value="new">新着（2週間以内）</option><option value="promo">キャンペーン中</option></select>
@@ -976,7 +976,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p class="suke"><a href="https://gpro8.github.io/sukedachi-site/" target="_blank" rel="noopener"><b>BushiDAO 助太刀</b><span>JPYCで、仲間の新しい挑戦を応援できるサイト</span></a></p>
       <p class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
-      <p><button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
+      <p><a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="terms.html" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
   </aside>
 </div>
 </div>
@@ -1248,6 +1248,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <p class="hint" id="regHint">ほかの項目は空のままでも大丈夫です。あとから「編集」で足せます。</p>
   <label class="fld"><span>お店・場所の名前 *</span><input id="iN" required maxlength="60" placeholder="例：カフェ○○ 本店"></label>
   <label class="fld"><span>住所 *</span><span class="adr"><input id="iA" required maxlength="120" placeholder="例：東京都渋谷区神南1-1-1"><button class="btn alt" type="button" id="iGeo" title="今いる場所を住所と看板の位置にします">📍 今いる場所</button><button class="btn alt" type="button" id="iAB">地図へ</button></span></label>
+  <label class="fld"><span>キーワード（駅名・料理名・ウォレット名など）</span><input id="iTg" maxlength="60" placeholder="例：水天宮前駅 ラーメン 餃子 HashPort Wallet"></label>
   <div class="two">
     <label class="fld"><span>カテゴリ</span><select id="iC"></select></label>
     <label class="fld"><span>払い方</span><select id="iH"></select></label>
@@ -1289,8 +1290,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=25"><\/script>')})()</script>
-<script src="i18n.js?v=94"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=26"><\/script>')})()</script>
+<script src="i18n.js?v=95"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1527,7 +1528,7 @@ function focusSpot(s){
 $("findF").addEventListener("submit",async e=>{e.preventDefault();
   // まず登録済みの店名から探す
   const q=$("q").value.trim(),k=norm(q);
-  const hit=k.length>=2?spots.filter(s=>norm(s.name).includes(k)):[];
+  const hit=k.length>=2?spots.filter(s=>norm(s.name+" "+(s.tags||"")).includes(k)):[];
   if(hit.length===1){focusSpot(hit[0]);return}
   if(!hit.length&&k.length>=2){const nh=onlineList.filter(o=>norm(o.name+hostOf(o.url)).includes(k));
     if(nh.length){if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();
@@ -1542,7 +1543,7 @@ $("findF").addEventListener("submit",async e=>{e.preventDefault();
 let nearFrom=null,meMarker=null;
 const distM=(a,b)=>{const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t,x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";
-const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value,ch=$("fn").value;return spots.filter(s=>(!ch||(s.payNet||[]).includes(ch))&&(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm(s.name+s.addr+(s.plan||"")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0)))};
+const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value,ch=$("fn").value;return spots.filter(s=>(!ch||(s.payNet||[]).includes(ch))&&(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm([s.name,s.addr,s.plan,s.tags,s.note,s.cat,s.how,s.hoursNote,(s.payNet||[]).join(" ")].filter(Boolean).join(" ")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0)))};
 const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
 // 自分のウォレットで払えるチェーンで絞り込み（選んだチェーンは覚えておく）
 $("fn").innerHTML='<option value="">全チェーン</option>'+NETS.map(n=>`<option value="${n}">${n}で払える</option>`).join("");
@@ -1670,7 +1671,7 @@ async function openForm(s,ll){
   editing=s||null;$("fE").textContent="";
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>お店を地図に登録</b>";$("regSteps").hidden=$("regHint").hidden=!!s;
   $("fS").textContent=s?"保存する":"地図に登録する";
-  $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";
+  $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";$("iTg").value=s?.tags||"";
   $("iDays").innerHTML=WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${(s?.closed||[]).includes(i)?" checked":""}> ${d}</label>`).join("");
   $("iOpen").value=s?.open||"";$("iClose").value=s?.close||"";$("iHN").value=s?.hoursNote||"";
   const ownerOK=!s||s.by===me;$("iPromo").disabled=!ownerOK;$("iPU").disabled=!ownerOK;
@@ -1716,7 +1717,7 @@ $("form").addEventListener("submit",async e=>{
   if(ph&&!PHOTO_RE.test(ph)){$("fE").textContent="写真はXかInstagramの投稿URL（https://〜）を入れてください";return}
   body.open=$("iOpen").value||"";body.close=$("iClose").value||"";
   body.closed=[...$("iDays").querySelectorAll("input:checked")].map(x=>+x.value);
-  body.hoursNote=[...$("iHN").value.trim()].slice(0,60).join("");body.photo=ph;
+  body.hoursNote=[...$("iHN").value.trim()].slice(0,60).join("");body.photo=ph;body.tags=[...$("iTg").value.replace(/\s+/g," ").trim()].slice(0,60).join("");
   if(!editing||editing.by===me){
     body.promo=[...$("iPromo").value.trim()].slice(0,60).join("");
     const pu=$("iPU").value;body.promoUntil=body.promo&&pu?new Date(pu+"T23:59:59").getTime():0;
@@ -2695,7 +2696,11 @@ $("emo").addEventListener("click",e=>{
 // ---- 看板のリンク（#spot-ID）
 let hashDone=false;
 function openFromHash(){
-  if(hashDone)return;const m=location.hash.match(/^#spot-(.+)$/);if(!m){hashDone=true;return}
+  if(hashDone)return;const pm=location.hash.match(/^#pref-(\d{1,2})$/);
+  if(pm){const n=+pm[1];if(n<1||n>47){hashDone=true;return}if(!spots.length)return;hashDone=true;const ps=spots.filter(x=>+x.pref===n);
+    if(ps.length)map.fitBounds(L.latLngBounds(ps.map(x=>[x.lat,x.lng])).pad(.3),{maxZoom:14});else geocode(PREFS[n-1]).then(g=>{if(g)map.flyTo([g.lat,g.lng],9,{duration:.8})});
+    say(`${PREFS[n-1]}：${ps.length}か所`);return}
+  const m=location.hash.match(/^#spot-(.+)$/);if(!m){hashDone=true;return}
   const s=spots.find(x=>x.id===decodeURIComponent(m[1]));if(!s)return;hashDone=true;
   const mk=markers.get(s.id);if(mk)clusters.zoomToShowLayer(mk,()=>{map.setView(mk.getLatLng(),17);mk.openPopup()});
 }

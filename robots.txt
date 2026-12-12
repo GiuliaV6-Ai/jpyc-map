@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jpyc-map.pages.dev/sitemap.xml
