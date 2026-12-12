@@ -108,6 +108,7 @@ footer a{color:#333}
     <ul class="pays" id="pL"><li class="wait">確認中…</li></ul>
     <p class="hint">知らせてもらった取引を、ブロックチェーンの記録で確かめて✓を付けます（反映まで1〜2分かかることがあります）。取引IDを知らせずに送った人は、ここには出ません。</p>
     <button class="btn alt" type="button" id="pRe">いまの状況を確かめる</button>
+    <p class="hint" id="pReS" role="status" style="text-align:center;margin:8px 0 0"></p>
   </div>
 
   <div class="card" id="ownBox" hidden>
@@ -237,7 +238,10 @@ function renderPays(list,pend=[]){
     +(!rows.length&&!pend.length?'<li class="wait">まだ届いていません</li>':"")
     +(paid<W.count?`<li class="wait"><span>まだの人 ${W.count-paid}人</span></li>`:'<li class="ok"><span>全員そろいました！</span></li>');
 }
-$("pRe").onclick=()=>{if(DEMO)return;vcache.forEach((v,k)=>{if(v.state!=="ok")vcache.delete(k)});$("pL").innerHTML='<li class="wait">確認中…</li>';refresh()};
+$("pRe").onclick=async()=>{const b=$("pRe");
+  if(DEMO){$("pReS").textContent="お試し表示なので、見本の状況のままです";return}
+  b.disabled=true;b.textContent="確かめています…";vcache.forEach((v,k)=>{if(v.state!=="ok")vcache.delete(k)});$("pL").innerHTML='<li class="wait">確認中…</li>';
+  try{await refresh()}finally{b.disabled=false;b.textContent="いまの状況を確かめる";const d=new Date();$("pReS").textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")} に確かめました`}};
 $("pCopy").onclick=async()=>{try{await navigator.clipboard.writeText(W.to);$("pE").textContent="アドレスをコピーしました"}catch{$("pE").textContent=W.to}};
 
 async function tell(from,tx){
