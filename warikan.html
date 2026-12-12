@@ -47,7 +47,7 @@ footer a{color:#333}
 </style>
 </head>
 <body>
-<header><a href="/warikan">JPYCわりかん</a><small><a href="/">ここ！JPYCツカエルMAP</a></small></header>
+<header><a href="/warikan">JPYCわりかん <small style="font-size:11px;border:1.5px solid #000;border-radius:4px;padding:0 4px;background:#fff">β版</small></a><small><a href="/">ここ！JPYCツカエルMAP</a></small></header>
 <main>
 
 <!-- 作る -->
@@ -124,8 +124,8 @@ footer a{color:#333}
 <section id="vMsg" hidden><div class="card"><p id="mT"></p><a class="btn alt" href="/warikan">JPYCわりかんのトップへ</a></div></section>
 </main>
 <footer>
-<p><a href="/">ツカエルMAPでJPYCが使えるお店を探す</a> ／ <a href="/guide">JPYCはじめてガイド</a> ／ <a href="/terms">利用規約</a></p>
-<p>JPYCわりかんは、支払いの状況を表示するだけの道具です。お金を預かったり、支払いを保証したりはしません。払い戻しや行き違いは、幹事と参加者で直接やりとりしてください。</p>
+<p><a href="/">ツカエルMAPでJPYCが使えるお店を探す</a> ／ <a href="/guide">JPYCはじめてガイド</a> ／ <a href="/terms#terms">利用規約（第7条の2）</a></p>
+<p>JPYCわりかんはお試し版（β版）です。支払いの状況を表示するだけの道具で、お金を預かったり、支払いを保証したりはしません。払い戻しや行き違いは、幹事と参加者で直接やりとりしてください。</p>
 <p>※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
 </footer>
 <script type="module">
@@ -224,8 +224,9 @@ function renderHead(){
 }
 async function refresh(){if(!W||DEMO)return;
   const list=[];let pend=[];
-  for(const [a,c] of claims){if(!c.tx||!TXRE.test(c.tx)){pend.push(c.name);continue}
-    try{const v=await verifyTx(c.tx,W.to);if(v.state==="ok"&&v.from.toLowerCase()===a)list.push({from:a,amount:v.amount});else if(v.state==="pending")pend.push(c.name)}catch(e){console.error(e);pend.push(c.name)}}
+  const fresh=c=>{const t=c.at&&c.at.toMillis?c.at.toMillis():Date.now();return Date.now()-t<30*60e3};
+  for(const [a,c] of claims){if(!c.tx||!TXRE.test(c.tx))continue;// 取引IDのない名乗りは出さない
+    try{const v=await verifyTx(c.tx,W.to);if(v.state==="ok"&&v.from.toLowerCase()===a)list.push({from:a,amount:v.amount});else if(v.state==="pending"&&fresh(c))pend.push(c.name)}catch(e){console.error(e);if(fresh(c))pend.push(c.name)}}
   renderPays(list,pend);if(pend.length)setTimeout(refresh,20000)}
 function renderPays(list,pend=[]){
   const by=new Map();for(const t of list){const k=t.from.toLowerCase();by.set(k,(by.get(k)||0)+t.amount)}
