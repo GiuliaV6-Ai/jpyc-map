@@ -59,7 +59,7 @@ footer{max-width:760px;margin:24px auto 0;padding:16px;font-size:12px;color:#555
 </style></head><body>
 <header><a href="/">ここ！JPYCツカエルMAP</a></header>
 <main>${h1 ? `<h1>${esc(h1)}</h1>` : ""}${lead ? `<p class="lead">${lead}</p>` : ""}${body}</main>
-<footer><p><a href="/area">都道府県・カテゴリから探す</a> ／ <a href="/">地図で探す</a> ／ <a href="/terms.html">利用規約</a></p>
+<footer><p><a href="/area">都道府県・カテゴリから探す</a> ／ <a href="/">地図で探す</a> ／ <a href="/guide">JPYCはじめてガイド</a> ／ <a href="/terms.html">利用規約</a></p>
 <p>※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
 <p>掲載内容は利用者の登録によるものです。支払い方法や営業状況は、お出かけ前にお店へご確認ください。</p></footer>
 </body></html>`;
@@ -129,7 +129,7 @@ ${list.length ? `<a class="go" href="/?guide=shop">＋ ${esc(pref)}のお店を�
   if (seg.length) return Response.redirect(origin + "/area", 302);
   const cnt = PREFS.map((_, i) => spots.filter(s => s.pref === i + 1).length);
   const np = cnt.filter(Boolean).length;
-  const body = `<a class="go alt" href="/">地図で探す</a>
+  const body = `<a class="go alt" href="/">地図で探す</a><p>JPYCを使うのがはじめての方は <a href="/guide">JPYCはじめてガイド</a> をどうぞ。</p>
 <h2>都道府県から探す</h2>
 ${REGIONS.map(([r, a, b]) => `<h3 style="font-size:15px;margin:12px 0 6px">${r}</h3><ul class="grid">${PREFS.slice(a, b).map((p, k) => { const i = a + k; return cnt[i] ? `<li><a href="/area/${SLUG[i]}">${esc(p)}<b>${cnt[i]}</b></a></li>` : `<li><a href="/area/${SLUG[i]}" style="border-style:dashed;color:#888">${esc(p)}</a></li>`; }).join("")}</ul>`).join("")}
 <h2>カテゴリから探す</h2>

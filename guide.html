@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JPYCはじめてガイド：手に入れ方・ガス代・お店での払い方｜JPYCツカエルMAP</title>
+<meta name="description" content="日本円ステーブルコインJPYCを、はじめての人向けにやさしく解説。JPYCとは何か、手に入れ方（JPYC EX・HashPort Wallet）、ガス代の準備、お店での払い方と注意点まで。">
+<link rel="canonical" href="https://jpyc-map.pages.dev/guide">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="JPYCツカエルMAP">
+<meta property="og:title" content="JPYCはじめてガイド｜JPYCツカエルMAP">
+<meta property="og:description" content="JPYCとは何か、手に入れ方、ガス代の準備、お店での払い方まで。はじめての人向けのやさしいガイドです。">
+<meta property="og:image" content="https://jpyc-map.pages.dev/og/all.jpg">
+<meta property="og:url" content="https://jpyc-map.pages.dev/guide">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#111;background:#fffdf3;line-height:1.8}
+header{background:#ffd60a;border-bottom:3px solid #000;padding:12px 16px}
+header a{color:#000;text-decoration:none;font-weight:900}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:26px;line-height:1.35;margin:10px 0 6px}
+.lead{margin:0 0 12px;color:#333}
+.upd{font-size:13px;color:#555;margin:0 0 16px}
+nav.toc{background:#fff;border:2px solid #000;border-radius:10px;padding:10px 14px;margin:0 0 20px}
+nav.toc b{display:block;margin-bottom:2px}
+nav.toc ol{margin:0;padding-left:1.4em}
+nav.toc a{color:#000}
+h2{font-size:20px;line-height:1.4;margin:32px 0 10px;border-left:8px solid #ffd60a;padding-left:10px;scroll-margin-top:12px}
+h3{font-size:16px;margin:18px 0 6px}
+p{margin:0 0 12px}
+.box{background:#fff;border:2px solid #000;border-radius:10px;padding:12px 14px;margin:0 0 14px}
+.box.warn{background:#fff3f3;border-color:#c00}
+.box.tip{background:#fff8d6}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 14px}
+ol.steps>li{counter-increment:s;position:relative;background:#fff;border:2px solid #000;border-radius:10px;padding:10px 14px 10px 52px;margin:0 0 8px}
+ol.steps>li::before{content:counter(s);position:absolute;left:12px;top:10px;width:28px;height:28px;border-radius:50%;background:#000;color:#ffd60a;font-weight:900;text-align:center;line-height:28px}
+ol.steps small{display:block;color:#555;font-size:13px;line-height:1.6}
+table{border-collapse:collapse;width:100%;background:#fff;margin:0 0 14px;font-size:14px}
+th,td{border:2px solid #000;padding:8px;text-align:left;vertical-align:top}
+th{background:#fff8d6}
+.go{display:block;text-align:center;background:#e8173a;color:#fff;font-weight:900;text-decoration:none;border:2px solid #000;border-radius:10px;padding:12px;margin:12px 0;box-shadow:3px 3px 0 #000}
+.go.alt{background:#fff;color:#000}
+a{color:#0645ad}
+footer{max-width:720px;margin:28px auto 0;padding:16px;font-size:12px;color:#555;border-top:2px solid #000;line-height:1.7}
+footer a{color:#333}
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"JPYCはじめてガイド：手に入れ方・ガス代・お店での払い方","inLanguage":"ja","dateModified":"2026-12-12","publisher":{"@type":"Organization","name":"JPYCツカエルMAP"}}</script>
+</head>
+<body>
+<header><a href="/">ここ！JPYCツカエルMAP</a></header>
+<main>
+<h1>JPYCはじめてガイド</h1>
+<p class="lead">「JPYCって何？」「どうやって手に入れるの？」「お店ではどう払うの？」を、はじめての人向けに順番にまとめました。</p>
+<p class="upd">2026年12月時点の情報です。手続きの細かい画面や条件は変わることがあるので、最終的には各サービスの公式サイトで確かめてください。</p>
+
+<nav class="toc"><b>もくじ</b><ol>
+<li><a href="#what">JPYCってなに？</a></li>
+<li><a href="#wallet">まずウォレットを用意する</a></li>
+<li><a href="#get">JPYCを手に入れる</a></li>
+<li><a href="#gas">ガス代（送るときの手数料）を準備する</a></li>
+<li><a href="#pay">お店で払う</a></li>
+<li><a href="#care">気をつけること</a></li>
+<li><a href="#find">使えるお店を探す</a></li>
+</ol></nav>
+
+<h2 id="what">1. JPYCってなに？</h2>
+<p>JPYC（ジェーピーワイシー）は、<b>1 JPYC ＝ 1円</b>の価値で使える、日本円建てのステーブルコインです。JPYC株式会社が発行していて、法律上は「電子決済手段」にあたります。</p>
+<div class="box">
+<ul style="margin:0;padding-left:1.2em">
+<li>日本円と1対1で交換できます（発行と払い戻し）。</li>
+<li>スマホのウォレットから、相手にすぐ送れます。</li>
+<li>発行した分の裏付けとして、日本円（預貯金と国債）が100％以上確保されています。</li>
+<li>Ethereum・Polygon・Avalanche・Kaia といった複数のブロックチェーン（チェーン）で使えます。</li>
+</ul>
+</div>
+<p>お店で使う場合は、手数料が安い <b>Polygon（ポリゴン）</b> で受け取っているお店が多いです。</p>
+
+<h2 id="wallet">2. まずウォレットを用意する</h2>
+<p>JPYCは銀行口座ではなく、スマホの<b>ウォレット（お財布アプリ）</b>に入れて使います。よく使われているのは次の2つです。</p>
+<table>
+<tr><th style="width:30%">ウォレット</th><th>特徴</th></tr>
+<tr><td><b>HashPort Wallet</b></td><td>はじめての人に向いています。JPYCを最初から表示でき、PolygonでのJPYCの送金はガス代をHashPort社が負担してくれるので、ふつうは自分で用意しなくて大丈夫です（2026年12月時点。条件はアプリで確かめてください）。アプリの中からJPYCの発行・払い戻しの手続きにも進めます。</td></tr>
+<tr><td><b>MetaMask</b></td><td>多くのサービスで使える定番のウォレットです。JPYCを表示するには「トークンの追加」が必要で、送るときのガス代（POLなど）も自分で用意します。</td></tr>
+</table>
+<div class="box warn"><b>大事：</b>ウォレットを作るときに出る「秘密の言葉（シードフレーズ）」は、紙に書いて誰にも見せずに保管してください。これを知られると、中身をすべて持っていかれます。運営やサポートを名乗る人に聞かれても、絶対に教えないでください。</div>
+
+<h2 id="get">3. JPYCを手に入れる</h2>
+<h3>A. 公式の「JPYC EX」で発行する（銀行振込）</h3>
+<ol class="steps">
+<li>JPYC公式サイトから <b>JPYC EX</b> にメールアドレスで登録します。</li>
+<li><b>マイナンバーカード</b>を使って、スマホで本人確認をします。<small>本人確認は法律で決められた手続きです。</small></li>
+<li>JPYCを受け取る<b>ウォレットのアドレス</b>を登録します。<small>受け取りたいチェーン（Polygonなど）のアドレスを登録します。</small></li>
+<li>発行したい金額を入れて予約し、指定された口座に<b>銀行振込</b>します。</li>
+<li>入金が確認されると、登録したウォレットに<b>JPYCが届きます</b>。</li>
+</ol>
+<p>使い終わったJPYCは、JPYC EXで払い戻しの予約をしてJPYCを送ると、登録した銀行口座に日本円で戻せます。</p>
+<h3>B. HashPort Wallet から手続きする</h3>
+<p>HashPort Walletでは、アプリの中からJPYC EXの発行・払い戻しの手続きに進めます。サービスを行き来しなくていいので、はじめての人でも迷いにくい方法です。PontaポイントなどをJPYCに交換できるサービスもあります（内容や条件はアプリで確かめてください）。</p>
+<a class="go alt" href="https://jpyc.co.jp/" target="_blank" rel="noopener">JPYC公式サイトを見る</a>
+
+<h2 id="gas">4. ガス代（送るときの手数料）を準備する</h2>
+<p>ブロックチェーンでJPYCを送るときは、<b>ガス代</b>という小さな手数料がかかります。ガス代はJPYCではなく、そのチェーンの通貨で払います（Polygonなら <b>POL</b>）。</p>
+<div class="box tip">
+<ul style="margin:0;padding-left:1.2em">
+<li><b>HashPort Wallet</b>：PolygonでのJPYCの送金はガス代をHashPort社が負担してくれるので、ふつうは準備しなくて大丈夫です（2026年12月時点。負担の範囲や条件はアプリで確かめてください）。</li>
+<li><b>MetaMask など</b>：少しだけPOLを入れておきます。POLは暗号資産の取引所で買えるほか、ウォレットの交換（スワップ）機能でJPYCの一部をPOLに替えることもできます。ただし交換そのものにも少しのガス代がかかるので、先に少しPOLがある状態にしておくと安心です。</li>
+</ul>
+</div>
+<p>Polygonのガス代は、ふだんは1回あたりとても安い金額です。ただしPOLの値段や混み具合で変わります。</p>
+
+<h2 id="pay">5. お店で払う</h2>
+<p>お店によって払い方が少し違います。ツカエルMAPでは、看板の「払い方」に書いてあります。</p>
+<h3>お店のQRコードに送る（いちばん多い方法）</h3>
+<ol class="steps">
+<li>お店の人に「JPYCで払いたいです」と伝えます。</li>
+<li>お店のQRコードを、ウォレットの<b>読み取り（送金）</b>で読み取ります。</li>
+<li><b>チェーンが合っているか</b>を確かめます。<small>お店が受け取れるチェーン（多くはPolygon）で送ります。</small></li>
+<li>金額を入れて送ります。</li>
+<li>送金が終わった画面を、お店の人に見せます。</li>
+</ol>
+<h3>金額入りのQRコード（Rejiレジなど）</h3>
+<p>お店が金額を入れたQRコードを出してくれる場合は、読み取って内容を確かめ、そのまま送るだけです。金額の打ち間違いが起きにくい方法です。</p>
+<h3>ネットショップで払う</h3>
+<p>決済画面でJPYCを選び、表示に従ってウォレットから払います。リンク先が本物のお店のサイトか、URL（ドメイン）を確かめてから使ってください。</p>
+
+<h2 id="care">6. 気をつけること</h2>
+<div class="box warn">
+<ul style="margin:0;padding-left:1.2em">
+<li><b>チェーンをまちがえない</b>：お店が受け取れないチェーンで送ると、お店に届きません。取り戻すのはとても難しくなります。</li>
+<li><b>はじめは少額で</b>：慣れるまでは、少ない金額で一度試してから払うと安心です。</li>
+<li><b>アドレスをよく見る</b>：送り先は、お店のQRを読み取るか、お店の人と一緒に確かめます。チャットなどで送られてきたアドレスは使わないでください。</li>
+<li><b>「増やせます」「代わりに送ります」に注意</b>：JPYCは1円＝1JPYCのお金です。うまい話や、秘密の言葉を聞いてくる相手はだましです。</li>
+<li><b>支払い方法や営業状況は変わります</b>：お出かけ前に、お店に確かめるのがおすすめです。</li>
+</ul>
+</div>
+
+<h2 id="find">7. 使えるお店を探す</h2>
+<p>ツカエルMAPでは、JPYCで払えるお店を地図や都道府県別の一覧で探せます。使えたお店では「ツカエタ」を押すと、ほかの人の目印になります。</p>
+<a class="go" href="/">地図でJPYCが使えるお店を探す</a>
+<a class="go alt" href="/area">都道府県・カテゴリから探す</a>
+<p>JPYCが使えるお店を知っていたら、ぜひ地図に載せてください。ログインなしで、お店の名前と場所だけ送ることもできます。</p>
+<a class="go alt" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>
+</main>
+<footer>
+<p><a href="/">地図で探す</a> ／ <a href="/area">都道府県・カテゴリから探す</a> ／ <a href="/terms.html">利用規約</a></p>
+<p>参考：<a href="https://jpyc.co.jp/" target="_blank" rel="noopener">JPYC公式サイト</a> ／ <a href="https://corporate.jpyc.co.jp/" target="_blank" rel="noopener">JPYC株式会社</a></p>
+<p>このページは一般的な使い方の説明で、投資や税務の助言ではありません。手続きや条件は各サービスの公式情報を確かめてください。</p>
+<p>※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
+</footer>
+</body>
+</html>
