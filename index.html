@@ -348,6 +348,8 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 @media(max-width:600px){.side:not(.open) .fdStrip{display:none!important}}.netMode .fdStrip{display:none}
 html.dark .fdStrip{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}html.dark .fdStrip span,html.dark .fdStrip i{color:#d8d6c8}
 .fdList{list-style:none;margin:0 0 8px;padding:0;max-height:min(60vh,520px);overflow:auto}.fdList li{border-bottom:1px dashed #999;padding:10px 2px}.fdList .fdS{font-weight:900;font-size:15px}.fdList .fdT{margin:4px 0;white-space:pre-wrap;word-break:break-word}.fdList small{color:#666}.fdList .lnk{font-size:13px}
+.ttls{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ttls li{border:2px dashed #bbb;border-radius:8px;padding:6px 8px;background:#f6f6f6;color:#888;line-height:1.35}.ttls li.on{border:2px solid #000;background:#fff8d6;color:#111}.ttls .ic{font-size:18px;margin-right:4px}.ttls b{font-size:13px}.ttls small{display:block;font-size:11px}.ttls small i{font-style:normal}
+html.dark .ttls li{background:#2b2e3a;color:#8a8d98;border-color:#555}html.dark .ttls li.on{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}
 .dnCard{text-align:center}.dnBo{display:block;margin:0 auto 4px;border-radius:50%}.dnCard .btn{display:block;width:100%;margin:8px 0;text-decoration:none;text-align:center}.dnX{background:#000!important;color:#fff!important;font-size:17px;padding:12px}
 .guideB{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 14px 8px;padding:8px 12px;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}.guideB small{font-size:12px;font-weight:500;opacity:.8}
 @media(max-width:600px){.side:not(.open) .guideB{display:none!important}}
@@ -1140,6 +1142,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="stpSum" id="stSum"></div>
     <div class="msn" id="stMs"></div>
     <ul class="stamps" id="stL"></ul>
+    <details class="sei ttl" id="stTtD" open><summary>🏅 称号（<span id="stTtN">0</span>/<span id="stTtM">0</span>）</summary><ul class="ttls" id="stTt"></ul><p class="hint small">登録・ツカエタ・使った都道府県・使えた報告の数でもらえます。</p></details>
     <details class="sei" id="stMapD"><summary>制覇マップ（<span id="stMapN">0</span>/47）</summary><div class="tiles" id="stMap" aria-label="JPYCを使った都道府県" translate="no"></div></details>
     <div class="row2"><button type="button" class="btn alt" id="stCert" hidden>はじめての記念証</button><button type="button" class="btn alt" data-invite>お店にJPYCをおすすめ</button></div>
     <p class="hint">お店でJPYCを使ったら、看板の「ツカエタ」を押すとスタンプが1つ押されます。同じお店は1つまでです。</p>
@@ -1342,8 +1345,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=33"><\/script>')})()</script>
-<script src="i18n.js?v=101"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=34"><\/script>')})()</script>
+<script src="i18n.js?v=102"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1873,6 +1876,18 @@ async function vote(id,v){
 const RANKS=[[0,"見習い前"],[1,"見習い"],[3,"修行中"],[5,"一人前"],[10,"達人"],[20,"名人"],[50,"JPYC和尚"]];
 const stampSpots=extra=>{const a=me?spots.filter(x=>(x.ok||[]).includes(me)):[];if(extra&&!a.some(x=>x.id===extra.id))a.unshift(extra);return a};
 function rankOf(n){let r=RANKS[0],nx=null;for(const x of RANKS){if(n>=x[0])r=x;else{nx=x;break}}return{r,nx}}
+// ---- 称号（アプリ内。自分の登録・ツカエタ・都道府県・報告の数から計算）
+const TITLES=[
+  ["reg",1,"🌱","はじめての登録","お店を1軒登録"],["reg",5,"🗺️","地図の仲間","お店を5軒登録"],["reg",10,"🛠️","地図職人","お店を10軒登録"],["reg",30,"👑","地図の名人","お店を30軒登録"],
+  ["ok",1,"✅","はじめてのツカエタ","ツカエタを1回"],["ok",10,"☕","常連さん","ツカエタを10軒"],["ok",30,"💴","JPYCマスター","ツカエタを30軒"],
+  ["pref",3,"🚃","旅するJPYC","3都道府県で使う"],["pref",10,"🧭","全国行脚","10都道府県で使う"],
+  ["net",1,"🛒","ネットの案内人","ネットショップを1件登録"],["rep",1,"📣","報告デビュー","使えた報告を1回"],["rep",10,"📰","JPYC記者","使えた報告を10回"]];
+let myRepN=null;
+async function loadMyRep(){if(!me||DEMO||!F||!DB)return;try{const q=await F.getCountFromServer(F.query(F.collection(DB,"okfeed"),F.where("by","==",me)));myRepN=q.data().count}catch(e){myRepN=null}}
+function myCounts(){const ok=stampSpots();return{reg:me?spots.filter(x=>x.by===me).length:0,ok:ok.length,pref:new Set(ok.map(x=>x.pref).filter(Boolean)).size,net:me?onlineList.filter(o=>o.by===me).length:0,rep:myRepN||0}}
+function renderTitles(){const c=myCounts();let got=0;
+  $("stTt").innerHTML=TITLES.map(([k,n,ic,name,cond])=>{const on=c[k]>=n;if(on)got++;return `<li class="${on?"on":""}"><span class="ic">${on?ic:"🔒"}</span><b>${esc(name)}</b><small>${esc(cond)}${on?"":`<i>（あと${n-c[k]}）</i>`}</small></li>`}).join("");
+  $("stTtN").textContent=got;$("stTtM").textContent=TITLES.length}
 function openStamps(){
   const a=stampSpots(),n=a.length,{r,nx}=rankOf(n),pref=new Set(a.map(x=>x.pref)).size;
   $("stSay").innerHTML=!me?"ログインして、お店で「ツカエタ」を押すと、ここにスタンプがたまるよ。いっしょに回ろう！"
@@ -1884,7 +1899,7 @@ function openStamps(){
   $("stL").innerHTML=a.map((x,i)=>`<li><button type="button" class="st" data-stg="${esc(x.id)}" style="--r:${(i*37%13)-6}deg"><span translate="no">${esc(x.name)}</span><small>${esc((PREFS[x.pref-1]||"").replace(/[都府県]$/,""))}</small></button></li>`).join("")
     +Array.from({length:empty},()=>'<li><span class="st no" aria-hidden="true"></span></li>').join("");
   $("stShare").href="https://x.com/intent/post?text="+encodeURIComponent(`BOくんのスタンプ帳：JPYCが使えるお店を${n}軒まわりました（${r[1]}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(SITE_URL);
-  $("stShare").hidden=!n;$("stCert").hidden=!n;
+  $("stShare").hidden=!n;$("stCert").hidden=!n;renderTitles();if(myRepN===null)loadMyRep().then(()=>{if($("stS").classList.contains("open"))renderTitles()});
   const ms=missionNow();
   $("stMs").innerHTML=me?`<b>${ms.m}月のミッション</b><span>${esc(ms.M.t)}</span><span class="${ms.ok?"done":"todo"}">${ms.ok?"達成！":"挑戦中"}</span>${ms.cnt?`<small>これまでの達成：${ms.cnt}回</small>`:""}`:`<b>${ms.m}月のミッション</b><span>${esc(ms.M.t)}</span><small>ログインすると挑戦できます</small>`;
   drawTiles(new Set(a.map(x=>x.pref)));

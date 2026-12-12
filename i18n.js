@@ -151,6 +151,7 @@ Object.assign(D,{"📘 JPYCはじめてガイド": "📘 JPYC beginner's guide (
 Object.assign(D,{"🎉 地図に載りました！": "🎉 It's on the map!", "登録ありがとうございます。": "Thanks for adding it.", "Xで知らせると、JPYCを持っている人がお店を見つけやすくなります。": "Sharing on X helps JPYC users find the shop.", "𝕏 Xで知らせる": "𝕏 Share on X", "リンクをコピー": "Copy link"});
 Object.assign(D,{"払えるウォレット（分かれば・いくつでも）": "Wallets you can pay with (if known, any number)", "その他のウォレット": "Other wallets"});
 Object.assign(D,{"📣 みんなの使えた報告": "📣 Payment reports from everyone", "もっと見る ›": "More ›", "お店で「ツカエタ」を押した人のひとことです。お店の名前を押すと地図で見られます。": "Notes from people who tapped “It worked” at a shop. Tap a shop name to see it on the map.", "あなたも、使えたお店で「ツカエタ」を押すとひとことを残せます。不適切な書き込みは、お問い合わせから知らせてください。": "You can leave a note too by tapping “It worked” at a shop. Report inappropriate posts via Contact.", "まだ報告はありません。使えたお店で「ツカエタ」を押して、ひとことを残してみてください。": "No reports yet. Tap “It worked” at a shop and leave a note.", "まだありません。使えたら「ツカエタ」でひとこと残してね": "None yet. Leave a note with “It worked” when you pay.", "写真（XかInstagramの投稿URL・任意）": "Photo (X or Instagram post URL, optional)", "ひとことは「みんなの使えた報告」にも、表示名と日付つきで載ります。": "Your note also appears in “Payment reports from everyone” with your display name and the date.", "📷 写真を見る": "📷 See photo", "この報告を削除しますか？": "Delete this report?", "この看板はもうありません": "This spot no longer exists", "ありがとうございます！お店の掲示板と「みんなの使えた報告」に残しました": "Thank you! Your note was added to the shop board and to everyone's reports."});
+Object.assign(D,{"はじめての登録": "First listing", "地図の仲間": "Map buddy", "地図職人": "Map maker", "地図の名人": "Map master", "はじめてのツカエタ": "First payment", "常連さん": "Regular", "JPYCマスター": "JPYC master", "旅するJPYC": "Traveling JPYC", "全国行脚": "Nationwide tour", "ネットの案内人": "Online guide", "報告デビュー": "Reporter debut", "JPYC記者": "JPYC reporter", "お店を1軒登録": "Add 1 shop", "お店を5軒登録": "Add 5 shops", "お店を10軒登録": "Add 10 shops", "お店を30軒登録": "Add 30 shops", "ツカエタを1回": "Tap “It worked” once", "ツカエタを10軒": "“It worked” at 10 shops", "ツカエタを30軒": "“It worked” at 30 shops", "3都道府県で使う": "Pay in 3 prefectures", "10都道府県で使う": "Pay in 10 prefectures", "ネットショップを1件登録": "Add 1 online shop", "使えた報告を1回": "Post 1 report", "使えた報告を10回": "Post 10 reports", "登録・ツカエタ・使った都道府県・使えた報告の数でもらえます。": "Earned by how many shops you add, payments, prefectures and reports."});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -158,6 +159,7 @@ Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
 const R=[
+[/^🏅 称号（(\d+)\/(\d+)）$/,"🏅 Titles ($1/$2)"],[/^（あと(\d+)）$/,"($1 to go)"],
 [/^「(.+)」(（[^）]+）)?を地図に登録しました。$/,(m,n,p)=>`Added “${n}” to the map.`],[/^「(.+)」をネットで使えるショップに登録しました。$/,(m,n)=>`Added “${n}” to online shops.`],
  [/^(\d\d:\d\d)まで$/,"till $1"],
  [/^新着のお知らせ（(\d+)）$/,"New shop alerts ($1)"],
