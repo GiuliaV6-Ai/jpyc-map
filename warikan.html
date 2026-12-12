@@ -175,6 +175,7 @@ async function openNew(){
   show("vNew");
   if(DEMO){$("fNew").hidden=false;$("nTo").value="0x1234567890abcdef1234567890abcdef12345678";return}
   if(!me){$("needLogin").hidden=false;return}
+  if(!profile.name){$("needLogin").hidden=false;$("needLogin").innerHTML='<p><b>先に「表示名」を決めてください。</b>集金のページに「○○さんからの集金」と出す名前です。</p><p class="hint">ツカエルMAPの右上のチャット（吹き出し）を開き、「表示名」の「変更」から決められます。決めたら、このページを開き直してください。</p><a class="btn" href="/">ツカエルMAPを開く</a>';return}
   $("fNew").hidden=false;if(profile.wa&&ADDR.test(profile.wa))$("nTo").value=profile.wa;
   try{const q=await F.getDocs(F.query(F.collection(db,"warikan"),F.where("by","==",me),F.limit(20)));
     const list=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at?.toMillis?.()||0)-(a.at?.toMillis?.()||0));
@@ -204,7 +205,7 @@ function pageUrl(){return location.origin+"/warikan#"+W.id}
 async function openPay(id){
   show("vPay");$("pL").innerHTML='<li class="wait">確認中…</li>';
   if(DEMO){W={id:"demo",by:"demo",byName:"幹事のみかん",title:"12月の忘年会",amount:3000,count:8,to:"0x1234567890abcdef1234567890abcdef12345678",shopName:"サンプル居酒屋",block:0,closed:false};
-    claims=new Map([["0xaaaa000000000000000000000000000000000001",{name:"たろう"}],["0xbbbb000000000000000000000000000000000002",{name:"はなこ"}]]);renderHead();
+    claims=new Map([["0xaaaa000000000000000000000000000000000001",{name:"たろう"}],["0xbbbb000000000000000000000000000000000002",{name:"はなこ"}],["0x8f3c00000000000000000000000000000000a21",{name:"じろう"}]]);renderHead();
     renderPays([{from:"0xaaaa000000000000000000000000000000000001",amount:3000},{from:"0xbbbb000000000000000000000000000000000002",amount:3000},{from:"0x8f3c00000000000000000000000000000000a21",amount:3000}]);$("ownBox").hidden=false;ownTools();return}
   try{const d=await F.getDoc(F.doc(db,"warikan",id));if(!d.exists()){$("mT").textContent="この集金は見つかりませんでした（削除されたか、リンクがまちがっています）。";show("vMsg");return}W={id,...d.data()}}
   catch(e){$("mT").textContent="読み込めませんでした。電波の良いところでもう一度お試しください。";show("vMsg");return}
