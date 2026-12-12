@@ -225,6 +225,39 @@ service cloud.firestore {
       allow delete: if canRemove();
     }
 
+    // JPYCわりかん（集金。お金は預からず、状況を表示するだけ）
+    match /warikan/{wid} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['by','byName','title','amount','count','to','net','shopName','block','closed','at'])
+        && request.resource.data.by == me() && request.resource.data.at == request.time
+        && str(request.resource.data.byName, 0, 20) && str(request.resource.data.title, 1, 40)
+        && request.resource.data.amount is int && request.resource.data.amount >= 1 && request.resource.data.amount <= 1000000
+        && request.resource.data.count is int && request.resource.data.count >= 1 && request.resource.data.count <= 100
+        && request.resource.data.to is string && request.resource.data.to.matches('^0x[0-9a-fA-F]{40}$')
+        && request.resource.data.net == 'Polygon' && str(request.resource.data.shopName, 0, 60)
+        && request.resource.data.block is int && request.resource.data.block > 0
+        && request.resource.data.closed == false
+        && throttled();
+      allow update: if signedIn() && resource.data.by == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed'])
+        && request.resource.data.closed is bool;
+      allow delete: if signedIn() && (resource.data.by == me() || isAdmin());
+
+      // 払った人の名乗り（ログインなしで書ける。✓はブロックチェーンの記録で確かめる）
+      match /pays/{addr} {
+        allow read: if true;
+        allow create: if addr.matches('^0x[0-9a-f]{40}$')
+          && request.resource.data.keys().hasOnly(['from','name','tx','at'])
+          && request.resource.data.from == addr
+          && str(request.resource.data.name, 1, 20)
+          && (request.resource.data.tx == '' || (request.resource.data.tx is string && request.resource.data.tx.matches('^0x[0-9a-fA-F]{64}$')))
+          && request.resource.data.at == request.time
+          && get(/databases/$(database)/documents/warikan/$(wid)).data.closed == false;
+        allow delete: if signedIn() && (get(/databases/$(database)/documents/warikan/$(wid)).data.by == me() || isAdmin());
+      }
+    }
+
     // みんなの「使えた報告」（ツカエタのひとこと。お店の掲示板への書き込みと同時に作る）
     match /okfeed/{fid} {
       allow read: if true;
