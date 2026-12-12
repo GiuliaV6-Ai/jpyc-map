@@ -344,6 +344,10 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 #form .acts,#onF .acts{position:sticky;bottom:-1px;background:#fff;margin:10px -4px 0;padding:10px 4px calc(10px + var(--sab));border-top:2px solid #000;z-index:3}
 html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{color:#c9c9c0}html.dark #form .acts,html.dark #onF .acts{background:#232633;border-top-color:#cfd2da}
 @media(max-width:600px){.side:not(.open) .regB{display:none!important}}
+.fdStrip{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;width:auto;margin:0 14px 8px;padding:8px 12px;background:#fff8d6;border:2px solid #000;border-radius:10px;text-align:left;font:inherit;font-size:14px;color:#111;cursor:pointer}.fdStrip b{font-size:14px}.fdStrip span{flex:1 1 100%;color:#333;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fdStrip i{font-style:normal;font-size:12px;color:#555;margin-left:auto}
+@media(max-width:600px){.side:not(.open) .fdStrip{display:none!important}}.netMode .fdStrip{display:none}
+html.dark .fdStrip{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}html.dark .fdStrip span,html.dark .fdStrip i{color:#d8d6c8}
+.fdList{list-style:none;margin:0 0 8px;padding:0;max-height:min(60vh,520px);overflow:auto}.fdList li{border-bottom:1px dashed #999;padding:10px 2px}.fdList .fdS{font-weight:900;font-size:15px}.fdList .fdT{margin:4px 0;white-space:pre-wrap;word-break:break-word}.fdList small{color:#666}.fdList .lnk{font-size:13px}
 .dnCard{text-align:center}.dnBo{display:block;margin:0 auto 4px;border-radius:50%}.dnCard .btn{display:block;width:100%;margin:8px 0;text-decoration:none;text-align:center}.dnX{background:#000!important;color:#fff!important;font-size:17px;padding:12px}
 .guideB{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 14px 8px;padding:8px 12px;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}.guideB small{font-size:12px;font-weight:500;opacity:.8}
 @media(max-width:600px){.side:not(.open) .guideB{display:none!important}}
@@ -970,6 +974,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
     <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
     <p class="tipL"><button type="button" class="lnk" data-tip>ログインしないで、お店の情報だけ送る</button></p>
+    <button type="button" class="fdStrip" id="fdStrip"><b>📣 みんなの使えた報告</b><span id="fdLast">読み込み中…</span><i>もっと見る ›</i></button>
     <a class="btn alt guideB" href="/guide" target="_blank" rel="noopener">📘 JPYCはじめてガイド<small>手に入れ方・ガス代・お店での払い方</small></a>
     <div class="flt">
       <input id="fq" type="search" placeholder="名前・駅名・料理名" aria-label="お店の名前・住所・駅名・料理名で絞り込む">
@@ -1051,6 +1056,15 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="err" id="oE" role="alert"></p>
     <div class="acts"><button type="button" class="btn alt" id="oX">やめる</button><button type="submit" class="btn hot" id="oS">登録する</button></div>
   </form>
+</div>
+<div class="sheet" id="fdS" role="dialog" aria-modal="true" aria-labelledby="fdH">
+  <div class="card fdCard">
+    <h2 class="dela" id="fdH">📣 みんなの使えた報告</h2>
+    <p class="hint">お店で「ツカエタ」を押した人のひとことです。お店の名前を押すと地図で見られます。</p>
+    <ul class="fdList" id="fdL"></ul>
+    <p class="hint small">あなたも、使えたお店で「ツカエタ」を押すとひとことを残せます。不適切な書き込みは、お問い合わせから知らせてください。</p>
+    <div class="acts"><button type="button" class="btn alt" id="fdX">閉じる</button></div>
+  </div>
 </div>
 <div class="sheet" id="dnS" role="dialog" aria-modal="true" aria-labelledby="dnH">
   <div class="card dnCard">
@@ -1204,6 +1218,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="hint"><b id="okN" translate="no"></b> の掲示板に、使えたときのひとことを残せます（任意）。次に行く人の参考になります。</p>
     <div class="okq" id="okQ"><button type="button" data-q="Polygonで払えた">Polygonで払えた</button><button type="button" data-q="Kaiaで払えた">Kaiaで払えた</button><button type="button" data-q="スムーズだった">スムーズだった</button><button type="button" data-q="少額から使えた">少額から使えた</button></div>
     <label class="fld"><span>ひとこと（200文字まで）</span><textarea id="okT" maxlength="200" rows="2" placeholder="例：レジでQRを出してもらって1分で完了"></textarea></label>
+    <label class="fld"><span>写真（XかInstagramの投稿URL・任意）</span><input id="okPh" type="url" maxlength="200" placeholder="https://x.com/…/status/…"></label>
+    <p class="hint small">ひとことは「みんなの使えた報告」にも、表示名と日付つきで載ります。</p>
     <div class="acts"><button type="button" class="btn alt" id="okX">今回はなし</button><button type="submit" class="btn hot">掲示板に残す</button></div>
   </form>
 </div>
@@ -1326,8 +1342,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=32"><\/script>')})()</script>
-<script src="i18n.js?v=100"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=33"><\/script>')})()</script>
+<script src="i18n.js?v=101"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1739,6 +1755,25 @@ $("iGeo").onclick=async()=>{
 };
 $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").textContent="住所から場所を特定できませんでした。看板をドラッグして合わせてください。";return}
   $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ お店を登録」で戻る",4500)};
+// ---- みんなの「使えた報告」
+let feed=[],unsubFd=null,unsubFdLast=null;
+const DEMO_FEED=()=>[{id:"f1",name:"みかん",spot:"d1",spotName:"サンプル珈琲店",pref:13,text:"レジでQRを出してもらって1分で完了。スムーズでした！",photo:"",at:Date.now()-3600e3},{id:"f2",name:"たろう",spot:"d2",spotName:"デモベーカリー",pref:13,text:"Polygonで払えた",photo:"",at:Date.now()-86400e3}];
+function fdItem(f){const t=ms(f.at),mine=me&&f.by===me;return `<li><button type="button" class="lnk fdS" data-fdgo="${esc(f.spot)}" translate="no">✅ ${esc(f.spotName)}</button>${PREFS[f.pref-1]?` <small>${esc(PREFS[f.pref-1])}</small>`:""}
+  <p class="fdT" translate="no">${esc(f.text)}</p>${f.photo&&PHOTO_RE.test(f.photo)?`<a href="${esc(f.photo)}" target="_blank" rel="noopener nofollow" class="lnk">📷 写真を見る</a> `:""}<small><span translate="no">${esc(f.name||"")}</span>さん・${esc(md(t))}</small>${mine||admin?` <button type="button" class="lnk" data-fddel="${esc(f.id)}">削除</button>`:""}</li>`}
+function renderFeed(){$("fdL").innerHTML=feed.length?feed.map(fdItem).join(""):'<li class="note2">まだ報告はありません。使えたお店で「ツカエタ」を押して、ひとことを残してみてください。</li>'}
+function fdLastText(f){$("fdLast").textContent=f?`「${f.spotName}」${f.text}`:"まだありません。使えたら「ツカエタ」でひとこと残してね"}
+function watchFeedLast(){if(DEMO){fdLastText(DEMO_FEED()[0]);return}if(!F||!DB||unsubFdLast)return;
+  unsubFdLast=F.onSnapshot(F.query(F.collection(DB,"okfeed"),F.orderBy("at","desc"),F.limit(1)),snap=>{const d=snap.docs[0];fdLastText(d?{id:d.id,...d.data({serverTimestamps:"estimate"})}:null)},e=>{console.error(e);$("fdLast").textContent=""})}
+function openFeed(){$("fdS").classList.add("open");
+  if(DEMO){feed=DEMO_FEED();renderFeed();return}
+  if(!F||!DB){feed=[];renderFeed();return}
+  $("fdL").innerHTML='<li class="note2">読み込み中…</li>';
+  if(unsubFd)unsubFd();unsubFd=F.onSnapshot(F.query(F.collection(DB,"okfeed"),F.orderBy("at","desc"),F.limit(50)),snap=>{feed=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));renderFeed()},e=>{console.error(e);$("fdL").innerHTML='<li class="note2">読み込めませんでした</li>'})}
+const closeFeed=()=>{$("fdS").classList.remove("open");if(unsubFd){unsubFd();unsubFd=null}};
+$("fdStrip").onclick=openFeed;$("fdX").onclick=closeFeed;
+$("fdS").addEventListener("click",async e=>{if(e.target.id==="fdS"){closeFeed();return}
+  const g=e.target.closest("[data-fdgo]");if(g){const x=spots.find(y=>y.id===g.dataset.fdgo);if(x){closeFeed();if(document.body.classList.contains("listOpen"))$("sideT").click();focusSpot(x)}else say("この看板はもうありません");return}
+  const d=e.target.closest("[data-fddel]");if(d&&confirm("この報告を削除しますか？")){if(DEMO){feed=feed.filter(f=>f.id!==d.dataset.fddel);renderFeed();return}try{await F.deleteDoc(F.doc(DB,"okfeed",d.dataset.fddel));say("削除しました")}catch{say("削除できませんでした")}}});
 // ---- 登録が終わったら「Xで知らせる」
 let dnUrl="";
 function openDone(o){
@@ -1988,18 +2023,20 @@ $("okStB").onclick=()=>{const f=$("okStB").dataset.first;closeOk();f?openCert():
 let okSpot=null;
 function openOkNote(s){okSpot=s;const n=stampSpots(s).length;$("okStN").textContent="（全部で"+n+"個）";
   const first=n===1&&!lsGet("jpyc-first");if(first)lsSet("jpyc-first",{name:s.name,t:Date.now()});
-  $("okStB").textContent=first?"はじめての記念証をもらう":"スタンプ帳を見る";$("okStB").dataset.first=first?"1":"";$("okN").textContent=s.name;$("okT").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
+  $("okStB").textContent=first?"はじめての記念証をもらう":"スタンプ帳を見る";$("okStB").dataset.first=first?"1":"";$("okN").textContent=s.name;$("okT").value="";$("okPh").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
 const closeOk=()=>{$("okS").classList.remove("open");okSpot=null};
 $("okX").onclick=closeOk;$("okS").addEventListener("click",e=>{if(e.target.id==="okS")closeOk()});
 $("okQ").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const t=$("okT");t.value=(t.value?t.value+" ":"")+b.dataset.q;t.focus()});
 $("okF").addEventListener("submit",async e=>{
   e.preventDefault();const s=okSpot;if(!s)return;const t=[...$("okT").value.trim()].slice(0,200).join("");if(!t){closeOk();return}
+  const ph=$("okPh").value.trim();if(ph&&!PHOTO_RE.test(ph)){say("写真はXかInstagramの投稿URL（https://〜）を入れてください",4000);return}
   if(!profile.name){closeOk();say("表示名を決めてください");editProfile();return}
   const btn=$("okF").querySelector("[type=submit]");btn.disabled=true;
   try{const batch=F.writeBatch(DB);
     batch.set(F.doc(F.collection(DB,"spots",s.id,"comments")),{by:me,name:profile.name,shop:profile.shop||"",xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||"",text:"✅ ツカエタ："+t,at:F.serverTimestamp()});
+    batch.set(F.doc(F.collection(DB,"okfeed")),{by:me,name:profile.name,spot:s.id,spotName:s.name,pref:+s.pref||0,text:t,photo:ph,at:F.serverTimestamp()});
     batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});
-    await batch.commit();closeOk();say("ありがとうございます！お店の掲示板に残しました")}
+    await batch.commit();closeOk();say("ありがとうございます！お店の掲示板と「みんなの使えた報告」に残しました",4500)}
   catch(err){console.error(err);say(err.code==="permission-denied"?"送れませんでした（連続投稿は3秒あけてください）":"送れませんでした")}
   finally{btn.disabled=false}
 });
@@ -2065,11 +2102,11 @@ const demoStore=()=>{
   // お試しモードでも「ツカエタ」は画面の上では反映する（保存はしない）。スタンプ帳とミッションの表示を合わせるため
   return{add:async()=>{},update:async()=>{},vote:async(id,ok,ng,stamp)=>{const s=spots.find(x=>x.id===id);if(s){s.ok=ok;s.ng=ng;if(stamp)s.okAt=Date.now();render()}},del:async()=>{}};
 };
-if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"demo",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();store=demoStore();window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
+if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"demo",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();store=demoStore();setTimeout(watchFeedLast,0);window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
 else if(window.FIREBASE_CONFIG){
   // 前回のデータを先に出す（地下・電波が弱いときでも見られる）
   setTimeout(()=>{const c=loadCache();if(c&&!spots.length&&Array.isArray(c.spots)&&c.spots.length){cacheT=c.t||1;spots=c.spots;render();openFromHash();modeText()}},0);
-  fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth()}).catch(e=>{console.error(e);
+  fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth();watchFeedLast()}).catch(e=>{console.error(e);
     if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
 
