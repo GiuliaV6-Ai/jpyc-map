@@ -344,6 +344,8 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 #form .acts,#onF .acts{position:sticky;bottom:-1px;background:#fff;margin:10px -4px 0;padding:10px 4px calc(10px + var(--sab));border-top:2px solid #000;z-index:3}
 html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{color:#c9c9c0}html.dark #form .acts,html.dark #onF .acts{background:#232633;border-top-color:#cfd2da}
 @media(max-width:600px){.side:not(.open) .regB{display:none!important}}
+.guideB{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 14px 8px;padding:8px 12px;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}.guideB small{font-size:12px;font-weight:500;opacity:.8}
+@media(max-width:600px){.side:not(.open) .guideB{display:none!important}}
 .tipL{margin:0 14px 6px;text-align:center;font-size:14px}
 @media(max-width:600px){.side:not(.open) .tipL{display:none}}.netMode .tipL{display:none}
 .regB{display:flex;align-items:center;justify-content:center;width:auto;min-height:52px;margin:8px 14px 4px;font-size:16px;padding:8px 12px;line-height:1.3;text-align:center}
@@ -967,6 +969,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
     <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
     <p class="tipL"><button type="button" class="lnk" data-tip>ログインしないで、お店の情報だけ送る</button></p>
+    <a class="btn alt guideB" href="/guide" target="_blank" rel="noopener">📘 JPYCはじめてガイド<small>手に入れ方・ガス代・お店での払い方</small></a>
     <div class="flt">
       <input id="fq" type="search" placeholder="名前・駅名・料理名" aria-label="お店の名前・住所・駅名・料理名で絞り込む">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
@@ -1310,8 +1313,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=28"><\/script>')})()</script>
-<script src="i18n.js?v=97"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=29"><\/script>')})()</script>
+<script src="i18n.js?v=98"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
