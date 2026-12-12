@@ -225,6 +225,24 @@ service cloud.firestore {
       allow delete: if canRemove();
     }
 
+    // みんなの「使えた報告」（ツカエタのひとこと。お店の掲示板への書き込みと同時に作る）
+    match /okfeed/{fid} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['by','name','spot','spotName','pref','text','photo','at'])
+        && request.resource.data.by == me() && request.resource.data.at == request.time
+        && str(request.resource.data.text, 1, 200)
+        && request.resource.data.spot is string
+        && exists(/databases/$(database)/documents/spots/$(request.resource.data.spot))
+        && request.resource.data.spotName == get(/databases/$(database)/documents/spots/$(request.resource.data.spot)).data.name
+        && request.resource.data.pref is number && request.resource.data.pref >= 0 && request.resource.data.pref <= 47
+        && str(request.resource.data.photo, 0, 200)
+        && (request.resource.data.photo == '' || request.resource.data.photo.matches('^https://((www[.])?(x|twitter)[.]com/[A-Za-z0-9_]{1,15}/status/[0-9]+|(www[.])?instagram[.]com/(p|reel)/[A-Za-z0-9_-]+)/?([?][^ <>"]*)?$'))
+        && request.resource.data.name == getAfter(userPath()).data.name
+        && throttled();
+      allow delete: if signedIn() && (resource.data.by == me() || isAdmin());
+    }
+
     // みんなの広場
     match /chat/{cid} {
       allow read: if true;
