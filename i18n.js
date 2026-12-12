@@ -148,6 +148,7 @@ Object.assign(D,{"店名・駅名・料理名・地名で探す": "Search shops,
 Object.assign(D,{"💡 お店の情報を送る": "💡 Tell us about a shop", "ログインなしで送れます。届いた情報は運営が確かめてから地図に載せます（数日かかることがあります）。": "No login needed. We check what you send before adding it to the map (this can take a few days).", "お店の名前 *": "Shop name *", "場所（住所・駅名・だいたいの場所） *": "Location (address, station or rough area) *", "例：渋谷駅の近く／東京都渋谷区神南1-1-1": "e.g. near Shibuya Sta. / 1-1-1 Jinnan, Shibuya", "ひとこと（どうやって払えたか、など）": "Note (how you paid, etc.)", "例：レジでQRを見せてHashPort Walletで払えました": "e.g. Paid with HashPort Wallet by showing a QR at the register", "お店のサイトやSNS（あれば）": "Shop website or social (optional)", "送った内容は運営だけが読みます。あなたの名前や連絡先は送られません。": "Only the operators read it. Your name and contact details are not sent.", "送る": "Send", "ログインしないで、お店の情報だけ送る": "Send shop info without logging in", "（運営が確かめてから載せます）": "(we check it before adding it)", "お店の名前と場所を入れてください": "Please enter the shop name and location", "URLは https:// から入れてください（なければ空のままで大丈夫です）": "Start the URL with https:// (or leave it blank)", "お試し表示なので送信はしていません。本番ではこのまま運営に届きます": "Demo mode: nothing was sent. On the real site this goes to the operators.", "続けて送られています。しばらくしてからもう一度お試しください": "Too many submissions. Please try again later.", "ありがとうございます！運営が確かめてから地図に載せます": "Thank you! We'll check it and add it to the map.", "送れませんでした。電波の良いところでもう一度お試しください": "Couldn't send. Please try again with a better connection."});
 Object.assign(D,{"JPYCはじめてガイド": "JPYC beginner's guide (Japanese)", "JPYCを持っていない・使い方がわからない方は ": "New to JPYC? See the ", "へ（手に入れ方・ガス代・お店での払い方）。": "(how to get it, gas fees, paying at shops)."});
 Object.assign(D,{"📘 JPYCはじめてガイド": "📘 JPYC beginner's guide (Japanese)", "手に入れ方・ガス代・お店での払い方": "How to get it, gas fees, paying at shops"});
+Object.assign(D,{"🎉 地図に載りました！": "🎉 It's on the map!", "登録ありがとうございます。": "Thanks for adding it.", "Xで知らせると、JPYCを持っている人がお店を見つけやすくなります。": "Sharing on X helps JPYC users find the shop.", "𝕏 Xで知らせる": "𝕏 Share on X", "リンクをコピー": "Copy link"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -155,6 +156,7 @@ Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
 const R=[
+[/^「(.+)」(（[^）]+）)?を地図に登録しました。$/,(m,n,p)=>`Added “${n}” to the map.`],[/^「(.+)」をネットで使えるショップに登録しました。$/,(m,n)=>`Added “${n}” to online shops.`],
  [/^(\d\d:\d\d)まで$/,"till $1"],
  [/^新着のお知らせ（(\d+)）$/,"New shop alerts ($1)"],
  [/^次の出店予定が(\d+)件入っています。$/,(m,n)=>`${n} upcoming date${n==="1"?"":"s"} added.`],

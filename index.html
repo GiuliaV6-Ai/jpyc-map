@@ -344,6 +344,7 @@ html[lang=ko] .dela,html[lang=ko] .logo,html[lang=ko] .pin .k,html[lang=ko] .pop
 #form .acts,#onF .acts{position:sticky;bottom:-1px;background:#fff;margin:10px -4px 0;padding:10px 4px calc(10px + var(--sab));border-top:2px solid #000;z-index:3}
 html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{color:#c9c9c0}html.dark #form .acts,html.dark #onF .acts{background:#232633;border-top-color:#cfd2da}
 @media(max-width:600px){.side:not(.open) .regB{display:none!important}}
+.dnCard{text-align:center}.dnBo{display:block;margin:0 auto 4px;border-radius:50%}.dnCard .btn{display:block;width:100%;margin:8px 0;text-decoration:none;text-align:center}.dnX{background:#000!important;color:#fff!important;font-size:17px;padding:12px}
 .guideB{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 14px 8px;padding:8px 12px;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}.guideB small{font-size:12px;font-weight:500;opacity:.8}
 @media(max-width:600px){.side:not(.open) .guideB{display:none!important}}
 .tipL{margin:0 14px 6px;text-align:center;font-size:14px}
@@ -1051,6 +1052,17 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="acts"><button type="button" class="btn alt" id="oX">やめる</button><button type="submit" class="btn hot" id="oS">登録する</button></div>
   </form>
 </div>
+<div class="sheet" id="dnS" role="dialog" aria-modal="true" aria-labelledby="dnH">
+  <div class="card dnCard">
+    <img src="bo.webp" alt="" width="96" height="96" class="dnBo">
+    <h2 class="dela" id="dnH">🎉 地図に載りました！</h2>
+    <p id="dnP">登録ありがとうございます。</p>
+    <p class="hint">Xで知らせると、JPYCを持っている人がお店を見つけやすくなります。</p>
+    <a class="btn dnX" id="dnX" href="#" target="_blank" rel="noopener">𝕏 Xで知らせる</a>
+    <button type="button" class="btn alt" id="dnC">リンクをコピー</button>
+    <div class="acts"><button type="button" class="btn alt" id="dnClose">閉じる</button></div>
+  </div>
+</div>
 <div class="sheet" id="tpS" role="dialog" aria-modal="true" aria-labelledby="tpH">
   <form class="card" id="tpF" novalidate>
     <h2 class="dela" id="tpH">💡 お店の情報を送る</h2>
@@ -1313,8 +1325,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=29"><\/script>')})()</script>
-<script src="i18n.js?v=98"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=30"><\/script>')})()</script>
+<script src="i18n.js?v=99"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1724,6 +1736,20 @@ $("iGeo").onclick=async()=>{
 };
 $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").textContent="住所から場所を特定できませんでした。看板をドラッグして合わせてください。";return}
   $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ お店を登録」で戻る",4500)};
+// ---- 登録が終わったら「Xで知らせる」
+let dnUrl="";
+function openDone(o){
+  const pref=o.pref?(PREFS[o.pref-1]||""):"";
+  dnUrl=o.kind==="net"?SITE_URL+"area/net":(o.id&&!String(o.id).startsWith("l")?SITE_URL+"s/"+encodeURIComponent(o.id):SITE_URL);
+  $("dnP").textContent=o.kind==="net"?`「${o.name}」をネットで使えるショップに登録しました。`:`「${o.name}」${pref?"（"+pref+"）":""}を地図に登録しました。`;
+  const t=o.kind==="net"?`JPYCで払えるネットショップを登録しました！\n「${o.name}」\n#JPYC #JPYCツカエルMAP`:`JPYCで払えるお店を地図に登録しました！\n「${o.name}」${pref?"（"+pref+"）":""}\n#JPYC #JPYCツカエルMAP`;
+  $("dnX").href="https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(dnUrl);
+  $("dnS").classList.add("open");
+}
+const closeDone=()=>$("dnS").classList.remove("open");
+$("dnClose").onclick=closeDone;$("dnX").addEventListener("click",()=>setTimeout(closeDone,300));
+$("dnS").addEventListener("click",e=>{if(e.target.id==="dnS")closeDone()});
+$("dnC").onclick=async()=>{try{await navigator.clipboard.writeText(dnUrl);say("リンクをコピーしました")}catch{say(dnUrl,6000)}};
 // ---- ログインなしの「お店の情報提供」（中継サーバー経由で運営に届く）
 function openTip(){$("lm").classList.remove("open");$("tpE").textContent="";["tpN","tpP","tpM","tpU","tpHp"].forEach(i=>$(i).value="");$("tpS").classList.add("open");setTimeout(()=>$("tpN").focus(),50)}
 const closeTip=()=>$("tpS").classList.remove("open");
@@ -1793,8 +1819,8 @@ $("form").addEventListener("submit",async e=>{
   const wasEdit=!!editing;$("fS").disabled=true;
   try{
     if(editing)await store.update(editing.id,body);
-    else await store.add({...body,by:me,at:Date.now(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
-    closeForm();say(wasEdit?"更新しました":"ここ！JPYCツカエル！ を立てました");
+    let ref=null;if(!editing)ref=await store.add({...body,by:me,at:Date.now(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
+    closeForm();if(wasEdit)say("更新しました");else openDone({kind:"spot",name:body.name,pref:body.pref,id:ref&&ref.id});
   }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください"}
   finally{$("fS").disabled=false}
 });
@@ -1984,7 +2010,7 @@ const localStore=()=>{
   me="local";spots=load();render();
   $("mode").textContent="お試しモード：投稿はこのブラウザにだけ保存されます。";
   return{
-    add:async b=>put([...spots,{...b,id:"l"+Date.now()}]),
+    add:async b=>{const id="l"+Date.now();put([...spots,{...b,id}]);return{id}},
     update:async(id,b)=>put(spots.map(s=>s.id===id?{...s,...b}:s)),
     vote:async(id,ok,ng)=>put(spots.map(s=>s.id===id?{...s,ok,ng}:s)),
     del:async id=>put(spots.filter(s=>s.id!==id)),
@@ -2122,7 +2148,7 @@ $("onF").addEventListener("submit",async e=>{
       if(onEditing)await F.updateDoc(F.doc(DB,"online",onEditing.id),body);
       else await F.addDoc(F.collection(DB,"online"),{...body,by:me,at:Date.now(),ok:[],ng:[],xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""});
     }else if(onEditing){Object.assign(onEditing,body);renderNet()}else{onlineList.push({...body,id:"l"+Date.now(),by:me,at:Date.now(),ok:[],ng:[]});renderNet()}
-    const was=!!onEditing;closeNetForm();say(was?"更新しました":"ネットショップを登録しました");
+    const was=!!onEditing;closeNetForm();if(was)say("更新しました");else openDone({kind:"net",name:body.name});
   }catch(err){console.error(err);$("oE").textContent="保存できませんでした。もう一度お試しください"}
   finally{btn.disabled=false}
 });
