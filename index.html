@@ -350,6 +350,7 @@ html.dark .fdStrip{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}html.da
 .fdList{list-style:none;margin:0 0 8px;padding:0;max-height:min(60vh,520px);overflow:auto}.fdList li{border-bottom:1px dashed #999;padding:10px 2px}.fdList .fdS{font-weight:900;font-size:15px}.fdList .fdT{margin:4px 0;white-space:pre-wrap;word-break:break-word}.fdList small{color:#666}.fdList .lnk{font-size:13px}
 .ttls{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.ttls li{border:2px dashed #bbb;border-radius:8px;padding:6px 8px;background:#f6f6f6;color:#888;line-height:1.35}.ttls li.on{border:2px solid #000;background:#fff8d6;color:#111}.ttls .ic{font-size:18px;margin-right:4px}.ttls b{font-size:13px}.ttls small{display:block;font-size:11px}.ttls small i{font-style:normal}
 html.dark .ttls li{background:#2b2e3a;color:#8a8d98;border-color:#555}html.dark .ttls li.on{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}
+.shrH{background:#fff1ec;border:2px solid #d84315;border-radius:8px;padding:8px 10px}html.dark .shrH{background:#3a2620;color:#f2f2ee}
 .dnCard{text-align:center}.dnBo{display:block;margin:0 auto 4px;border-radius:50%}.dnCard .btn{display:block;width:100%;margin:8px 0;text-decoration:none;text-align:center}.dnX{background:#000!important;color:#fff!important;font-size:17px;padding:12px}
 .guideB{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 14px 8px;padding:8px 12px;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}.guideB small{font-size:12px;font-weight:500;opacity:.8}
 @media(max-width:600px){.side:not(.open) .guideB{display:none!important}}
@@ -1307,6 +1308,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <label class="fld"><span>カテゴリ</span><select id="iC"></select></label>
     <label class="fld"><span>払い方</span><select id="iH"></select></label>
   </div>
+  <p class="hint small shrH" id="shrH" hidden>⛩️ 神社・お寺は、寺社の方ご自身の登録か、寺社に確かめた情報だけを載せてください。お賽銭・御朱印・授与品・拝観料など、何に使えるかを「メモ」に書いてもらえると親切です。</p>
   <fieldset class="fld nets"><legend>払えるウォレット（分かれば・いくつでも）</legend><div id="iWal"></div></fieldset>
   <p class="hint" data-i18n="rejiHint">レジがまだのお店は、無料のJPYCレジ「<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>」も使えます（個人のオープンソースで、JPYC社の公式サービスではありません）。</p>
   <fieldset class="stF" id="stF" hidden><legend>お店のお知らせ（休業・移転）</legend>
@@ -1345,17 +1347,17 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=35"><\/script>')})()</script>
-<script src="i18n.js?v=103"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=36"><\/script>')})()</script>
+<script src="i18n.js?v=104"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
 <script type="module">
 const ICON={"bell": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/><path d=\"M9.8 20.3a2.3 2.3 0 0 0 4.4 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>", "moon": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/></svg>", "sun": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\"/><path d=\"M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>"};
 const FB_VER="10.12.2";
-const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","宿泊・観光","その他"];
+const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","宿泊・観光","神社・お寺","その他"];
 const GENRES=["ファッション","食品・飲料","デジタル・ソフト","本・音楽・エンタメ","雑貨・ホビー","サービス","その他"];
-const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🛍️"],"サービス":["#8e24aa","💇"],"宿泊・観光":["#00897b","🏨"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
+const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🛍️"],"サービス":["#8e24aa","💇"],"宿泊・観光":["#00897b","🏨"],"神社・お寺":["#d84315","⛩️"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
 const catSt=c=>CAT_STYLE[c]||CAT_STYLE["その他"];
 const HOWS=["店頭でQR・アドレス提示","Rejiレジ（金額入りQR）","請求書・送金","ECサイト決済","その他"];
 const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
@@ -1627,7 +1629,7 @@ function popHtml(s){
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
   const os=openState(s);
   // まず要点（名前・払い方・ツカエタ・経路）。そのほかは「くわしく」に入れる
-  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">ここ！JPYCツカエル！</p><h3 translate="no">${esc(s.name)}</h3><div class="a" translate="no">${esc(s.addr)}</div>
+  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${s.cat==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a" translate="no">${esc(s.addr)}</div>
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
   ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
@@ -1728,7 +1730,7 @@ async function openForm(s,ll){
   editing=s||null;$("fE").textContent="";
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>お店を地図に登録</b>";$("regSteps").hidden=$("regHint").hidden=!!s;
   $("fS").textContent=s?"保存する":"地図に登録する";
-  $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";$("iTg").value=s?.tags||"";$("iWal").innerHTML=WALLETS.map(w=>`<label><input type="checkbox" value="${w}"${(s?.wallets||[]).includes(w)?" checked":""}> ${w}</label>`).join("");
+  $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";$("iTg").value=s?.tags||"";$("shrH").hidden=$("iC").value!=="神社・お寺";$("iWal").innerHTML=WALLETS.map(w=>`<label><input type="checkbox" value="${w}"${(s?.wallets||[]).includes(w)?" checked":""}> ${w}</label>`).join("");
   $("iDays").innerHTML=WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${(s?.closed||[]).includes(i)?" checked":""}> ${d}</label>`).join("");
   $("iOpen").value=s?.open||"";$("iClose").value=s?.close||"";$("iHN").value=s?.hoursNote||"";
   const ownerOK=!s||s.by===me;$("iPromo").disabled=!ownerOK;$("iPU").disabled=!ownerOK;
@@ -1758,6 +1760,7 @@ $("iGeo").onclick=async()=>{
 };
 $("iAB").onclick=async()=>{const g=await geocode($("iA").value);if(!g){$("fE").textContent="住所から場所を特定できませんでした。看板をドラッグして合わせてください。";return}
   $("fE").textContent="";setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17);$("sheet").classList.remove("open");say("看板を置きました。ドラッグで調整し「＋ お店を登録」で戻る",4500)};
+$("iC").addEventListener("change",()=>{$("shrH").hidden=$("iC").value!=="神社・お寺"});
 // ---- みんなの「使えた報告」
 let feed=[],unsubFd=null,unsubFdLast=null;
 const DEMO_FEED=()=>[{id:"f1",name:"みかん",spot:"d1",spotName:"サンプル珈琲店",pref:13,text:"レジでQRを出してもらって1分で完了。スムーズでした！",photo:"",at:Date.now()-3600e3},{id:"f2",name:"たろう",spot:"d2",spotName:"デモベーカリー",pref:13,text:"Polygonで払えた",photo:"",at:Date.now()-86400e3}];
@@ -1952,7 +1955,7 @@ const ZEN=[["日日是好日","にちにちこれこうじつ","毎日がかけ�
   ["柳緑花紅","やなぎはみどりはなはくれない","柳は緑、花は紅。みんな、そのままでいい。"],
   ["莞爾","かんじ","にっこり笑おう。笑顔が福を呼ぶよ。"]];
 // ラッキーなジャンル（特定のお店ではなく、ジャンルで出す）
-const LUCKY=[["飲食","おいしいもの運◎ おなかも心も満たされそう。"],["カフェ・バー","カフェ運◎ ほっとひと息つくと、いいことがありそう。"],["小売・ショップ","お買いもの運◎ すてきな物に出会えそう。"],["サービス","おまかせ運◎ だれかにお願いすると、うまくいきそう。"],["宿泊・観光","おでかけ運◎ ちょっと遠くへ足をのばしてみよう。"]];
+const LUCKY=[["飲食","おいしいもの運◎ おなかも心も満たされそう。"],["カフェ・バー","カフェ運◎ ほっとひと息つくと、いいことがありそう。"],["小売・ショップ","お買いもの運◎ すてきな物に出会えそう。"],["サービス","おまかせ運◎ だれかにお願いすると、うまくいきそう。"],["宿泊・観光","おでかけ運◎ ちょっと遠くへ足をのばしてみよう。"],["神社・お寺","ご縁運◎ 手を合わせると、心が整いそう。"]];
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const rnd=n=>Math.floor(Math.random()*n);
 function pickFortune(){let r=Math.random()*100;for(const f of FORTUNE){if((r-=f[1])<0)return f}return FORTUNE[3]}
@@ -2101,6 +2104,7 @@ const demoStore=()=>{
     {id:"d7",name:"サンプル居酒屋",addr:"大阪府大阪市北区梅田",cat:"飲食",how:"店頭でQR・アドレス提示",note:"",url:"",lat:34.7025,lng:135.4959,pref:27,by:"demo-g",at:t,ok:["a"],ng:[]},
     {id:"d8",name:"デモ書店",addr:"福岡県福岡市中央区天神",cat:"小売・ショップ",how:"ECサイト決済",note:"",url:"",lat:33.5904,lng:130.4017,pref:40,by:"demo-h",at:t,ok:[],ng:[]},
     {id:"d9",name:"見本カフェ",addr:"北海道札幌市中央区",cat:"カフェ・バー",how:"店頭でQR・アドレス提示",note:"",url:"",lat:43.0618,lng:141.3545,pref:1,by:"demo-i",at:t,ok:["a"],ng:[]},
+    {id:"d11",name:"見本神社（架空）",addr:"京都府京都市東山区",cat:"神社・お寺",how:"店頭でQR・アドレス提示",note:"お賽銭・御朱印にJPYCが使えます（社務所でQRを提示）。",url:"",lat:34.9967,lng:135.7800,pref:26,by:"demo-k",at:Date.now(),ok:[],ng:[]},
     {id:"d10",name:"サンプル民宿",addr:"沖縄県那覇市",cat:"宿泊・観光",how:"請求書・送金",note:"",url:"",lat:26.2124,lng:127.6792,pref:47,by:"demo-j",at:t,ok:[],ng:[]},
   ];
   me="demo";

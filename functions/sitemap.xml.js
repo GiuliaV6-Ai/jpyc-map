@@ -1,8 +1,8 @@
 // 検索エンジン向けのページ一覧（/sitemap.xml）
 const SLUG = ["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
-const CATS = ["food","cafe","shop","svc","stay","other"];
+const CATS = ["food","cafe","shop","svc","stay","shrine","other"];
 const PROJECT = "jpyc-map", API_KEY = "AIzaSyDOamphq-_lkGh9LNguNAokmlKSW3XbGoY";
-const CATN = { "飲食": "food", "カフェ・バー": "cafe", "小売・ショップ": "shop", "サービス": "svc", "宿泊・観光": "stay", "その他": "other" };
+const CATN = { "飲食": "food", "カフェ・バー": "cafe", "小売・ショップ": "shop", "サービス": "svc", "宿泊・観光": "stay", "神社・お寺": "shrine", "その他": "other" };
 export async function onRequestGet({ request }) {
   const o = new URL(request.url).origin;
   // お店がある都道府県・カテゴリのページだけ載せる（0件のページは検索に出さない）
