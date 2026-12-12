@@ -93,11 +93,11 @@ footer a{color:#333}
     <button class="btn" type="button" id="pWallet">ウォレットで払う</button>
     <p class="hint">MetaMaskなどのウォレットアプリの中のブラウザでこのページを開くと、このボタンで払えます。</p>
     <details><summary>ほかの方法で払う（アドレスに送る）</summary>
-      <p class="hint">下のアドレスに、Polygonチェーンで <b id="pA2"></b> を送ってください。送ったあと、送ったウォレットのアドレスを下に入れて「知らせる」を押すと、確認でき次第✓が付きます。</p>
+      <p class="hint">下のアドレスに、Polygonチェーンで <b id="pA2"></b> を送ってください。送ったあと、ウォレットの履歴にある「取引ID（トランザクションハッシュ、0xから始まる長い文字）」を下に貼って「知らせる」を押すと、届いたことを確かめて✓が付きます。</p>
       <div class="qr" id="pQR"></div>
       <p class="addr" id="pTo"></p>
       <button class="btn alt" type="button" id="pCopy">アドレスをコピー</button>
-      <label for="pFrom">送ったウォレットのアドレス</label><input id="pFrom" maxlength="42" placeholder="0x…" autocomplete="off" spellcheck="false">
+      <label for="pFrom">取引ID（トランザクションハッシュ）</label><input id="pFrom" maxlength="66" placeholder="0x…（66文字）" autocomplete="off" spellcheck="false">
       <button class="btn alt" type="button" id="pTell">払ったことを知らせる</button>
     </details>
     <p class="err" id="pE" role="alert"></p>
@@ -106,7 +106,7 @@ footer a{color:#333}
   <div class="card">
     <h2 style="margin-top:0">払った人</h2>
     <ul class="pays" id="pL"><li class="wait">確認中…</li></ul>
-    <p class="hint">ブロックチェーンの記録で、実際に届いたものだけ✓になります（反映まで1〜2分かかることがあります）。</p>
+    <p class="hint">知らせてもらった取引を、ブロックチェーンの記録で確かめて✓を付けます（反映まで1〜2分かかることがあります）。取引IDを知らせずに送った人は、ここには出ません。</p>
     <button class="btn alt" type="button" id="pRe">いまの状況を確かめる</button>
   </div>
 
@@ -132,7 +132,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const JPYC="0xE7C3D8C9a439feDe00D2600032D5dB0Be71C3c29",CHAIN=137,CHAIN_HEX="0x89";
 const TRANSFER="0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
-const RPCS=["https://polygon-bor-rpc.publicnode.com","https://polygon.drpc.org","https://1rpc.io/matic","https://polygon-rpc.com"];
+const RPCS=["https://polygon.drpc.org","https://polygon-bor-rpc.publicnode.com","https://1rpc.io/matic"];
 const ADDR=/^0x[0-9a-fA-F]{40}$/;
 const DEMO=new URLSearchParams(location.search).has("demo");
 const fmt=n=>Number(n).toLocaleString("ja-JP");
@@ -147,14 +147,17 @@ async function rpc(method,params){
   throw last||new Error("rpc");
 }
 const topicAddr=a=>"0x"+"0".repeat(24)+a.toLowerCase().slice(2);
-// 受け取りアドレスに届いたJPYC（集金を作ったブロックから今まで）
-async function incoming(to,fromBlock){
-  const latest=parseInt(await rpc("eth_blockNumber",[]),16);let start=Math.max(fromBlock,latest-200000),step=3000;const out=[];
-  while(start<=latest){const end=Math.min(latest,start+step-1);
-    try{const logs=await rpc("eth_getLogs",[{address:JPYC,topics:[TRANSFER,null,topicAddr(to)],fromBlock:"0x"+start.toString(16),toBlock:"0x"+end.toString(16)}]);
-      for(const l of logs)out.push({from:"0x"+l.topics[1].slice(26),amount:Number(BigInt(l.data)/10n**15n)/1000,tx:l.transactionHash,block:parseInt(l.blockNumber,16)});start=end+1}
-    catch(e){if(step>500){step=Math.floor(step/2);continue}throw e}}
-  return out;
+const TXRE=/^0x[0-9a-fA-F]{64}$/;
+// 取引IDから、JPYCが「だれから・いくら」このアドレスに届いたかを確かめる
+const vcache=new Map();
+async function verifyTx(tx,to){
+  if(vcache.has(tx))return vcache.get(tx);
+  const r=await rpc("eth_getTransactionReceipt",[tx]);
+  if(!r)return {state:"pending"};
+  if(r.status!=="0x1"){const v={state:"failed"};vcache.set(tx,v);return v}
+  let from="",amount=0;
+  for(const l of r.logs||[]){if(l.address.toLowerCase()===JPYC.toLowerCase()&&l.topics[0]===TRANSFER&&l.topics[2]===topicAddr(to)){from="0x"+l.topics[1].slice(26);amount+=Number(BigInt(l.data)/10n**15n)/1000}}
+  const v=amount>0?{state:"ok",from,amount,block:parseInt(r.blockNumber,16)}:{state:"other"};vcache.set(tx,v);return v;
 }
 
 // ---- Firebase（ツカエルMAPと同じ。ログイン状態も共有）
@@ -217,22 +220,23 @@ function renderHead(){
   document.title=W.title+"｜JPYCわりかん";
   qrInto($("pQR"),`ethereum:${JPYC}@${CHAIN}/transfer?address=${W.to}&uint256=${BigInt(W.amount)*10n**18n}`);
 }
-let lastIn=[];
 async function refresh(){if(!W||DEMO)return;
-  try{lastIn=await incoming(W.to,W.block||0);renderPays(lastIn)}catch(e){console.error(e);$("pL").innerHTML='<li class="wait">ブロックチェーンの記録を読めませんでした。少し待ってから「いまの状況を確かめる」を押してください。</li>'}}
-function renderPays(list){
+  const list=[];let pend=[];
+  for(const [a,c] of claims){if(!c.tx||!TXRE.test(c.tx)){pend.push(c.name);continue}
+    try{const v=await verifyTx(c.tx,W.to);if(v.state==="ok"&&v.from.toLowerCase()===a)list.push({from:a,amount:v.amount});else if(v.state==="pending")pend.push(c.name)}catch(e){console.error(e);pend.push(c.name)}}
+  renderPays(list,pend);if(pend.length)setTimeout(refresh,20000)}
+function renderPays(list,pend=[]){
   const by=new Map();for(const t of list){const k=t.from.toLowerCase();by.set(k,(by.get(k)||0)+t.amount)}
   const rows=[...by].map(([a,sum])=>({a,sum,name:claims.get(a)?.name||""}));
   const paid=rows.filter(r=>r.sum>=W.amount).length,total=rows.reduce((s,r)=>s+r.sum,0);
   $("pBar").style.width=Math.min(100,Math.round(100*paid/W.count))+"%";
   $("pProg").textContent=`${paid} / ${W.count}人　${fmt(Math.round(total))} / ${fmt(W.amount*W.count)} JPYC`;
-  const waitNames=[...claims].filter(([a])=>!by.has(a)).map(([,c])=>c.name);
   $("pL").innerHTML=(rows.length?rows.map(r=>`<li><span>${r.sum>=W.amount?'<span class="ok">✓</span>':'<span class="wait">△</span>'} ${r.name?esc(r.name):`<small>${esc(short(r.a))}</small>`}</span><small>${fmt(Math.round(r.sum))} JPYC</small></li>`).join(""):"")
-    +(waitNames.length?`<li class="wait"><span>確認中：${waitNames.map(esc).join("、")}</span></li>`:"")
-    +(!rows.length&&!waitNames.length?'<li class="wait">まだ届いていません</li>':"")
+    +(pend.length?`<li class="wait"><span>確認中：${pend.map(esc).join("、")}</span></li>`:"")
+    +(!rows.length&&!pend.length?'<li class="wait">まだ届いていません</li>':"")
     +(paid<W.count?`<li class="wait"><span>まだの人 ${W.count-paid}人</span></li>`:'<li class="ok"><span>全員そろいました！</span></li>');
 }
-$("pRe").onclick=()=>{if(DEMO)return;$("pL").innerHTML='<li class="wait">確認中…</li>';refresh()};
+$("pRe").onclick=()=>{if(DEMO)return;vcache.forEach((v,k)=>{if(v.state!=="ok")vcache.delete(k)});$("pL").innerHTML='<li class="wait">確認中…</li>';refresh()};
 $("pCopy").onclick=async()=>{try{await navigator.clipboard.writeText(W.to);$("pE").textContent="アドレスをコピーしました"}catch{$("pE").textContent=W.to}};
 
 async function tell(from,tx){
@@ -244,8 +248,16 @@ async function tell(from,tx){
   try{await F.setDoc(F.doc(db,"warikan",W.id,"pays",a),{from:a,name,tx:tx||"",at:F.serverTimestamp()});return true}
   catch(e){console.error(e);$("pE").textContent=e.code==="permission-denied"?"このアドレスはすでに知らせてあります":"知らせられませんでした。もう一度お試しください";return false}
 }
-$("pTell").onclick=async()=>{$("pE").textContent="";const f=$("pFrom").value.trim();if(!ADDR.test(f)){$("pE").textContent="送ったウォレットのアドレスを 0x から始まる42文字で入れてください";return}
-  if(await tell(f,"")){$("pE").textContent="知らせました。届いたことが確認できると✓が付きます";setTimeout(refresh,4000)}};
+$("pTell").onclick=async()=>{$("pE").textContent="";const tx=$("pFrom").value.trim();if(!TXRE.test(tx)){$("pE").textContent="取引IDは 0x から始まる66文字です。ウォレットの履歴からコピーしてください";return}
+  if(!$("pName").value.trim()){$("pE").textContent="名前を入れてください（幹事がだれの支払いかわかるように）";return}
+  if(DEMO){$("pE").textContent="お試し表示なので保存はしていません";return}
+  $("pTell").disabled=true;$("pE").textContent="ブロックチェーンの記録を確かめています…";
+  try{let v=null;for(let k=0;k<6;k++){v=await verifyTx(tx,W.to);if(v.state!=="pending")break;await new Promise(r=>setTimeout(r,5000))}
+    if(v.state==="pending"){$("pE").textContent="まだ記録が見つかりません。1〜2分待ってからもう一度押してください";return}
+    if(v.state!=="ok"){$("pE").textContent="この取引では、この集金のアドレスにJPYC（Polygon）が届いていません。チェーンと送り先を確かめてください";return}
+    if(await tell(v.from,tx)){$("pE").textContent=`${fmt(v.amount)} JPYC が届いていることを確かめました。✓が付きます`;refresh()}}
+  catch(e){console.error(e);$("pE").textContent="確かめられませんでした。少し待ってからもう一度お試しください"}
+  finally{$("pTell").disabled=false}};
 $("pWallet").onclick=async()=>{$("pE").textContent="";
   const eth=window.ethereum;if(!eth){$("pE").textContent="このブラウザではウォレットが見つかりません。ウォレットアプリの中のブラウザで開くか、「ほかの方法で払う」を使ってください";return}
   if(!$("pName").value.trim()){$("pE").textContent="名前を入れてください（幹事がだれの支払いかわかるように）";return}
