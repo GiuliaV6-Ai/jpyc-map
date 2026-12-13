@@ -358,7 +358,7 @@ html.dark .boGuide .say{background:#2b2e3a;color:#f2f2ee;border-color:#cfd2da}
 .adAlert span{overflow:hidden;text-overflow:ellipsis}.adAlert i{font-style:normal;font-size:12px;opacity:.9}.adAlert.pulse{animation:adp .9s ease 3}
 @keyframes adp{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08)}}
 @media (prefers-reduced-motion:reduce){.adAlert.pulse{animation:none}}
-.dnCard{text-align:center}.dnBo{display:block;margin:0 auto 4px;border-radius:50%}.dnCard .btn{display:block;width:100%;margin:8px 0;text-decoration:none;text-align:center}.dnX{background:#000!important;color:#fff!important;font-size:17px;padding:12px}
+.dnCard{text-align:center}.dnBo{display:block;margin:0 auto 4px;border-radius:50%}.dnCard .btn{display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;min-height:50px;margin:8px 0;padding:10px 12px;line-height:1.3;text-decoration:none;text-align:center}.dnCard .acts .btn{margin-bottom:0}.dnX{background:#000!important;color:#fff!important;font-size:17px}.dnX svg{flex:none}
 .guideB{display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 14px 8px;padding:8px 12px;font-size:15px;line-height:1.35;text-align:center;text-decoration:none}.guideB small{font-size:12px;font-weight:500;opacity:.8}
 @media(max-width:600px){.side:not(.open) .guideB{display:none!important}}
 .tipL{margin:0 14px 6px;text-align:center;font-size:14px}
@@ -1086,7 +1086,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <h2 class="dela" id="dnH">🎉 地図に載りました！</h2>
     <p id="dnP">登録ありがとうございます。</p>
     <p class="hint">Xで知らせると、JPYCを持っている人がお店を見つけやすくなります。</p>
-    <a class="btn dnX" id="dnX" href="#" target="_blank" rel="noopener">𝕏 Xで知らせる</a>
+    <a class="btn dnX" id="dnX" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8zm-1.1 18h1.7L6.3 3.9H4.5z"/></svg><span>Xで知らせる</span></a>
     <button type="button" class="btn alt" id="dnC">リンクをコピー</button>
     <div class="acts"><button type="button" class="btn alt" id="dnClose">閉じる</button></div>
   </div>
@@ -1360,8 +1360,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=41"><\/script>')})()</script>
-<script src="i18n.js?v=109"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=42"><\/script>')})()</script>
+<script src="i18n.js?v=110"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
