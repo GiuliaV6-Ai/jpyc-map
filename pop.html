@@ -39,9 +39,9 @@ body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;co
 .pop .meta{font-size:.8em;margin:0;color:#222}
 .pop .qrw{display:flex;align-items:center;gap:.8em;text-align:left;background:#fffbe0;border:.12em solid #000;border-radius:.6em;padding:.5em .7em;max-width:100%}
 .pop .qr{width:var(--q);height:var(--q);flex:none;background:#fff}.pop .qr svg{width:100%;height:100%;display:block}
-.pop .qrt{font-size:.85em;line-height:1.45}.pop .qrt b{display:block;font-size:1.15em}
-.pop .url{font-size:.75em;font-weight:700;word-break:break-all}
-.pop .bo{position:absolute;right:.5em;bottom:2.7em;width:var(--bo);height:auto;pointer-events:none}
+.pop .qrt{font-size:.85em;line-height:1.45}.pop .qrt b{display:block;font-size:1.1em;white-space:nowrap}
+.pop .url{font-size:.7em;font-weight:700;word-break:break-all}
+.pop .foot{display:flex;align-items:flex-end;justify-content:center;gap:.4em;width:100%}.pop .foot .qrw{min-width:0}.pop .bo{flex:none;width:var(--bo);height:auto;margin-bottom:-.2em}.pop .bo[hidden]{display:none}
 .pop .disc{font-size:.42em;line-height:1.45;color:#333;text-align:left;width:100%;margin:0;padding:.4em .8em .6em;border-top:.1em dashed #999}
 /* サイズごと（画面ではmmのまま表示し、小さい画面では縮める） */
 .pop.a4{--w:210mm;--h:297mm;--f:30px;--q:52mm;--bo:40mm}
@@ -85,9 +85,8 @@ body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;co
       <p class="sub">日本円ステーブルコイン「JPYC」で<br>お支払いいただけます</p>
       <p class="shop" id="pShop" hidden></p>
       <p class="meta" id="pMeta" hidden></p>
-      <div class="qrw"><div class="qr" id="qr"></div><div class="qrt"><b>使えたら地図で<br>「ツカエタ」を押してね</b><span>JPYCが使えるお店を<br>地図で探せます</span><div class="url" id="url">jpyc-map.pages.dev</div></div></div>
+      <div class="foot"><div class="qrw"><div class="qr" id="qr"></div><div class="qrt"><b>使えたら地図で<br>「ツカエタ」を押してね</b><span>JPYCが使えるお店を<br>地図で探せます</span><div class="url" id="url">jpyc-map.pages.dev</div></div></div><img class="bo" id="boImg" src="/bo-guide.webp" alt=""></div>
     </div>
-    <img class="bo" id="boImg" src="/bo-guide.webp" alt="">
     <p class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
   </div>
 </div>
@@ -98,7 +97,7 @@ const W={a4:210,a5:148,card:100,stk:80};
 const q=new URLSearchParams(location.search);
 const id=(q.get("id")||"").match(/^[A-Za-z0-9_-]{1,64}$/)?.[0]||"";
 const target=location.origin+(id?"/s/"+id:"/");
-$("url").textContent=location.host+(id?"/s/"+id:"");
+$("url").textContent=location.host;
 let size=["a4","a5","card","stk"].includes(q.get("size"))?q.get("size"):"a4";
 function fit(){const vw=Math.min(innerWidth,820)-16;const px=W[size]*3.78;$("stage").style.setProperty("--z",Math.min(1,vw/px).toFixed(3))}
 function setSize(s){size=s;$("pop").className="pop "+s;$("pageSize").textContent=`@page{size:${PAGE[s]};margin:0}`;
