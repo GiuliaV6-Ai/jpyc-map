@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>店頭POPを作る｜JPYCツカエルMAP</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#111;background:#e9eaef;line-height:1.6}
+/* ---- 操作パネル（印刷しない） ---- */
+.ctl{max-width:760px;margin:0 auto;padding:14px 16px 4px}
+.ctl h1{font-size:20px;margin:4px 0 4px}
+.ctl p{margin:0 0 10px;font-size:14px;color:#333}
+.ctl .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.ctl label{font-size:13px;font-weight:700}
+.ctl input[type=text]{flex:1;min-width:200px;font:inherit;font-size:16px;padding:8px 10px;border:2px solid #000;border-radius:8px}
+.sz{display:flex;flex-wrap:wrap;gap:6px}
+.sz button,.go,.back{font:inherit;font-weight:700;font-size:14px;padding:8px 12px;border:2px solid #000;border-radius:8px;background:#fff;color:#000;cursor:pointer;box-shadow:0 2px 0 #000}
+.sz button[aria-pressed="true"]{background:#ffd60a}
+.go{background:#e5173a;color:#fff;font-size:16px;padding:10px 16px}
+.back{text-decoration:none;display:inline-block}
+.tip{font-size:12px;color:#555}
+.chk{font-size:14px;display:flex;gap:6px;align-items:center}
+/* ---- POP本体 ---- */
+.stage{display:flex;justify-content:center;padding:12px 8px 40px;overflow:auto}
+.pop{background:#fff;color:#000;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 20px rgba(0,0,0,.25);
+  width:var(--w);height:var(--h);font-size:var(--f)}
+.pop .band{background:#ffd60a;border-bottom:.25em solid #000;padding:.5em .8em;display:flex;align-items:center;justify-content:space-between;gap:.5em}
+.pop .logo{font-weight:900;font-size:1.05em;letter-spacing:.02em;white-space:nowrap}.pop .logo i{font-style:normal;color:#e5173a}
+.pop .band small{font-size:.62em;font-weight:700}
+.pop .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;padding:.8em 1em .6em;gap:.4em}
+.pop .big{font-weight:900;line-height:1.05;margin:.1em 0 0}
+.pop .big b{display:inline-block;font-size:4.2em;letter-spacing:.04em;background:linear-gradient(transparent 62%,#ffd60a 62%);padding:0 .12em}
+.pop .big span{display:block;font-size:2.7em;margin-top:.05em}
+.pop .sub{font-size:1em;font-weight:700;margin:0}
+.pop .shop{font-size:1.5em;font-weight:900;margin:0;padding:.1em .6em;border:.12em solid #000;border-radius:.4em;max-width:100%;overflow-wrap:anywhere}
+.pop .meta{font-size:.8em;margin:0;color:#222}
+.pop .qrw{display:flex;align-items:center;gap:.8em;text-align:left;background:#fffbe0;border:.12em solid #000;border-radius:.6em;padding:.5em .7em;max-width:100%}
+.pop .qr{width:var(--q);height:var(--q);flex:none;background:#fff}.pop .qr svg{width:100%;height:100%;display:block}
+.pop .qrt{font-size:.85em;line-height:1.45}.pop .qrt b{display:block;font-size:1.15em}
+.pop .url{font-size:.75em;font-weight:700;word-break:break-all}
+.pop .bo{position:absolute;right:.5em;bottom:2.7em;width:var(--bo);height:auto;pointer-events:none}
+.pop .disc{font-size:.42em;line-height:1.45;color:#333;text-align:left;width:100%;margin:0;padding:.4em .8em .6em;border-top:.1em dashed #999}
+/* サイズごと（画面ではmmのまま表示し、小さい画面では縮める） */
+.pop.a4{--w:210mm;--h:297mm;--f:30px;--q:52mm;--bo:40mm}
+.pop.a5{--w:148mm;--h:210mm;--f:21px;--q:36mm;--bo:28mm}
+.pop.card{--w:100mm;--h:148mm;--f:14px;--q:26mm;--bo:18mm}
+.pop.stk{--w:80mm;--h:80mm;--f:10.5px;--q:25mm;--bo:0mm}
+.pop.stk .sub,.pop.stk .meta,.pop.stk .bo,.pop.stk .shop{display:none}
+.pop.stk .big b{font-size:3em}.pop.stk .big span{font-size:2em}.pop.stk .qrt span{display:none}.pop.stk .disc{font-size:.55em;padding:.3em .6em .4em}.pop.stk .body{padding:.4em .6em .3em}
+.pop.card .meta{display:none}
+@media screen and (max-width:820px){.stage{zoom:var(--z,1)}}
+@media print{
+  body{background:#fff}
+  .ctl{display:none}
+  .stage{padding:0;display:block}
+  .pop{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<style id="pageSize">@page{size:A4 portrait;margin:0}</style>
+</head>
+<body>
+<div class="ctl">
+  <a class="back" href="/">← 地図にもどる</a>
+  <h1>🖨️ 店頭POPを作る</h1>
+  <p>お店の入口やレジに貼る「JPYC使えます」のPOPです。QRを読むと、地図でこのお店が開きます。来た人が「ツカエタ」を押してくれると、地図に「○日前に使えた」と出ます。</p>
+  <div class="row"><label for="nm">お店の名前</label><input type="text" id="nm" maxlength="40" placeholder="例：〇〇カフェ（空でも作れます）"></div>
+  <div class="row"><span class="sz" id="sz" role="group" aria-label="大きさ">
+    <button type="button" data-s="a4" aria-pressed="true">A4ポスター</button>
+    <button type="button" data-s="a5" aria-pressed="false">A5（卓上）</button>
+    <button type="button" data-s="card" aria-pressed="false">はがき</button>
+    <button type="button" data-s="stk" aria-pressed="false">ステッカー（8cm角）</button>
+  </span></div>
+  <div class="row"><label class="chk"><input type="checkbox" id="bo" checked> BOくんを入れる</label></div>
+  <div class="row"><button type="button" class="go" id="pr">🖨️ 印刷・PDFで保存</button><span class="tip">iPhoneは、印刷の画面で2本指で広げるとPDFになり、共有や保存ができます。印刷の設定は「倍率100%（実際のサイズ）」にしてください。</span></div>
+  <p class="tip" id="st"></p>
+</div>
+<div class="stage" id="stage">
+  <div class="pop a4" id="pop">
+    <div class="band"><span class="logo"><i>ここ！</i>JPYCツカエル！</span><small>JPYCツカエルMAP</small></div>
+    <div class="body">
+      <p class="big"><b>JPYC</b><span>使えます</span></p>
+      <p class="sub">日本円ステーブルコイン「JPYC」で<br>お支払いいただけます</p>
+      <p class="shop" id="pShop" hidden></p>
+      <p class="meta" id="pMeta" hidden></p>
+      <div class="qrw"><div class="qr" id="qr"></div><div class="qrt"><b>使えたら地図で<br>「ツカエタ」を押してね</b><span>JPYCが使えるお店を<br>地図で探せます</span><div class="url" id="url">jpyc-map.pages.dev</div></div></div>
+    </div>
+    <img class="bo" id="boImg" src="/bo-guide.webp" alt="">
+    <p class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const PAGE={a4:"A4 portrait",a5:"A5 portrait",card:"100mm 148mm",stk:"80mm 80mm"};
+const W={a4:210,a5:148,card:100,stk:80};
+const q=new URLSearchParams(location.search);
+const id=(q.get("id")||"").match(/^[A-Za-z0-9_-]{1,64}$/)?.[0]||"";
+const target=location.origin+(id?"/s/"+id:"/");
+$("url").textContent=location.host+(id?"/s/"+id:"");
+let size=["a4","a5","card","stk"].includes(q.get("size"))?q.get("size"):"a4";
+function fit(){const vw=Math.min(innerWidth,820)-16;const px=W[size]*3.78;$("stage").style.setProperty("--z",Math.min(1,vw/px).toFixed(3))}
+function setSize(s){size=s;$("pop").className="pop "+s;$("pageSize").textContent=`@page{size:${PAGE[s]};margin:0}`;
+  for(const b of $("sz").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.s===s));fit()}
+$("sz").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)setSize(b.dataset.s)});
+$("nm").addEventListener("input",()=>{const v=$("nm").value.trim();$("pShop").textContent=v;$("pShop").hidden=!v});
+$("bo").addEventListener("change",()=>{$("boImg").hidden=!$("bo").checked});
+$("pr").onclick=()=>window.print();
+addEventListener("resize",fit);setSize(size);
+// QR（地図アプリと同じライブラリ）
+const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+sc.onload=()=>{const qr=qrcode(0,"M");qr.addData(target);qr.make();$("qr").innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true})};
+sc.onerror=()=>{$("qr").textContent="QRを作れませんでした。通信を確かめて開き直してください";$("st").textContent="QRを作れませんでした。通信を確かめて開き直してください"};
+document.head.appendChild(sc);
+// お店の情報（登録済みのお店から作るとき）
+if(id){(async()=>{try{
+  const mask=["name","payNet","how","st"].map(f=>"mask.fieldPaths="+f).join("&");
+  const r=await fetch(`https://firestore.googleapis.com/v1/projects/jpyc-map/databases/(default)/documents/spots/${id}?${mask}`);
+  if(!r.ok)throw 0;const f=(await r.json()).fields||{};
+  const nm=f.name?.stringValue||"";if(nm){$("nm").value=nm;$("nm").dispatchEvent(new Event("input"))}
+  const nets=(f.payNet?.arrayValue?.values||[]).map(v=>v.stringValue).filter(Boolean);
+  const how=f.how?.stringValue||"";const meta=[how,nets.length?"使えるチェーン："+nets.join("・"):""].filter(Boolean).join("　");
+  if(meta){$("pMeta").textContent=meta;$("pMeta").hidden=false}
+  $("st").textContent="登録されているお店の情報を入れました。名前は書き換えられます。";
+}catch{$("st").textContent="お店の情報を読み込めませんでした。名前を入れて作れます。"}})()}
+</script>
+</body>
+</html>

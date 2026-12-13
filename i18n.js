@@ -167,6 +167,8 @@ Object.assign(D,{"絞り込み中：": "Filtering by:", "解除して全部見�
 Object.assign(D,{"✕ 絞り込みを解除": "✕ Clear filter"});
 Object.assign(D,{"地図に出すお店を選ぶ": "Choose what to show on the map", "営業時間中のお店・営業中の移動販売": "Shops open now and mobile shops on duty", "JPYC払いの特典があるお店": "Shops with a perk for paying in JPYC", "移動販売の出店予定があるお店": "Mobile shops with upcoming dates", "☆を付けたお店": "Shops you starred", "この2週間に登録（ネットも）": "Added in the last 2 weeks (incl. online)", "絞り込みを解除": "Clear filter"});
 Object.assign(D,{"2026年12月14日": "Dec 14, 2026", "💬 口コミ": "💬 Reviews", "JPYCで払ったときの様子を、タグとひとことで残せます。「ツカエタ」か「ツカエナカッタ」を押した人だけが書け、お店の人は返信できます。点数は付けません。": "Share what paying with JPYC was like, with tags and a short comment. Only people who tapped “Paid OK” or “Didn't work” can write, and shops can reply. No scores.", "🔍 「絞る」が分かりやすく": "🔍 Clearer filters", "地図の「絞る」に説明と件数が付きました。選んでいるときは横の✕で解除できます。": "The map filter now shows a description and count for each option. Tap ✕ next to it to clear."});
+Object.assign(D,{"🖨️ 店頭POPを作る": "🖨️ Make a store sign", "🖨️ お店に貼るPOPを作る": "🖨️ Make a sign for your shop"});
+Object.assign(D,{"🖨️ 店頭POP": "🖨️ Store signs", "お店の人は、自分のお店のピンから「JPYC使えます」のPOPを作って印刷できます。QRを読むと地図でそのお店が開きます。": "Shop owners can make and print a “JPYC accepted” sign from their shop's pin. Scanning its QR opens the shop on the map.", "🗾 はじめに開く地図": "🗾 Starting map view", "はじめて開いたときに、お店がある場所が見えるように地図を合わせます。": "When you first open the app, the map zooms to where the shops are."});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}

@@ -358,6 +358,7 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .upList section{border-top:1px dashed var(--line);padding:10px 0}.upList h3{margin:0 0 6px;font-size:15px}.upList h3 small{color:var(--mute);font-weight:400;margin-left:6px}
 .upList ul{margin:0;padding-left:1.2em}.upList li{margin:4px 0;line-height:1.6}.upList li b{display:block}.upList li span{color:var(--mute);font-size:13px}
 .fltOn{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:13px}.fltOn[hidden]{display:none}.fltOn b{padding:2px 8px;border-radius:999px;background:var(--sign);color:#000;font-size:12px}.fltOn button{margin-left:auto;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
+.dnCard a.btn[hidden]{display:none}.pop .popB{background:var(--sign)!important;color:#000!important}
 .nwStrip{background:#e6f4ff}.nwList button{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.nwList .k{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-right:6px}.nwList .k.net{color:#1565c0}.nwList .k.map{color:#c62828}html.dark .nwList .k.net{color:#8cc4ff}html.dark .nwList .k.map{color:#ff9a9a}.nwList b{display:block;font-size:15px;margin:4px 0 2px}.nwList small{color:var(--mute)}html.dark .fdStrip.nwStrip{background:#1c2a3a}.nwStrip small{color:inherit;opacity:.75;font-size:12px}
 html.dark .fdStrip{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}html.dark .fdStrip span,html.dark .fdStrip i{color:#d8d6c8}
 .fdList{list-style:none;margin:0 0 8px;padding:0;max-height:min(60vh,520px);overflow:auto}.fdList li{border-bottom:1px dashed #999;padding:10px 2px}.fdList .fdS{font-weight:900;font-size:15px}.fdList .fdT{margin:4px 0;white-space:pre-wrap;word-break:break-word}.fdList small{color:#666}.fdList .lnk{font-size:13px}
@@ -1139,6 +1140,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="hint">Xで知らせると、JPYCを持っている人がお店を見つけやすくなります。</p>
     <a class="btn dnX" id="dnX" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.2l-4.8-6.3L6.4 22H3.3l7.3-8.3L1 2h6.3l4.4 5.8zm-1.1 18h1.7L6.3 3.9H4.5z"/></svg><span>Xで知らせる</span></a>
     <button type="button" class="btn alt" id="dnC">リンクをコピー</button>
+    <a class="btn alt" id="dnPop" href="/pop" target="_blank" rel="noopener">🖨️ お店に貼るPOPを作る</a>
     <div class="acts"><button type="button" class="btn alt" id="dnClose">閉じる</button></div>
   </div>
 </div>
@@ -1431,8 +1433,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=53"><\/script>')})()</script>
-<script src="i18n.js?v=121"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=54"><\/script>')})()</script>
+<script src="i18n.js?v=122"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1744,6 +1746,7 @@ function popHtml(s){
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
+  ${mine?`<div class="row"><a class="go popB" href="/pop?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🖨️ 店頭POPを作る</a></div>`:""}
   <details class="more"><summary>くわしく</summary>
   ${s.hoursNote?`<div class="chk2" translate="no">${esc(s.hoursNote)}</div>`:""}
   ${s.cat?`<div class="meta"><span>${esc(s.cat)}</span></div>`:""}
@@ -1778,7 +1781,16 @@ function renderSched(list){
 }
 // 時間が来たら札を出す・消す（1分ごとに確かめる）
 setInterval(()=>{try{renderSched(filtered())}catch{}},60000);
+// はじめて地図を開いたとき、お店がある場所に合わせる（リンクで開いたときや、もう地図を動かしたときはそのまま）
+let initFit=false,userMoved=false;
+["mousedown","touchstart","wheel"].forEach(ev=>$("map").addEventListener(ev,()=>{userMoved=true},{passive:true,once:true}));
+function fitShopsOnce(){if(initFit||!spots.length)return;initFit=true;
+  if(userMoved||/^#(spot|pref)-/.test(location.hash)||/[?&](s|near|q)=/.test(location.search))return;
+  const pts=spots.filter(x=>x.lat&&x.lng&&!stOn(x)).map(x=>[x.lat,x.lng]);if(!pts.length)return;
+  const mob=innerWidth<=600;
+  try{map.fitBounds(L.latLngBounds(pts),{maxZoom:pts.length===1?14:12,paddingTopLeft:[mob?60:80,mob?130:90],paddingBottomRight:[mob?60:80,mob?120:60]})}catch{}}
 function render(){
+  fitShopsOnce();
   shopGuide();watchSoon();todayAuto();
   for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on&&!!b.dataset.m);b.setAttribute("aria-pressed",on);if(!b.dataset.m)b.hidden=!$("fm").value}
   {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcX"))$("mcX").hidden=!cur;if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"絞る"}}
@@ -1902,6 +1914,7 @@ function openDone(o){
   $("dnP").textContent=o.kind==="net"?`「${o.name}」をネットで使えるショップに登録しました。`:`「${o.name}」${pref?"（"+pref+"）":""}を地図に登録しました。`;
   const t=o.kind==="net"?`JPYCで払えるネットショップを登録しました！\n「${o.name}」\n#JPYC #JPYCツカエルMAP`:`JPYCで払えるお店を地図に登録しました！\n「${o.name}」${pref?"（"+pref+"）":""}\n#JPYC #JPYCツカエルMAP`;
   $("dnX").href="https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(dnUrl);
+  $("dnPop").hidden=o.kind==="net";$("dnPop").href="/pop"+(o.id&&!String(o.id).startsWith("l")?"?id="+encodeURIComponent(o.id):"");
   $("dnS").classList.add("open");
 }
 const closeDone=()=>$("dnS").classList.remove("open");
@@ -2345,6 +2358,8 @@ const NET_PAGE=20;let netShow=NET_PAGE;const netOpen=new Set();
 const UPDATES=[
   {v:"2026-12-14",d:"2026年12月14日",items:[
     ["💬","口コミ","JPYCで払ったときの様子を、タグとひとことで残せます。「ツカエタ」か「ツカエナカッタ」を押した人だけが書け、お店の人は返信できます。点数は付けません。"],
+    ["🖨️","店頭POP","お店の人は、自分のお店のピンから「JPYC使えます」のPOPを作って印刷できます。QRを読むと地図でそのお店が開きます。"],
+    ["🗾","はじめに開く地図","はじめて開いたときに、お店がある場所が見えるように地図を合わせます。"],
     ["🔍","「絞る」が分かりやすく","地図の「絞る」に説明と件数が付きました。選んでいるときは横の✕で解除できます。"]]},
   {v:"2026-12-13",d:"2026年12月13日",items:[
     ["🆕","新着","地図のお店とネットで使えるお店の新着（2週間以内）を、一覧の上にまとめて表示します。📍は地図、🛒はネットのお店です。"],
