@@ -171,3 +171,6 @@ Object.assign(window.I18N_KO.D,{"JPYCが使えるお店は、ぼくが地図で�
 Object.assign(window.I18N_KO.D,{"JPYCわりかん（集金）": "JPYC 와리칸 (더치페이·일본어)", "ログインしました。JPYCわりかんに戻ります": "로그인했어요. JPYC 와리칸으로 돌아갑니다."});
 
 Object.assign(window.I18N_KO.D,{"💴 JPYCわりかん（集金）": "💴 JPYC 와리칸 (더치페이·일본어)", "飲み会や会費をJPYCで集める": "모임 비용·회비를 JPYC로 걷기"});
+
+Object.assign(window.I18N_KO.D,{"使えた報告なし": "사용 후기 없음", "しばらく報告なし": "최근 후기 없음"});
+window.I18N_KO.R.unshift([/^✅ (今日|昨日|(\d+)日前)に使えた$/,(m,w,n)=>"✅ "+(w==="今日"?"오늘":w==="昨日"?"어제":n+"일 전")+" 사용"]);

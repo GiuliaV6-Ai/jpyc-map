@@ -24,9 +24,9 @@ async function listAll(col, fields) {
   return out;
 }
 
-const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile","tags","payNet","wallets"];
+const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile","tags","payNet","wallets","okAt"];
 const toSpot = d => ({ id: d.id, name: val(d.f.name), addr: val(d.f.addr), cat: val(d.f.cat), how: val(d.f.how), note: val(d.f.note),
-  pref: +val(d.f.pref) || 0, hours: val(d.f.hoursNote), st: val(d.f.st), mobile: val(d.f.mobile) === true, tags: val(d.f.tags), nets: arr(d.f.payNet), wallets: arr(d.f.wallets) });
+  pref: +val(d.f.pref) || 0, hours: val(d.f.hoursNote), st: val(d.f.st), mobile: val(d.f.mobile) === true, tags: val(d.f.tags), nets: arr(d.f.payNet), wallets: arr(d.f.wallets), okAt: d.f.okAt && d.f.okAt.timestampValue ? Date.parse(d.f.okAt.timestampValue) : 0 });
 
 function page({ origin, path, title, desc, h1, lead, body, noindex }) {
   const url = origin + path;
@@ -73,6 +73,7 @@ function shopList(list, origin, { showPref } = {}) {
     return `<li><h3><a href="/#spot-${esc(s.id)}">${c ? c[2] + " " : ""}${esc(s.name)}</a></h3>
 <p class="meta">${showPref && PREFS[s.pref - 1] ? `<span class="tag">${esc(PREFS[s.pref - 1])}</span>` : ""}<span class="tag">${esc(s.cat || "その他")}</span>${s.mobile ? `<span class="tag">移動販売</span>` : ""}${st ? `<span class="st">${st}</span>` : ""}</p>
 <p class="meta">${esc(s.addr)}</p>
+${s.okAt ? `<p class="meta" style="color:#14532d;font-weight:700">✅ 最後に使えた：${new Date(s.okAt + 9 * 3600e3).toISOString().slice(0, 10).replace(/-0?/g, (m, i) => i === 4 ? "年" : "月").replace(/$/, "日")}</p>` : ""}
 ${s.hours ? `<p class="meta">営業時間：${esc(s.hours)}</p>` : ""}
 ${s.how ? `<p class="meta">払い方：${esc(s.how)}${s.nets.length ? "（" + esc(s.nets.join("・")) + "）" : ""}</p>` : ""}
 ${s.wallets.length ? `<p class="meta">払えるウォレット：${esc(s.wallets.join("・"))}</p>` : ""}

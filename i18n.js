@@ -157,6 +157,7 @@ Object.assign(D,{"神社・お寺": "Shrines & temples", "ここ！JPYCで納め
 Object.assign(D,{"JPYCが使えるお店は、ぼくが地図で案内するよ！": "I'll guide you to shops that take JPYC on the map!", "お店を地図に載せるのは3分でできるよ。いっしょにやってみよう！": "Adding your shop takes about 3 minutes. Let's do it together!", "スマホの地図を見せて案内するBOくん": "BO-kun showing the map on a phone"});
 Object.assign(D,{"JPYCわりかん（集金）": "JPYC Warikan (split bills, Japanese)", "ログインしました。JPYCわりかんに戻ります": "Logged in. Returning to JPYC Warikan."});
 Object.assign(D,{"💴 JPYCわりかん（集金）": "💴 JPYC Warikan (split bills, Japanese)", "飲み会や会費をJPYCで集める": "Collect party costs or fees in JPYC"});
+Object.assign(D,{"使えた報告なし": "No reports yet", "しばらく報告なし": "No recent reports"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -164,6 +165,7 @@ Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
 const R=[
+[/^✅ (今日|昨日|(\d+)日前)に使えた$/,(m,w,n)=>"✅ Worked "+(w==="今日"?"today":w==="昨日"?"yesterday":n+" days ago")],
 [/^🏅 称号（(\d+)\/(\d+)）$/,"🏅 Titles ($1/$2)"],[/^（あと(\d+)）$/,"($1 to go)"],
 [/^「(.+)」(（[^）]+）)?を地図に登録しました。$/,(m,n,p)=>`Added “${n}” to the map.`],[/^「(.+)」をネットで使えるショップに登録しました。$/,(m,n)=>`Added “${n}” to online shops.`],
  [/^(\d\d:\d\d)まで$/,"till $1"],
