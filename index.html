@@ -1760,7 +1760,7 @@ async function openForm(s,ll){
   const canPay=!!profile.wa&&(!s||s.by===me);
   $("payOn").hidden=!canPay;$("payOff").hidden=canPay;
   $("iP").checked=!!(s&&s.pay&&s.pay===profile.wa);$("iPL").textContent=`このウォレット（${shortWa(profile.wa||"")}）で受け取る`;
-  setTmp(s?[s.lat,s.lng]:(ll||map.getCenter()),!!(s||ll));
+  setTmp(s?[s.lat,s.lng]:(ll||map.getCenter()),false);pinSet=!!(s||ll);
   if(s)markers.get(s.id)?.setOpacity(.3);
   $("sheet").classList.add("open");setTimeout(()=>$("iN").focus(),50);
   if(!s&&ll){const r=await reverse(ll);if(r&&!$("iA").value)$("iA").value=r.text}
