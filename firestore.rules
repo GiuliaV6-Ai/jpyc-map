@@ -217,6 +217,41 @@ service cloud.firestore {
     function canRemove() { return signedIn() && (resource.data.by == me() || isAdmin()); }
 
     // お店ごとの掲示板
+    // 口コミ：お店の採点ではなく「JPYCで払った体験」を共有する。1人1件（文書IDは自分のuid）
+    // 書けるのは、そのお店で「ツカエタ」か「ツカエナカッタ」を押した人だけ。自分のお店には書けない
+    // 店主は返信（reply）だけ書ける。本人は自分の口コミを直す・消すことができ、運営は消せる
+    function rvSpot(sid) { return get(/databases/$(database)/documents/spots/$(sid)).data; }
+    function rvBody(d) {
+      return d.by == me()
+        && d.tags is list && d.tags.size() <= 4
+        && d.tags.hasOnly(['smooth','staff','qr','again','perk','newbie','slow','asked'])
+        && str(d.text, 0, 200)
+        && (d.tags.size() > 0 || d.text.size() > 0)
+        && d.at == request.time
+        && d.name == getAfter(userPath()).data.name;
+    }
+    function rvVisited(sid) {
+      return rvSpot(sid).by != me()
+        && (rvSpot(sid).get('ok', []).hasAny([me()]) || rvSpot(sid).get('ng', []).hasAny([me()]));
+    }
+    match /spots/{sid}/reviews/{uid} {
+      allow read: if true;
+      allow create: if signedIn() && uid == me()
+        && exists(/databases/$(database)/documents/spots/$(sid))
+        && request.resource.data.keys().hasOnly(['by','name','tags','text','at'])
+        && rvBody(request.resource.data) && rvVisited(sid) && throttled();
+      allow update: if signedIn() && (
+          (uid == me()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','tags','text','at'])
+            && rvBody(request.resource.data) && rvVisited(sid) && throttled())
+          || (rvSpot(sid).by == me() && uid != me()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reply','replyAt'])
+            && str(request.resource.data.reply, 0, 200)
+            && request.resource.data.replyAt == request.time
+            && throttled()));
+      allow delete: if signedIn() && (uid == me() || isAdmin());
+    }
+
     match /spots/{sid}/comments/{cid} {
       allow read: if true;
       allow create: if msgOk(request.resource.data)
