@@ -1423,8 +1423,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=48"><\/script>')})()</script>
-<script src="i18n.js?v=116"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=49"><\/script>')})()</script>
+<script src="i18n.js?v=117"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1483,7 +1483,14 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
     if(e.target.closest("#mcT")){const o=$("mcM").hidden;$("mcM").hidden=!o;$("mcT").setAttribute("aria-expanded",String(o));return}
     const b=e.target.closest("[data-m]");if(!b)return;close();
     $("fm").value=b.dataset.m;$("fm").dispatchEvent(new Event("input"));
-    const mo=$("fm").value;if(mo){const n=filtered().length,lb=b.lastElementChild.textContent.trim();say(n?`${lb}：${n}か所を表示しています`:`${lb}のお店は、いまはありません`,3000)}else say("すべてのお店を表示しています",2000)});
+    const mo=$("fm").value;if(!mo){say("すべてのお店を表示しています",2000);return}
+    const fl=filtered(),n=fl.length,lb=b.lastElementChild.textContent.trim();
+    // 選んだお店が画面の外にあっても見えるように、地図を合わせる
+    if(n){try{map.fitBounds(L.latLngBounds(fl.map(x=>[x.lat,x.lng])).pad(.3),{maxZoom:15})}catch{}}
+    if(mo==="new"){let nn=0;try{nn=onlineList.filter(isNew).length}catch{}
+      say(n||nn?`新着：地図のお店 ${n}か所・ネットのお店 ${nn}件`:"この2週間に登録されたお店はありません",3500);
+      if(nn)setTimeout(openNew,n?900:200);return}
+    say(n?`${lb}：${n}か所を表示しています`:`${lb}のお店は、いまはありません`,3000)});
   map.on("click movestart",close);return d}});
 new ChipsC().addTo(map);
 // 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
