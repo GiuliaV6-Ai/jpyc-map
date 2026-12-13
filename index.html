@@ -1588,6 +1588,9 @@ async function reverse(ll){
     const c=parseInt(j?.results?.muniCd,10);if(!c)return null;const p=Math.floor(c/1000);
     return{pref:p,text:(PREFS[p-1]||"")+(CITY[c]||"")+(j.results.lv01Nm&&j.results.lv01Nm!=="－"?j.results.lv01Nm:"")}}catch{return null}
 }
+// 端末の時計がずれていても保存できるように、サーバーの時刻との差を測っておく
+let clockOff=0;const srvNow=()=>Date.now()+clockOff;
+(async()=>{try{const t0=Date.now();const r=await fetch(location.origin+"/robots.txt?t="+t0,{method:"HEAD",cache:"no-store"});const d=Date.parse(r.headers.get("date")||"");if(d){const t1=Date.now();clockOff=Math.round(d+500-(t0+t1)/2);if(Math.abs(clockOff)<5000)clockOff=0}}catch{}})();
 const prefOf=t=>{const s=norm(t);const i=PREFS.findIndex(p=>s.startsWith(p));return i+1};
 
 function focusSpot(s){
@@ -1876,9 +1879,9 @@ $("form").addEventListener("submit",async e=>{
   const wasEdit=!!editing;$("fS").disabled=true;
   try{
     if(editing)await store.update(editing.id,body);
-    let ref=null;if(!editing)ref=await store.add({...body,by:me,at:Date.now(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
+    let ref=null;if(!editing)ref=await store.add({...body,by:me,at:srvNow(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
     closeForm();if(wasEdit)say("更新しました");else openDone({kind:"spot",name:body.name,pref:body.pref,id:ref&&ref.id});
-  }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください（"+String(err&&(err.code||err.message)||err).slice(0,120)+"）"}
+  }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください（"+String(err&&(err.code||err.message)||err).slice(0,120)+(Math.abs(clockOff)>60000?"・端末の時計が"+Math.round(clockOff/60000)+"分ずれています":"")+"）"}
   finally{$("fS").disabled=false}
 });
 async function vote(id,v){
