@@ -474,6 +474,26 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .news .nw{grid-column:1;grid-row:2;align-self:start;justify-self:start;background:var(--hot);color:#fff;font-size:10px;padding:1px 5px;border-radius:4px}
 .news span{grid-column:2;grid-row:1/3}
 .okq{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+/* 口コミ */
+.rvl{margin:6px 0 2px}.rvl:empty{display:none}
+.rvl .rvc{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.rvc span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line);font-size:12px;line-height:1.5;color:var(--ink)}
+.rvc span b{font-size:11px;color:var(--mute);font-weight:700}
+.pop .rvl .row{margin-top:0}.pop .rvl button.rvo{flex:1}
+.rvSum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.rvList{list-style:none;margin:0 0 12px;padding:0}
+.rvList>li{border-top:1px dashed var(--line);padding:10px 0}
+.rvList .who{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}.rvList .who b{color:var(--ink);font-size:14px}
+.rvList .tx{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font-size:14px}
+.rvList .rvc{margin-top:6px}
+.rvRe{margin:8px 0 0 10px;padding:8px 10px;border-left:3px solid var(--sign);background:var(--soft);font-size:13px;border-radius:0 8px 8px 0}
+.rvRe b{display:block;font-size:12px;color:var(--mute)}
+.rvAct{display:flex;gap:12px;margin-top:6px}.rvAct button{background:none;border:0;padding:4px 0;color:var(--mute);text-decoration:underline;font:inherit;font-size:12px;cursor:pointer}
+.rvRF{margin-top:8px}.rvRF textarea{width:100%;box-sizing:border-box}
+.rvW{border-top:3px solid var(--line);padding-top:12px}
+.rvW h3{margin:0 0 6px;font-size:16px}
+#rvT button[aria-pressed="true"]{background:var(--hot);border-color:#000;color:#fff}
+.rvNo{color:var(--mute);font-size:13px;margin:4px 0 12px}
 .okq button{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
 #iGeo{white-space:nowrap}
 html.big .top,html.big .side,html.big .sheet .card,html.big .drawer,html.big .leaflet-popup-content,html.big .toast,html.big .mchips{zoom:1.15}
@@ -1239,6 +1259,26 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="acts"><button type="button" class="btn alt" id="okX">今回はなし</button><button type="submit" class="btn hot">掲示板に残す</button></div>
   </form>
 </div>
+<div class="sheet" id="rvS" role="dialog" aria-modal="true" aria-labelledby="rvH">
+  <div class="card">
+    <h2 class="dela" id="rvH">口コミ</h2>
+    <p class="hint"><b id="rvN" translate="no"></b>　JPYCで払ったときの様子を、次に行く人のために残す場所です。お店の採点ではありません。</p>
+    <div class="rvSum rvc" id="rvSum"></div>
+    <ul class="rvList" id="rvL"></ul>
+    <div class="rvW" id="rvW">
+      <h3 id="rvWH">口コミを書く</h3>
+      <p class="rvNo" id="rvWNo" hidden></p>
+      <form id="rvF" novalidate>
+        <p class="hint small">あてはまるものを選んでください（4つまで）</p>
+        <div class="okq" id="rvT"></div>
+        <label class="fld"><span>ひとこと（200文字まで・任意）</span><textarea id="rvTx" maxlength="200" rows="2" placeholder="例：Polygonで払えました。店員さんが手順を教えてくれました"></textarea></label>
+        <p class="hint small">表示名と日付つきで公開されます。お店の人は返信できます。</p>
+        <div class="acts"><button type="button" class="btn alt" id="rvDel" hidden>自分の口コミを消す</button><button type="submit" class="btn hot" id="rvGo">口コミを残す</button></div>
+      </form>
+    </div>
+    <div class="acts"><button type="button" class="btn alt" id="rvX">閉じる</button></div>
+  </div>
+</div>
 <div class="sheet" id="hpS" role="dialog" aria-modal="true" aria-labelledby="hpT">
   <div class="card help"><div id="hpB" data-i18n="help">
     <h2 class="dela" id="hpT">使い方</h2>
@@ -1360,8 +1400,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=42"><\/script>')})()</script>
-<script src="i18n.js?v=110"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=43"><\/script>')})()</script>
+<script src="i18n.js?v=111"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1377,6 +1417,10 @@ const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s||"").normalize("NFKC").replace(/\s+/g,"");
+const RV_TAGS=[["smooth","⚡","スムーズに払えた"],["staff","🙂","店員さんが慣れていた"],["qr","📱","QRがすぐ出てきた"],["again","🔁","また使いたい"],["perk","🎁","特典・割引があった"],["newbie","🔰","はじめてでも安心"],["slow","⏳","少し時間がかかった"],["asked","💬","払い方を店員さんに聞いた"]];
+const RV=Object.fromEntries(RV_TAGS.map(t=>[t[0],t]));
+let rvOff=false,rvSpot=null;const rvCache=new Map();// id -> 口コミの配列
+const rvMs=x=>x&&typeof x.toMillis==="function"?x.toMillis():(+x||0);
 let CITY={},spots=[],me=null,admin=false,fb=null,editing=null,tmp=null;
 const markers=new Map();
 let msgT;const say=(t,ms=2800)=>{const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(msgT);msgT=setTimeout(()=>m.style.display="none",ms)};
@@ -1654,6 +1698,7 @@ function popHtml(s){
   <div class="chk2 f-${freshLv(s)}">${checkText(s)}</div>
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
+  ${(fb||DEMO)&&!rvOff?`<div class="rvl" data-rvl="${esc(s.id)}">${rvLine(s.id)}</div>`:""}
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
@@ -1711,6 +1756,7 @@ $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(
 map.on("popupopen",e=>{const dt=e.popup.getElement().querySelector("details.more");if(dt)dt.addEventListener("toggle",()=>{try{e.popup._updateLayout();e.popup._updatePosition()}catch{}setTimeout(fitPopup,60)});});
 map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   const v=ev.target.closest("[data-v]"),ed=ev.target.closest("[data-e]"),dl=ev.target.closest("[data-d]");
+  const rvo=ev.target.closest("[data-rvo]");if(rvo){const s=spots.find(x=>x.id===rvo.dataset.rvo);if(s)openReviews(s)}
   if(v)vote(v.dataset.id,v.dataset.v);
   const fv=ev.target.closest("[data-fav]");if(fv){toggleFav(fv.dataset.fav);fv.classList.toggle("on",favs.has(fv.dataset.fav));fv.textContent=favs.has(fv.dataset.fav)?"★":"☆"}
   const phb=ev.target.closest("[data-ph]");if(phb){const s=spots.find(x=>x.id===phb.dataset.ph);if(s)openPhoto(s)}
@@ -2082,6 +2128,82 @@ $("okF").addEventListener("submit",async e=>{
   catch(err){console.error(err);say(err.code==="permission-denied"?"送れませんでした（連続投稿は3秒あけてください）":"送れませんでした")}
   finally{btn.disabled=false}
 });
+// ---- 口コミ：お店の採点ではなく「JPYCで払った体験」をタグとひとことで残す。平均点は出さない
+function rvCounts(list){const c={};for(const r of list)for(const t of r.tags||[])if(RV[t])c[t]=(c[t]||0)+1;return RV_TAGS.map(t=>t[0]).filter(k=>c[k]).sort((a,b)=>c[b]-c[a]).map(k=>[k,c[k]])}
+const rvChip=(k,n)=>`<span>${RV[k][1]} ${esc(RV[k][2])}${n?`<b>${n}</b>`:""}</span>`;
+function rvLine(id){
+  const list=rvCache.get(id);if(!list)return"";
+  const top=rvCounts(list).slice(0,3);
+  return (top.length?`<div class="rvc">${top.map(([k,n])=>rvChip(k,n)).join("")}</div>`:"")+
+    `<div class="row"><button class="rvo" data-rvo="${esc(id)}">${list.length?`💬 口コミを見る <span translate="no">(${list.length})</span>`:"💬 口コミを書く"}</button></div>`}
+async function loadReviews(id){
+  if(DEMO){if(!rvCache.has(id))rvCache.set(id,id==="d1"?[
+    {id:"u1",by:"u1",name:"みかん",tags:["smooth","staff","again"],text:"レジでQRを出してもらって1分で完了。",at:Date.now()-2*864e5,reply:"ありがとうございます！またお待ちしています。",replyAt:Date.now()-864e5},
+    {id:"u2",by:"u2",name:"たろう",tags:["smooth","asked"],text:"はじめてでしたが、払い方を丁寧に教えてもらえました。",at:Date.now()-5*864e5},
+    {id:"u3",by:"u3",name:"はなこ",tags:["qr","again"],text:"",at:Date.now()-9*864e5}]:[]);return rvCache.get(id)}
+  if(!F||!DB||rvOff)return null;
+  try{const q=await F.getDocs(F.query(F.collection(DB,"spots",id,"reviews"),F.limit(100)));
+    const list=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>rvMs(b.at)-rvMs(a.at));rvCache.set(id,list);return list}
+  catch(e){if(e.code==="permission-denied"){rvOff=true;document.querySelectorAll("[data-rvl]").forEach(x=>x.remove())}return null}}
+async function fillRvLine(el){const id=el.dataset.rvl;await loadReviews(id);if(rvOff)return;el.innerHTML=rvLine(id);try{map._popup&&map._popup._updateLayout()}catch{}}
+map.on("popupopen",e=>{const el=e.popup.getElement().querySelector("[data-rvl]");if(el)fillRvLine(el)});
+function rvMine(){return me&&rvSpot?(rvCache.get(rvSpot.id)||[]).find(r=>r.id===me):null}
+function renderReviews(){
+  const s=rvSpot;if(!s)return;const list=rvCache.get(s.id)||[];const owner=me&&s.by===me;
+  $("rvN").textContent=s.name;
+  $("rvSum").innerHTML=rvCounts(list).map(([k,n])=>rvChip(k,n)).join("");
+  $("rvL").innerHTML=list.length?list.map(r=>{const mine=r.id===me;return `<li data-rid="${esc(r.id)}">
+    <div class="who"><b translate="no">${esc(r.name||"")}</b><span>${esc(ymd(rvMs(r.at)).replace(/-/g,"/"))}</span></div>
+    ${(r.tags||[]).length?`<div class="rvc">${r.tags.filter(k=>RV[k]).map(k=>rvChip(k)).join("")}</div>`:""}
+    ${r.text?`<p class="tx" translate="no">${esc(r.text)}</p>`:""}
+    ${r.reply?`<div class="rvRe"><b>お店より</b><span translate="no">${esc(r.reply)}</span></div>`:""}
+    <div class="rvAct">${owner&&!mine?`<button type="button" data-rvre="${esc(r.id)}">${r.reply?"返信を直す":"返信する"}</button>`:""}${mine?`<button type="button" data-rved>直す</button>`:""}${admin&&!mine?`<button type="button" data-rvad="${esc(r.id)}">削除（運営）</button>`:""}</div>
+  </li>`}).join(""):`<li class="rvNo">まだ口コミはありません。</li>`;
+  // 書くところ：書ける人だけにフォームを出す
+  const ok=(s.ok||[]).includes(me)||(s.ng||[]).includes(me);let why="";
+  if(!me)why="口コミを書くには、ログインしてください。";
+  else if(owner)why="ご自分のお店には口コミを書けません。届いた口コミに返信できます。";
+  else if(!ok)why="このお店で「ツカエタ」か「ツカエナカッタ」を押すと、口コミを書けます（実際に行った人の声だけにするため）。";
+  $("rvWNo").textContent=why;$("rvWNo").hidden=!why;$("rvF").hidden=!!why;
+  const m=rvMine();$("rvWH").textContent=m?"自分の口コミを直す":"口コミを書く";$("rvGo").textContent=m?"直して保存":"口コミを残す";$("rvDel").hidden=!m;
+}
+function rvFillForm(){const m=rvMine();const sel=new Set(m?.tags||[]);
+  $("rvT").innerHTML=RV_TAGS.map(([k,e,l])=>`<button type="button" data-rvt="${k}" aria-pressed="${sel.has(k)}">${e} ${esc(l)}</button>`).join("");$("rvTx").value=m?.text||""}
+async function openReviews(s){rvSpot=s;map.closePopup();$("rvL").innerHTML='<li class="rvNo">読み込み中…</li>';$("rvSum").innerHTML="";renderReviews();rvFillForm();$("rvS").classList.add("open");
+  await loadReviews(s.id);if(rvSpot!==s)return;if(rvOff){$("rvS").classList.remove("open");say("口コミはまだ準備中です");return}renderReviews();rvFillForm()}
+const closeRv=()=>{$("rvS").classList.remove("open");rvSpot=null};
+$("rvX").onclick=closeRv;$("rvS").addEventListener("click",e=>{if(e.target.id==="rvS")closeRv()});
+$("rvT").addEventListener("click",e=>{const b=e.target.closest("[data-rvt]");if(!b)return;const on=b.getAttribute("aria-pressed")==="true";
+  if(!on&&$("rvT").querySelectorAll('[aria-pressed="true"]').length>=4){say("タグは4つまでです");return}b.setAttribute("aria-pressed",String(!on))});
+async function rvBatch(fn){const batch=F.writeBatch(DB);fn(batch);batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});await batch.commit()}
+$("rvF").addEventListener("submit",async e=>{
+  e.preventDefault();const s=rvSpot;if(!s||!needLogin())return;
+  const tags=[...$("rvT").querySelectorAll('[aria-pressed="true"]')].map(b=>b.dataset.rvt).slice(0,4);const text=[...$("rvTx").value.trim()].slice(0,200).join("");
+  if(!tags.length&&!text){say("タグを選ぶか、ひとことを書いてください");return}
+  if(!profile.name){closeRv();say("表示名を決めてください");editProfile();return}
+  const m=rvMine();const body={name:profile.name,tags,text,at:Date.now()};
+  if(DEMO){const list=rvCache.get(s.id)||[];const r={...(m||{}),id:me||"me",by:me||"me",...body};rvCache.set(s.id,[r,...list.filter(x=>x.id!==r.id)]);renderReviews();rvFillForm();say("口コミを残しました（見本なので保存はされません）");return}
+  $("rvGo").disabled=true;
+  try{const ref=F.doc(DB,"spots",s.id,"reviews",me);
+    await rvBatch(b=>m?b.update(ref,{...body,at:F.serverTimestamp()}):b.set(ref,{by:me,...body,at:F.serverTimestamp()}));
+    await loadReviews(s.id);renderReviews();rvFillForm();say(m?"口コミを直しました":"口コミを残しました。ありがとうございます！",4000)}
+  catch(err){console.error(err);say(err.code==="permission-denied"?"送れませんでした（連続で送るときは3秒あけてください）":"送れませんでした")}
+  finally{$("rvGo").disabled=false}});
+$("rvDel").onclick=async()=>{const s=rvSpot;if(!s||!confirm("自分の口コミを消しますか？"))return;
+  if(DEMO){rvCache.set(s.id,(rvCache.get(s.id)||[]).filter(r=>r.id!==(me||"me")));renderReviews();rvFillForm();return}
+  try{await F.deleteDoc(F.doc(DB,"spots",s.id,"reviews",me));await loadReviews(s.id);renderReviews();rvFillForm();say("消しました")}catch{say("消せませんでした")}};
+$("rvL").addEventListener("click",async e=>{const s=rvSpot;if(!s)return;
+  if(e.target.closest("[data-rved]")){$("rvW").scrollIntoView({behavior:"smooth",block:"start"});$("rvTx").focus();return}
+  const ad=e.target.closest("[data-rvad]");if(ad){if(!confirm("この口コミを削除しますか？（運営）"))return;
+    try{if(!DEMO)await F.deleteDoc(F.doc(DB,"spots",s.id,"reviews",ad.dataset.rvad));else rvCache.set(s.id,(rvCache.get(s.id)||[]).filter(r=>r.id!==ad.dataset.rvad));if(!DEMO)await loadReviews(s.id);renderReviews();say("削除しました")}catch{say("削除できませんでした")}return}
+  const re=e.target.closest("[data-rvre]");if(re){const li=re.closest("li");if(li.querySelector(".rvRF"))return;const r=(rvCache.get(s.id)||[]).find(x=>x.id===re.dataset.rvre);
+    const f=document.createElement("form");f.className="rvRF";f.innerHTML=`<textarea maxlength="200" rows="2" placeholder="例：ありがとうございます！またお待ちしています"></textarea><div class="acts"><button type="button" class="btn alt" data-rvrc>やめる</button><button type="submit" class="btn hot">返信する</button></div>`;
+    f.querySelector("textarea").value=r?.reply||"";li.appendChild(f);f.querySelector("textarea").focus();
+    f.querySelector("[data-rvrc]").onclick=()=>f.remove();
+    f.onsubmit=async ev=>{ev.preventDefault();const t=[...f.querySelector("textarea").value.trim()].slice(0,200).join("");
+      if(DEMO){if(r){r.reply=t;r.replyAt=Date.now()}renderReviews();return}
+      try{await rvBatch(b=>b.update(F.doc(DB,"spots",s.id,"reviews",re.dataset.rvre),{reply:t,replyAt:F.serverTimestamp()}));await loadReviews(s.id);renderReviews();say(t?"返信しました":"返信を消しました")}
+      catch(err){console.error(err);say("返信できませんでした")}};return}});
 async function remove(id){try{await store.del(id);say("削除しました")}catch{say("削除できませんでした")}}
 
 // ---- 保存先：Firebase（共有）または このブラウザ
