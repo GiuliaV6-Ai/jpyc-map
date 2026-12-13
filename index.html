@@ -1878,7 +1878,7 @@ $("form").addEventListener("submit",async e=>{
     if(editing)await store.update(editing.id,body);
     let ref=null;if(!editing)ref=await store.add({...body,by:me,at:Date.now(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
     closeForm();if(wasEdit)say("更新しました");else openDone({kind:"spot",name:body.name,pref:body.pref,id:ref&&ref.id});
-  }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください"}
+  }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください（"+String(err&&(err.code||err.message)||err).slice(0,120)+"）"}
   finally{$("fS").disabled=false}
 });
 async function vote(id,v){
