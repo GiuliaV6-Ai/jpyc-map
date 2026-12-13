@@ -359,6 +359,12 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .upList ul{margin:0;padding-left:1.2em}.upList li{margin:4px 0;line-height:1.6}.upList li b{display:block}.upList li span{color:var(--mute);font-size:13px}
 .fltOn{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:13px}.fltOn[hidden]{display:none}.fltOn b{padding:2px 8px;border-radius:999px;background:var(--sign);color:#000;font-size:12px}.fltOn button{margin-left:auto;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
 .dnCard a.btn[hidden]{display:none}.pop .popB{background:var(--sign)!important;color:#000!important}
+.adAlert.owAlert{background:#1565c0}.owAlert.below{top:calc(env(safe-area-inset-top) + 166px)}
+#owAlert.below{top:calc(env(safe-area-inset-top) + 166px)}
+@media(max-width:600px){#adAlert,#owAlert{top:calc(env(safe-area-inset-top) + 222px)}#owAlert.below{top:calc(env(safe-area-inset-top) + 270px)}}
+.owList{list-style:none;margin:0 0 12px;padding:0}.owList>li{border-top:1px dashed var(--line);padding:10px 0}
+.owList h3{margin:0 0 6px;font-size:15px}.owList p{margin:4px 0;font-size:14px}.owList p small{display:block;color:var(--mute);font-size:12px}
+.owList .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.owList .row button{flex:1;min-width:130px;white-space:normal}.owList .row .hot{flex-basis:100%}
 .nwStrip{background:#e6f4ff}.nwList button{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.nwList .k{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-right:6px}.nwList .k.net{color:#1565c0}.nwList .k.map{color:#c62828}html.dark .nwList .k.net{color:#8cc4ff}html.dark .nwList .k.map{color:#ff9a9a}.nwList b{display:block;font-size:15px;margin:4px 0 2px}.nwList small{color:var(--mute)}html.dark .fdStrip.nwStrip{background:#1c2a3a}.nwStrip small{color:inherit;opacity:.75;font-size:12px}
 html.dark .fdStrip{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}html.dark .fdStrip span,html.dark .fdStrip i{color:#d8d6c8}
 .fdList{list-style:none;margin:0 0 8px;padding:0;max-height:min(60vh,520px);overflow:auto}.fdList li{border-bottom:1px dashed #999;padding:10px 2px}.fdList .fdS{font-weight:900;font-size:15px}.fdList .fdT{margin:4px 0;white-space:pre-wrap;word-break:break-word}.fdList small{color:#666}.fdList .lnk{font-size:13px}
@@ -1107,6 +1113,15 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   </form>
 </div>
 <button type="button" class="adAlert" id="adAlert" hidden aria-live="polite"></button>
+<button type="button" class="adAlert owAlert" id="owAlert" hidden aria-live="polite"></button>
+<div class="sheet" id="owS" role="dialog" aria-modal="true" aria-labelledby="owH">
+  <div class="card fdCard">
+    <h2 class="dela" id="owH">🏪 お店へのお知らせ</h2>
+    <p class="hint">あなたが登録したお店に届いたことです。口コミには、お店として返信できます。</p>
+    <ul class="owList" id="owL"></ul>
+    <div class="acts"><button type="button" class="btn alt" id="owX">閉じる</button></div>
+  </div>
+</div>
 <div class="sheet" id="upS" role="dialog" aria-modal="true" aria-labelledby="upH">
   <div class="card fdCard">
     <h2 class="dela" id="upH">📢 アップデート情報</h2>
@@ -1433,8 +1448,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=54"><\/script>')})()</script>
-<script src="i18n.js?v=122"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=55"><\/script>')})()</script>
+<script src="i18n.js?v=123"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1790,7 +1805,7 @@ function fitShopsOnce(){if(initFit||!spots.length)return;initFit=true;
   const mob=innerWidth<=600;
   try{map.fitBounds(L.latLngBounds(pts),{maxZoom:pts.length===1?14:12,paddingTopLeft:[mob?60:80,mob?130:90],paddingBottomRight:[mob?60:80,mob?120:60]})}catch{}}
 function render(){
-  fitShopsOnce();
+  fitShopsOnce();try{ownerCheck()}catch{}
   shopGuide();watchSoon();todayAuto();
   for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on&&!!b.dataset.m);b.setAttribute("aria-pressed",on);if(!b.dataset.m)b.hidden=!$("fm").value}
   {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcX"))$("mcX").hidden=!cur;if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"絞る"}}
@@ -2354,10 +2369,46 @@ $("nq").addEventListener("input",()=>{netShow=NET_PAGE;renderNet()});$("ng").add
 const hostOf=u=>{try{return new URL(u).hostname}catch{return""}};
 // 20件ずつ表示。1件はコンパクトに（名前・ジャンル・ツカエタ数・開く）、タップでくわしく
 const NET_PAGE=20;let netShow=NET_PAGE;const netOpen=new Set();
+// ---- 店主へのお知らせ：自分のお店に届いた口コミ・ツカエタ・ツカエナカッタを、アプリを開いたときに知らせる
+// 前に見たときの数は、この端末に覚えておく（掲示板のコメントは、これまでどおりチャットのお知らせで届く）
+let owItems=[],owT=0,owBusy=false;
+const owSeen=()=>{try{return JSON.parse(lsGet("jpyc-own-seen")||"{}")||{}}catch{return{}}};
+async function ownerCheck(force){
+  if(!me||owBusy)return;const mine=spots.filter(x=>x.by===me).slice(0,10);
+  if(!mine.length){owItems=[];owShow();return}
+  const seen=owSeen();let changed=false;
+  if(force||Date.now()-owT>600000){owBusy=true;owT=Date.now();try{await Promise.all(mine.map(x=>{rvCache.delete(x.id);return loadReviews(x.id)}))}finally{owBusy=false}}
+  owItems=[];
+  for(const x of mine){
+    let k=seen[x.id];if(!k){k=seen[x.id]={ok:(x.ok||[]).length,ng:(x.ng||[]).length,rv:0};changed=true}
+    const list=(rvCache.get(x.id)||[]).filter(r=>r.by!==me);
+    const nrv=list.filter(r=>rvMs(r.at)>k.rv).length,unrep=list.filter(r=>!r.reply).length;
+    const dok=(x.ok||[]).length-k.ok,dng=(x.ng||[]).length-k.ng;
+    if(nrv>0||dok>0||dng>0)owItems.push({x,nrv,unrep,dok,dng})}
+  if(changed)lsSet("jpyc-own-seen",JSON.stringify(seen));
+  owShow()}
+function owShow(){const n=owItems.reduce((a,i)=>a+i.nrv+Math.max(0,i.dok)+Math.max(0,i.dng),0);const el=$("owAlert");
+  el.hidden=!n;if(n)el.textContent=`🏪 お店へのお知らせ ${n}件 ›`;el.classList.toggle("below",!$("adAlert").hidden)}
+function owMark(){const seen=owSeen();for(const x of spots.filter(y=>y.by===me)){const list=(rvCache.get(x.id)||[]);
+  seen[x.id]={ok:(x.ok||[]).length,ng:(x.ng||[]).length,rv:Math.max(Date.now(),...list.map(r=>rvMs(r.at)))}}
+  lsSet("jpyc-own-seen",JSON.stringify(seen));owItems=[];owShow()}
+function openOwner(){
+  $("owL").innerHTML=owItems.map(i=>`<li><h3 translate="no">${esc(i.x.name)}</h3>
+    ${i.nrv?`<p>💬 新しい口コミが ${i.nrv} 件届きました${i.unrep?`<small>まだ返信していない口コミ：${i.unrep}件</small>`:""}</p>`:""}
+    ${i.dok>0?`<p>🎉「ツカエタ」が ${i.dok} 件増えました</p>`:""}
+    ${i.dng>0?`<p>🙁「ツカエナカッタ」が ${i.dng} 件増えました<small>払い方・使えるチェーン・営業時間が今と合っているか、見直してみてください。</small></p>`:""}
+    <div class="row">${i.nrv?`<button type="button" class="btn hot" data-owrv="${esc(i.x.id)}">口コミを見て返信する</button>`:""}<button type="button" class="btn alt" data-owgo="${esc(i.x.id)}">お店を開く</button>${i.dng>0?`<button type="button" class="btn alt" data-ower="${esc(i.x.id)}">情報を直す</button>`:""}</div></li>`).join("")||'<li class="note2">新しいお知らせはありません。</li>';
+  $("owS").classList.add("open");owMark()}
+$("owAlert").onclick=openOwner;$("owX").onclick=()=>$("owS").classList.remove("open");
+$("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList.remove("open");return}
+  const b=e.target.closest("[data-owrv],[data-owgo],[data-ower]");if(!b)return;const id=b.dataset.owrv||b.dataset.owgo||b.dataset.ower;const x=spots.find(y=>y.id===id);if(!x)return;
+  $("owS").classList.remove("open");
+  if(b.dataset.owrv)openReviews(x);else if(b.dataset.ower)openForm(x);else{if(netMode)setNetMode(false);focusSpot(x)}});
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
   {v:"2026-12-14",d:"2026年12月14日",items:[
     ["💬","口コミ","JPYCで払ったときの様子を、タグとひとことで残せます。「ツカエタ」か「ツカエナカッタ」を押した人だけが書け、お店の人は返信できます。点数は付けません。"],
+    ["🏪","店主へのお知らせ","自分のお店に口コミや「ツカエタ」「ツカエナカッタ」が届くと、アプリを開いたときにお知らせします。そこから口コミに返信できます。"],
     ["🖨️","店頭POP","お店の人は、自分のお店のピンから「JPYC使えます」のPOPを作って印刷できます。QRを読むと地図でそのお店が開きます。"],
     ["🗾","はじめに開く地図","はじめて開いたときに、お店がある場所が見えるように地図を合わせます。"],
     ["🔍","「絞る」が分かりやすく","地図の「絞る」に説明と件数が付きました。選んでいるときは横の✕で解除できます。"]]},
@@ -3146,7 +3197,7 @@ let reports=[],unsubRep=null;
 const RR={closed:"閉店・使えない",wrong:"情報がまちがい",abuse:"いたずら・不適切",other:"その他"};
 let contacts=[],unsubCq=null,tips=[],unsubTp=null;
 const CQK={fix:"訂正",delete:"削除の依頼",bug:"不具合",other:"そのほか"};
-function repBadge(){const n=reports.length+contacts.length+tips.length;$("rBadge").textContent=n?" "+n:"";
+function repBadge(){setTimeout(()=>{try{owShow()}catch{}},0);const n=reports.length+contacts.length+tips.length;$("rBadge").textContent=n?" "+n:"";
   const el=$("adAlert");if(!admin||!n){el.hidden=true;return}
   const parts=[tips.length?`💡情報提供 ${tips.length}件`:"",contacts.length?`✉️お問い合わせ ${contacts.length}件`:"",reports.length?`🚩通報 ${reports.length}件`:""].filter(Boolean);
   el.innerHTML=`<b>運営へ</b><span>${parts.join("・")}</span><i>確認する ›</i>`;el.hidden=false}

@@ -169,6 +169,8 @@ Object.assign(D,{"地図に出すお店を選ぶ": "Choose what to show on the m
 Object.assign(D,{"2026年12月14日": "Dec 14, 2026", "💬 口コミ": "💬 Reviews", "JPYCで払ったときの様子を、タグとひとことで残せます。「ツカエタ」か「ツカエナカッタ」を押した人だけが書け、お店の人は返信できます。点数は付けません。": "Share what paying with JPYC was like, with tags and a short comment. Only people who tapped “Paid OK” or “Didn't work” can write, and shops can reply. No scores.", "🔍 「絞る」が分かりやすく": "🔍 Clearer filters", "地図の「絞る」に説明と件数が付きました。選んでいるときは横の✕で解除できます。": "The map filter now shows a description and count for each option. Tap ✕ next to it to clear."});
 Object.assign(D,{"🖨️ 店頭POPを作る": "🖨️ Make a store sign", "🖨️ お店に貼るPOPを作る": "🖨️ Make a sign for your shop"});
 Object.assign(D,{"🖨️ 店頭POP": "🖨️ Store signs", "お店の人は、自分のお店のピンから「JPYC使えます」のPOPを作って印刷できます。QRを読むと地図でそのお店が開きます。": "Shop owners can make and print a “JPYC accepted” sign from their shop's pin. Scanning its QR opens the shop on the map.", "🗾 はじめに開く地図": "🗾 Starting map view", "はじめて開いたときに、お店がある場所が見えるように地図を合わせます。": "When you first open the app, the map zooms to where the shops are."});
+Object.assign(D,{"🏪 お店へのお知らせ": "🏪 Shop updates", "あなたが登録したお店に届いたことです。口コミには、お店として返信できます。": "What's new for the shops you listed. You can reply to reviews as the shop.", "件 ›": "›", "口コミを見て返信する": "See reviews and reply", "お店を開く": "Open shop", "情報を直す": "Edit info", "新しいお知らせはありません。": "No new updates.", "払い方・使えるチェーン・営業時間が今と合っているか、見直してみてください。": "Check that your payment method, chains and hours are up to date.", "まだ返信していない口コミ：": "Reviews without a reply:"});
+Object.assign(D,{"🏪 店主へのお知らせ": "🏪 Updates for shop owners", "自分のお店に口コミや「ツカエタ」「ツカエナカッタ」が届くと、アプリを開いたときにお知らせします。そこから口コミに返信できます。": "When your shop gets a review, “Paid OK” or “Didn't work”, you'll see it when you open the app, and can reply to reviews from there."});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -176,6 +178,8 @@ Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
 const R=[
+ [/^🏪 お店へのお知らせ (\d+)件 ›$/,"🏪 Shop updates: $1 ›"],[/^まだ返信していない口コミ：(\d+)件$/,"Reviews without a reply: $1"],
+ [/^💬 新しい口コミが (\d+) 件届きました$/,"💬 $1 new review(s)"],[/^🎉「ツカエタ」が (\d+) 件増えました$/,"🎉 $1 more “Paid OK”"],[/^🙁「ツカエナカッタ」が (\d+) 件増えました$/,"🙁 $1 more “Didn't work”"],
  [/^新着：地図のお店 (\d+)か所・ネットのお店 (\d+)件$/,"New: $1 on the map · $2 online"],
  [/^(\d\d:\d\d)から$/,"from $1"],[/^(\d\d:\d\d)まで$/,"until $1"],[/^出店予定の場所「(.+)」を地図で見つけられませんでした。住所や施設名で入れてください$/,"Couldn't find “$1” on the map. Enter an address or venue name"],
 [/^✅ (今日|昨日|(\d+)日前)に使えた$/,(m,w,n)=>"✅ Worked "+(w==="今日"?"today":w==="昨日"?"yesterday":n+" days ago")],
