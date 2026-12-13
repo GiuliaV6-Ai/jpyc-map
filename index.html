@@ -1116,7 +1116,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <h2 class="dela" id="tpH">💡 お店の情報を送る</h2>
     <p class="hint">ログインなしで送れます。届いた情報は運営が確かめてから地図に載せます（数日かかることがあります）。</p>
     <label class="fld"><span>お店の名前 *</span><input id="tpN" maxlength="60" required placeholder="例：カフェ○○ 本店"></label>
-    <label class="fld"><span>場所（住所・駅名・だいたいの場所） *</span><input id="tpP" maxlength="120" required placeholder="例：渋谷駅の近く／東京都渋谷区神南1-1-1"></label>
+    <label class="fld"><span>場所（住所・駅名など。ネットのお店なら「ネット」） *</span><input id="tpP" maxlength="120" required placeholder="例：渋谷駅の近く／東京都渋谷区神南1-1-1"></label>
     <label class="fld"><span>ひとこと（どうやって払えたか、など）</span><textarea id="tpM" maxlength="300" rows="2" placeholder="例：レジでQRを見せてHashPort Walletで払えました"></textarea></label>
     <label class="fld"><span>お店のサイトやSNS（あれば）</span><input id="tpU" type="url" maxlength="200" placeholder="https://"></label>
     <input id="tpHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
@@ -1400,8 +1400,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=43"><\/script>')})()</script>
-<script src="i18n.js?v=111"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=44"><\/script>')})()</script>
+<script src="i18n.js?v=112"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1791,7 +1791,7 @@ function addSchRow(x){
   $("schL").appendChild(r);if(!x)r.querySelector(".schd").focus()}
 $("schAdd").onclick=()=>addSchRow(null);
 async function openForm(s,ll){
-  editing=s||null;$("fE").textContent="";
+  editing=s||null;tipRef=null;$("fE").textContent="";
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>お店を地図に登録</b>";$("regSteps").hidden=$("regHint").hidden=!!s;
   $("fS").textContent=s?"保存する":"地図に登録する";
   $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";$("iTg").value=s?.tags||"";$("shrH").hidden=$("iC").value!=="神社・お寺";$("iWal").innerHTML=WALLETS.map(w=>`<label><input type="checkbox" value="${w}"${(s?.wallets||[]).includes(w)?" checked":""}> ${w}</label>`).join("");
@@ -1934,7 +1934,7 @@ $("form").addEventListener("submit",async e=>{
   try{
     if(editing)await store.update(editing.id,body);
     let ref=null;if(!editing)ref=await store.add({...body,by:me,at:srvNow(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
-    closeForm();if(wasEdit)say("更新しました");else openDone({kind:"spot",name:body.name,pref:body.pref,id:ref&&ref.id});
+    closeForm();if(wasEdit)say("更新しました");else{openDone({kind:"spot",name:body.name,pref:body.pref,id:ref&&ref.id});tipDone()}
   }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください（"+String(err&&(err.code||err.message)||err).slice(0,120)+(Math.abs(clockOff)>60000?"・端末の時計が"+Math.round(clockOff/60000)+"分ずれています":"")+"）"}
   finally{$("fS").disabled=false}
 });
@@ -2259,7 +2259,7 @@ const demoStore=()=>{
   if(qp.has("owner")){
     Object.assign(spots[0],{by:"demo",pay:A,payNet:["Polygon","Ethereum"],hours:"10:00-19:00",promo:"JPYC払いでドリンク1杯サービス",promoUntil:t+7*864e5});
     profile={name:"お試し店主",shopId:"d1",shop:"サンプル珈琲店",xh:"",xid:"",wa:A};owners.set("demo","d1");
-    if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
+    if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},{id:"t3",name:"見本記事サイト（架空）",place:"ネット",note:"有料記事をJPYCで買えます",url:"https://example.com/articles/",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
     setTimeout(()=>{try{showProfile();authUI();render()}catch(e){console.error(e)}},0);
   }else $("addB").style.display="none";
   render();
@@ -2333,13 +2333,16 @@ $("netList").addEventListener("click",async e=>{
   if(sh){const o=onlineList.find(x=>x.id===sh.dataset.nshare);if(o)window.open("https://x.com/intent/post?text="+encodeURIComponent(`「${o.name}」はJPYCで払えるネットショップ！\n${o.url}\n#JPYC #JPYCツカエルMAP`),"_blank","noopener")}
 });
 function openNetForm(o){
-  if(!needLogin())return;onEditing=o||null;$("oE").textContent="";
+  if(!needLogin())return;onEditing=o||null;tipRef=null;$("oE").textContent="";
   $("onH").textContent=o?"🛒 ネットショップを編集":"🛒 ネットショップを登録";$("onSteps").hidden=!!o;$("oS").textContent=o?"保存する":"登録する";
   $("oN").value=o?.name||"";$("oU").value=o?.url||"";$("oG").value=o?.genre||GENRES[0];$("oM").value=o?.note||"";
   $("oNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(o?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
   $("onS").classList.add("open");setTimeout(()=>$("oN").focus(),50);
 }
 const closeNetForm=()=>{$("onS").classList.remove("open");onEditing=null};
+// 情報提供から登録したときは、登録できたらその情報提供を片付ける
+let tipRef=null;
+async function tipDone(){const r=tipRef;tipRef=null;if(!r||!F)return;try{await F.deleteDoc(r)}catch(e){console.error(e)}}
 $("netAdd").onclick=()=>openNetForm();$("oX").onclick=closeNetForm;$("onS").addEventListener("click",e=>{if(e.target.id==="onS")closeNetForm()});
 $("onF").addEventListener("submit",async e=>{
   e.preventDefault();const name=$("oN").value.trim(),url=$("oU").value.trim(),note=[...$("oM").value.trim()].slice(0,200).join("");
@@ -2353,7 +2356,7 @@ $("onF").addEventListener("submit",async e=>{
       if(onEditing)await F.updateDoc(F.doc(DB,"online",onEditing.id),body);
       else await F.addDoc(F.collection(DB,"online"),{...body,by:me,at:Date.now(),ok:[],ng:[],xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""});
     }else if(onEditing){Object.assign(onEditing,body);renderNet()}else{onlineList.push({...body,id:"l"+Date.now(),by:me,at:Date.now(),ok:[],ng:[]});renderNet()}
-    const was=!!onEditing;closeNetForm();if(was)say("更新しました");else openDone({kind:"net",name:body.name});
+    const was=!!onEditing;closeNetForm();if(was)say("更新しました");else{openDone({kind:"net",name:body.name});tipDone()}
   }catch(err){console.error(err);$("oE").textContent="保存できませんでした。もう一度お試しください"}
   finally{btn.disabled=false}
 });
@@ -3075,7 +3078,8 @@ function renderReports(){
   const cq=contacts.map((c,i)=>`<li><b>📩 お問い合わせ（${esc(CQK[c.kind]||c.kind)}）</b><span translate="no">${esc(c.text)}</span>${c.reply?`<br>返信先：<span translate="no">${esc(c.reply)}</span>`:""}<br><small>${esc(c.byName||"")} ・ ${esc(fmt(c.at))}</small>
     <div class="row"><button data-cqok="${i}">片付ける</button></div></li>`).join("");
   const tp=tips.map((t,i)=>`<li><b>💡 お店の情報提供：<span translate="no">${esc(t.name)}</span></b>場所：<span translate="no">${esc(t.place)}</span>${t.note?`<br><span translate="no">${esc(t.note)}</span>`:""}${t.url?`<br><a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" translate="no">${esc(t.url)}</a>`:""}<br><small>${esc(fmt(t.at))}${spots.some(s=>norm(s.name)===norm(t.name))?" ・ ⚠ 同じ名前の看板があります":""}</small>
-    <div class="row"><button data-tpreg="${i}">内容を確かめて登録</button><button data-tpok="${i}">片付ける</button></div></li>`).join("");
+    <p class="small">どちらに載せるか選んで、内容を確かめてから登録してください。登録すると、この情報提供は自動で片付きます。</p>
+    <div class="row"><button data-tpreg="${i}">📍 地図のお店で登録</button><button data-tpnet="${i}">🛒 ネットショップで登録</button></div><div class="row"><button data-tpok="${i}">登録せずに片付ける</button></div></li>`).join("");
   $("cm").innerHTML=adminSummary()+tp+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
     <div class="row"><button data-rv="${i}">看板を見る</button><button data-rdel="${i}">看板を削除</button><button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq||tp?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
 }
@@ -3084,10 +3088,15 @@ $("cm").addEventListener("click",async e=>{
   if(av){const s=spots.find(x=>x.id===av.dataset.av);if(s){$("chat").classList.remove("open");focusSpot(s)}return}
   if(an){const o=onlineList.find(x=>x.id===an.dataset.an);if(o){$("chat").classList.remove("open");if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();setNetMode(true);$("nq").value=o.name;renderNet()}return}
   const v=e.target.closest("[data-rv]"),d=e.target.closest("[data-rdel]"),k=e.target.closest("[data-rok]"),q=e.target.closest("[data-cqok]");
-  const tr=e.target.closest("[data-tpreg]"),tk=e.target.closest("[data-tpok]");
+  const tr=e.target.closest("[data-tpreg]"),tk=e.target.closest("[data-tpok]"),tn=e.target.closest("[data-tpnet]");
+  if(tn){const t=tips[+tn.dataset.tpnet];if(!t)return;$("chat").classList.remove("open");
+    const urlIn=[t.url,t.place].find(x=>/^https:\/\/[^\s<>"]+$/.test(String(x||"").trim()));
+    openNetForm();tipRef=t.ref;
+    setTimeout(()=>{$("oN").value=t.name||"";$("oU").value=(urlIn||"").trim();$("oM").value=[t.note,t.place&&t.place!==urlIn&&!/^(ネット|ねっと|online|온라인)$/i.test(t.place.trim())?t.place:""].filter(Boolean).join("\n").slice(0,200);
+      say(urlIn?"情報提供の内容を入れました。ジャンルと使えるチェーンを確かめて登録してください":"情報提供の内容を入れました。ショップのURL（https://〜）を入れてください",6000)},300);return}
   if(tk){const t=tips[+tk.dataset.tpok];if(t&&confirm("この情報提供を片付けますか？（登録した後や、載せないと決めたとき）")){try{await F.deleteDoc(t.ref);say("片付けました")}catch{say("できませんでした")}}return}
-  if(tr){const t=tips[+tr.dataset.tpreg];if(!t)return;$("chat").classList.remove("open");if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick();
-    setTimeout(()=>{$("iN").value=t.name||"";$("iA").value=t.place||"";$("iM").value=[t.note,t.url].filter(Boolean).join("\n").slice(0,300);say("情報提供の内容を入れました。住所と位置を確かめてから登録してください。登録後は管理画面で片付けてください",6000);
+  if(tr){const t=tips[+tr.dataset.tpreg];if(!t)return;$("chat").classList.remove("open");if(document.body.classList.contains("listOpen"))$("sideT").click();if(netMode)setNetMode(false);$("addB").onclick();tipRef=t.ref;
+    setTimeout(()=>{$("iN").value=t.name||"";$("iA").value=t.place||"";$("iM").value=[t.note,t.url].filter(Boolean).join("\n").slice(0,300);say("情報提供の内容を入れました。住所と位置を確かめてから登録してください",6000);
       if(t.place)geocode(t.place).then(g=>{if(g&&g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154){setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17)}}).catch(()=>{})},300);return}
   if(q){const c=contacts[+q.dataset.cqok];if(c){try{await F.deleteDoc(c.ref);say("片付けました")}catch{say("できませんでした")}}}
   if(v){const r=reports[+v.dataset.rv];const mk=r&&markers.get(r.spot);const on=r&&onlineList.find(o=>o.id===r.spot);
