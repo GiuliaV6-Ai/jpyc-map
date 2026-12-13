@@ -1730,7 +1730,9 @@ map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
 }});
 
 // ---- 登録フォーム
-function setTmp(ll){if(tmp)tmp.setLatLng(ll);else tmp=L.marker(ll,{icon:pinIcon(1),draggable:true,zIndexOffset:1000}).addTo(map)}
+// pinSet：看板の位置を誰かが決めたか（地図をタップ・住所から探す・今いる場所・ドラッグ）。決まっていないまま地図の真ん中で登録されるのを防ぐ
+let pinSet=false;
+function setTmp(ll,set=true){if(tmp)tmp.setLatLng(ll);else{tmp=L.marker(ll,{icon:pinIcon(1),draggable:true,zIndexOffset:1000}).addTo(map);tmp.on("dragend",()=>{pinSet=true})}if(set)pinSet=true}
 // 出店予定の入力欄（1件ぶん）
 function addSchRow(x){
   if($("schL").children.length>=30){say("出店予定は30件までです",3000);return}
@@ -1757,7 +1759,7 @@ async function openForm(s,ll){
   const canPay=!!profile.wa&&(!s||s.by===me);
   $("payOn").hidden=!canPay;$("payOff").hidden=canPay;
   $("iP").checked=!!(s&&s.pay&&s.pay===profile.wa);$("iPL").textContent=`このウォレット（${shortWa(profile.wa||"")}）で受け取る`;
-  setTmp(s?[s.lat,s.lng]:(ll||map.getCenter()));
+  setTmp(s?[s.lat,s.lng]:(ll||map.getCenter()),!!(s||ll));
   if(s)markers.get(s.id)?.setOpacity(.3);
   $("sheet").classList.add("open");setTimeout(()=>$("iN").focus(),50);
   if(!s&&ll){const r=await reverse(ll);if(r&&!$("iA").value)$("iA").value=r.text}
@@ -1836,7 +1838,12 @@ $("form").addEventListener("submit",async e=>{
   const name=$("iN").value.trim(),addr=$("iA").value.trim(),url=$("iU").value.trim();
   if(!name||!addr){$("fE").textContent="名前と住所を入れてください";return}
   if(url&&!/^https:\/\//.test(url)){$("fE").textContent="URLは https:// で始まるものにしてください";return}
-  const ll=tmp.getLatLng();let pref=prefOf(addr);if(!pref){const r=await reverse(ll);pref=r?.pref||0}
+  if(!editing&&!pinSet){const g=await geocode(addr);
+    if(!g||!(g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154)){$("fE").textContent="看板の場所がまだ決まっていません。住所の横の「地図へ」か「📍 今いる場所」を押すか、地図で看板をドラッグしてください";return}
+    setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17)}
+  const ll=tmp.getLatLng();let pref=prefOf(addr);const rv=await reverse(ll);
+  if(pref&&rv?.pref&&rv.pref!==pref){$("fE").textContent=`住所は${PREFS[pref-1]}ですが、看板が${PREFS[rv.pref-1]}に置かれています。住所の横の「地図へ」を押すか、看板をドラッグして合わせてください`;return}
+  if(!pref)pref=rv?.pref||0;
   const body={name,addr,cat:$("iC").value,how:$("iH").value,note:$("iM").value.trim(),url,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),pref};
   const ph=$("iPh").value.trim();
   if(ph&&!PHOTO_RE.test(ph)){$("fE").textContent="写真はXかInstagramの投稿URL（https://〜）を入れてください";return}
@@ -2957,7 +2964,8 @@ $("cm").addEventListener("click",async e=>{
   const tr=e.target.closest("[data-tpreg]"),tk=e.target.closest("[data-tpok]");
   if(tk){const t=tips[+tk.dataset.tpok];if(t&&confirm("この情報提供を片付けますか？（登録した後や、載せないと決めたとき）")){try{await F.deleteDoc(t.ref);say("片付けました")}catch{say("できませんでした")}}return}
   if(tr){const t=tips[+tr.dataset.tpreg];if(!t)return;$("chat").classList.remove("open");if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick();
-    setTimeout(()=>{$("iN").value=t.name||"";$("iA").value=t.place||"";$("iM").value=[t.note,t.url].filter(Boolean).join("\n").slice(0,300);say("情報提供の内容を入れました。住所と位置を確かめてから登録してください。登録後は管理画面で片付けてください",6000)},300);return}
+    setTimeout(()=>{$("iN").value=t.name||"";$("iA").value=t.place||"";$("iM").value=[t.note,t.url].filter(Boolean).join("\n").slice(0,300);say("情報提供の内容を入れました。住所と位置を確かめてから登録してください。登録後は管理画面で片付けてください",6000);
+      if(t.place)geocode(t.place).then(g=>{if(g&&g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154){setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17)}}).catch(()=>{})},300);return}
   if(q){const c=contacts[+q.dataset.cqok];if(c){try{await F.deleteDoc(c.ref);say("片付けました")}catch{say("できませんでした")}}}
   if(v){const r=reports[+v.dataset.rv];const mk=r&&markers.get(r.spot);const on=r&&onlineList.find(o=>o.id===r.spot);
     if(!mk&&on){$("chat").classList.remove("open");setNetMode(true);$("nq").value=on.name;renderNet();return}
