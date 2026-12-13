@@ -253,6 +253,13 @@ button{cursor:pointer}
 #mcT .mcA{font-size:11px;margin-left:2px}#mcT.on{background:var(--sign)}
 .mcM{margin-top:6px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.mcM[hidden]{display:none}
 .mcM button{min-width:150px;justify-content:flex-start}.mcM button[hidden]{display:none!important}.mcM .mcAll{background:#f2f3f7!important}
+.mcTW{display:inline-flex;gap:6px;align-items:center}#mcX{width:32px;justify-content:center;padding:0;background:#fff}#mcX[hidden]{display:none!important}
+.mcM{background:var(--bg);border:2px solid #000;border-radius:10px;padding:8px;box-shadow:0 3px 0 #000;pointer-events:auto;gap:4px!important}
+.mcH{margin:0 0 2px;font-size:12px;font-weight:700;color:var(--mute)}
+.mchips .mcM button[data-m]{min-width:250px;height:auto!important;min-height:44px;padding:6px 10px;border-radius:8px;gap:8px;white-space:normal;text-align:left;box-shadow:none}
+.mcM .mcI{font-size:18px;flex:none}.mcM .mcTx{display:flex;flex-direction:column;flex:1;line-height:1.25}.mcM .mcTx small{font-weight:400;font-size:11px;opacity:.75}
+.mcM .mcN{min-width:26px;text-align:center;padding:1px 6px;border-radius:999px;background:#000;color:#fff;font-size:12px}.mcM .mcN:empty{display:none}
+.mcM button.zero{opacity:.55}.mcM button.zero .mcN{background:#888}
 /* 広く見ているときの看板：カテゴリの小さな丸（真ん中が場所） */
 #map.far .pin:not(.tmp){width:34px;height:34px;padding:0;margin:18px 0 0 26px;border-radius:9px;border:2.5px solid #000;background:var(--sign);box-shadow:0 0 0 3px #fff,0 4px 6px rgba(0,0,0,.45);display:grid;place-items:center;animation:none}
 #map.far .pin:not(.tmp) .k,#map.far .pin:not(.tmp) .t,#map.far .pin:not(.tmp) .pb{display:none}
@@ -1424,8 +1431,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=51"><\/script>')})()</script>
-<script src="i18n.js?v=119"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=52"><\/script>')})()</script>
+<script src="i18n.js?v=120"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1475,23 +1482,27 @@ const LocateC=L.Control.extend({options:{position:"topleft"},onAdd(){
 new LocateC().addTo(map);
 // よく使う絞り込みを地図の上に
 const MCHIPS=[["open","🟢","今営業中"],["promo","🎁","キャンペーン"],["sched","📅","出店予定"],["fav","★","お気に入り"],["new","🆕","新着"]];
+const MCHIP_SUB={open:"営業時間中のお店・営業中の移動販売",promo:"JPYC払いの特典があるお店",sched:"移動販売の出店予定があるお店",fav:"☆を付けたお店",new:"この2週間に登録（ネットも）"};
+// 地図の「絞る」の件数（ほかの絞り込みは見ずに、そのボタンだけで数える）
+function mMatch(s,mo){return (mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0)}
+function mCount(mo){let n=spots.filter(s=>mMatch(s,mo)).length;if(mo==="new"){try{n+=onlineList.filter(isNew).length}catch{}}return n}
 const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   const d=L.DomUtil.create("div","mchips");d.id="mchips";
-  d.innerHTML=`<button type="button" id="mcT" aria-expanded="false" aria-controls="mcM"><span aria-hidden="true">🔍</span><span id="mcL">絞る</span><span class="mcA" aria-hidden="true">▾</span></button><div class="mcM" id="mcM" hidden>`+MCHIPS.map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span aria-hidden="true">${i}</span><span>${t}</span></button>`).join("")+`<button type="button" data-m="" class="mcAll" hidden><span>✕ 絞り込みを解除</span></button></div>`;
+  d.innerHTML=`<span class="mcTW"><button type="button" id="mcT" aria-expanded="false" aria-controls="mcM"><span aria-hidden="true">🔍</span><span id="mcL">絞る</span><span class="mcA" aria-hidden="true">▾</span></button><button type="button" id="mcX" data-m="" hidden aria-label="絞り込みを解除" title="絞り込みを解除">✕</button></span><div class="mcM" id="mcM" hidden><p class="mcH">地図に出すお店を選ぶ</p>`+MCHIPS.map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span class="mcI" aria-hidden="true">${i}</span><span class="mcTx"><span>${t}</span><small>${MCHIP_SUB[v]}</small></span><b class="mcN" data-mn="${v}" translate="no"></b></button>`).join("")+`<button type="button" data-m="" class="mcAll" hidden><span>✕ 絞り込みを解除</span></button></div>`;
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   const close=()=>{$("mcM").hidden=true;$("mcT").setAttribute("aria-expanded","false")};
   d.addEventListener("click",e=>{
-    if(e.target.closest("#mcT")){const o=$("mcM").hidden;$("mcM").hidden=!o;$("mcT").setAttribute("aria-expanded",String(o));return}
+    if(e.target.closest("#mcT")){const o=$("mcM").hidden;if(o)for(const b of $("mcM").querySelectorAll("[data-mn]")){const n=mCount(b.dataset.mn);b.textContent=n;b.parentElement.classList.toggle("zero",!n)}$("mcM").hidden=!o;$("mcT").setAttribute("aria-expanded",String(o));return}
     const b=e.target.closest("[data-m]");if(!b)return;close();
     $("fm").value=b.dataset.m&&b.dataset.m===$("fm").value?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"));
     const mo=$("fm").value;if(!mo){say("すべてのお店を表示しています",2000);return}
-    const fl=filtered(),n=fl.length,lb=b.lastElementChild.textContent.trim();
+    const fl=filtered(),n=fl.length,lb=(b.querySelector(".mcTx>span")||b.lastElementChild).textContent.trim();
     // 選んだお店が画面の外にあっても見えるように、地図を合わせる
     if(n){try{map.fitBounds(L.latLngBounds(fl.map(x=>[x.lat,x.lng])).pad(.3),{maxZoom:15})}catch{}}
     if(mo==="new"){let nn=0;try{nn=onlineList.filter(isNew).length}catch{}
       say(n||nn?`新着：地図のお店 ${n}か所・ネットのお店 ${nn}件`:"この2週間に登録されたお店はありません",3500);
       if(nn)setTimeout(openNew,n?900:200);return}
-    say(n?`${lb}：${n}か所を表示しています（もう一度押すと元に戻ります）`:`${lb}のお店は、いまはありません`,3000)});
+    say(n?`${lb}：${n}か所を表示しています`:`${lb}のお店は、いまはありません`,3000)});
   map.on("click movestart",close);return d}});
 new ChipsC().addTo(map);
 // 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
@@ -1770,7 +1781,7 @@ setInterval(()=>{try{renderSched(filtered())}catch{}},60000);
 function render(){
   shopGuide();watchSoon();todayAuto();
   for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on&&!!b.dataset.m);b.setAttribute("aria-pressed",on);if(!b.dataset.m)b.hidden=!$("fm").value}
-  {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"絞る"}}
+  {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcX"))$("mcX").hidden=!cur;if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"絞る"}}
   for(const b of $("cats").children){const on=b.dataset.cat===$("fc").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   const seen=new Set(),fl=filtered(),fset=new Set(fl.map(x=>x.id));renderSched(fl);
   for(const s of spots){
