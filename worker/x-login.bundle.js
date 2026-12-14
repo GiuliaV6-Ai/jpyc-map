@@ -2531,7 +2531,12 @@ var DEFAULT_ORIGIN = "https://jpyc-map.pages.dev";
 var siteOf = (origin) => Object.prototype.hasOwnProperty.call(SITES, origin) ? origin : null;
 var x_login_default = {
   // 毎日 3:00（日本時間）に自動バックアップ
+  // 5分ごと：運営へのお知らせを Discord に送る（DISCORD_WEBHOOK を入れたときだけ）
   async scheduled(event, env, ctx) {
+    if (event.cron === "*/5 * * * *") {
+      ctx.waitUntil(discordPoll(env).catch((e) => console.log("discord", e && e.message)));
+      return;
+    }
     ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message)));
     ctx.waitUntil(pushCleanup(env).catch((e) => console.log("push cleanup", e && e.message)));
   },
@@ -2541,6 +2546,7 @@ var x_login_default = {
       if (url.pathname === "/backup/run") return json(await backupOnce(env));
       if (url.pathname === "/backup/last") return cors(json(JSON.parse(await env.STATE.get("backup:last") || "{}")), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/status") return cors(json({ x: await xPaused(env) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
+      if (url.pathname === "/discord/test") return json(await discordTest(env));
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/tip") {
         const origin = siteOf(req.headers.get("Origin") || "");
@@ -2897,6 +2903,56 @@ async function pushCleanup(env) {
       cursor = l.list_complete ? null : l.cursor;
     } while (cursor);
   }
+}
+var DC_COLS = [
+  ["tips", (f) => ({ title: "\u{1F4A1} \u304A\u5E97\u306E\u60C5\u5831\u63D0\u4F9B", lines: [f.name && `\u5E97\u540D\uFF1A${f.name}`, f.place && `\u5834\u6240\uFF1A${f.place}`, f.fetched && `\u{1F4C4} ${f.fetched}`, f.note && `\u3072\u3068\u3053\u3068\uFF1A${f.note}`, f.url && f.url] })],
+  ["claims", (f) => ({ title: "\u{1F3EA} \u30AA\u30FC\u30CA\u30FC\u7533\u8ACB", lines: [`\u304A\u5E97\uFF1A${f.spotName || ""}`, `\u7533\u8ACB\u3057\u305F\u4EBA\uFF1A${f.name || ""}`, `\u78BA\u8A8D\u306E\u8A00\u8449\uFF1A${f.code || ""}`, f.proof] })],
+  ["reports", (f) => ({ title: f.reason === "review" ? "\u{1F6A9} \u53E3\u30B3\u30DF\u306E\u901A\u5831" : "\u{1F6A9} \u770B\u677F\u306E\u901A\u5831", lines: [`\u304A\u5E97\uFF1A${f.spotName || ""}`, f.note && `\u5185\u5BB9\uFF1A${f.note}`] })],
+  ["contact", () => ({ title: "\u2709\uFE0F \u304A\u554F\u3044\u5408\u308F\u305B", lines: ["\u5185\u5BB9\u306F\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044"] })]
+];
+var fsVal = (v) => v == null ? "" : v.stringValue ?? v.timestampValue ?? v.integerValue ?? "";
+async function dcPost(env, content) {
+  try {
+    const r = await fetch(env.DISCORD_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "JPYC\u30C4\u30AB\u30A8\u30EBMAP", content: content.slice(0, 1900), allowed_mentions: { parse: [] } }) });
+    if (!r.ok) console.log("discord post", r.status);
+    return r.ok;
+  } catch (e) {
+    console.log("discord post", e && e.message);
+    return false;
+  }
+}
+async function discordPoll(env) {
+  if (!env.DISCORD_WEBHOOK) return;
+  const tok = await googleToken(env);
+  let sent = 0;
+  for (const [col, fmt] of DC_COLS) {
+    const key = "dc:seen:" + col, lastS = await env.STATE.get(key), last = lastS ? +lastS : 0;
+    const r = await fetch(`${FS}/${col}?orderBy=at%20desc&pageSize=10`, { headers: { authorization: "Bearer " + tok } });
+    if (!r.ok) {
+      console.log("dc list", col, r.status);
+      continue;
+    }
+    const docs = ((await r.json()).documents || []).map((d) => ({ at: Date.parse(fsVal(d.fields?.at)) || 0, f: Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, String(fsVal(v))])) })).filter((d) => d.at);
+    const newest = docs.reduce((m, d) => d.at > m ? d.at : m, last);
+    if (!lastS) {
+      await env.STATE.put(key, String(newest || Date.now()));
+      continue;
+    }
+    for (const d of docs.filter((d2) => d2.at > last).reverse()) {
+      if (sent >= 10) break;
+      const m = fmt(d.f);
+      const text = `**${m.title}**
+` + m.lines.filter(Boolean).map((l) => clip(l, 300).replace(/@/g, "\uFF20")).join("\n") + "\n\u2192 https://jpyc-map.pages.dev/ \uFF08\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\uFF09";
+      if (await dcPost(env, text)) sent++;
+    }
+    if (newest > last) await env.STATE.put(key, String(newest));
+  }
+}
+async function discordTest(env) {
+  if (!env.DISCORD_WEBHOOK) return { ok: false, error: "DISCORD_WEBHOOK \u304C\u5165\u3063\u3066\u3044\u307E\u305B\u3093" };
+  if (await env.STATE.get("dc:test")) return { ok: false, error: "\u8A66\u3057\u306E\u6295\u7A3F\u306F10\u5206\u306B1\u56DE\u307E\u3067\u3067\u3059" };
+  await env.STATE.put("dc:test", "1", { expirationTtl: 600 });
+  return { ok: await dcPost(env, "\u2705 JPYC\u30C4\u30AB\u30A8\u30EBMAP \u3068\u3064\u306A\u304C\u308A\u307E\u3057\u305F\u3002\u904B\u55B6\u3078\u306E\u304A\u77E5\u3089\u305B\uFF08\u60C5\u5831\u63D0\u4F9B\u30FB\u30AA\u30FC\u30CA\u30FC\u7533\u8ACB\u30FB\u901A\u5831\u30FB\u304A\u554F\u3044\u5408\u308F\u305B\uFF09\u304C\u3001\u3053\u3053\u306B\u5C4A\u304D\u307E\u3059\u3002") };
 }
 var clip = (v, n) => [...String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].slice(0, n).join("");
 var stripTags = (h) => h.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&mdash;/g, "\u2014").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();

@@ -25,7 +25,9 @@ const siteOf = (origin) => (Object.prototype.hasOwnProperty.call(SITES, origin) 
 
 export default {
   // 毎日 3:00（日本時間）に自動バックアップ
+  // 5分ごと：運営へのお知らせを Discord に送る（DISCORD_WEBHOOK を入れたときだけ）
   async scheduled(event, env, ctx) {
+    if (event.cron === "*/5 * * * *") { ctx.waitUntil(discordPoll(env).catch((e) => console.log("discord", e && e.message))); return; }
     ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message)));
     ctx.waitUntil(pushCleanup(env).catch((e) => console.log("push cleanup", e && e.message)));
   },
@@ -37,6 +39,8 @@ export default {
       // 最新のバックアップの日時と件数だけ（中身は出さない）
       if (url.pathname === "/backup/last") return cors(json(JSON.parse((await env.STATE.get("backup:last")) || "{}")), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/status") return cors(json({ x: (await xPaused(env)) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
+      // Discord につながっているかの確認（試しの投稿を1回。10分に1回まで）
+      if (url.pathname === "/discord/test") return json(await discordTest(env));
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/tip") {
         const origin = siteOf(req.headers.get("Origin") || "");
@@ -338,6 +342,50 @@ async function pushCleanup(env) {
     let cursor;
     do { const l = await env.STATE.list({ prefix, cursor }); for (const k of l.keys) await env.STATE.delete(k.name); cursor = l.list_complete ? null : l.cursor; } while (cursor);
   }
+}
+
+// ---- 運営へのお知らせを Discord に送る ----
+// 情報提供・オーナー申請・通報・お問い合わせのうち、前に見たあとに届いたものだけを送る。
+// はじめて動いたときは「ここまで見た」と覚えるだけで、過去の分は送らない。お問い合わせは中身を送らない（個人の連絡先が入りうるため）
+const DC_COLS = [
+  ["tips", (f) => ({ title: "💡 お店の情報提供", lines: [f.name && `店名：${f.name}`, f.place && `場所：${f.place}`, f.fetched && `📄 ${f.fetched}`, f.note && `ひとこと：${f.note}`, f.url && f.url] })],
+  ["claims", (f) => ({ title: "🏪 オーナー申請", lines: [`お店：${f.spotName || ""}`, `申請した人：${f.name || ""}`, `確認の言葉：${f.code || ""}`, f.proof] })],
+  ["reports", (f) => ({ title: f.reason === "review" ? "🚩 口コミの通報" : "🚩 看板の通報", lines: [`お店：${f.spotName || ""}`, f.note && `内容：${f.note}`] })],
+  ["contact", () => ({ title: "✉️ お問い合わせ", lines: ["内容は管理画面で確認してください"] })],
+];
+const fsVal = (v) => (v == null ? "" : v.stringValue ?? v.timestampValue ?? v.integerValue ?? "");
+async function dcPost(env, content) {
+  try {
+    const r = await fetch(env.DISCORD_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "JPYCツカエルMAP", content: content.slice(0, 1900), allowed_mentions: { parse: [] } }) });
+    if (!r.ok) console.log("discord post", r.status);
+    return r.ok;
+  } catch (e) { console.log("discord post", e && e.message); return false; }
+}
+async function discordPoll(env) {
+  if (!env.DISCORD_WEBHOOK) return;
+  const tok = await googleToken(env);
+  let sent = 0;
+  for (const [col, fmt] of DC_COLS) {
+    const key = "dc:seen:" + col, lastS = await env.STATE.get(key), last = lastS ? +lastS : 0;
+    const r = await fetch(`${FS}/${col}?orderBy=at%20desc&pageSize=10`, { headers: { authorization: "Bearer " + tok } });
+    if (!r.ok) { console.log("dc list", col, r.status); continue; }
+    const docs = ((await r.json()).documents || []).map((d) => ({ at: Date.parse(fsVal(d.fields?.at)) || 0, f: Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, String(fsVal(v))])) })).filter((d) => d.at);
+    const newest = docs.reduce((m, d) => (d.at > m ? d.at : m), last);
+    if (!lastS) { await env.STATE.put(key, String(newest || Date.now())); continue; }
+    for (const d of docs.filter((d) => d.at > last).reverse()) {
+      if (sent >= 10) break;
+      const m = fmt(d.f);
+      const text = `**${m.title}**\n` + m.lines.filter(Boolean).map((l) => clip(l, 300).replace(/@/g, "＠")).join("\n") + "\n→ https://jpyc-map.pages.dev/ （管理画面で確認）";
+      if (await dcPost(env, text)) sent++;
+    }
+    if (newest > last) await env.STATE.put(key, String(newest));
+  }
+}
+async function discordTest(env) {
+  if (!env.DISCORD_WEBHOOK) return { ok: false, error: "DISCORD_WEBHOOK が入っていません" };
+  if (await env.STATE.get("dc:test")) return { ok: false, error: "試しの投稿は10分に1回までです" };
+  await env.STATE.put("dc:test", "1", { expirationTtl: 600 });
+  return { ok: await dcPost(env, "✅ JPYCツカエルMAP とつながりました。運営へのお知らせ（情報提供・オーナー申請・通報・お問い合わせ）が、ここに届きます。") };
 }
 
 // ---- ログインなしの「お店の情報提供」----
