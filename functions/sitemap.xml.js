@@ -6,16 +6,16 @@ const CATN = { "飲食": "food", "カフェ・バー": "cafe", "小売・ショ�
 export async function onRequestGet({ request }) {
   const o = new URL(request.url).origin;
   // お店がある都道府県・カテゴリのページだけ載せる（0件のページは検索に出さない）
-  const prefs = new Set(), cats = new Set(); let token = "";
+  const prefs = new Set(), cats = new Set(), shops = []; let token = "";
   try {
     for (let i = 0; i < 10; i++) {
-      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/spots?key=${API_KEY}&pageSize=300&mask.fieldPaths=pref&mask.fieldPaths=cat${token ? "&pageToken=" + token : ""}`, { cf: { cacheTtl: 600, cacheEverything: true } });
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/spots?key=${API_KEY}&pageSize=300&mask.fieldPaths=pref&mask.fieldPaths=cat&mask.fieldPaths=st${token ? "&pageToken=" + token : ""}`, { cf: { cacheTtl: 600, cacheEverything: true } });
       if (!r.ok) break; const j = await r.json();
-      for (const d of j.documents || []) { const f = d.fields || {}; const p = +(f.pref && (f.pref.integerValue ?? f.pref.doubleValue)) || 0; if (p >= 1 && p <= 47) prefs.add(p); const c = f.cat && f.cat.stringValue; if (CATN[c]) cats.add(CATN[c]); }
+      for (const d of j.documents || []) { const f = d.fields || {}; const p = +(f.pref && (f.pref.integerValue ?? f.pref.doubleValue)) || 0; if (p >= 1 && p <= 47) prefs.add(p); const c = f.cat && f.cat.stringValue; if (CATN[c]) cats.add(CATN[c]); if (!(f.st && f.st.stringValue === "移転")) shops.push(d.name.split("/").pop()); }
       if (!j.nextPageToken) break; token = j.nextPageToken;
     }
   } catch {}
-  const urls = ["/", "/guide", "/area", "/area/net", ...SLUG.filter((_, i) => prefs.has(i + 1)).map(s => "/area/" + s), ...CATS.filter(c => cats.has(c)).map(c => "/area/cat/" + c), "/terms"];
+  const urls = ["/", "/guide", "/area", "/area/net", ...SLUG.filter((_, i) => prefs.has(i + 1)).map(s => "/area/" + s), ...CATS.filter(c => cats.has(c)).map(c => "/area/cat/" + c), ...shops.map(id => "/s/" + id), "/terms"];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${o}${u}</loc></url>`).join("\n")}\n</urlset>\n`;
   return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }
