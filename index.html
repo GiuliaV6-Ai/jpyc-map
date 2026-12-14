@@ -399,7 +399,11 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .netMode .netSign,body:has(#map.popOpen) .netSign{display:none!important}
 @media(max-width:600px){.netSign{position:fixed;right:12px;bottom:calc(140px + var(--sab));z-index:700;font-size:14px;padding:6px 8px 6px 10px}.listOpen .netSign{display:none!important}}
 .clmL{margin:6px 0 0;text-align:center;font-size:12px}.clmL .lnk{font-size:12px}
-.clSteps{margin:8px 0;padding-left:1.4em}.clSteps li{margin:0 0 12px}.clSteps small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.clSteps{margin:8px 0;padding-left:1.4em}
+.clEasy{border:2px solid var(--ink,#111);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}
+.clEasy small,.clMore summary{color:var(--mute);font-size:12px}
+.clXb{width:100%}
+.clMore{margin:6px 0}.clMore summary{cursor:pointer;padding:6px 0;font-size:13px}.clSteps li{margin:0 0 12px}.clSteps small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .clCode{display:flex;gap:8px;align-items:center;margin-top:6px}.clCode code{flex:1;font-size:20px;font-weight:800;letter-spacing:.08em;padding:8px 10px;border:2px dashed currentColor;border-radius:8px;text-align:center;background:var(--soft)}.clCode .btn{width:auto;flex:none;padding:0 14px}
 .clDone{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 .clmBox{border:2px solid #1565c0;border-radius:12px;padding:10px 14px;margin:8px 0 14px;background:var(--soft)}.clmBox h3{margin:0 0 6px;font-size:16px}.clmBox p{margin:0 0 6px;font-size:14px}.clmBox ol{margin:0 0 8px;padding-left:1.3em;font-size:14px}.clmBox li{margin:2px 0}
@@ -1160,11 +1164,17 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <h2 class="dela" id="clH">🏪 オーナーとして引き継ぐ</h2>
     <p class="hint"><b id="clN" translate="no"></b> の本当のオーナー（店主）なら、この看板を自分のものにできます。引き継ぐと、情報の編集・口コミへの返信・店頭POP・お店へのお知らせが使えるようになります。</p>
     <div id="clBody">
+      <div class="clEasy" id="clEasy">
+        <b>かんたん：お店のXでログインしているなら</b>
+        <button type="button" class="btn hot clXb" id="clXp">𝕏 確認のポストをする</button>
+        <small>ポスト画面が開くので、そのまま投稿 → ここに戻って「申請する」を押すだけ。URLは自動で入ります。</small>
+      </div>
+      <details class="clMore" id="clMore"><summary>Instagram・ホームページで確認する</summary>
       <ol class="clSteps">
         <li><b>この確認の言葉をコピーする</b><div class="clCode"><code id="clC" translate="no"></code><button type="button" class="btn alt" id="clCp">コピー</button></div></li>
         <li><b>お店の公式のX・Instagram・ホームページのどれかに書く</b><small>例：「JPYCツカエルMAPの確認です JPYC-MAP-XXXXXX」。確認が終わったら消して大丈夫です。</small></li>
         <li><b>書いたページのURLを貼って送る</b><label class="fld"><span>確認の言葉を書いたページのURL</span><input id="clU" type="url" maxlength="200" inputmode="url" placeholder="https://"></label></li>
-      </ol>
+      </ol></details>
       <p class="hint small">運営が確かめて承認すると、看板があなたのものになります（数日かかることがあります）。前に登録した人の受け取りアドレスは外れます。</p>
     </div>
     <p class="clDone" id="clDone" hidden></p>
@@ -1515,8 +1525,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=69"><\/script>')})()</script>
-<script src="i18n.js?v=137"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=70"><\/script>')})()</script>
+<script src="i18n.js?v=138"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2460,7 +2470,8 @@ const clKey=id=>"jpyc-claim-"+id;
 function clCode(id){let c=lsGet(clKey(id));if(!/^JPYC-MAP-[A-Z0-9]{6}$/.test(c||"")){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(6));c="JPYC-MAP-"+[...r].map(x=>A[x%A.length]).join("");lsSet(clKey(id),c)}return c}
 async function openClaim(s,kind="spot"){
   if(!needLogin())return;clSpot=s;clKind=kind;map.closePopup();$("clN").textContent=s.name;$("clE").textContent="";$("clU").value="";
-  $("clC").textContent=clCode(s.id);$("clBody").hidden=false;$("clDone").hidden=true;$("clG").hidden=false;
+  $("clC").textContent=clCode(s.id);$("clBody").hidden=false;
+  $("clEasy").hidden=!profile.xh;$("clMore").open=!profile.xh;$("clDone").hidden=true;$("clG").hidden=false;
   $("clS").classList.add("open");
   if(DEMO||!F)return;
   try{const d=await F.getDoc(F.doc(DB,"claims",s.id+"_"+me));if(d.exists()&&clSpot===s){$("clBody").hidden=true;$("clG").hidden=true;$("clDone").hidden=false;
@@ -2468,9 +2479,15 @@ async function openClaim(s,kind="spot"){
 document.addEventListener("click",e=>{const b=e.target.closest("[data-claim]");if(b){const s=spots.find(x=>x.id===b.dataset.claim);if(s)openClaim(s)}
   const n=e.target.closest("[data-nclaim]");if(n){const o=onlineList.find(x=>x.id===n.dataset.nclaim);if(o)openClaim(o,"online")}});
 $("clX").onclick=()=>$("clS").classList.remove("open");$("clS").addEventListener("click",e=>{if(e.target.id==="clS")$("clS").classList.remove("open")});
+$("clXp").onclick=()=>{const s=clSpot;if(!s)return;
+  const link=clKind==="online"?"https://jpyc-map.pages.dev/":"https://jpyc-map.pages.dev/s/"+encodeURIComponent(s.id);
+  const t="JPYCツカエルMAPのオーナー確認です "+$("clC").textContent+"\n#JPYC #JPYCツカエルMAP\n"+link;
+  window.open("https://x.com/intent/post?text="+encodeURIComponent(t),"_blank","noopener");
+  if(profile.xh&&!$("clU").value.trim())$("clU").value="https://x.com/"+profile.xh;
+  $("clE").textContent="";say("投稿したら「申請する」を押してください")};
 $("clCp").onclick=async()=>{try{await navigator.clipboard.writeText($("clC").textContent);say("確認の言葉をコピーしました")}catch{prompt("確認の言葉（コピーしてください）",$("clC").textContent)}};
 $("clF").addEventListener("submit",async e=>{e.preventDefault();const s=clSpot;if(!s||!needLogin())return;
-  const u=$("clU").value.trim();if(!/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(u)||u.length>200){$("clE").textContent="確認の言葉を書いたページのURL（https://〜）を貼ってください";return}
+  const u=$("clU").value.trim();if(!/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(u)||u.length>200){$("clE").textContent=profile.xh?"先に「𝕏 確認のポストをする」を押すか、確認の言葉を書いたページのURLを貼ってください":"確認の言葉を書いたページのURL（https://〜）を貼ってください";if(!profile.xh)$("clMore").open=true;return}
   if(!profile.name){$("clS").classList.remove("open");say("表示名を決めてください");editProfile();return}
   if(DEMO){$("clBody").hidden=true;$("clG").hidden=true;$("clDone").hidden=false;$("clDone").textContent="見本なので送信はしていません。本番ではこのまま運営に届きます。";return}
   $("clG").disabled=true;
