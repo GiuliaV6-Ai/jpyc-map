@@ -402,7 +402,15 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .clSteps{margin:8px 0;padding-left:1.4em}
 .clEasy{border:2px solid var(--ink,#111);border-radius:12px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}
 .clEasy small,.clMore summary{color:var(--mute);font-size:12px}
-.clXb{width:100%}
+.clXb{width:100%;margin:6px 0 2px}
+.clStep{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start}
+.clStep small{display:block}
+.clNo{width:26px;height:26px;border-radius:50%;background:var(--ink,#111);color:var(--bg,#fff);display:grid;place-items:center;font-weight:800;font-size:14px}
+.clWarn{color:var(--hot,#e5173f)!important;font-weight:700}
+.clStep.now{background:rgba(255,214,0,.25);border-radius:10px;padding:6px;margin:-6px}
+#clG.pulse{animation:clP 1s ease-in-out 3}
+@keyframes clP{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#clG.pulse{animation:none}}
 .clMore{margin:6px 0}.clMore summary{cursor:pointer;padding:6px 0;font-size:13px}.clSteps li{margin:0 0 12px}.clSteps small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .clCode{display:flex;gap:8px;align-items:center;margin-top:6px}.clCode code{flex:1;font-size:20px;font-weight:800;letter-spacing:.08em;padding:8px 10px;border:2px dashed currentColor;border-radius:8px;text-align:center;background:var(--soft)}.clCode .btn{width:auto;flex:none;padding:0 14px}
 .clDone{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
@@ -1165,9 +1173,13 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="hint"><b id="clN" translate="no"></b> の本当のオーナー（店主）なら、この看板を自分のものにできます。引き継ぐと、情報の編集・口コミへの返信・店頭POP・お店へのお知らせが使えるようになります。</p>
     <div id="clBody">
       <div class="clEasy" id="clEasy">
-        <b>かんたん：お店のXでログインしているなら</b>
-        <button type="button" class="btn hot clXb" id="clXp">𝕏 確認のポストをする</button>
-        <small>ポスト画面が開くので、そのまま投稿 → ここに戻って「申請する」を押すだけ。URLは自動で入ります。</small>
+        <b>Xでかんたん確認（2ステップ）</b>
+        <div class="clStep"><span class="clNo">1</span><div><b>お店のXアカウントで確認のポストをする</b>
+          <button type="button" class="btn hot clXb" id="clXp">𝕏 確認のポストをする</button>
+          <small>ポスト画面が開くので、そのまま投稿してください。</small>
+          <small class="clWarn">※お店のアカウントで投稿してください（個人アカウントだと承認できないことがあります）</small></div></div>
+        <div class="clStep" id="clSt2"><span class="clNo">2</span><div><b>このページに戻って「申請する」を押す</b>
+          <small>URLは自動で入ります。</small></div></div>
       </div>
       <details class="clMore" id="clMore"><summary>Instagram・ホームページで確認する</summary>
       <ol class="clSteps">
@@ -1525,8 +1537,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=70"><\/script>')})()</script>
-<script src="i18n.js?v=138"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=71"><\/script>')})()</script>
+<script src="i18n.js?v=139"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2471,7 +2483,7 @@ function clCode(id){let c=lsGet(clKey(id));if(!/^JPYC-MAP-[A-Z0-9]{6}$/.test(c||
 async function openClaim(s,kind="spot"){
   if(!needLogin())return;clSpot=s;clKind=kind;map.closePopup();$("clN").textContent=s.name;$("clE").textContent="";$("clU").value="";
   $("clC").textContent=clCode(s.id);$("clBody").hidden=false;
-  $("clEasy").hidden=!profile.xh;$("clMore").open=!profile.xh;$("clDone").hidden=true;$("clG").hidden=false;
+  $("clEasy").hidden=!profile.xh;$("clMore").open=!profile.xh;$("clSt2").classList.remove("now");$("clG").classList.remove("pulse");$("clG").textContent="申請する";$("clDone").hidden=true;$("clG").hidden=false;
   $("clS").classList.add("open");
   if(DEMO||!F)return;
   try{const d=await F.getDoc(F.doc(DB,"claims",s.id+"_"+me));if(d.exists()&&clSpot===s){$("clBody").hidden=true;$("clG").hidden=true;$("clDone").hidden=false;
@@ -2484,7 +2496,8 @@ $("clXp").onclick=()=>{const s=clSpot;if(!s)return;
   const t="JPYCツカエルMAPのオーナー確認です "+$("clC").textContent+"\n#JPYC #JPYCツカエルMAP\n"+link;
   window.open("https://x.com/intent/post?text="+encodeURIComponent(t),"_blank","noopener");
   if(profile.xh&&!$("clU").value.trim())$("clU").value="https://x.com/"+profile.xh;
-  $("clE").textContent="";say("投稿したら「申請する」を押してください")};
+  $("clE").textContent="";$("clSt2").classList.add("now");$("clG").textContent="投稿できたら申請する";
+  $("clG").classList.remove("pulse");void $("clG").offsetWidth;$("clG").classList.add("pulse");say("投稿できたら「申請する」を押してください")};
 $("clCp").onclick=async()=>{try{await navigator.clipboard.writeText($("clC").textContent);say("確認の言葉をコピーしました")}catch{prompt("確認の言葉（コピーしてください）",$("clC").textContent)}};
 $("clF").addEventListener("submit",async e=>{e.preventDefault();const s=clSpot;if(!s||!needLogin())return;
   const u=$("clU").value.trim();if(!/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(u)||u.length>200){$("clE").textContent=profile.xh?"先に「𝕏 確認のポストをする」を押すか、確認の言葉を書いたページのURLを貼ってください":"確認の言葉を書いたページのURL（https://〜）を貼ってください";if(!profile.xh)$("clMore").open=true;return}
