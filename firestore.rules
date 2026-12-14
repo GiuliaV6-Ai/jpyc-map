@@ -491,11 +491,17 @@ service cloud.firestore {
 
     match /reports/{rid} {
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['spot','spotName','reason','note','by','byName','at'])
+        && request.resource.data.keys().hasOnly(['spot','spotName','reason','note','by','byName','at','review'])
         && request.resource.data.spot is string
-        && rid == request.resource.data.spot + '__' + me()
+        // 看板の通報は「看板ID__自分」、口コミの通報は「看板ID__自分__r__口コミID」（同じものは1人1回）
+        && ((!('review' in request.resource.data)
+              && rid == request.resource.data.spot + '__' + me()
+              && request.resource.data.reason in ['closed','wrong','abuse','other'])
+            || (request.resource.data.review is string && request.resource.data.review.size() <= 128
+              && rid == request.resource.data.spot + '__' + me() + '__r__' + request.resource.data.review
+              && request.resource.data.reason == 'review'
+              && exists(/databases/$(database)/documents/spots/$(request.resource.data.spot)/reviews/$(request.resource.data.review))))
         && request.resource.data.by == me() && request.resource.data.at == request.time
-        && request.resource.data.reason in ['closed','wrong','abuse','other']
         && str(request.resource.data.note, 0, 200) && str(request.resource.data.spotName, 1, 60)
         && str(request.resource.data.byName, 0, 40)
         && (exists(/databases/$(database)/documents/spots/$(request.resource.data.spot))
