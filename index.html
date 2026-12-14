@@ -402,6 +402,7 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .clSteps{margin:8px 0;padding-left:1.4em}.clSteps li{margin:0 0 12px}.clSteps small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .clCode{display:flex;gap:8px;align-items:center;margin-top:6px}.clCode code{flex:1;font-size:20px;font-weight:800;letter-spacing:.08em;padding:8px 10px;border:2px dashed currentColor;border-radius:8px;text-align:center;background:var(--soft)}.clCode .btn{width:auto;flex:none;padding:0 14px}
 .clDone{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.clmBox{border:2px solid #1565c0;border-radius:12px;padding:10px 14px;margin:8px 0 14px;background:var(--soft)}.clmBox h3{margin:0 0 6px;font-size:16px}.clmBox p{margin:0 0 6px;font-size:14px}.clmBox ol{margin:0 0 8px;padding-left:1.3em;font-size:14px}.clmBox li{margin:2px 0}
 .nwStrip{background:#e6f4ff}.nwList button{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.nwList .k{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-right:6px}.nwList .k.net{color:#1565c0}.nwList .k.map{color:#c62828}html.dark .nwList .k.net{color:#8cc4ff}html.dark .nwList .k.map{color:#ff9a9a}.nwList b{display:block;font-size:15px;margin:4px 0 2px}.nwList small{color:var(--mute)}html.dark .fdStrip.nwStrip{background:#1c2a3a}.nwStrip small{color:inherit;opacity:.75;font-size:12px}
 html.dark .fdStrip{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}html.dark .fdStrip span,html.dark .fdStrip i{color:#d8d6c8}
 .fdList{list-style:none;margin:0 0 8px;padding:0;max-height:min(60vh,520px);overflow:auto}.fdList li{border-bottom:1px dashed #999;padding:10px 2px}.fdList .fdS{font-weight:900;font-size:15px}.fdList .fdT{margin:4px 0;white-space:pre-wrap;word-break:break-word}.fdList small{color:#666}.fdList .lnk{font-size:13px}
@@ -1257,6 +1258,12 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <h2 class="dela" id="sgH">店主のかんたん登録</h2>
     <div class="boGuide"><img src="bo-guide.webp" alt="スマホの地図を見せて案内するBOくん" width="110" height="112" loading="lazy"><p class="say">お店を地図に載せるのは3分でできるよ。いっしょにやってみよう！</p></div>
     <p class="hint">お店をJPYCツカエルMAPに載せる手順です。上から順に進めると、3分ほどで支払いQRつきの看板ができます。終わった手順には印が付きます。</p>
+    <section class="clmBox">
+      <h3>🏪 お店がもう地図に載っていたら</h3>
+      <p>お客さんや運営が先に登録したお店も、本当の店主なら引き継いで自分の看板にできます（無料）。引き継ぐと、情報の編集・口コミへの返信・店頭POP・お店へのお知らせが使えます。</p>
+      <ol><li>ログインして、地図で自分のお店のピンを開く</li><li>いちばん下の「🏪 このお店のオーナーですか？」を押す</li><li>表示される確認の言葉（JPYC-MAP-…）を、お店の公式X・Instagram・ホームページのどれかに書く</li><li>そのページのURLを貼って申請する。運営が確かめて承認すると、看板があなたのものになります</li></ol>
+      <div class="row"><button type="button" class="btn alt" data-sgfind>自分のお店を地図で探す</button></div>
+    </section>
     <div id="sgPick"></div>
     <ol class="steps" id="sgL"></ol>
     <div class="acts"><button type="button" class="btn" id="sgX">閉じる</button></div>
@@ -1418,6 +1425,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p><button type="button" class="btn hot" data-guide>店主の方へ：かんたん登録を始める</button></p>
     <ul><li>「<b>ログイン</b>」（X・ウォレット・Google、どれも無料）のあと、「<b>＋ お店を登録</b>」から登録します。地図を拡大して場所を押しても始められます。</li>
     <li>店主の方は「くわしい情報」で、営業時間・定休日・キャンペーン・写真（XかInstagramの投稿URL）を載せられます。</li>
+    <li>自分のお店がすでにほかの人に登録されていたら、ピンの「<b>🏪 このお店のオーナーですか？</b>」から申請すると、店主として引き継げます。</li>
     <li>臨時休業や移転のときは、看板の「<b>編集</b>」→「お店のお知らせ」で表示できます。</li>
     <li>チャットのプロフィールで「<b>私の店</b>」に自分の看板を選ぶと、店主バッジが付き、お客さんから「<b>店主にメッセージ</b>」が届くようになります。</li>
     <li>支払い用QRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです。</li>
@@ -1506,8 +1514,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=66"><\/script>')})()</script>
-<script src="i18n.js?v=134"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=67"><\/script>')})()</script>
+<script src="i18n.js?v=135"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2750,6 +2758,7 @@ function shopGuide(){
   $("sgL").innerHTML=L.join("");
 }
 document.addEventListener("click",e=>{if(e.target.closest("[data-guide]")){e.preventDefault();openGuide()}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-sgfind]")){$("sgS").classList.remove("open");if(netMode)setNetMode(false);const q=$("q");q.focus();q.scrollIntoView({block:"center"});say("お店の名前を入れて「探す」を押し、ピンを開いてください",5000)}});
 $("sgX").onclick=closeGuide;$("sgS").addEventListener("click",e=>{if(e.target.id==="sgS")closeGuide()});
 $("sgS").addEventListener("change",e=>{if(e.target.id==="sgSel"){sgSpot=e.target.value;shopGuide()}});
 $("sgL").addEventListener("click",async e=>{
