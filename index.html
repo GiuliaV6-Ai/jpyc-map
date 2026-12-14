@@ -1110,10 +1110,10 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <button class="btn hot" id="addB" type="button">＋ お店を登録</button>
 </header>
 <div class="main">
-  <div class="wrap"><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛒</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
+  <div class="wrap"><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛍️</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
   <aside class="side" aria-label="お店の一覧">
-    <div class="sum"><div class="n dela" id="cnt">0<small>か所</small></div><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sumB" id="sumNet" hidden>🛒<b id="sumNetN" translate="no"></b></button><button type="button" class="sumB sumAdd" id="sumAdd" aria-label="お店を登録">＋登録</button><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
-    <div class="tabs2" role="tablist"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">📍 地図のお店<span id="mapN" translate="no"></span></button><button type="button" role="tab" id="tabNet" aria-selected="false">🛒 ネットのお店<span id="netN" translate="no"></span></button></div>
+    <div class="sum"><div class="n dela" id="cnt">0<small>か所</small></div><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sumB" id="sumNet" hidden>🛍️<b id="sumNetN" translate="no"></b></button><button type="button" class="sumB sumAdd" id="sumAdd" aria-label="お店を登録">＋登録</button><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
+    <div class="tabs2" role="tablist"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">📍 地図のお店<span id="mapN" translate="no"></span></button><button type="button" role="tab" id="tabNet" aria-selected="false">🛍️ ネットのお店<span id="netN" translate="no"></span></button></div>
     <div class="netBox" id="netBox" hidden>
       <p class="hint warn">⚠ リンク先は運営未確認です。URLを確かめてからどうぞ。</p>
       <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" hidden aria-label="ネットショップを登録">＋ 登録</button></div>
@@ -1196,7 +1196,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </div>
 <div class="sheet" id="onS" role="dialog" aria-modal="true" aria-labelledby="onH">
   <form class="card" id="onF" novalidate>
-    <h2 class="dela" id="onH">🛒 ネットショップを登録</h2>
+    <h2 class="dela" id="onH">🛍️ ネットショップを登録</h2>
     <p class="hint">JPYCで払えるネットのお店・サービスを登録します（地図には出ません）。</p>
     <ol class="regSteps" id="onSteps"><li>ショップ名とURLを入れる<small>必須はこの2つだけ</small></li><li>ジャンルと使えるチェーンを選ぶ<small>分からなければそのままで大丈夫です</small></li><li>いちばん下の「登録する」を押す</li></ol>
     <label class="fld"><span>ショップ名 *</span><input id="oN" maxlength="60" required placeholder="例：○○オンラインストア"></label>
@@ -1269,7 +1269,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="newS" role="dialog" aria-modal="true" aria-labelledby="newH">
   <div class="card fdCard">
     <h2 class="dela" id="newH">🆕 新着</h2>
-    <p class="hint">この2週間に増えたお店です（📍地図／🛒ネット）。</p>
+    <p class="hint">この2週間に増えたお店です（📍地図／🛍️ネット）。</p>
     <ul class="fdList nwList" id="newL"></ul>
     <div class="acts"><button type="button" class="btn alt" id="newX">閉じる</button></div>
   </div>
@@ -1503,8 +1503,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <li>地図の左下のBOくんを押すと、JPYCの豆知識や使い方のコツを教えてくれます。</li>
     <li>☆のお店の今日の出店・キャンペーン・営業中、見守り中の県の新着などがある日は、BOくんの「<b>今日の案内</b>」が1日1回開きます。BOくんの吹き出しの「今日の案内を見る」からも開けます。</li></ul>
     </details>
-    <details class="hpD"><summary>🛒 ネットのお店</summary>
-    <ul><li>一覧の上の「🛒 ネットのお店」タブか、地図の右下の看板から開けます。</li>
+    <details class="hpD"><summary>🛍️ ネットのお店</summary>
+    <ul><li>一覧の上の「🛍️ ネットのお店」タブか、地図の右下の看板から開けます。</li>
     <li>JPYCで払えるネットショップ・サービスを探したり、登録したりできます（地図には出ません）。</li>
     <li>リンク先は運営未確認です。URLを確かめてからどうぞ。</li></ul>
     </details>
@@ -1607,8 +1607,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=89"><\/script>')})()</script>
-<script src="i18n.js?v=157"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=90"><\/script>')})()</script>
+<script src="i18n.js?v=158"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1617,7 +1617,7 @@ const ICON={"bell": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\
 const FB_VER="10.12.2";
 const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","医療・ヘルスケア","治療院・ボディケア","宿泊・観光","神社・お寺","その他"];
 const GENRES=["総合通販サイト","ファッション","食品・飲料","デジタル・ソフト","本・音楽・エンタメ","雑貨・ホビー","サービス","Web3・NFT","ギフト券・プリペイド","寄付・応援","その他"];
-const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🛍️"],"サービス":["#8e24aa","💇"],"医療・ヘルスケア":["#0277bd","🏥"],"治療院・ボディケア":["#2e7d32","💆"],"宿泊・観光":["#00897b","🏨"],"神社・お寺":["#d84315","⛩️"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
+const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🏬"],"サービス":["#8e24aa","💇"],"医療・ヘルスケア":["#0277bd","🏥"],"治療院・ボディケア":["#2e7d32","💆"],"宿泊・観光":["#00897b","🏨"],"神社・お寺":["#d84315","⛩️"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
 const catSt=c=>CAT_STYLE[c]||CAT_STYLE["その他"];
 const HOWS=["店頭でQR・アドレス提示","Rejiレジ（金額入りQR）","請求書・送金","ECサイト決済","その他"];
 const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
@@ -2215,7 +2215,7 @@ const TITLES=[
   ["reg",1,"🌱","はじめての登録","お店を1軒登録"],["reg",5,"🗺️","地図の仲間","お店を5軒登録"],["reg",10,"🛠️","地図職人","お店を10軒登録"],["reg",30,"👑","地図の名人","お店を30軒登録"],
   ["ok",1,"✅","はじめてのツカエタ","ツカエタを1回"],["ok",10,"☕","常連さん","ツカエタを10軒"],["ok",30,"💴","JPYCマスター","ツカエタを30軒"],
   ["pref",3,"🚃","旅するJPYC","3都道府県で使う"],["pref",10,"🧭","全国行脚","10都道府県で使う"],
-  ["net",1,"🛒","ネットの案内人","ネットショップを1件登録"],["rep",1,"📣","報告デビュー","使えた報告を1回"],["rep",10,"📰","JPYC記者","使えた報告を10回"]];
+  ["net",1,"🛍️","ネットの案内人","ネットショップを1件登録"],["rep",1,"📣","報告デビュー","使えた報告を1回"],["rep",10,"📰","JPYC記者","使えた報告を10回"]];
 let myRepN=null;
 async function loadMyRep(){if(!me||DEMO||!F||!DB)return;try{const q=await F.getCountFromServer(F.query(F.collection(DB,"okfeed"),F.where("by","==",me)));myRepN=q.data().count}catch(e){myRepN=null}}
 function myCounts(){const ok=stampSpots();return{reg:me?spots.filter(x=>x.by===me).length:0,ok:ok.length,pref:new Set(ok.map(x=>x.pref).filter(Boolean)).size,net:me?onlineList.filter(o=>o.by===me).length:0,rep:myRepN||0}}
@@ -2654,14 +2654,14 @@ const UPDATES=[
     ["✅","店主確認済みバッジ","店主さんが管理しているお店には「✓ 店主確認済み」、登録した人がお店に確認したお店には「☑ お店に掲載確認済み」が付きます。"],
     ["📄","お店ごとの紹介ページ","シェアしたお店のリンクを開くと、住所・払い方・口コミがまとまった紹介ページが出ます。"],
     ["✨","使い方をシンプルに","使い方は3ステップの要点と、開いて読む項目に分けました。説明文も短くしています。"],
-    ["🛒","ネットのお店の看板","地図の右下に「🛒 ネットのお店」の看板を置きました。押すとネットのお店の一覧が開きます。"],
+    ["🛍️","ネットのお店の看板","地図の右下に「🛍️ ネットのお店」の看板を置きました。押すとネットのお店の一覧が開きます。"],
     ["🔗","URLだけで情報提供","「JPYC使えます」と書かれたXの投稿や記事のURLを貼るだけで、お店の情報を運営に送れます。"],
     ["🏪","店主へのお知らせ","自分のお店に口コミや「ツカエタ」「ツカエナカッタ」が届くと、アプリを開いたときにお知らせします。そこから口コミに返信できます。"],
     ["🖨️","店頭POP","お店の人は、自分のお店のピンから「JPYC使えます」のPOPを作って印刷できます。QRを読むと地図でそのお店が開きます。"],
     ["🗾","はじめに開く地図","はじめて開いたときに、お店がある場所が見えるように地図を合わせます。"],
     ["🔍","「絞る」が分かりやすく","地図の「絞る」に説明と件数が付きました。選んでいるときは横の✕で解除できます。"]]},
   {v:"2026-12-13",d:"2026年12月13日",items:[
-    ["🆕","新着","地図のお店とネットのお店の新着（2週間以内）を、一覧の上にまとめて表示します。📍は地図、🛒はネットのお店です。"],
+    ["🆕","新着","地図のお店とネットのお店の新着（2週間以内）を、一覧の上にまとめて表示します。📍は地図、🛍️はネットのお店です。"],
     ["🚚","移動販売の出店予定","キッチンカー・移動販売は、出店予定を3か月先まで入れられます。当日は営業開始の1時間前から、終了の30分後まで、その場所に「移動販売」と出ます。"],
     ["📍","お店の登録がかんたんに","住所を入れれば、看板を住所の場所に自動で置きます。住所と看板の位置がずれているときは、保存の前に知らせます。"],
     ["🎉","登録したらXで知らせる","登録が終わった画面から、そのままXに投稿できます。"]]},
@@ -2688,7 +2688,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-boup]")){$("boS
 // 新着（14日以内）：地図のお店とネットで使えるお店をまとめて、一覧の上に出す
 function newItems(){let on=[];try{on=onlineList}catch{}
   return [...spots.filter(isNew).map(x=>({k:"map",x})),...on.filter(isNew).map(x=>({k:"net",x}))].sort((a,b)=>(ms(b.x.at)||0)-(ms(a.x.at)||0))}
-const nwKind=i=>i.k==="net"?"🛒":"📍";
+const nwKind=i=>i.k==="net"?"🛍️":"📍";
 function nwStrip(){const el=$("nwStrip");if(!el)return;const nw=newItems();el.hidden=!nw.length;
   if(nw.length)$("nwLast").innerHTML=`${nwKind(nw[0])} <span translate="no">${esc(nw[0].x.name)}</span>${nw.length>1?` <small translate="no">+${nw.length-1}</small>`:""}`}
 
@@ -2703,7 +2703,7 @@ async function imLoad(){
     const haveS=new Set(spots.map(o=>norm(o.name)));
     imItems=(j.items||[]).filter(x=>x&&x.name&&((x.kind==="online"&&/^https:\/\//.test(x.url))||(x.kind==="spot"&&x.addr))).map(x=>({...x,dup:x.kind==="spot"?haveS.has(norm(x.name)):(have.has(normU(x.url))||haveN.has(x.name))}));
     $("imInfo").textContent=`${j.title||""}　${imItems.length}件（すでに載っている${imItems.filter(x=>x.dup).length}件は外しています）`;
-    $("imL").innerHTML=imItems.map((x,i)=>`<li class="${x.dup?"dup":""}" data-imi="${i}"><input type="checkbox" ${x.dup?"disabled":"checked"} aria-label="${esc(x.name)}"><span><b translate="no">${x.kind==="spot"?"📍":"🛒"} ${esc(x.name)}</b>　${esc(x.kind==="spot"?x.cat:x.genre)}<small translate="no">${esc(x.kind==="spot"?x.addr:x.url)}${x.note?"　"+esc(x.note):""}</small></span></li>`).join("");
+    $("imL").innerHTML=imItems.map((x,i)=>`<li class="${x.dup?"dup":""}" data-imi="${i}"><input type="checkbox" ${x.dup?"disabled":"checked"} aria-label="${esc(x.name)}"><span><b translate="no">${x.kind==="spot"?"📍":"🛍️"} ${esc(x.name)}</b>　${esc(x.kind==="spot"?x.cat:x.genre)}<small translate="no">${esc(x.kind==="spot"?x.addr:x.url)}${x.note?"　"+esc(x.note):""}</small></span></li>`).join("");
     $("imGo").disabled=!imItems.some(x=>!x.dup);
   }catch{$("imE").textContent="リストを読み込めませんでした"}}
 $("imB").onclick=()=>{$("imS").classList.add("open");imLoad()};
@@ -2731,7 +2731,7 @@ $("imGo").onclick=async()=>{
 
 function openNew(){const nw=newItems();
   $("newL").innerHTML=nw.length?nw.map(i=>{const x=i.x,d=x.at?md(ms(x.at)):"";
-    const sub=i.k==="net"?`<span class="k net">🛒 ネット</span><small>${esc(x.genre||"")}</small>`:`<span class="k map">📍 地図</span><small>${esc(PREFS[x.pref-1]||"")}</small>`;
+    const sub=i.k==="net"?`<span class="k net">🛍️ ネット</span><small>${esc(x.genre||"")}</small>`:`<span class="k map">📍 地図</span><small>${esc(PREFS[x.pref-1]||"")}</small>`;
     return `<li><button type="button" data-nwo="${i.k}" data-id="${esc(x.id)}">${sub}<b translate="no">${esc(x.name)}</b><small>登録日 <span translate="no">${esc(d)}</span></small></button></li>`}).join(""):'<li class="note2">この2週間に登録されたお店はありません。</li>';
   $("newS").classList.add("open")}
 $("nwStrip").onclick=openNew;$("newX").onclick=()=>$("newS").classList.remove("open");
@@ -2742,7 +2742,7 @@ $("newS").addEventListener("click",e=>{if(e.target.id==="newS"){$("newS").classL
 // パソコンで「ネットのお店」を選んだときは、地図の代わりにショップのカードを大きく並べる
 function renderNetPane(L2){const el=$("netPane");if(!el)return;const g=$("ng").value;
   const genres=[...new Set(onlineList.map(o=>o.genre||"その他"))];
-  el.innerHTML=`<div class="npHead"><div><h2>🛒 JPYCで払えるネットのお店</h2><p>${L2.length}件　ネットショップ・ECサイト・デジタルコンテンツなど。リンク先のURL（ドメイン）を確かめてからご利用ください。</p></div><button type="button" class="btn alt" data-npmap>📍 地図にもどる</button></div>
+  el.innerHTML=`<div class="npHead"><div><h2>🛍️ JPYCで払えるネットのお店</h2><p>${L2.length}件　ネットショップ・ECサイト・デジタルコンテンツなど。リンク先のURL（ドメイン）を確かめてからご利用ください。</p></div><button type="button" class="btn alt" data-npmap>📍 地図にもどる</button></div>
   ${genres.length>1?`<div class="npG"><button type="button" data-npg="" class="${g?"":"on"}">すべて</button>${genres.map(x=>`<button type="button" data-npg="${esc(x)}" class="${g===x?"on":""}">${esc(x)}</button>`).join("")}</div>`:""}
   <div class="npGrid">${L2.map(o=>{const ok=(o.ok||[]).length;return `<article class="npC">
     <div class="npT"><span class="t2">${esc(o.genre||"その他")}</span>${isNew(o)?'<span class="t2 new">NEW</span>':""}${vBadge(o)}</div>
@@ -2811,7 +2811,7 @@ $("netList").addEventListener("click",async e=>{
 });
 function openNetForm(o){
   if(!needLogin())return;onEditing=o||null;tipRef=null;$("oE").textContent="";
-  $("onH").textContent=o?"🛒 ネットショップを編集":"🛒 ネットショップを登録";$("onSteps").hidden=!!o;$("oS").textContent=o?"保存する":"登録する";
+  $("onH").textContent=o?"🛍️ ネットショップを編集":"🛍️ ネットショップを登録";$("onSteps").hidden=!!o;$("oS").textContent=o?"保存する":"登録する";
   $("oN").value=o?.name||"";$("oU").value=o?.url||"";$("oG").value=o?.genre||"その他";$("oM").value=o?.note||"";
   $("oNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(o?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
   $("oIg").value=o?.ig?"@"+o.ig:"";$("oXa").value=o?.xa?"@"+o.xa:"";$("oOc").checked=!!o?.oc;$("oOv").checked=!!o?.ov;$("oOvW").hidden=!(admin&&o);$("oOcBox").hidden=!!o?.ov&&!admin;
@@ -3577,7 +3577,7 @@ function renderReports(){setTimeout(fillRvAdm,0);
   const tp=tips.map((t,i)=>`<li><b>💡 お店の情報提供：<span translate="no">${esc(t.name||"（URLだけ）")}</span></b>${t.place?`場所：<span translate="no">${esc(t.place)}</span>`:""}${t.fetched?`<br><span class="tpF" translate="no">📄 ${esc(t.fetched)}</span>`:""}${t.note?`<br><span translate="no">${esc(t.note)}</span>`:""}${t.url?`<br><a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" translate="no">${esc(t.url)}</a>`:""}<br><small>${esc(fmt(t.at))}${spots.some(s=>norm(s.name)===norm(t.name))?" ・ ⚠ 同じ名前の看板があります":""}</small>
     <p class="small">👤 提供：${t.byUid?`<span translate="no">${esc(t.byName||"（表示名なし）")}${t.byXh?` <a href="https://x.com/${encodeURIComponent(t.byXh)}" target="_blank" rel="noopener">@${esc(t.byXh)}</a>`:""}</span>`:"ログインなし"}</p>
     <p class="small">どちらに載せるか選んで、内容を確かめてから登録してください。登録すると、この情報提供は自動で片付きます。</p>
-    <div class="row"><button data-tpreg="${i}">📍 地図のお店で登録</button><button data-tpnet="${i}">🛒 ネットショップで登録</button></div><div class="row"><button data-tpok="${i}">登録せずに片付ける</button></div></li>`).join("");
+    <div class="row"><button data-tpreg="${i}">📍 地図のお店で登録</button><button data-tpnet="${i}">🛍️ ネットショップで登録</button></div><div class="row"><button data-tpok="${i}">登録せずに片付ける</button></div></li>`).join("");
   const cl=claims.map((c,i)=>{const s=c.kind==="online"?onlineList.find(x=>x.id===c.spot):spots.find(x=>x.id===c.spot);return `<li><b>🏪 オーナー申請${c.kind==="online"?"（ネットのお店）":""}：<span translate="no">${esc(c.spotName||"")}</span></b>申請した人：<span translate="no">${esc(c.name||"")}</span>${s?`（いまの持ち主：<span translate="no">${esc(s.by===c.by?"申請者本人":"別の人")}</span>）`:"（看板は削除済み）"}
     <br>確認の言葉：<code translate="no">${esc(c.code||"")}</code><br><a href="${esc(c.proof||"")}" target="_blank" rel="noopener nofollow" translate="no">${esc(c.proof||"")}</a><br><small>${esc(fmt(c.at))}</small>
     ${c.via==="dm"?`<p class="small"><b>💬 運営とDM済みの申請</b>：上のXアカウントが、運営がDMでやり取りしたお店のアカウントと同じか確かめてから承認してください（確認ポストはありません）。</p>`:`<p class="small">${c.via==="post"?"📮 お店のXで確認ポストした申請です。":""}リンク先がお店の公式のアカウント・サイトで、上の確認の言葉が書かれているか確かめてから承認してください。</p>`}

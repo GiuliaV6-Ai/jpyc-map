@@ -6,7 +6,7 @@ const API_KEY = "AIzaSyDOamphq-_lkGh9LNguNAokmlKSW3XbGoY"; // 公開して問題
 const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const SLUG = ["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
 const REGIONS = [["北海道・東北",0,7],["関東",7,14],["中部",14,23],["近畿",23,30],["中国",30,35],["四国",35,39],["九州・沖縄",39,47]];
-const CATS = [["飲食","food","🍴"],["カフェ・バー","cafe","☕"],["小売・ショップ","shop","🛍️"],["サービス","svc","💈"],["医療・ヘルスケア","med","🏥"],["治療院・ボディケア","care","💆"],["宿泊・観光","stay","🏨"],["神社・お寺","shrine","⛩️"],["その他","other","📍"]];
+const CATS = [["飲食","food","🍴"],["カフェ・バー","cafe","☕"],["小売・ショップ","shop","🏬"],["サービス","svc","💈"],["医療・ヘルスケア","med","🏥"],["治療院・ボディケア","care","💆"],["宿泊・観光","stay","🏨"],["神社・お寺","shrine","⛩️"],["その他","other","📍"]];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const val = f => f ? (f.stringValue ?? f.integerValue ?? f.doubleValue ?? (f.booleanValue ?? "")) : "";
 const arr = f => (f && f.arrayValue && f.arrayValue.values || []).map(val);
@@ -136,7 +136,7 @@ ${list.length ? `<a class="go" href="/?guide=shop">＋ ${esc(pref)}のお店を�
 <h2>都道府県から探す</h2>
 ${REGIONS.map(([r, a, b]) => `<h3 style="font-size:15px;margin:12px 0 6px">${r}</h3><ul class="grid">${PREFS.slice(a, b).map((p, k) => { const i = a + k; return cnt[i] ? `<li><a href="/area/${SLUG[i]}">${esc(p)}<b>${cnt[i]}</b></a></li>` : `<li><a href="/area/${SLUG[i]}" style="border-style:dashed;color:#888">${esc(p)}</a></li>`; }).join("")}</ul>`).join("")}
 <h2>カテゴリから探す</h2>
-<ul class="grid">${CATS.map(c => `<li><a href="/area/cat/${c[1]}">${c[2]} ${esc(c[0])}<b>${spots.filter(s => s.cat === c[0]).length}</b></a></li>`).join("")}<li><a href="/area/net">🛒 ネットで使える</a></li></ul>
+<ul class="grid">${CATS.map(c => `<li><a href="/area/cat/${c[1]}">${c[2]} ${esc(c[0])}<b>${spots.filter(s => s.cat === c[0]).length}</b></a></li>`).join("")}<li><a href="/area/net">🛍️ ネットで使える</a></li></ul>
 <a class="go" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>`;
   return html(page({ origin, path: "/area", title: "都道府県・カテゴリからJPYCが使えるお店を探す｜JPYCツカエルMAP", desc: `JPYCで支払えるお店を都道府県・カテゴリから探せます。現在${spots.length}か所・${np}都道府県。`, h1: "JPYCが使えるお店を探す", lead: `都道府県やカテゴリを選ぶと、JPYCで払えるお店の一覧が見られます。現在 <b>${spots.length}</b> か所・<b>${np}</b> 都道府県。`, body }));
 }
