@@ -174,6 +174,7 @@ Object.assign(D,{"🏪 店主へのお知らせ": "🏪 Updates for shop owners"
 Object.assign(D,{"🔗 URLを貼るだけでもOK": "🔗 Just paste a URL", "https://x.com/…（Xの投稿・記事・お店のページ）": "https://x.com/… (an X post, article or shop page)", "「JPYC使えます」と書かれたXの投稿や記事のURLだけで送れます。": "A link to an X post or article saying the shop accepts JPYC is enough.", "URLがないときは、名前と場所を入れてください": "No URL? Enter the name and location instead", "お店の名前": "Shop name", "場所（住所・駅名など。ネットのお店なら「ネット」）": "Location (address or station; for an online shop, write \"online\")", "URLは https:// から入れてください": "Enter a URL starting with https://", "URLを貼るか、お店の名前と場所を入れてください": "Paste a URL, or enter the shop name and location"});
 Object.assign(D,{"🔗 URLだけで情報提供": "🔗 Send info with just a URL", "「JPYC使えます」と書かれたXの投稿や記事のURLを貼るだけで、お店の情報を運営に送れます。": "Paste the URL of an X post or article saying a shop accepts JPYC, and it's sent to us."});
 Object.assign(D,{"🔗 知っているお店を教える": "🔗 Tell us about a shop", "ログイン不要・URLを貼るだけでもOK": "No login · a URL is enough"});
+Object.assign(D,{"📣 使えた報告": "📣 Reports", "🔗 お店を教える": "🔗 Tell us a shop", "📘 はじめてガイド": "📘 Beginner's guide", "JPYCの手に入れ方・お店での払い方": "Getting JPYC and paying at shops"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
