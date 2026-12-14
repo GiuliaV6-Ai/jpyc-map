@@ -1269,7 +1269,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <label class="fld"><span>場所（住所・駅名など。ネットのお店なら「ネット」）</span><input id="tpP" maxlength="120" placeholder="例：渋谷駅の近く／東京都渋谷区神南1-1-1"></label>
     <label class="fld"><span>ひとこと（どうやって払えたか、など）</span><textarea id="tpM" maxlength="300" rows="2" placeholder="例：レジでQRを見せてHashPort Walletで払えました"></textarea></label>
     <input id="tpHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <p class="hint small">送った内容は運営だけが読みます。あなたの名前や連絡先は送られません。</p>
+    <p class="hint small">送った内容は運営だけが読みます。ログインしているときは、表示名とXのアカウントも運営にだけ伝わります（公開はされません）。</p>
     <p class="err" id="tpE" role="alert"></p>
     <div class="acts"><button type="button" class="btn alt" id="tpX">やめる</button><button type="submit" class="btn hot" id="tpG">送る</button></div>
   </form>
@@ -1571,8 +1571,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=86"><\/script>')})()</script>
-<script src="i18n.js?v=154"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=87"><\/script>')})()</script>
+<script src="i18n.js?v=155"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2088,7 +2088,8 @@ $("tpF").addEventListener("submit",async e=>{e.preventDefault();
   if(!url&&(!name||!place)){$("tpE").textContent="URLを貼るか、お店の名前と場所を入れてください";return}
   if(DEMO){closeTip();say("お試し表示なので送信はしていません。本番ではこのまま運営に届きます",5000);return}
   const btn=$("tpG");btn.disabled=true;$("tpE").textContent="";
-  try{const r=await fetch(window.X_LOGIN_URL.replace(/\/$/,"")+"/tip",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,place,note:$("tpM").value.trim(),url,hp:$("tpHp").value})});
+  try{let idt="";try{if(curUser)idt=await curUser.getIdToken()}catch{}
+    const r=await fetch(window.X_LOGIN_URL.replace(/\/$/,"")+"/tip",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,place,note:$("tpM").value.trim(),url,hp:$("tpHp").value,idt})});
     if(r.status===429){$("tpE").textContent="続けて送られています。しばらくしてからもう一度お試しください";return}
     if(!r.ok)throw 0;closeTip();say("ありがとうございます！運営が確かめてから地図に載せます",5000)}
   catch{$("tpE").textContent="送れませんでした。電波の良いところでもう一度お試しください"}
@@ -3001,6 +3002,7 @@ window.addEventListener("offline",()=>say("電波がありません。前回の�
 window.addEventListener("online",()=>{if(cacheT)say("電波が戻りました。最新の情報に更新しています…",3000)});
 
 // ---- チャット（みんなの広場 / 店の掲示板 / 店主へのメッセージ）
+let curUser=null;
 let view={type:"lounge"},unsubMsgs=null,rooms=[],profile={name:"",shopId:"",shop:""};
 const readKey="jpyc-read";
 const getRead=()=>{try{return JSON.parse(localStorage.getItem(readKey)||"{}")}catch{return{}}};
@@ -3073,7 +3075,7 @@ async function finishLogin(){
 function startAuth(){
   const {AU,auth}=AUTH;authed=true;$("loginB").hidden=false;$("chatB").hidden=false;
   finishLogin();
-  AU.onAuthStateChanged(auth,async u=>{
+  AU.onAuthStateChanged(auth,async u=>{curUser=u||null;
     let cl={};
     if(u){try{cl=(await u.getIdTokenResult()).claims||{}}catch{}}
     const isX=!!(u&&cl.xid&&u.uid==="x_"+cl.xid);
@@ -3498,6 +3500,7 @@ function renderReports(){setTimeout(fillRvAdm,0);
   const cq=contacts.map((c,i)=>`<li><b>📩 お問い合わせ（${esc(CQK[c.kind]||c.kind)}）</b><span translate="no">${esc(c.text)}</span>${c.reply?`<br>返信先：<span translate="no">${esc(c.reply)}</span>`:""}<br><small>${esc(c.byName||"")} ・ ${esc(fmt(c.at))}</small>
     <div class="row"><button data-cqok="${i}">片付ける</button></div></li>`).join("");
   const tp=tips.map((t,i)=>`<li><b>💡 お店の情報提供：<span translate="no">${esc(t.name||"（URLだけ）")}</span></b>${t.place?`場所：<span translate="no">${esc(t.place)}</span>`:""}${t.fetched?`<br><span class="tpF" translate="no">📄 ${esc(t.fetched)}</span>`:""}${t.note?`<br><span translate="no">${esc(t.note)}</span>`:""}${t.url?`<br><a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" translate="no">${esc(t.url)}</a>`:""}<br><small>${esc(fmt(t.at))}${spots.some(s=>norm(s.name)===norm(t.name))?" ・ ⚠ 同じ名前の看板があります":""}</small>
+    <p class="small">👤 提供：${t.byUid?`<span translate="no">${esc(t.byName||"（表示名なし）")}${t.byXh?` <a href="https://x.com/${encodeURIComponent(t.byXh)}" target="_blank" rel="noopener">@${esc(t.byXh)}</a>`:""}</span>`:"ログインなし"}</p>
     <p class="small">どちらに載せるか選んで、内容を確かめてから登録してください。登録すると、この情報提供は自動で片付きます。</p>
     <div class="row"><button data-tpreg="${i}">📍 地図のお店で登録</button><button data-tpnet="${i}">🛒 ネットショップで登録</button></div><div class="row"><button data-tpok="${i}">登録せずに片付ける</button></div></li>`).join("");
   const cl=claims.map((c,i)=>{const s=c.kind==="online"?onlineList.find(x=>x.id===c.spot):spots.find(x=>x.id===c.spot);return `<li><b>🏪 オーナー申請${c.kind==="online"?"（ネットのお店）":""}：<span translate="no">${esc(c.spotName||"")}</span></b>申請した人：<span translate="no">${esc(c.name||"")}</span>${s?`（いまの持ち主：<span translate="no">${esc(s.by===c.by?"申請者本人":"別の人")}</span>）`:"（看板は削除済み）"}

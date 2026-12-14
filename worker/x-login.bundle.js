@@ -2915,7 +2915,7 @@ var DC_COLS = [
   // 新しく登録されたお店（地図・ネット）
   ["spots", (f, id) => ({ title: "\u{1F4CD} \u65B0\u3057\u3044\u304A\u5E97\u304C\u5730\u56F3\u306B\u767B\u9332\u3055\u308C\u307E\u3057\u305F", lines: [`${f.name || ""}\uFF08${PREF_NAMES[(+f.pref || 0) - 1] || ""}\u30FB${f.cat || ""}\uFF09`, f.addr && `\u4F4F\u6240\uFF1A${f.addr}`, f.how && `\u6255\u3044\u65B9\uFF1A${f.how}`], link: `https://jpyc-map.pages.dev/s/${encodeURIComponent(id)}` })],
   ["online", (f) => ({ title: "\u{1F6D2} \u65B0\u3057\u3044\u30CD\u30C3\u30C8\u306E\u304A\u5E97\u304C\u767B\u9332\u3055\u308C\u307E\u3057\u305F", lines: [`${f.name || ""}\uFF08${f.genre || ""}\uFF09`, f.url && f.url, f.note && `\u3072\u3068\u3053\u3068\uFF1A${f.note}`], link: "https://jpyc-map.pages.dev/" })],
-  ["tips", (f) => ({ title: "\u{1F4A1} \u304A\u5E97\u306E\u60C5\u5831\u63D0\u4F9B", lines: [f.name && `\u5E97\u540D\uFF1A${f.name}`, f.place && `\u5834\u6240\uFF1A${f.place}`, f.fetched && `\u{1F4C4} ${f.fetched}`, f.note && `\u3072\u3068\u3053\u3068\uFF1A${f.note}`, f.url && f.url] })],
+  ["tips", (f) => ({ title: "\u{1F4A1} \u304A\u5E97\u306E\u60C5\u5831\u63D0\u4F9B", lines: [f.name && `\u5E97\u540D\uFF1A${f.name}`, f.place && `\u5834\u6240\uFF1A${f.place}`, f.fetched && `\u{1F4C4} ${f.fetched}`, f.note && `\u3072\u3068\u3053\u3068\uFF1A${f.note}`, f.url && f.url, f.byUid ? `\u{1F464} \u63D0\u4F9B\uFF1A${f.byName || "\uFF08\u8868\u793A\u540D\u306A\u3057\uFF09"}${f.byXh ? ` @${f.byXh}` : ""}` : "\u{1F464} \u63D0\u4F9B\uFF1A\u30ED\u30B0\u30A4\u30F3\u306A\u3057"] })],
   ["claims", (f) => ({ title: f.kind === "online" ? "\u{1F3EA} \u30AA\u30FC\u30CA\u30FC\u7533\u8ACB\uFF08\u30CD\u30C3\u30C8\u306E\u304A\u5E97\uFF09" : "\u{1F3EA} \u30AA\u30FC\u30CA\u30FC\u7533\u8ACB", lines: [`\u304A\u5E97\uFF1A${f.spotName || ""}`, `\u7533\u8ACB\u3057\u305F\u4EBA\uFF1A${f.name || ""}`, f.via === "dm" ? "\u{1F4AC} \u904B\u55B6\u3068DM\u6E08\u307F\uFF08DM\u306E\u76F8\u624B\u3068\u540C\u3058\u30A2\u30AB\u30A6\u30F3\u30C8\u304B\u78BA\u8A8D\uFF09" : `\u78BA\u8A8D\u306E\u8A00\u8449\uFF1A${f.code || ""}`, f.proof] })],
   ["reports", (f) => ({ title: f.reason === "review" ? "\u{1F6A9} \u53E3\u30B3\u30DF\u306E\u901A\u5831" : "\u{1F6A9} \u770B\u677F\u306E\u901A\u5831", lines: [`\u304A\u5E97\uFF1A${f.spotName || ""}`, f.note && `\u5185\u5BB9\uFF1A${f.note}`] })],
   ["contact", () => ({ title: "\u2709\uFE0F \u304A\u554F\u3044\u5408\u308F\u305B", lines: ["\u5185\u5BB9\u306F\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044"] })]
@@ -3005,6 +3005,24 @@ async function peek(link) {
     return "";
   }
 }
+var b64dec = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function verifyIdToken(tok) {
+  try {
+    const [h, p, sig] = String(tok || "").split(".");
+    if (!h || !p || !sig) return null;
+    const hd = JSON.parse(new TextDecoder().decode(b64dec(h))), pl = JSON.parse(new TextDecoder().decode(b64dec(p)));
+    const now = Math.floor(Date.now() / 1e3);
+    if (hd.alg !== "RS256" || pl.aud !== PROJECT || pl.iss !== "https://securetoken.google.com/" + PROJECT || !(pl.exp > now) || !(pl.iat <= now + 60) || !pl.sub) return null;
+    const keys = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com", { cf: { cacheTtl: 3600, cacheEverything: true } }).then((r) => r.json());
+    const jwk = (keys.keys || []).find((k) => k.kid === hd.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64dec(sig), enc.encode(h + "." + p));
+    return ok ? String(pl.sub) : null;
+  } catch {
+    return null;
+  }
+}
 async function tip(req, env) {
   let b;
   try {
@@ -3028,7 +3046,21 @@ async function tip(req, env) {
   await env.STATE.put(kDay, String(nDay + 1), { expirationTtl: 2 * 86400 });
   const fetched = link ? await peek(link) : "";
   const tok = await googleToken(env);
-  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, fetched: { stringValue: fetched }, ih: { stringValue: ih }, at: { timestampValue: (/* @__PURE__ */ new Date()).toISOString() } };
+  let byUid = "", byName = "", byXh = "";
+  const uid = b.idt ? await verifyIdToken(b.idt) : null;
+  if (uid && /^[A-Za-z0-9_:-]{1,128}$/.test(uid)) {
+    byUid = uid;
+    try {
+      const u = await fetch(`${FS}/users/${encodeURIComponent(uid)}`, { headers: { authorization: "Bearer " + tok } });
+      if (u.ok) {
+        const f = (await u.json()).fields || {};
+        byName = clip(f.name && f.name.stringValue, 20);
+        byXh = clip(f.xh && f.xh.stringValue, 15);
+      }
+    } catch {
+    }
+  }
+  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, fetched: { stringValue: fetched }, byUid: { stringValue: byUid }, byName: { stringValue: byName }, byXh: { stringValue: byXh }, ih: { stringValue: ih }, at: { timestampValue: (/* @__PURE__ */ new Date()).toISOString() } };
   const r = await fetch(`${FS}/tips`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ fields }) });
   if (!r.ok) {
     console.log("tip", r.status, await r.text());

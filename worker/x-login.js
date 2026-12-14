@@ -360,7 +360,7 @@ const DC_COLS = [
   // 新しく登録されたお店（地図・ネット）
   ["spots", (f, id) => ({ title: "📍 新しいお店が地図に登録されました", lines: [`${f.name || ""}（${PREF_NAMES[(+f.pref || 0) - 1] || ""}・${f.cat || ""}）`, f.addr && `住所：${f.addr}`, f.how && `払い方：${f.how}`], link: `https://jpyc-map.pages.dev/s/${encodeURIComponent(id)}` })],
   ["online", (f) => ({ title: "🛒 新しいネットのお店が登録されました", lines: [`${f.name || ""}（${f.genre || ""}）`, f.url && f.url, f.note && `ひとこと：${f.note}`], link: "https://jpyc-map.pages.dev/" })],
-  ["tips", (f) => ({ title: "💡 お店の情報提供", lines: [f.name && `店名：${f.name}`, f.place && `場所：${f.place}`, f.fetched && `📄 ${f.fetched}`, f.note && `ひとこと：${f.note}`, f.url && f.url] })],
+  ["tips", (f) => ({ title: "💡 お店の情報提供", lines: [f.name && `店名：${f.name}`, f.place && `場所：${f.place}`, f.fetched && `📄 ${f.fetched}`, f.note && `ひとこと：${f.note}`, f.url && f.url, f.byUid ? `👤 提供：${f.byName || "（表示名なし）"}${f.byXh ? ` @${f.byXh}` : ""}` : "👤 提供：ログインなし"] })],
   ["claims", (f) => ({ title: f.kind === "online" ? "🏪 オーナー申請（ネットのお店）" : "🏪 オーナー申請", lines: [`お店：${f.spotName || ""}`, `申請した人：${f.name || ""}`, f.via === "dm" ? "💬 運営とDM済み（DMの相手と同じアカウントか確認）" : `確認の言葉：${f.code || ""}`, f.proof] })],
   ["reports", (f) => ({ title: f.reason === "review" ? "🚩 口コミの通報" : "🚩 看板の通報", lines: [`お店：${f.spotName || ""}`, f.note && `内容：${f.note}`] })],
   ["contact", () => ({ title: "✉️ お問い合わせ", lines: ["内容は管理画面で確認してください"] })],
@@ -433,6 +433,23 @@ async function peek(link) {
     return clip(stripTags([title, desc].filter(Boolean).join(" ／ ")), 400);
   } catch { return ""; }
 }
+// ログインしている人の情報提供：FirebaseのIDトークンを確かめて、送った人（表示名・Xのアカウント）を運営にだけ伝える
+const b64dec = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function verifyIdToken(tok) {
+  try {
+    const [h, p, sig] = String(tok || "").split(".");
+    if (!h || !p || !sig) return null;
+    const hd = JSON.parse(new TextDecoder().decode(b64dec(h))), pl = JSON.parse(new TextDecoder().decode(b64dec(p)));
+    const now = Math.floor(Date.now() / 1000);
+    if (hd.alg !== "RS256" || pl.aud !== PROJECT || pl.iss !== "https://securetoken.google.com/" + PROJECT || !(pl.exp > now) || !(pl.iat <= now + 60) || !pl.sub) return null;
+    const keys = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com", { cf: { cacheTtl: 3600, cacheEverything: true } }).then((r) => r.json());
+    const jwk = (keys.keys || []).find((k) => k.kid === hd.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64dec(sig), enc.encode(h + "." + p));
+    return ok ? String(pl.sub) : null;
+  } catch { return null; }
+}
 async function tip(req, env) {
   let b;
   try { const t = await req.text(); if (t.length > 4000) return json({ error: "too_long" }, 413); b = JSON.parse(t); } catch { return json({ error: "bad_request" }, 400); }
@@ -451,7 +468,16 @@ async function tip(req, env) {
   await env.STATE.put(kDay, String(nDay + 1), { expirationTtl: 2 * 86400 });
   const fetched = link ? await peek(link) : "";
   const tok = await googleToken(env);
-  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, fetched: { stringValue: fetched }, ih: { stringValue: ih }, at: { timestampValue: new Date().toISOString() } };
+  let byUid = "", byName = "", byXh = "";
+  const uid = b.idt ? await verifyIdToken(b.idt) : null;
+  if (uid && /^[A-Za-z0-9_:-]{1,128}$/.test(uid)) {
+    byUid = uid;
+    try {
+      const u = await fetch(`${FS}/users/${encodeURIComponent(uid)}`, { headers: { authorization: "Bearer " + tok } });
+      if (u.ok) { const f = (await u.json()).fields || {}; byName = clip(f.name && f.name.stringValue, 20); byXh = clip(f.xh && f.xh.stringValue, 15); }
+    } catch {}
+  }
+  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, fetched: { stringValue: fetched }, byUid: { stringValue: byUid }, byName: { stringValue: byName }, byXh: { stringValue: byXh }, ih: { stringValue: ih }, at: { timestampValue: new Date().toISOString() } };
   const r = await fetch(`${FS}/tips`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ fields }) });
   if (!r.ok) { console.log("tip", r.status, await r.text()); return json({ error: "save" }, 500); }
   return json({ ok: true });
