@@ -1068,6 +1068,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </style>
 </head>
 <body>
+<noscript><p>JPYCツカエルMAPは、JPYC（日本円ステーブルコイン）で払えるお店の地図です。地図を見るにはJavaScriptを有効にしてください。<a href="/area">都道府県・カテゴリからお店を探す</a> ／ <a href="/area/net">ネットのお店</a> ／ <a href="/guide">JPYCはじめてガイド</a></p></noscript>
 <div class="app">
 <header class="top">
   <h1 class="logo dela"><a href="./" id="homeL" title="最初の画面に戻る" aria-label="JPYCツカエルMAP（最初の画面に戻る）"><b>ここ！</b>JPYCツカエルMAP</a></h1>
@@ -1561,8 +1562,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=81"><\/script>')})()</script>
-<script src="i18n.js?v=149"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=82"><\/script>')})()</script>
+<script src="i18n.js?v=150"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1890,6 +1891,7 @@ function popHtml(s){
   ${s.photo&&PHOTO_RE.test(s.photo)?`<div class="row"><button data-ph="${esc(s.id)}">写真を見る（${/instagram/.test(s.photo)?"Instagram":"X"}）</button></div>`:""}
   ${fb?`<div class="row"><button data-b="${esc(s.id)}">掲示板</button><button data-gm="${esc(s.id)}">👥 ここに集まる</button>${s.by&&s.by!==me&&owners.get(s.by)===s.id?`<button data-m="${esc(s.id)}">店主にメッセージ</button>`:""}</div>`:""}
   <div class="row"><a href="${esc(gm)}" target="_blank" rel="noopener">Googleマップ</a>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">お店のサイト</a>`:""}</div>
+  <div class="row"><a href="/s/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">📄 紹介ページ</a></div>
   <div class="row"><a href="${esc(shareUrl(s))}" target="_blank" rel="noopener">Xでシェア</a><button data-cp="${esc(s.id)}">リンクをコピー</button>${fb&&s.by!==me?`<button data-rp="${esc(s.id)}">通報</button>`:""}</div>
   <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small>
   </details></div>`;
