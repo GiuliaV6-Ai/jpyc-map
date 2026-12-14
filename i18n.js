@@ -176,6 +176,7 @@ Object.assign(D,{"🔗 URLだけで情報提供": "🔗 Send info with just a UR
 Object.assign(D,{"🔗 知っているお店を教える": "🔗 Tell us about a shop", "ログイン不要・URLを貼るだけでもOK": "No login · a URL is enough"});
 Object.assign(D,{"📣 使えた報告": "📣 Reports", "🔗 お店を教える": "🔗 Tell us a shop", "📘 はじめてガイド": "📘 Beginner's guide", "JPYCの手に入れ方・お店での払い方": "Getting JPYC and paying at shops"});
 Object.assign(D,{"📍 地図のお店": "📍 On the map", "🛒 ネットのお店": "🛒 Online shops"});
+Object.assign(D,{"🛒 JPYCで払えるネットのお店": "🛒 Online shops that accept JPYC", "📍 地図にもどる": "📍 Back to map", "ショップを開く ↗": "Open shop ↗"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -183,6 +184,7 @@ Object.assign(D,WD);
 
 const ago=a=>a==="今日"?"today":a==="昨日"?"yesterday":a.replace(/^(\d+)日前$/,(m,n)=>n+(n==="1"?" day ago":" days ago"));
 const R=[
+ [/^(\d+)件　ネットショップ・ECサイト・デジタルコンテンツなど。リンク先のURL（ドメイン）を確かめてからご利用ください。$/,"$1 shops — online stores, e-commerce sites, digital content and more. Check the link's domain before using it."],
  [/^🏪 お店へのお知らせ (\d+)件 ›$/,"🏪 Shop updates: $1 ›"],[/^まだ返信していない口コミ：(\d+)件$/,"Reviews without a reply: $1"],
  [/^💬 新しい口コミが (\d+) 件届きました$/,"💬 $1 new review(s)"],[/^🎉「ツカエタ」が (\d+) 件増えました$/,"🎉 $1 more “Paid OK”"],[/^🙁「ツカエナカッタ」が (\d+) 件増えました$/,"🙁 $1 more “Didn't work”"],
  [/^新着：地図のお店 (\d+)か所・ネットのお店 (\d+)件$/,"New: $1 on the map · $2 online"],
