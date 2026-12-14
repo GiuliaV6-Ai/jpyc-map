@@ -761,6 +761,25 @@ body{background:#fff;color:#000}
 .ntf button{flex:none;white-space:nowrap;height:auto;min-height:32px;padding:4px 12px}
 .ntf button[hidden],#ntfI[hidden]{display:none}
 .ntf span{flex:1;min-width:0;line-height:1.5}
+
+/* 見やすさ整理：一覧はお店が先、案内やタイルはその下 */
+.side>.sum{order:0}.side>.tabs2{order:1}.side>.netBox{order:2}.side>.qrow{order:3}.side>.flt{order:4}.side>.cats{order:5}.side>.list{order:6}.side>.instRow{order:7}.side>.regB{order:8}.side>.hub{order:9}.side>.near{order:10}.side>.foot{order:11}
+@media(min-width:601px){.side>.regB{order:2}}
+.instRow{margin:8px 14px;text-align:center}.instRow[hidden]{display:none}
+.sumB{display:none}
+@media(max-width:600px){
+  /* 地図の上に浮かぶものを減らす：登録とネットのお店は下のバーへ、拡大縮小はピンチで */
+  #addB,.netSign{display:none!important}
+  .leaflet-control-zoom{display:none}
+  .sumB{display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 10px;border-radius:18px;border:2px solid #000;background:#fff;color:#000;font-weight:800;font-size:13px;white-space:nowrap}
+  .sumB[hidden]{display:none}
+  .sumB b{min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#e5173a;color:#fff;display:grid;place-items:center;font-size:11px}
+  .sumAdd{background:#e5173a;color:#fff}
+  #sumP{display:none}
+  .side:not(.open) .instRow{display:none}
+  .sum{gap:6px}
+}
+html.dark .sumB:not(.sumAdd){background:#222;color:#fff;border-color:#888}
 </style>
 <style id="darkCSS">
 /* 暗い画面（自動生成：白い面を暗く、黒い文字と線を明るく。看板・ヘッダーの黄色はそのまま） */
@@ -1088,14 +1107,14 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="main">
   <div class="wrap"><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛒</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
   <aside class="side" aria-label="お店の一覧">
-    <div class="sum"><div class="n dela" id="cnt">0<small>か所</small></div><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
+    <div class="sum"><div class="n dela" id="cnt">0<small>か所</small></div><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sumB" id="sumNet" hidden>🛒<b id="sumNetN" translate="no"></b></button><button type="button" class="sumB sumAdd" id="sumAdd" aria-label="お店を登録">＋登録</button><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
     <div class="tabs2" role="tablist"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">📍 地図のお店<span id="mapN" translate="no"></span></button><button type="button" role="tab" id="tabNet" aria-selected="false">🛒 ネットのお店<span id="netN" translate="no"></span></button></div>
     <div class="netBox" id="netBox" hidden>
       <p class="hint warn">⚠ リンク先は運営未確認です。URLを確かめてからどうぞ。</p>
       <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" hidden aria-label="ネットショップを登録">＋ 登録</button></div>
       <ul class="netList" id="netList"></ul>
     </div>
-    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><p class="fltOn" id="fltOn" hidden></p><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></div>
+    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><p class="fltOn" id="fltOn" hidden></p></div>
     <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
     <div class="hub" id="hub">
       <button type="button" class="fdStrip" id="fdStrip"><b>📣 使えた報告</b><span id="fdLast">読み込み中…</span><i>もっと見る ›</i></button>
@@ -1113,6 +1132,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
     <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳</button><button type="button" class="btn alt" id="omB">おみくじ</button><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">新着のお知らせ</button><button type="button" class="btn alt" id="themeB">画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
     <ul class="list" id="list"></ul>
+    <p class="instRow"><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></p>
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
       <p><a class="lnk" href="/guide">JPYCはじめてガイド</a> ／ <a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="/terms" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
@@ -1571,8 +1591,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=88"><\/script>')})()</script>
-<script src="i18n.js?v=156"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=89"><\/script>')})()</script>
+<script src="i18n.js?v=157"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2520,6 +2540,7 @@ function setNetMode(on){
   if(on)renderNet();
 }
 $("tabMap").onclick=()=>setNetMode(false);$("tabNet").onclick=()=>setNetMode(true);
+$("sumNet").onclick=()=>$("netSign").onclick();$("sumAdd").onclick=()=>{if(netMode)setNetMode(false);$("addB").onclick()};
 $("netSign").onclick=()=>{setNetMode(true);if(innerWidth<=600&&!document.body.classList.contains("listOpen"))$("sideT").click()};
 $("netPane").addEventListener("click",e=>{
   if(e.target.closest("[data-npmap]")){setNetMode(false);setTimeout(()=>map.invalidateSize(),50);return}
@@ -2693,7 +2714,7 @@ function warmNet(url){let u;try{u=new URL(url)}catch{return}if(u.protocol!=="htt
 for(const ev of ["pointerenter","touchstart","focusin"])document.addEventListener(ev,e=>{const a=e.target.closest&&e.target.closest("a.netGo");if(a)warmNet(a.href)},{capture:true,passive:true});
 function renderNet(){
   $("netN").textContent=onlineList.length?" "+onlineList.length:"";sumText();nwStrip();
-  $("netSign").hidden=!onlineList.length;$("netSignN").textContent=onlineList.length;
+  $("netSign").hidden=!onlineList.length;$("netSignN").textContent=onlineList.length;$("sumNet").hidden=!onlineList.length;$("sumNetN").textContent=onlineList.length;
   if(!netMode)return;
   const q=norm($("nq").value),g=$("ng").value;
   const L2=onlineList.filter(o=>(!g||o.genre===g)&&(!q||norm(o.name+o.note+hostOf(o.url)).includes(q)))
