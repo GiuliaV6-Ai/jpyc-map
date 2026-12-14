@@ -1000,7 +1000,8 @@ html.dark .boSay .beX{background:var(--sign);color:#000}
 html.dark .msn .done{background:#d3121a;color:#fff}
 html.dark .tiles i{background:#eee;color:#888}
 html.dark .tiles i.on{background:#d3121a;color:#fff}
-html.dark .lucky{background:#fffbe6}
+html.dark .lucky{background:#2f2a14;color:#f2f2ee;border-color:#cfd2da}html.dark .lucky small,html.dark .lucky span{color:#e2dfcf}
+#omGo:disabled{opacity:1;background:#5a5f6e!important;color:#fff!important;cursor:default}
 html.dark .newsB i{background:var(--hot)}
 html.dark .news .nw{background:var(--hot);color:#fff}
 html.dark .vtag{background:#1f9d55;color:#fff}
@@ -1728,10 +1729,11 @@ let clockOff=0;const srvNow=()=>Date.now()+clockOff;
 const prefOf=t=>{const s=norm(t);const i=PREFS.findIndex(p=>s.startsWith(p));return i+1};
 
 function focusSpot(s){
+  if(netMode)setNetMode(false);
   if(!markers.get(s.id)||!clusters.hasLayer(markers.get(s.id))){["fq","fp","fc","fm","fn"].forEach(i=>$(i).value="");render()}
   const mk=markers.get(s.id);if(mk)clusters.zoomToShowLayer(mk,()=>{map.setView(mk.getLatLng(),17);mk.openPopup()});
 }
-$("findF").addEventListener("submit",async e=>{e.preventDefault();
+$("findF").addEventListener("submit",async e=>{e.preventDefault();if(netMode)setNetMode(false);
   // まず登録済みの店名から探す
   const q=$("q").value.trim(),k=norm(q);
   const hit=k.length>=2?spots.filter(s=>norm(s.name+" "+(s.tags||"")+" "+(s.wallets||[]).join(" ")).includes(k)):[];
@@ -1983,7 +1985,7 @@ $("tpF").addEventListener("submit",async e=>{e.preventDefault();
   catch{$("tpE").textContent="送れませんでした。電波の良いところでもう一度お試しください"}
   finally{btn.disabled=false}});
 document.addEventListener("click",e=>{if(e.target.closest("[data-reg]")){if(netMode){openNetForm();return}if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick()}});
-$("addB").onclick=()=>{if(!needLogin())return;if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
+$("addB").onclick=()=>{if(netMode&&!tmp){openNetForm();return}if(!needLogin())return;if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
 map.on("click",e=>{if($("sheet").classList.contains("open"))return;if(tmp){tmp.setLatLng(e.latlng);return}
   if(fb&&!me)return;
   if(map.getZoom()<14){map.flyTo(e.latlng,Math.min(map.getZoom()+3,16),{duration:.6});say("もう少し拡大してから押すと、看板を立てられます");return}openForm(null,e.latlng)});
