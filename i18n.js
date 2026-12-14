@@ -210,7 +210,7 @@ Object.assign(D,{"運営とXのDMでやり取りしたお店（ポスト不要�
 Object.assign(D,{"お店の公式Instagram（分かれば）": "Shop's official Instagram (if known)", "@ユーザー名 か InstagramのURL": "@username or Instagram URL", "Instagramは @ユーザー名 か、プロフィールのURLを入れてください": "Enter the Instagram @username or profile URL"});
 Object.assign(D,{"お店の公式X（分かれば）": "Shop's official X (if known)", "@ユーザー名 か XのURL": "@username or X URL", "Xは @ユーザー名 か、プロフィールのURLを入れてください": "Enter the X @username or profile URL"});
 Object.assign(D,{"送った内容は運営だけが読みます。ログインしているときは、表示名とXのアカウントも運営にだけ伝わります（公開はされません）。": "Only the team reads what you send. If you're logged in, your display name and X account are shared with the team only (never made public)."});
-Object.assign(D,{"医療・ヘルスケア": "Medical & healthcare", "治療院・ボディケア": "Therapy & body care", "いやし運◎ 体をほぐすと、運もほぐれそう。": "Healing luck ◎ Loosen up your body and your luck will follow."});
+Object.assign(D,{"美容・サロン": "Beauty & salons", "きれい運◎ 髪や爪を整えると、気分も上向きそう。": "Beauty luck ◎ A little grooming will lift your mood.", "医療・ヘルスケア": "Medical & healthcare", "治療院・ボディケア": "Therapy & body care", "いやし運◎ 体をほぐすと、運もほぐれそう。": "Healing luck ◎ Loosen up your body and your luck will follow."});
 Object.assign(D,{"＋登録": "+ Add"});
 Object.assign(D,{"しばらく確認なし":"Not checked lately","🗓 まだ確認の記録はありません":"🗓 Not checked yet"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
