@@ -2547,6 +2547,7 @@ var x_login_default = {
       if (url.pathname === "/backup/last") return cors(json(JSON.parse(await env.STATE.get("backup:last") || "{}")), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/status") return cors(json({ x: await xPaused(env) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/discord/test") return json(await discordTest(env));
+      if (url.pathname === "/discord/status") return json({ webhook: !!env.DISCORD_WEBHOOK, lastRun: +(await env.STATE.get("dc:lastrun") || 0) || null, seen: Object.fromEntries(await Promise.all(DC_COLS.map(async ([c]) => [c, +(await env.STATE.get("dc:seen:" + c) || 0) || null]))) });
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/tip") {
         const origin = siteOf(req.headers.get("Origin") || "");
@@ -2928,6 +2929,7 @@ async function dcPost(env, content) {
 }
 async function discordPoll(env) {
   if (!env.DISCORD_WEBHOOK) return;
+  await env.STATE.put("dc:lastrun", String(Date.now()));
   const tok = await googleToken(env);
   let sent = 0;
   for (const [col, fmt] of DC_COLS) {
