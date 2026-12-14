@@ -196,3 +196,4 @@ Object.assign(window.I18N_KO.D,{"🔗 URLを貼るだけでもOK": "🔗 URL만 
 Object.assign(window.I18N_KO.D,{"🔗 URLだけで情報提供": "🔗 URL만으로 정보 보내기", "「JPYC使えます」と書かれたXの投稿や記事のURLを貼るだけで、お店の情報を運営に送れます。": "‘JPYC 사용 가능’이라고 쓰인 X 게시물이나 기사의 URL만 붙이면 가게 정보를 운영팀에 보낼 수 있어요."});
 Object.assign(window.I18N_KO.D,{"🔗 知っているお店を教える": "🔗 아는 가게 알려주기", "ログイン不要・URLを貼るだけでもOK": "로그인 불필요 · URL만 붙여도 OK"});
 Object.assign(window.I18N_KO.D,{"📣 使えた報告": "📣 사용 후기", "🔗 お店を教える": "🔗 가게 알려주기", "📘 はじめてガイド": "📘 입문 가이드", "JPYCの手に入れ方・お店での払い方": "JPYC 얻는 법·가게에서 결제하는 법"});
+Object.assign(window.I18N_KO.D,{"📍 地図のお店": "📍 지도의 가게", "🛒 ネットのお店": "🛒 온라인 가게"});

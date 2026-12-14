@@ -175,6 +175,7 @@ Object.assign(D,{"🔗 URLを貼るだけでもOK": "🔗 Just paste a URL", "ht
 Object.assign(D,{"🔗 URLだけで情報提供": "🔗 Send info with just a URL", "「JPYC使えます」と書かれたXの投稿や記事のURLを貼るだけで、お店の情報を運営に送れます。": "Paste the URL of an X post or article saying a shop accepts JPYC, and it's sent to us."});
 Object.assign(D,{"🔗 知っているお店を教える": "🔗 Tell us about a shop", "ログイン不要・URLを貼るだけでもOK": "No login · a URL is enough"});
 Object.assign(D,{"📣 使えた報告": "📣 Reports", "🔗 お店を教える": "🔗 Tell us a shop", "📘 はじめてガイド": "📘 Beginner's guide", "JPYCの手に入れ方・お店での払い方": "Getting JPYC and paying at shops"});
+Object.assign(D,{"📍 地図のお店": "📍 On the map", "🛒 ネットのお店": "🛒 Online shops"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
