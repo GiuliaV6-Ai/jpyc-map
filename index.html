@@ -2664,7 +2664,7 @@ const netWarm=new Set();
 function warmNet(url){let u;try{u=new URL(url)}catch{return}if(u.protocol!=="https:"||netWarm.has(u.origin))return;netWarm.add(u.origin);
   for(const rel of ["dns-prefetch","preconnect"]){const l=document.createElement("link");l.rel=rel;l.href=u.origin;if(rel==="preconnect")l.crossOrigin="anonymous";document.head.appendChild(l)}
   const l2=document.createElement("link");l2.rel="preconnect";l2.href=u.origin;document.head.appendChild(l2);
-  const pf=document.createElement("link");pf.rel="prefetch";pf.href=u.href;pf.as="document";document.head.appendChild(pf)}
+  const pf=document.createElement("link");pf.rel="prefetch";pf.href=u.href;pf.as="document";pf.referrerPolicy="no-referrer";document.head.appendChild(pf)}
 for(const ev of ["pointerenter","touchstart","focusin"])document.addEventListener(ev,e=>{const a=e.target.closest&&e.target.closest("a.netGo");if(a)warmNet(a.href)},{capture:true,passive:true});
 function renderNet(){
   $("netN").textContent=onlineList.length?" "+onlineList.length:"";sumText();nwStrip();
