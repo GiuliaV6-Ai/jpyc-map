@@ -85,6 +85,10 @@ const back = (hash, origin = DEFAULT_ORIGIN) => new Response(null, {
 // ---- JPYCニュース（JPYC株式会社の PR TIMES の新着。見出し・日付・リンクだけ）----
 // 30分に1回だけ取りに行き、Workers KV に置いておく（無料枠の範囲）
 const NEWS_RSS = "https://prtimes.jp/companyrdf.php?company_id=54018";
+// 運営が選んで載せるJPYC関連ニュース（JPYC社のプレスリリース以外）。新しいものを上に足す
+const NEWS_PICKS = [
+  { t: "松屋銀座でステーブルコイン決済の実証開始、USDCとJPYC対応。JCB・デジガレ・CPSと実施", u: "https://www.neweconomy.jp/posts/634540", d: Date.parse("2026-12-14T12:00:00+09:00"), s: "あたらしい経済" },
+];
 const unxml = (t) => String(t || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/<[^>]*>/g, "").trim();
 export function parseNews(xml) {
@@ -94,21 +98,23 @@ export function parseNews(xml) {
     const t = unxml((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1]).slice(0, 140);
     const u = unxml((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1]);
     const d = Date.parse(unxml((it.match(/<dc:date>([\s\S]*?)<\/dc:date>|<pubDate>([\s\S]*?)<\/pubDate>/) || []).slice(1).find(Boolean)));
-    if (t && /^https:\/\/prtimes\.jp\//.test(u) && d) out.push({ t, u, d });
+    if (t && /^https:\/\/prtimes\.jp\//.test(u) && d) out.push({ t, u, d, s: "PR TIMES" });
     if (out.length >= 12) break;
   }
   return out;
 }
 async function news(env) {
   const hdr = { "content-type": "application/json", "Cache-Control": "public, max-age=600" };
-  try { const c = env.STATE && (await env.STATE.get("news")); if (c) return new Response(c, { headers: hdr }); } catch {}
+  try { const c = env.STATE && (await env.STATE.get("news2")); if (c) return new Response(c, { headers: hdr }); } catch {}
   let items = [];
   try {
     const r = await fetch(NEWS_RSS, { headers: { "User-Agent": "JPYC-TsukaeruMAP/1.0 (+https://jpyc-map.pages.dev/)" } });
     if (r.ok) items = parseNews(await r.text());
   } catch (e) { console.log("news", e && e.message); }
+  const rssOk = items.length > 0;
+  items = [...NEWS_PICKS, ...items].sort((a, b) => b.d - a.d).slice(0, 15);
   const body = JSON.stringify({ items, at: Date.now() });
-  if (items.length) { try { if (env.STATE) await env.STATE.put("news", body, { expirationTtl: 1800 }); } catch {} }
+  if (rssOk) { try { if (env.STATE) await env.STATE.put("news2", body, { expirationTtl: 1800 }); } catch {} }
   return new Response(body, { headers: hdr });
 }
 

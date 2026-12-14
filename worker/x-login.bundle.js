@@ -2586,6 +2586,9 @@ var back = (hash, origin = DEFAULT_ORIGIN) => new Response(null, {
   }
 });
 var NEWS_RSS = "https://prtimes.jp/companyrdf.php?company_id=54018";
+var NEWS_PICKS = [
+  { t: "\u677E\u5C4B\u9280\u5EA7\u3067\u30B9\u30C6\u30FC\u30D6\u30EB\u30B3\u30A4\u30F3\u6C7A\u6E08\u306E\u5B9F\u8A3C\u958B\u59CB\u3001USDC\u3068JPYC\u5BFE\u5FDC\u3002JCB\u30FB\u30C7\u30B8\u30AC\u30EC\u30FBCPS\u3068\u5B9F\u65BD", u: "https://www.neweconomy.jp/posts/634540", d: Date.parse("2026-12-14T12:00:00+09:00"), s: "\u3042\u305F\u3089\u3057\u3044\u7D4C\u6E08" }
+];
 var unxml = (t) => String(t || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&amp;/g, "&").replace(/<[^>]*>/g, "").trim();
 function parseNews(xml) {
   const out = [];
@@ -2594,7 +2597,7 @@ function parseNews(xml) {
     const t = unxml((it.match(/<title>([\s\S]*?)<\/title>/) || [])[1]).slice(0, 140);
     const u = unxml((it.match(/<link>([\s\S]*?)<\/link>/) || [])[1]);
     const d = Date.parse(unxml((it.match(/<dc:date>([\s\S]*?)<\/dc:date>|<pubDate>([\s\S]*?)<\/pubDate>/) || []).slice(1).find(Boolean)));
-    if (t && /^https:\/\/prtimes\.jp\//.test(u) && d) out.push({ t, u, d });
+    if (t && /^https:\/\/prtimes\.jp\//.test(u) && d) out.push({ t, u, d, s: "PR TIMES" });
     if (out.length >= 12) break;
   }
   return out;
@@ -2602,7 +2605,7 @@ function parseNews(xml) {
 async function news(env) {
   const hdr = { "content-type": "application/json", "Cache-Control": "public, max-age=600" };
   try {
-    const c = env.STATE && await env.STATE.get("news");
+    const c = env.STATE && await env.STATE.get("news2");
     if (c) return new Response(c, { headers: hdr });
   } catch {
   }
@@ -2613,10 +2616,12 @@ async function news(env) {
   } catch (e) {
     console.log("news", e && e.message);
   }
+  const rssOk = items.length > 0;
+  items = [...NEWS_PICKS, ...items].sort((a, b) => b.d - a.d).slice(0, 15);
   const body = JSON.stringify({ items, at: Date.now() });
-  if (items.length) {
+  if (rssOk) {
     try {
-      if (env.STATE) await env.STATE.put("news", body, { expirationTtl: 1800 });
+      if (env.STATE) await env.STATE.put("news2", body, { expirationTtl: 1800 });
     } catch {
     }
   }
