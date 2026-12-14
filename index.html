@@ -403,6 +403,7 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .clCode{display:flex;gap:8px;align-items:center;margin-top:6px}.clCode code{flex:1;font-size:20px;font-weight:800;letter-spacing:.08em;padding:8px 10px;border:2px dashed currentColor;border-radius:8px;text-align:center;background:var(--soft)}.clCode .btn{width:auto;flex:none;padding:0 14px}
 .clDone{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
 .clmBox{border:2px solid #1565c0;border-radius:12px;padding:10px 14px;margin:8px 0 14px;background:var(--soft)}.clmBox h3{margin:0 0 6px;font-size:16px}.clmBox p{margin:0 0 6px;font-size:14px}.clmBox ol{margin:0 0 8px;padding-left:1.3em;font-size:14px}.clmBox li{margin:2px 0}
+.rvAct .rvRp{margin-left:auto}.rvRpF select{width:100%}.rvAdm{margin:6px 0;padding:6px 10px;border-left:3px solid #e5173a;background:var(--soft);font-size:13px}.rvAdm b{display:inline}
 .nwStrip{background:#e6f4ff}.nwList button{display:block;width:100%;text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}.nwList .k{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid currentColor;margin-right:6px}.nwList .k.net{color:#1565c0}.nwList .k.map{color:#c62828}html.dark .nwList .k.net{color:#8cc4ff}html.dark .nwList .k.map{color:#ff9a9a}.nwList b{display:block;font-size:15px;margin:4px 0 2px}.nwList small{color:var(--mute)}html.dark .fdStrip.nwStrip{background:#1c2a3a}.nwStrip small{color:inherit;opacity:.75;font-size:12px}
 html.dark .fdStrip{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}html.dark .fdStrip span,html.dark .fdStrip i{color:#d8d6c8}
 .fdList{list-style:none;margin:0 0 8px;padding:0;max-height:min(60vh,520px);overflow:auto}.fdList li{border-bottom:1px dashed #999;padding:10px 2px}.fdList .fdS{font-weight:900;font-size:15px}.fdList .fdT{margin:4px 0;white-space:pre-wrap;word-break:break-word}.fdList small{color:#666}.fdList .lnk{font-size:13px}
@@ -1514,8 +1515,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=67"><\/script>')})()</script>
-<script src="i18n.js?v=135"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=68"><\/script>')})()</script>
+<script src="i18n.js?v=136"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1532,6 +1533,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s||"").normalize("NFKC").replace(/\s+/g,"");
 const RV_TAGS=[["smooth","⚡","スムーズに払えた"],["staff","🙂","店員さんが慣れていた"],["qr","📱","QRがすぐ出てきた"],["again","🔁","また使いたい"],["perk","🎁","特典・割引があった"],["newbie","🔰","はじめてでも安心"],["slow","⏳","少し時間がかかった"],["asked","💬","払い方を店員さんに聞いた"]];
+const RV_RP=["失礼・攻撃的な内容","事実と違う・JPYCと関係ない","個人情報が書かれている","宣伝・いたずら","その他"];
 const RV=Object.fromEntries(RV_TAGS.map(t=>[t[0],t]));
 let rvOff=false,rvSpot=null;const rvCache=new Map();// id -> 口コミの配列
 const rvMs=x=>x&&typeof x.toMillis==="function"?x.toMillis():(+x||0);
@@ -2305,7 +2307,7 @@ function renderReviews(){
     ${(r.tags||[]).length?`<div class="rvc">${r.tags.filter(k=>RV[k]).map(k=>rvChip(k)).join("")}</div>`:""}
     ${r.text?`<p class="tx" translate="no">${esc(r.text)}</p>`:""}
     ${r.reply?`<div class="rvRe"><b>お店より</b><span translate="no">${esc(r.reply)}</span></div>`:""}
-    <div class="rvAct">${owner&&!mine?`<button type="button" data-rvre="${esc(r.id)}">${r.reply?"返信を直す":"返信する"}</button>`:""}${mine?`<button type="button" data-rved>直す</button>`:""}${admin&&!mine?`<button type="button" data-rvad="${esc(r.id)}">削除（運営）</button>`:""}</div>
+    <div class="rvAct">${owner&&!mine?`<button type="button" data-rvre="${esc(r.id)}">${r.reply?"返信を直す":"返信する"}</button>`:""}${mine?`<button type="button" data-rved>直す</button>`:""}${admin&&!mine?`<button type="button" data-rvad="${esc(r.id)}">削除（運営）</button>`:""}${!mine?`<button type="button" class="rvRp" data-rvrp="${esc(r.id)}">🚩 通報</button>`:""}</div>
   </li>`}).join(""):`<li class="rvNo">まだ口コミはありません。</li>`;
   // 書くところ：書ける人だけにフォームを出す
   const ok=(s.ok||[]).includes(me)||(s.ng||[]).includes(me);let why="";
@@ -2344,6 +2346,15 @@ $("rvL").addEventListener("click",async e=>{const s=rvSpot;if(!s)return;
   if(e.target.closest("[data-rved]")){$("rvW").scrollIntoView({behavior:"smooth",block:"start"});$("rvTx").focus();return}
   const ad=e.target.closest("[data-rvad]");if(ad){if(!confirm("この口コミを削除しますか？（運営）"))return;
     try{if(!DEMO)await F.deleteDoc(F.doc(DB,"spots",s.id,"reviews",ad.dataset.rvad));else rvCache.set(s.id,(rvCache.get(s.id)||[]).filter(r=>r.id!==ad.dataset.rvad));if(!DEMO)await loadReviews(s.id);renderReviews();say("削除しました")}catch{say("削除できませんでした")}return}
+  const rp=e.target.closest("[data-rvrp]");if(rp){if(!needLogin())return;const li=rp.closest("li");if(li.querySelector(".rvRpF"))return;
+    const f=document.createElement("form");f.className="rvRF rvRpF";
+    f.innerHTML=`<label class="fld"><span>どんな問題ですか</span><select>${RV_RP.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label><textarea maxlength="160" rows="2" placeholder="くわしく（任意）"></textarea><p class="hint small">運営だけが読みます。書いた人やお店には知らされません。</p><div class="acts"><button type="button" class="btn alt" data-rvrpc>やめる</button><button type="submit" class="btn hot">通報する</button></div>`;
+    li.appendChild(f);f.querySelector("[data-rvrpc]").onclick=()=>f.remove();
+    f.onsubmit=async ev=>{ev.preventDefault();const note=(f.querySelector("select").value+"："+f.querySelector("textarea").value.trim()).slice(0,200);
+      if(DEMO){f.remove();say("見本なので送信はしていません。本番では運営に届きます",4000);return}
+      try{await F.setDoc(F.doc(DB,"reports",s.id+"__"+me+"__r__"+rp.dataset.rvrp),{spot:s.id,spotName:[...s.name].slice(0,60).join(""),review:rp.dataset.rvrp,reason:"review",note,by:me,byName:idLabel(profile).slice(0,40),at:F.serverTimestamp()});
+        f.remove();say("通報しました。運営が確かめます",4000)}
+      catch(err){console.error(err);say(err.code==="permission-denied"?"この口コミはすでに通報しています":"通報できませんでした",4000)}};return}
   const re=e.target.closest("[data-rvre]");if(re){const li=re.closest("li");if(li.querySelector(".rvRF"))return;const r=(rvCache.get(s.id)||[]).find(x=>x.id===re.dataset.rvre);
     const f=document.createElement("form");f.className="rvRF";f.innerHTML=`<textarea maxlength="200" rows="2" placeholder="例：ありがとうございます！またお待ちしています"></textarea><div class="acts"><button type="button" class="btn alt" data-rvrc>やめる</button><button type="submit" class="btn hot">返信する</button></div>`;
     f.querySelector("textarea").value=r?.reply||"";li.appendChild(f);f.querySelector("textarea").focus();
@@ -2407,7 +2418,7 @@ const demoStore=()=>{
   if(qp.has("owner")){
     Object.assign(spots[0],{by:"demo",pay:A,payNet:["Polygon","Ethereum"],hours:"10:00-19:00",promo:"JPYC払いでドリンク1杯サービス",promoUntil:t+7*864e5});
     profile={name:"お試し店主",shopId:"d1",shop:"サンプル珈琲店",xh:"",xid:"",wa:A};owners.set("demo","d1");
-    if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;claims=[{id:"d2_u9",spot:"d2",spotName:"サンプル居酒屋",by:"u9",name:"居酒屋の店主",code:"JPYC-MAP-7Q3K2D",proof:"https://x.com/example/status/2",at:Date.now()}];tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},{id:"t3",name:"見本記事サイト（架空）",place:"ネット",note:"有料記事をJPYCで買えます",url:"https://example.com/articles/",at:Date.now()},{id:"t4",name:"",place:"",note:"",url:"https://x.com/example/status/1",fetched:"[X] 見本カフェ（架空）：本日からJPYC使えます！ 渋谷店にて #JPYC",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
+    if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;reports=[{id:"d1__u5__r__u2",spot:"d1",spotName:"サンプル珈琲店",review:"u2",reason:"review",note:"失礼・攻撃的な内容：テスト",byName:"見本ユーザー",at:Date.now()}];claims=[{id:"d2_u9",spot:"d2",spotName:"サンプル居酒屋",by:"u9",name:"居酒屋の店主",code:"JPYC-MAP-7Q3K2D",proof:"https://x.com/example/status/2",at:Date.now()}];tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},{id:"t3",name:"見本記事サイト（架空）",place:"ネット",note:"有料記事をJPYCで買えます",url:"https://example.com/articles/",at:Date.now()},{id:"t4",name:"",place:"",note:"",url:"https://x.com/example/status/1",fetched:"[X] 見本カフェ（架空）：本日からJPYC使えます！ 渋谷店にて #JPYC",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
     setTimeout(()=>{try{showProfile();authUI();render()}catch(e){console.error(e)}},0);
   }else $("addB").style.display="none";
   render();
@@ -3310,7 +3321,7 @@ $("rpF").addEventListener("submit",async e=>{
 });
 // 管理者：通報一覧
 let reports=[],unsubRep=null;
-const RR={closed:"閉店・使えない",wrong:"情報がまちがい",abuse:"いたずら・不適切",other:"その他"};
+const RR={closed:"閉店・使えない",wrong:"情報がまちがい",abuse:"いたずら・不適切",other:"その他",review:"💬 口コミの通報"};
 let contacts=[],unsubCq=null,tips=[],unsubTp=null,claims=[],unsubCl=null;
 const CQK={fix:"訂正",delete:"削除の依頼",bug:"不具合",other:"そのほか"};
 function repBadge(){setTimeout(()=>{try{owShow()}catch{}},0);const n=reports.length+contacts.length+tips.length+claims.length;$("rBadge").textContent=n?" "+n:"";
@@ -3361,7 +3372,11 @@ function adminSummary(){
     <dt>確認が古い（90日以上「ツカエタ」なし）</dt><dd>${stale.length?stale.slice(0,20).map(sp).join("　"):"なし"}</dd>
     <dt>最新のバックアップ</dt><dd>${bk}</dd></dl></li>`;
 }
-function renderReports(){
+// 管理画面：通報された口コミの中身を見せる
+async function fillRvAdm(){for(const el of document.querySelectorAll("[data-rvq]")){if(el.dataset.done)continue;el.dataset.done="1";const [sp,rv]=el.dataset.rvq.split("|");
+  try{const d=DEMO?null:await F.getDoc(F.doc(DB,"spots",sp,"reviews",rv));const r=d&&d.exists()?d.data():(rvCache.get(sp)||[]).find(x=>x.id===rv);
+    el.innerHTML=r?`<b translate="no">${esc(r.name||"")}</b>：${(r.tags||[]).filter(k=>RV[k]).map(k=>esc(RV[k][1]+" "+RV[k][2])).join("・")}${r.text?`<br><span translate="no">「${esc(r.text)}」</span>`:""}`:"（口コミはもう削除されています）"}catch{el.textContent="（口コミを読み込めませんでした）"}}}
+function renderReports(){setTimeout(fillRvAdm,0);
   loadBackupInfo();
   const cq=contacts.map((c,i)=>`<li><b>📩 お問い合わせ（${esc(CQK[c.kind]||c.kind)}）</b><span translate="no">${esc(c.text)}</span>${c.reply?`<br>返信先：<span translate="no">${esc(c.reply)}</span>`:""}<br><small>${esc(c.byName||"")} ・ ${esc(fmt(c.at))}</small>
     <div class="row"><button data-cqok="${i}">片付ける</button></div></li>`).join("");
@@ -3373,7 +3388,8 @@ function renderReports(){
     <p class="small">リンク先がお店の公式のアカウント・サイトで、上の確認の言葉が書かれているか確かめてから承認してください。</p>
     <div class="row">${s?`<button data-clok="${i}">✅ 承認して引き継ぐ</button>`:""}<button data-clng="${i}">却下する</button></div></li>`}).join("");
   $("cm").innerHTML=adminSummary()+cl+tp+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
-    <div class="row"><button data-rv="${i}">看板を見る</button><button data-rdel="${i}">看板を削除</button><button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq||tp?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
+    ${r.review?`<div class="rvAdm" data-rvq="${esc(r.spot)}|${esc(r.review)}">口コミを読み込み中…</div>`:""}
+    <div class="row"><button data-rv="${i}">看板を見る</button>${r.review?`<button data-rvdel="${i}">口コミを削除</button>`:`<button data-rdel="${i}">看板を削除</button>`}<button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq||tp?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
 }
 $("cm").addEventListener("click",async e=>{
   const av=e.target.closest("[data-av]"),an=e.target.closest("[data-an]");
@@ -3381,7 +3397,9 @@ $("cm").addEventListener("click",async e=>{
   if(an){const o=onlineList.find(x=>x.id===an.dataset.an);if(o){$("chat").classList.remove("open");if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();setNetMode(true);$("nq").value=o.name;renderNet()}return}
   const v=e.target.closest("[data-rv]"),d=e.target.closest("[data-rdel]"),k=e.target.closest("[data-rok]"),q=e.target.closest("[data-cqok]");
   const tr=e.target.closest("[data-tpreg]"),tk=e.target.closest("[data-tpok]"),tn=e.target.closest("[data-tpnet]");
-  const co=e.target.closest("[data-clok]"),cn=e.target.closest("[data-clng]");
+  const co=e.target.closest("[data-clok]"),cn=e.target.closest("[data-clng]"),rvd=e.target.closest("[data-rvdel]");
+  if(rvd){const r=reports[+rvd.dataset.rvdel];if(!r||!confirm("この口コミを削除しますか？（通報も片付きます）"))return;
+    try{await F.deleteDoc(F.doc(DB,"spots",r.spot,"reviews",r.review));await F.deleteDoc(r.ref);rvCache.delete(r.spot);say("口コミを削除しました")}catch(err){console.error(err);say("削除できませんでした")}return}
   if(co||cn){const c=claims[+(co||cn).dataset[co?"clok":"clng"]];if(!c)return;
     if(cn){if(!confirm("この申請を却下しますか？（申請した人には何も届きません）"))return;try{await F.deleteDoc(c.ref);say("却下しました")}catch{say("却下できませんでした")}return}
     if(!confirm(`「${c.spotName}」を ${c.name} さんに引き継ぎますか？\n前の持ち主の受け取りアドレスは外れます。`))return;
