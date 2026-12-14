@@ -1561,8 +1561,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=80"><\/script>')})()</script>
-<script src="i18n.js?v=148"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=81"><\/script>')})()</script>
+<script src="i18n.js?v=149"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2586,9 +2586,12 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
   if(b.dataset.owrv)openReviews(x);else if(b.dataset.ower)openForm(x);else{if(netMode)setNetMode(false);focusSpot(x)}});
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
-  {v:"2026-12-14",d:"2026年12月14日",items:[
+  {v:"2026-12-14b",d:"2026年12月14日",items:[
     ["💬","口コミ","JPYCで払ったときの様子を、タグとひとことで残せます。「ツカエタ」か「ツカエナカッタ」を押した人だけが書け、お店の人は返信できます。点数は付けません。"],
-    ["🏪","オーナーの引き継ぎ","ほかの人が登録したお店でも、本当の店主なら「このお店のオーナーですか？」から申請して、自分の看板にできます。"],
+    ["🏪","オーナー申請","ほかの人が登録したお店でも、店主さんなら看板の「🏪 お店の方へ → オーナー申請」から、お店のXで確認ポストするだけで引き継げます。ネットのお店も同じです。"],
+    ["✅","店主確認済みバッジ","店主さんが管理しているお店には「✓ 店主確認済み」、登録した人がお店に確認したお店には「☑ お店に掲載確認済み」が付きます。"],
+    ["📄","お店ごとの紹介ページ","シェアしたお店のリンクを開くと、住所・払い方・口コミがまとまった紹介ページが出ます。"],
+    ["✨","使い方をシンプルに","使い方は3ステップの要点と、開いて読む項目に分けました。説明文も短くしています。"],
     ["🛒","ネットのお店の看板","地図の右下に「🛒 ネットのお店」の看板を置きました。押すとネットのお店の一覧が開きます。"],
     ["🔗","URLだけで情報提供","「JPYC使えます」と書かれたXの投稿や記事のURLを貼るだけで、お店の情報を運営に送れます。"],
     ["🏪","店主へのお知らせ","自分のお店に口コミや「ツカエタ」「ツカエナカッタ」が届くと、アプリを開いたときにお知らせします。そこから口コミに返信できます。"],
