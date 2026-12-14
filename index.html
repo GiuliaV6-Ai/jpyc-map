@@ -425,6 +425,8 @@ html.dark .clmL b{color:#7fb6ff}html.dark .clmL{background:rgba(127,182,255,.08)
 #clG.pulse{animation:clP 1s ease-in-out 3}
 @keyframes clP{50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){#clG.pulse{animation:none}}
+.clDmL{margin:6px 0 0;font-weight:700}
+.clEasy[hidden],.clMore[hidden],.clDmL[hidden]{display:none}
 .clMore{margin:6px 0}.clMore summary{cursor:pointer;padding:6px 0;font-size:13px}.clSteps li{margin:0 0 12px}.clSteps small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
 .clCode{display:flex;gap:8px;align-items:center;margin-top:6px}.clCode code{flex:1;font-size:20px;font-weight:800;letter-spacing:.08em;padding:8px 10px;border:2px dashed currentColor;border-radius:8px;text-align:center;background:var(--soft)}.clCode .btn{width:auto;flex:none;padding:0 14px}
 .clDone{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
@@ -1194,6 +1196,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
           <small class="clWarn">個人のアカウントではなく、お店のアカウントで</small></div></div>
         <div class="clStep" id="clSt2"><span class="clNo">2</span><div><b>戻って「申請する」を押す</b></div></div>
       </div>
+      <label class="chk clDmL" id="clDmW"><input type="checkbox" id="clDm"> 運営とXのDMでやり取りしたお店（ポスト不要）</label>
+      <p class="hint small" id="clDmH" hidden>このまま「申請する」を押してください。運営がDMの相手と同じアカウントか確かめて承認します。</p>
       <details class="clMore" id="clMore"><summary>Xを使っていないお店はこちら</summary>
       <ol class="clSteps">
         <li><b>確認の言葉をコピー</b><div class="clCode"><code id="clC" translate="no"></code><button type="button" class="btn alt" id="clCp">コピー</button></div></li>
@@ -1562,8 +1566,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=83"><\/script>')})()</script>
-<script src="i18n.js?v=151"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=84"><\/script>')})()</script>
+<script src="i18n.js?v=152"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2472,7 +2476,7 @@ const demoStore=()=>{
   if(qp.has("owner")){
     Object.assign(spots[0],{by:"demo",pay:A,payNet:["Polygon","Ethereum"],hours:"10:00-19:00",promo:"JPYC払いでドリンク1杯サービス",promoUntil:t+7*864e5});
     profile={name:"お試し店主",shopId:"d1",shop:"サンプル珈琲店",xh:"",xid:"",wa:A};owners.set("demo","d1");
-    if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;reports=[{id:"d1__u5__r__u2",spot:"d1",spotName:"サンプル珈琲店",review:"u2",reason:"review",note:"失礼・攻撃的な内容：テスト",byName:"見本ユーザー",at:Date.now()}];claims=[{id:"o1_u8",kind:"online",spot:"o1",spotName:"見本セレクトショップ（架空）",by:"u8",name:"ショップの人",code:"JPYC-MAP-ABC123",proof:"https://example.com/news",at:Date.now()},{id:"d2_u9",spot:"d2",spotName:"サンプル居酒屋",by:"u9",name:"居酒屋の店主",code:"JPYC-MAP-7Q3K2D",proof:"https://x.com/example/status/2",at:Date.now()}];tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},{id:"t3",name:"見本記事サイト（架空）",place:"ネット",note:"有料記事をJPYCで買えます",url:"https://example.com/articles/",at:Date.now()},{id:"t4",name:"",place:"",note:"",url:"https://x.com/example/status/1",fetched:"[X] 見本カフェ（架空）：本日からJPYC使えます！ 渋谷店にて #JPYC",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
+    if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;reports=[{id:"d1__u5__r__u2",spot:"d1",spotName:"サンプル珈琲店",review:"u2",reason:"review",note:"失礼・攻撃的な内容：テスト",byName:"見本ユーザー",at:Date.now()}];claims=[{id:"o1_u8",kind:"online",via:"dm",spot:"o1",spotName:"見本セレクトショップ（架空）",by:"u8",name:"ショップの人",code:"JPYC-MAP-ABC123",proof:"https://example.com/news",at:Date.now()},{id:"d2_u9",spot:"d2",spotName:"サンプル居酒屋",by:"u9",name:"居酒屋の店主",code:"JPYC-MAP-7Q3K2D",proof:"https://x.com/example/status/2",at:Date.now()}];tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},{id:"t3",name:"見本記事サイト（架空）",place:"ネット",note:"有料記事をJPYCで買えます",url:"https://example.com/articles/",at:Date.now()},{id:"t4",name:"",place:"",note:"",url:"https://x.com/example/status/1",fetched:"[X] 見本カフェ（架空）：本日からJPYC使えます！ 渋谷店にて #JPYC",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
     setTimeout(()=>{try{showProfile();authUI();render()}catch(e){console.error(e)}},0);
   }else $("addB").style.display="none";
   render();
@@ -2509,13 +2513,13 @@ const hostOf=u=>{try{return new URL(u).hostname}catch{return""}};
 // 20件ずつ表示。1件はコンパクトに（名前・ジャンル・ツカエタ数・開く）、タップでくわしく
 const NET_PAGE=20;let netShow=NET_PAGE;const netOpen=new Set();
 // ---- オーナー申請（Claim）：本当の店主が看板を引き継ぐ。確認の言葉を公式SNS・サイトに書いてもらい、運営が承認する
-let clSpot=null,clKind="spot";
+let clSpot=null,clKind="spot",clVia="url";
 const clKey=id=>"jpyc-claim-"+id;
 function clCode(id){let c=lsGet(clKey(id));if(!/^JPYC-MAP-[A-Z0-9]{6}$/.test(c||"")){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=crypto.getRandomValues(new Uint8Array(6));c="JPYC-MAP-"+[...r].map(x=>A[x%A.length]).join("");lsSet(clKey(id),c)}return c}
 async function openClaim(s,kind="spot"){
   if(!needLogin())return;clSpot=s;clKind=kind;map.closePopup();$("clN").textContent=s.name;$("clE").textContent="";$("clU").value="";
   $("clC").textContent=clCode(s.id);$("clBody").hidden=false;
-  $("clEasy").hidden=!profile.xh;$("clMore").open=!profile.xh;$("clSt2").classList.remove("now");$("clG").classList.remove("pulse");$("clG").textContent="申請する";$("clDone").hidden=true;$("clG").hidden=false;
+  $("clEasy").hidden=!profile.xh;$("clMore").open=!profile.xh;clVia="url";$("clDm").checked=false;$("clDmW").hidden=!profile.xh;$("clDmH").hidden=true;$("clMore").hidden=false;$("clSt2").classList.remove("now");$("clG").classList.remove("pulse");$("clG").textContent="申請する";$("clDone").hidden=true;$("clG").hidden=false;
   $("clS").classList.add("open");
   if(DEMO||!F)return;
   try{const d=await F.getDoc(F.doc(DB,"claims",s.id+"_"+me));if(d.exists()&&clSpot===s){$("clBody").hidden=true;$("clG").hidden=true;$("clDone").hidden=false;
@@ -2537,16 +2541,18 @@ $("clXp").onclick=()=>{const s=clSpot;if(!s)return;
   const link=clKind==="online"?"https://jpyc-map.pages.dev/#net-"+encodeURIComponent(s.id):"https://jpyc-map.pages.dev/s/"+encodeURIComponent(s.id);
   const t="JPYCツカエルMAPのオーナー確認です "+$("clC").textContent+"\n#JPYC #JPYCツカエルMAP\n"+link;
   window.open("https://x.com/intent/post?text="+encodeURIComponent(t),"_blank","noopener");
-  if(profile.xh&&!$("clU").value.trim())$("clU").value="https://x.com/"+profile.xh;
+  if(profile.xh&&!$("clU").value.trim())$("clU").value="https://x.com/"+profile.xh;clVia="post";
   $("clE").textContent="";$("clSt2").classList.add("now");$("clG").textContent="投稿できたら申請する";
   $("clG").classList.remove("pulse");void $("clG").offsetWidth;$("clG").classList.add("pulse");say("投稿できたら「申請する」を押してください")};
+$("clDm").onchange=()=>{const on=$("clDm").checked;$("clEasy").hidden=on||!profile.xh;$("clMore").hidden=on;$("clDmH").hidden=!on;$("clE").textContent=""};
 $("clCp").onclick=async()=>{try{await navigator.clipboard.writeText($("clC").textContent);say("確認の言葉をコピーしました")}catch{prompt("確認の言葉（コピーしてください）",$("clC").textContent)}};
 $("clF").addEventListener("submit",async e=>{e.preventDefault();const s=clSpot;if(!s||!needLogin())return;
+  const dm=$("clDm").checked&&!!profile.xh;if(dm){$("clU").value="https://x.com/"+profile.xh;clVia="dm"}
   const u=$("clU").value.trim();if(!/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(u)||u.length>200){$("clE").textContent=profile.xh?"先に「𝕏 ポストする」を押してください":"確認の言葉を書いたページのURL（https://〜）を貼ってください";if(!profile.xh)$("clMore").open=true;return}
   if(!profile.name){$("clS").classList.remove("open");say("表示名を決めてください");editProfile();return}
   if(DEMO){$("clBody").hidden=true;$("clG").hidden=true;$("clDone").hidden=false;$("clDone").textContent="見本なので送信はしていません。本番ではこのまま運営に届きます。";return}
   $("clG").disabled=true;
-  try{const batch=F.writeBatch(DB);batch.set(F.doc(DB,"claims",s.id+"_"+me),{spot:s.id,spotName:[...s.name].slice(0,60).join(""),by:me,name:profile.name,code:$("clC").textContent,proof:u,at:F.serverTimestamp(),...(clKind==="online"?{kind:"online"}:{})});
+  try{const batch=F.writeBatch(DB);batch.set(F.doc(DB,"claims",s.id+"_"+me),{spot:s.id,spotName:[...s.name].slice(0,60).join(""),by:me,name:profile.name,code:$("clC").textContent,proof:u,at:F.serverTimestamp(),via:clVia,...(clKind==="online"?{kind:"online"}:{})});
     batch.set(F.doc(DB,"users",me),{last:F.serverTimestamp()},{merge:true});await batch.commit();
     $("clBody").hidden=true;$("clG").hidden=true;$("clDone").hidden=false;$("clDone").textContent="申請しました。運営が確かめて承認すると、看板があなたのものになります。";}
   catch(err){console.error(err);$("clE").textContent=err.code==="permission-denied"?"送れませんでした（すでに申請済みか、続けて送っています。少し待ってお試しください）":"送れませんでした。電波の良いところでもう一度お試しください"}
@@ -3478,7 +3484,7 @@ function renderReports(){setTimeout(fillRvAdm,0);
     <div class="row"><button data-tpreg="${i}">📍 地図のお店で登録</button><button data-tpnet="${i}">🛒 ネットショップで登録</button></div><div class="row"><button data-tpok="${i}">登録せずに片付ける</button></div></li>`).join("");
   const cl=claims.map((c,i)=>{const s=c.kind==="online"?onlineList.find(x=>x.id===c.spot):spots.find(x=>x.id===c.spot);return `<li><b>🏪 オーナー申請${c.kind==="online"?"（ネットのお店）":""}：<span translate="no">${esc(c.spotName||"")}</span></b>申請した人：<span translate="no">${esc(c.name||"")}</span>${s?`（いまの持ち主：<span translate="no">${esc(s.by===c.by?"申請者本人":"別の人")}</span>）`:"（看板は削除済み）"}
     <br>確認の言葉：<code translate="no">${esc(c.code||"")}</code><br><a href="${esc(c.proof||"")}" target="_blank" rel="noopener nofollow" translate="no">${esc(c.proof||"")}</a><br><small>${esc(fmt(c.at))}</small>
-    <p class="small">リンク先がお店の公式のアカウント・サイトで、上の確認の言葉が書かれているか確かめてから承認してください。</p>
+    ${c.via==="dm"?`<p class="small"><b>💬 運営とDM済みの申請</b>：上のXアカウントが、運営がDMでやり取りしたお店のアカウントと同じか確かめてから承認してください（確認ポストはありません）。</p>`:`<p class="small">${c.via==="post"?"📮 お店のXで確認ポストした申請です。":""}リンク先がお店の公式のアカウント・サイトで、上の確認の言葉が書かれているか確かめてから承認してください。</p>`}
     <div class="row">${s?`<button data-clok="${i}">✅ 承認して引き継ぐ</button>`:""}<button data-clng="${i}">却下する</button></div></li>`}).join("");
   $("cm").innerHTML=adminSummary()+cl+tp+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
     ${r.review?`<div class="rvAdm" data-rvq="${esc(r.spot)}|${esc(r.review)}">口コミを読み込み中…</div>`:""}
