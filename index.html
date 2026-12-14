@@ -146,7 +146,7 @@ button{cursor:pointer}
 .clu small{display:block;font-size:8px;margin-top:1px}
 .leaflet-popup-content-wrapper{border-radius:12px;background:var(--bg);color:var(--ink)}
 .leaflet-popup-tip{background:var(--bg)}
-.leaflet-popup-content{margin:14px 16px;min-width:230px;font-size:14px;line-height:1.5}
+.leaflet-popup-content{margin:14px 16px;min-width:0;font-size:14px;line-height:1.5;box-sizing:border-box}
 .pop h3{margin:0 0 2px;font-size:19px;line-height:1.2}
 .pop .k{font-family:"Dela Gothic One",sans-serif;color:var(--hot);font-size:15px;margin:0}
 .pop .a{color:var(--mute);margin:2px 0 6px}
@@ -1636,6 +1636,8 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
 new ChipsC().addTo(map);
 // 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
 const popMaxH=()=>Math.max(220,map.getSize().y-70);
+// 看板の吹き出しは、地図の拡大・縮小や中身で大きさが変わらないよう幅を固定する（画面が狭いときだけ縮める）
+const POPW=()=>Math.max(220,Math.min(280,map.getSize().x-60));
 // 看板を開いたあとに地図の大きさが変わっても（スマホで一覧が閉じるなど）、看板全体が見える位置まで動かす
 function fitPopup(){const p=map._popup;if(!p||!p._container||!map.hasLayer(p))return;const r=p._container.getBoundingClientRect(),m=map.getContainer().getBoundingClientRect();let dy=0,dx=0;
   if(r.top<m.top+8)dy=r.top-(m.top+8);else if(r.bottom>m.bottom-8)dy=Math.min(r.bottom-(m.bottom-8),r.top-(m.top+8));
@@ -1643,7 +1645,7 @@ function fitPopup(){const p=map._popup;if(!p||!p._container||!map.hasLayer(p))re
   if(Math.abs(dx)>2||Math.abs(dy)>2)map.panBy([dx,dy],{animate:true,duration:.25})}
 map.on("popupopen",()=>{setTimeout(fitPopup,350);setTimeout(fitPopup,900)});
 map.on("resize",()=>{setTimeout(fitPopup,200)});
-map.on("resize",()=>{const h=popMaxH();for(const mk of markers.values()){const pp=mk.getPopup&&mk.getPopup();if(pp)pp.options.maxHeight=h}
+map.on("resize",()=>{const h=popMaxH(),w=POPW();for(const mk of markers.values()){const pp=mk.getPopup&&mk.getPopup();if(pp){pp.options.maxHeight=h;pp.options.minWidth=pp.options.maxWidth=w}}
   // 一覧が閉じて地図が広くなったときなど、開いている看板もいまの高さに合わせ直す
   const op=map._popup;if(op&&map.hasLayer(op)){op.options.maxHeight=h;try{op._updateLayout();op._updatePosition()}catch{}}});
 map.on("popupopen",e=>{const h=popMaxH();if(e.popup.options.maxHeight!==h){e.popup.options.maxHeight=h;try{e.popup._updateLayout();e.popup._updatePosition()}catch{}}});
@@ -1906,7 +1908,7 @@ function renderSched(list){
     const lab=ph==="soon"?`${x.s}から`:ph==="open"?`${x.e}まで`:"本日終了";
     const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin ${ph}"><b>🚚 移動販売</b><span>${esc(lab)}</span></div>`,iconSize:[86,36],iconAnchor:[43,44],popupAnchor:[0,-42]}),title:s.name,zIndexOffset:ph==="open"?600:300});
     m._sid=s.id;m._si=i;
-    m.bindPopup(`<div class="pop"><p class="k">🚚 移動販売${ph==="open"?"・営業中":ph==="soon"?"・まもなく営業":"・本日の営業は終了"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a"><span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br>${esc(x.p)}</span></div><div class="row"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">ここへ行く（経路）</a></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{maxWidth:260});
+    m.bindPopup(`<div class="pop"><p class="k">🚚 移動販売${ph==="open"?"・営業中":ph==="soon"?"・まもなく営業":"・本日の営業は終了"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a"><span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br>${esc(x.p)}</span></div><div class="row"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">ここへ行く（経路）</a></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{minWidth:POPW(),maxWidth:POPW()});
     m.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{if(ev.target.closest("[data-shop]")){map.closePopup();const t=spots.find(y=>y.id===s.id);if(t)focusSpot(t)}}});
     schedLayer.addLayer(m);schedMarks.push(m)}
 }
@@ -1929,7 +1931,7 @@ function render(){
   const seen=new Set(),fl=filtered(),fset=new Set(fl.map(x=>x.id));renderSched(fl);
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
-    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{maxWidth:300,maxHeight:popMaxH(),autoPanPadding:[12,12]});markers.set(s.id,m);clusters.addLayer(m)}
+    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{minWidth:POPW(),maxWidth:POPW(),maxHeight:popMaxH(),autoPanPadding:[12,12]});markers.set(s.id,m);clusters.addLayer(m)}
     else{const p=m.getLatLng();if(p.lat!==s.lat||p.lng!==s.lng)m.setLatLng([s.lat,s.lng]);const k=pinKey(s);if(m._pk!==k){m._pk=k;m.setIcon(pinIcon(0,s));m.setZIndexOffset(isLive(s)?500:0)}}
     m.setPopupContent(popHtml(s));
     // 絞り込みに合わないお店は地図からも隠す
@@ -3671,9 +3673,11 @@ const hoursText=s=>(s.open&&s.close?` ${s.open}〜${s.close}`:"")+((s.closed||[]
 // ---- 確認日・新着・キャンペーン
 const ago=t=>{const d=Math.floor((Date.now()-t)/86400000);return d<=0?"今日":d===1?"昨日":d+"日前"};
 const md=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()};
-function freshLv(s){const t=s.okAt?ms(s.okAt):0;if(!t)return "none";const d=(Date.now()-t)/86400000;return d<=30?"new":d<=90?"mid":"old"}
-function freshTag(s){const t=s.okAt?ms(s.okAt):0;return t?`✅ ${ago(t)}に使えた`:"使えた報告なし"}
-function checkText(s){const t=s.okAt?ms(s.okAt):0,n=(s.ok||[]).length;return t?`最後に「ツカエタ」：${esc(md(t))}（${esc(ago(t))}）`:n?`「ツカエタ」${n}件（登録 ${s.at?esc(md(s.at)):""}）`:`まだ「ツカエタ」はありません（登録 ${s.at?esc(md(s.at)):""}）`}
+// ツカエタを取り消して0件になったら「最後にツカエタ」は出さない
+const okTime=s=>s.okAt&&(s.ok||[]).length?ms(s.okAt):0;
+function freshLv(s){const t=okTime(s);if(!t)return "none";const d=(Date.now()-t)/86400000;return d<=30?"new":d<=90?"mid":"old"}
+function freshTag(s){const t=okTime(s);return t?`✅ ${ago(t)}に使えた`:"使えた報告なし"}
+function checkText(s){const t=okTime(s),n=(s.ok||[]).length;return t?`最後に「ツカエタ」：${esc(md(t))}（${esc(ago(t))}）`:n?`「ツカエタ」${n}件（登録 ${s.at?esc(md(s.at)):""}）`:`まだ「ツカエタ」はありません（登録 ${s.at?esc(md(s.at)):""}）`}
 const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 // お店のお知らせ：臨時休業（期限が来たら自動で解除）・移転
 const stOn=s=>!!(s&&(s.st==="移転"||(s.st==="休業"&&(!s.stUntil||s.stUntil>Date.now()))));
