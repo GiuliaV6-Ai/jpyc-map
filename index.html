@@ -399,6 +399,10 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .netMode .netSign,body:has(#map.popOpen) .netSign{display:none!important}
 @media(max-width:600px){.netSign{position:fixed;right:12px;bottom:calc(140px + var(--sab));z-index:700;font-size:14px;padding:6px 8px 6px 10px}.listOpen .netSign{display:none!important}}
 .clmL{margin:8px 0 2px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px dashed #1565c0;border-radius:10px;padding:6px 8px;background:rgba(21,101,192,.06);text-align:left;flex-basis:100%}
+.vb{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;vertical-align:middle;white-space:nowrap}
+.vb.ov{background:#1565c0;color:#fff}.vb.oc{background:#e3f0ff;color:#0d47a1;border:1px solid #90caf9}
+html.dark .vb.oc{background:#1b2a40;color:#9cc7ff;border-color:#35557d}
+.ocBox{border:1.5px dashed #90caf9;border-radius:10px;padding:8px 10px;margin:10px 0;display:grid;gap:4px}.ocBox small{color:var(--mute);font-size:12px}
 .clmL span{display:grid;line-height:1.3}.clmL b{font-size:13px;color:#1565c0}.clmL small{font-size:11px;color:var(--mute)}
 .clmL button{flex:none;background:#1565c0;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer}
 html.dark .clmL b{color:#7fb6ff}html.dark .clmL{background:rgba(127,182,255,.08);border-color:#7fb6ff}
@@ -1169,6 +1173,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <label class="fld"><span>ジャンル</span><select id="oG"></select></label>
     <label class="fld"><span>ひとこと（200文字まで）</span><textarea id="oM" maxlength="200" rows="2" placeholder="例：決済画面でJPYC（Polygon）を選べます"></textarea></label>
     <fieldset class="fld nets"><legend>使えるチェーン（分かれば）</legend><div id="oNet"></div></fieldset>
+    <div class="ocBox" id="oOcBox"><label class="chk"><input type="checkbox" id="oOc"> お店の方に掲載の確認をとりました</label><small>チェックすると「☑ お店に掲載確認済み」と出ます</small><label class="chk" id="oOvW" hidden><input type="checkbox" id="oOv"> ✓ 店主確認済みにする（運営だけ）</label></div>
     <p class="err" id="oE" role="alert"></p>
     <div class="acts"><button type="button" class="btn alt" id="oX">やめる</button><button type="submit" class="btn hot" id="oS">登録する</button></div>
   </form>
@@ -1543,6 +1548,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <label class="fld"><span>お店のURL（https://〜）</span><input id="iU" type="url" maxlength="200" placeholder="https://"></label>
   <fieldset class="fld netf"><legend>使えるチェーン（分かれば）</legend><div class="nets" id="iNet"></div>
     <p class="hint">受け取れるチェーンを選んでください（分からなければ空でOK）。</p></fieldset>
+  <div class="ocBox" id="ocBox"><label class="chk"><input type="checkbox" id="iOc"> お店の方に掲載の確認をとりました</label><small>チェックすると看板に「☑ お店に掲載確認済み」と出ます</small><label class="chk" id="iOvW" hidden><input type="checkbox" id="iOv"> ✓ 店主確認済みにする（運営だけ）</label></div>
   <fieldset class="fld payf"><legend>JPYCの受け取り（任意）</legend>
     <div id="payOn"><label class="chk"><input type="checkbox" id="iP"> <span id="iPL">このウォレットで受け取る</span></label>
       <p class="hint">看板に支払い用のQRコードが出ます。上の「使えるチェーン」を1つ以上選んでください。</p></div>
@@ -1553,8 +1559,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=78"><\/script>')})()</script>
-<script src="i18n.js?v=146"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=79"><\/script>')})()</script>
+<script src="i18n.js?v=147"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1849,13 +1855,15 @@ const schedTime=x=>x.s||x.e?`${x.s||""}〜${x.e||""}`:"";
 const isToday=x=>x.d===ymd(new Date());
 function schedHtml(s){const L=schedOf(s);if(!L.length)return"";
   return `<div class="sch"><b>📅 出店予定</b>${L.slice(0,4).map((x,i)=>`<button type="button" class="schI${isToday(x)?" td":""}" data-sch="${esc(s.id)}" data-si="${s.sched.indexOf(x)}"${x.lat?"":" disabled"}><span class="schD">${isToday(x)?"<span>今日</span> ":""}<span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}</span></span><span class="schP" translate="no">${esc(x.p)}</span></button>`).join("")}${L.length>4?`<small>ほか${L.length-4}件</small>`:""}</div>`}
+// 店主の確認：✓ 店主確認済み（オーナー申請を運営が承認）／☑ お店に掲載確認済み（登録した人がお店に確かめた）
+const vBadge=x=>x&&x.ov?'<span class="vb ov">✓ 店主確認済み</span>':x&&x.oc?'<span class="vb oc">☑ お店に掲載確認済み</span>':"";
 function popHtml(s){
   const ok=s.ok||[],ng=s.ng||[],mine=me&&s.by===me,u=typeof s.url==="string"&&/^https:\/\//.test(s.url)?s.url:"";
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
   const os=openState(s);
   // まず要点（名前・払い方・ツカエタ・経路）。そのほかは「くわしく」に入れる
-  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${s.cat==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a" translate="no">${esc(s.addr)}</div>
+  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${s.cat==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p><h3 translate="no">${esc(s.name)}</h3>${vBadge(s)}<div class="a" translate="no">${esc(s.addr)}</div>
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
   ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
@@ -1869,7 +1877,7 @@ function popHtml(s){
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
   ${mine?`<div class="row"><a class="go popB" href="/pop?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🖨️ 店頭POPを作る</a></div>`:""}
-  ${(fb||DEMO)?(mine?`<div class="clmL"><span><b>🏪 お店の方へ</b><small>お店の方はここから申請できます</small></span><button type="button" data-clinv="${esc(s.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この看板を無料で管理できます</small></span><button type="button" data-claim="${esc(s.id)}">オーナー申請 ›</button></div>`):""}
+  ${(fb||DEMO)&&!s.ov?(mine?`<div class="clmL"><span><b>📨 お店に知らせる</b><small>オーナー申請の案内文をコピーします</small></span><button type="button" data-clinv="${esc(s.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この看板を無料で管理できます</small></span><button type="button" data-claim="${esc(s.id)}">オーナー申請 ›</button></div>`):""}
   <details class="more"><summary>くわしく</summary>
   ${s.hoursNote?`<div class="chk2" translate="no">${esc(s.hoursNote)}</div>`:""}
   ${s.cat?`<div class="meta"><span>${esc(s.cat)}</span></div>`:""}
@@ -1987,6 +1995,7 @@ async function openForm(s,ll){
   $("stF").hidden=!s;$("iSt").value=s?.st||"";$("iSU").value=s?.stUntil?ymd(s.stUntil):"";$("iSN").value=s?.stNote||"";$("iSUw").hidden=$("iSt").value!=="休業";
   $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);
   $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
+  $("iOc").checked=!!s?.oc;$("iOv").checked=!!s?.ov;$("iOvW").hidden=!(admin&&s);$("ocBox").hidden=!!s?.ov&&!admin;
   const canPay=!!profile.wa&&(!s||s.by===me);
   $("payOn").hidden=!canPay;$("payOff").hidden=canPay;
   $("iP").checked=!!(s&&s.pay&&s.pay===profile.wa);$("iPL").textContent=`このウォレット（${shortWa(profile.wa||"")}）で受け取る`;
@@ -2077,6 +2086,7 @@ $("form").addEventListener("submit",async e=>{
   if(pref&&rv?.pref&&rv.pref!==pref){$("fE").textContent=`住所は${PREFS[pref-1]}ですが、看板が${PREFS[rv.pref-1]}に置かれています。住所の下の「🗺️ 住所の場所へ」を押すか、看板をドラッグして合わせてください`;return}
   if(!pref)pref=rv?.pref||0;
   const body={name,addr,cat:$("iC").value,how:$("iH").value,note:$("iM").value.trim(),url,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),pref};
+  body.oc=$("iOc").checked;if(editing&&admin)body.ov=$("iOv").checked;
   const ph=$("iPh").value.trim();
   if(ph&&!PHOTO_RE.test(ph)){$("fE").textContent="写真はXかInstagramの投稿URL（https://〜）を入れてください";return}
   body.open=$("iOpen").value||"";body.close=$("iClose").value||"";
@@ -2509,8 +2519,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-claim]");i
   const iv=e.target.closest("[data-clinv],[data-nclinv]");if(iv){const net=!!iv.dataset.nclinv,o=net?onlineList.find(x=>x.id===iv.dataset.nclinv):spots.find(x=>x.id===iv.dataset.clinv);if(o)copyClaimInvite(o,net)}});
 async function copyClaimInvite(o,net){
   const link=net?"https://jpyc-map.pages.dev/":"https://jpyc-map.pages.dev/s/"+encodeURIComponent(o.id);
-  const t=net?`JPYCツカエルMAPの「ネットのお店」に「${o.name}」が載っています。\nお店の方は、一覧で「▾」を開いて「🏪 お店の方へ → オーナー申請」を押すと、無料で管理を引き継げます。\n${link}`
-    :`JPYCツカエルMAPに「${o.name}」が載っています。\nお店の方は、看板を開いて「🏪 お店の方へ → オーナー申請」を押すと、無料で管理を引き継げます。\n${link}`;
+  const where=net?"「ネットのお店」の一覧で「▾」を開き、":"看板の中の";
+  const t=`「${o.name}」様\n\nJPYCツカエルMAPに、JPYCが使えるお店として掲載されています。\nオーナー申請をすると、お店の情報の編集や口コミへの返信が無料でできるようになります。\n\n【申請のしかた（1分）】\n① 下のリンクを開く\n② ${where}「オーナー申請」を押す\n③ お店のXで確認ポスト →「申請する」\n\n${link}`;
   try{await navigator.clipboard.writeText(t);say("お店の方への案内をコピーしました。DMなどで送ってください")}catch{prompt("お店の方への案内（コピーしてください）",t)}}
 $("clX").onclick=()=>$("clS").classList.remove("open");$("clS").addEventListener("click",e=>{if(e.target.id==="clS")$("clS").classList.remove("open")});
 $("clXp").onclick=()=>{const s=clSpot;if(!s)return;
@@ -2624,7 +2634,7 @@ function renderNetPane(L2){const el=$("netPane");if(!el)return;const g=$("ng").v
   el.innerHTML=`<div class="npHead"><div><h2>🛒 JPYCで払えるネットのお店</h2><p>${L2.length}件　ネットショップ・ECサイト・デジタルコンテンツなど。リンク先のURL（ドメイン）を確かめてからご利用ください。</p></div><button type="button" class="btn alt" data-npmap>📍 地図にもどる</button></div>
   ${genres.length>1?`<div class="npG"><button type="button" data-npg="" class="${g?"":"on"}">すべて</button>${genres.map(x=>`<button type="button" data-npg="${esc(x)}" class="${g===x?"on":""}">${esc(x)}</button>`).join("")}</div>`:""}
   <div class="npGrid">${L2.map(o=>{const ok=(o.ok||[]).length;return `<article class="npC">
-    <div class="npT"><span class="t2">${esc(o.genre||"その他")}</span>${isNew(o)?'<span class="t2 new">NEW</span>':""}</div>
+    <div class="npT"><span class="t2">${esc(o.genre||"その他")}</span>${isNew(o)?'<span class="t2 new">NEW</span>':""}${vBadge(o)}</div>
     <h3 translate="no">${esc(o.name)}</h3><p class="npD" translate="no">${esc(hostOf(o.url))}</p>
     ${(o.payNet||[]).length?`<p class="npN">⛓ ${o.payNet.map(esc).join("・")}</p>`:""}
     ${o.note?`<p class="npM" translate="no">${esc(o.note)}</p>`:""}
@@ -2644,7 +2654,7 @@ function renderNet(){
     const voted=me&&(o.ok||[]).includes(me)?" on":"",votedN=me&&(o.ng||[]).includes(me)?" on":"";
     return `<li class="net${op?" open":""}">
       <div class="nrow"><button type="button" class="nsum" data-nx="${esc(o.id)}" aria-expanded="${op}">
-        <span class="nh"><b translate="no">${esc(o.name)}</b><span class="t2">${esc(o.genre||"その他")}</span>${isNew(o)?'<span class="t2 new">NEW</span>':""}</span>
+        <span class="nh"><b translate="no">${esc(o.name)}</b><span class="t2">${esc(o.genre||"その他")}</span>${isNew(o)?'<span class="t2 new">NEW</span>':""}${vBadge(o)}</span>
         <span class="dom"><span translate="no">${esc(hostOf(o.url))}</span>${ok?` ・ <b class="okc">✅ ツカエタ ${ok}</b>`:""}</span>
         <span class="chev" aria-hidden="true">${op?"▴":"▾"}</span></button>
         <a class="btn go" href="${esc(o.url)}" target="_blank" rel="noopener nofollow ugc">開く ↗</a></div>
@@ -2653,7 +2663,7 @@ function renderNet(){
         ${o.note?`<div class="nn" translate="no">${esc(o.note)}</div>`:""}
         <div class="chk2">${esc(checkText(o))}</div>
         <div class="row"><button type="button" class="btn alt${voted}" data-nv="ok" data-id="${esc(o.id)}">ツカエタ ${ok}</button><button type="button" class="btn alt${votedN}" data-nv="ng" data-id="${esc(o.id)}">ツカエナカッタ ${ng}</button></div>
-        <div class="row sm"><button type="button" class="lnk" data-nshare="${esc(o.id)}">Xでシェア</button><button type="button" class="lnk" data-nrp="${esc(o.id)}">通報</button>${mine?`<button type="button" class="lnk" data-ned="${esc(o.id)}">編集</button><button type="button" class="lnk" data-ndel="${esc(o.id)}">削除</button>`:""}${(fb||DEMO)?(me&&o.by===me?`<div class="clmL"><span><b>🏪 お店の方へ</b><small>お店の方はここから申請できます</small></span><button type="button" data-nclinv="${esc(o.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この掲載を無料で管理できます</small></span><button type="button" data-nclaim="${esc(o.id)}">オーナー申請 ›</button></div>`):""}</div>
+        <div class="row sm"><button type="button" class="lnk" data-nshare="${esc(o.id)}">Xでシェア</button><button type="button" class="lnk" data-nrp="${esc(o.id)}">通報</button>${mine?`<button type="button" class="lnk" data-ned="${esc(o.id)}">編集</button><button type="button" class="lnk" data-ndel="${esc(o.id)}">削除</button>`:""}${(fb||DEMO)&&!o.ov?(me&&o.by===me?`<div class="clmL"><span><b>📨 お店に知らせる</b><small>オーナー申請の案内文をコピーします</small></span><button type="button" data-nclinv="${esc(o.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この掲載を無料で管理できます</small></span><button type="button" data-nclaim="${esc(o.id)}">オーナー申請 ›</button></div>`):""}</div>
         <small class="mute">登録 ${esc(ymd(o.at).replace(/-/g,"/"))}${xLink(o)}</small></div>`:""}</li>`}).join("")
       +(L2.length>shown.length?`<li class="more"><button type="button" class="btn alt" id="netMore">もっと見る（残り ${L2.length-shown.length} 件）</button></li>`:"")
     :`<li class="empty"><strong>${onlineList.length?"条件に合うショップはありません":"まだ登録がありません"}</strong>JPYCで払えるネットショップを知っていたら、最初の1件を登録してください。</li>`;
@@ -2679,6 +2689,7 @@ function openNetForm(o){
   $("onH").textContent=o?"🛒 ネットショップを編集":"🛒 ネットショップを登録";$("onSteps").hidden=!!o;$("oS").textContent=o?"保存する":"登録する";
   $("oN").value=o?.name||"";$("oU").value=o?.url||"";$("oG").value=o?.genre||"その他";$("oM").value=o?.note||"";
   $("oNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(o?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
+  $("oOc").checked=!!o?.oc;$("oOv").checked=!!o?.ov;$("oOvW").hidden=!(admin&&o);$("oOcBox").hidden=!!o?.ov&&!admin;
   $("onS").classList.add("open");setTimeout(()=>$("oN").focus(),50);
 }
 const closeNetForm=()=>{$("onS").classList.remove("open");onEditing=null};
@@ -2691,7 +2702,8 @@ $("onF").addEventListener("submit",async e=>{
   if(!name||!url){$("oE").textContent="ショップ名とURLを入れてください";return}
   if(!/^https:\/\/[^\s<>"]+$/.test(url)||!hostOf(url).includes(".")){$("oE").textContent="URLは https:// で始まるものにしてください";return}
   if(!onEditing&&onlineList.some(x=>hostOf(x.url)===hostOf(url)&&norm(x.url)===norm(url))){$("oE").textContent="このURLはすでに登録されています";return}
-  const body={name:name.slice(0,60),url:url.slice(0,200),genre:$("oG").value,note,payNet:[...$("oNet").querySelectorAll("input:checked")].map(i=>i.value)};
+  const body={name:name.slice(0,60),url:url.slice(0,200),genre:$("oG").value,note,payNet:[...$("oNet").querySelectorAll("input:checked")].map(i=>i.value),oc:$("oOc").checked};
+  if(onEditing&&admin)body.ov=$("oOv").checked;
   const btn=$("oS");btn.disabled=true;
   try{
     if(F&&DB){
@@ -3458,8 +3470,8 @@ $("cm").addEventListener("click",async e=>{
     if(!confirm(`「${c.spotName}」を ${c.name} さんに引き継ぎますか？\n前の持ち主の受け取りアドレスは外れます。`))return;
     try{const u=await F.getDoc(F.doc(DB,"users",c.by));const ud=u.exists()?u.data():{};
       const batch=F.writeBatch(DB);
-      if(c.kind==="online")batch.update(F.doc(DB,"online",c.spot),{by:c.by,xh:ud.xh||"",xid:ud.xid||"",wa:ud.wa||""});
-      else batch.update(F.doc(DB,"spots",c.spot),{by:c.by,xh:ud.xh||"",xid:ud.xid||"",wa:ud.wa||"",pay:""});
+      if(c.kind==="online")batch.update(F.doc(DB,"online",c.spot),{by:c.by,xh:ud.xh||"",xid:ud.xid||"",wa:ud.wa||"",ov:true});
+      else batch.update(F.doc(DB,"spots",c.spot),{by:c.by,xh:ud.xh||"",xid:ud.xid||"",wa:ud.wa||"",pay:"",ov:true});
       batch.delete(c.ref);await batch.commit();
       say(`引き継ぎました：${c.spotName}`,5000)}
     catch(err){console.error(err);say("引き継げませんでした（"+(err.code||"error")+"）",6000)}return}

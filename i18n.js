@@ -200,6 +200,8 @@ Object.assign(D,{"地図の黄色い看板「ここ！」を押す": "Tap a yell
 Object.assign(D,{"🏪 お店の方へ": "🏪 For the shop", "この看板を無料で管理できます": "Manage this listing for free", "この掲載を無料で管理できます": "Manage this listing for free", "オーナー申請 ›": "Owner claim ›", "🏪 お店の方へ → オーナー申請": "🏪 For the shop → Owner claim", "「🏪 お店の方へ」の「オーナー申請」を押す": "Tap “Owner claim” under “🏪 For the shop”"});
 Object.assign(D,{"一覧の上の「🛒 ネットのお店」タブか、地図の右下の看板から開けます。": "Open it from the “🛒 Online shops” tab above the list, or the sign at the bottom right of the map.", "JPYCで払えるネットショップ・サービスを探したり、登録したりできます（地図には出ません）。": "Find or add online shops and services that take JPYC (not shown on the map).", "リンク先は運営未確認です。URLを確かめてからどうぞ。": "Links aren't checked by us. Check the URL before using.", "をネットのお店に登録しました。": " was added to the online shops."});
 Object.assign(D,{"お店の方はここから申請できます": "The shop can claim it here", "案内をコピー": "Copy invite", "お店の方への案内をコピーしました。DMなどで送ってください": "Invite copied. Send it to the shop by DM.", "お店の方への案内（コピーしてください）": "Invite for the shop (please copy)"});
+Object.assign(D,{"📨 お店に知らせる": "📨 Tell the shop", "オーナー申請の案内文をコピーします": "Copies an owner-claim invite"});
+Object.assign(D,{"✓ 店主確認済み": "✓ Owner verified", "☑ お店に掲載確認済み": "☑ Listing OK'd by shop", "お店の方に掲載の確認をとりました": "I've confirmed this listing with the shop", "チェックすると看板に「☑ お店に掲載確認済み」と出ます": "When checked, the sign shows “☑ Listing OK'd by shop”", "チェックすると「☑ お店に掲載確認済み」と出ます": "When checked, it shows “☑ Listing OK'd by shop”", "✓ 店主確認済みにする（運営だけ）": "Mark as ✓ Owner verified (admins only)"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
