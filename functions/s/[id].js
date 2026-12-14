@@ -40,7 +40,7 @@ export async function onRequestGet({ params, request }) {
     pref: +val(f.pref) || 0, hours: val(f.hoursNote), open: val(f.open), close: val(f.close), closed: arr(f.closed).map(Number),
     st: val(f.st), stNote: val(f.stNote), mobile: val(f.mobile) === true, nets: arr(f.payNet), wallets: arr(f.wallets),
     ok: arr(f.ok).length, ng: arr(f.ng).length, okAt: val(f.okAt), at: +val(f.at) || 0, lat: +val(f.lat), lng: +val(f.lng),
-    ov: val(f.ov) === true, oc: val(f.oc) === true, promo: val(f.promo), promoUntil: +val(f.promoUntil) || 0
+    ov: val(f.ov) === true, oc: val(f.oc) === true, promo: val(f.promo), promoUntil: +val(f.promoUntil) || 0, ig: /^[A-Za-z0-9._]{1,30}$/.test(val(f.ig)) ? val(f.ig) : ""
   };
   const pref = PREFS[s.pref - 1] || "", c = CATS[s.cat] || CATS["その他"];
   const stText = s.st === "移転" ? "移転しました" : s.st ? "臨時休業中" : "";
@@ -71,6 +71,7 @@ ${s.nets.length ? `<dt>使えるチェーン</dt><dd>${esc(s.nets.join("・"))}<
 ${s.wallets.length ? `<dt>払えるウォレット</dt><dd>${esc(s.wallets.join("・"))}</dd>` : ""}
 ${hours ? `<dt>営業時間</dt><dd>${esc(hours)}</dd>` : ""}
 ${s.url && /^https:\/\//.test(s.url) ? `<dt>お店のページ</dt><dd><a href="${esc(s.url)}" rel="nofollow ugc noopener" target="_blank">${esc(s.url.replace(/^https:\/\//, "").slice(0, 60))}</a></dd>` : ""}
+${s.ig ? `<dt>Instagram</dt><dd><a href="https://www.instagram.com/${esc(s.ig)}/" rel="nofollow ugc noopener" target="_blank">@${esc(s.ig)}</a></dd>` : ""}
 <dt>使えた報告</dt><dd>${s.ok ? `✅ ツカエタ ${s.ok}件${s.okAt ? `（最後：${ymd(s.okAt)}）` : ""}` : "まだありません"}${s.ng ? `／ツカエナカッタ ${s.ng}件` : ""}</dd>
 ${s.at ? `<dt>登録日</dt><dd>${ymd(s.at)}</dd>` : ""}
 </dl>
@@ -89,7 +90,7 @@ ${pref ? `<h2>${esc(pref)}のJPYCが使えるお店</h2><p><a href="/area/${SLUG
     "@context": "https://schema.org", "@type": c[2], name: s.name, url: origin + "/s/" + id, paymentAccepted: "JPYC",
     ...(s.addr ? { address: { "@type": "PostalAddress", streetAddress: s.addr, addressRegion: pref || undefined, addressCountry: "JP" } } : {}),
     ...(s.lat && s.lng ? { geo: { "@type": "GeoCoordinates", latitude: s.lat, longitude: s.lng } } : {}),
-    ...(s.url && /^https:\/\//.test(s.url) ? { sameAs: [s.url] } : {})
+    ...((s.url && /^https:\/\//.test(s.url)) || s.ig ? { sameAs: [s.url && /^https:\/\//.test(s.url) ? s.url : null, s.ig ? "https://www.instagram.com/" + s.ig + "/" : null].filter(Boolean) } : {})
   };
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "都道府県・カテゴリ", item: origin + "/area" },

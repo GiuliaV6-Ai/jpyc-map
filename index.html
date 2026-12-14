@@ -405,6 +405,7 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 html.dark .vb.oc{background:#1b2a40;color:#9cc7ff;border-color:#35557d}
 .ocBox{border:1.5px dashed #90caf9;border-radius:10px;padding:8px 10px;margin:10px 0;display:grid;gap:4px}.ocBox small{color:var(--mute);font-size:12px}
 #netList li.hl{background:rgba(255,214,0,.25);transition:background .6s}
+.igR{margin:4px 0}.igL{display:inline-block;font-weight:700;font-size:13px;color:#c13584;text-decoration:none;border:1.5px solid #e1306c;border-radius:999px;padding:2px 10px;background:rgba(225,48,108,.06)}html.dark .igL{color:#ff8fbf;border-color:#ff6fa8}
 .clmL span{display:grid;line-height:1.3}.clmL b{font-size:13px;color:#1565c0}.clmL small{font-size:11px;color:var(--mute)}
 .clmL button{flex:none;background:#1565c0;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer}
 html.dark .clmL b{color:#7fb6ff}html.dark .clmL{background:rgba(127,182,255,.08);border-color:#7fb6ff}
@@ -1175,6 +1176,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <ol class="regSteps" id="onSteps"><li>ショップ名とURLを入れる<small>必須はこの2つだけ</small></li><li>ジャンルと使えるチェーンを選ぶ<small>分からなければそのままで大丈夫です</small></li><li>いちばん下の「登録する」を押す</li></ol>
     <label class="fld"><span>ショップ名 *</span><input id="oN" maxlength="60" required placeholder="例：○○オンラインストア"></label>
     <label class="fld"><span>URL（https://〜） *</span><input id="oU" type="url" maxlength="200" required placeholder="https://example.com/"></label>
+    <label class="fld"><span>お店の公式Instagram（分かれば）</span><input id="oIg" maxlength="80" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@ユーザー名 か InstagramのURL"></label>
     <label class="fld"><span>ジャンル</span><select id="oG"></select></label>
     <label class="fld"><span>ひとこと（200文字まで）</span><textarea id="oM" maxlength="200" rows="2" placeholder="例：決済画面でJPYC（Polygon）を選べます"></textarea></label>
     <fieldset class="fld nets"><legend>使えるチェーン（分かれば）</legend><div id="oNet"></div></fieldset>
@@ -1553,6 +1555,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="hint" data-i18n="mobHint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
   <label class="fld"><span>メモ</span><textarea id="iM" maxlength="300" placeholder="例：レジでQRを提示。500円から。"></textarea></label>
   <label class="fld"><span>お店のURL（https://〜）</span><input id="iU" type="url" maxlength="200" placeholder="https://"></label>
+  <label class="fld"><span>お店の公式Instagram（分かれば）</span><input id="iIg" maxlength="80" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="@ユーザー名 か InstagramのURL"></label>
   <fieldset class="fld netf"><legend>使えるチェーン（分かれば）</legend><div class="nets" id="iNet"></div>
     <p class="hint">受け取れるチェーンを選んでください（分からなければ空でOK）。</p></fieldset>
   <div class="ocBox" id="ocBox"><label class="chk"><input type="checkbox" id="iOc"> お店の方に掲載の確認をとりました</label><small>チェックすると看板に「☑ お店に掲載確認済み」と出ます</small><label class="chk" id="iOvW" hidden><input type="checkbox" id="iOv"> ✓ 店主確認済みにする（運営だけ）</label></div>
@@ -1566,8 +1569,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=84"><\/script>')})()</script>
-<script src="i18n.js?v=152"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=85"><\/script>')})()</script>
+<script src="i18n.js?v=153"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1866,6 +1869,10 @@ function schedHtml(s){const L=schedOf(s);if(!L.length)return"";
   return `<div class="sch"><b>📅 出店予定</b>${L.slice(0,4).map((x,i)=>`<button type="button" class="schI${isToday(x)?" td":""}" data-sch="${esc(s.id)}" data-si="${s.sched.indexOf(x)}"${x.lat?"":" disabled"}><span class="schD">${isToday(x)?"<span>今日</span> ":""}<span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}</span></span><span class="schP" translate="no">${esc(x.p)}</span></button>`).join("")}${L.length>4?`<small>ほか${L.length-4}件</small>`:""}</div>`}
 // 店主の確認：✓ 店主確認済み（オーナー申請を運営が承認）／☑ お店に掲載確認済み（登録した人がお店に確かめた）
 const vBadge=x=>x&&x.ov?'<span class="vb ov">✓ 店主確認済み</span>':x&&x.oc?'<span class="vb oc">☑ お店に掲載確認済み</span>':"";
+// お店の公式Instagram：ユーザー名だけを保存。入力は @名前 でもURLでもOK
+const normIg=v=>{v=String(v||"").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/^@/,"").replace(/[/?#].*$/,"");return v};
+const IG_RE=/^[A-Za-z0-9._]{1,30}$/;
+const igLink=x=>x&&x.ig&&IG_RE.test(x.ig)?`<a class="igL" href="https://www.instagram.com/${encodeURIComponent(x.ig)}/" target="_blank" rel="noopener nofollow ugc" translate="no">📷 @${esc(x.ig)}</a>`:"";
 function popHtml(s){
   const ok=s.ok||[],ng=s.ng||[],mine=me&&s.by===me,u=typeof s.url==="string"&&/^https:\/\//.test(s.url)?s.url:"";
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
@@ -1878,6 +1885,7 @@ function popHtml(s){
   ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
   ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${schedHtml(s)}`:""}
   <div class="meta">${s.how?`<span>${esc(s.how)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}${walBadges(s)}</div>
+  ${s.ig?`<div class="igR">${igLink(s)}</div>`:""}
   <div class="chk2 f-${freshLv(s)}">${checkText(s)}</div>
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
@@ -2005,7 +2013,7 @@ async function openForm(s,ll){
   $("stF").hidden=!s;$("iSt").value=s?.st||"";$("iSU").value=s?.stUntil?ymd(s.stUntil):"";$("iSN").value=s?.stNote||"";$("iSUw").hidden=$("iSt").value!=="休業";
   $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);
   $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
-  $("iOc").checked=!!s?.oc;$("iOv").checked=!!s?.ov;$("iOvW").hidden=!(admin&&s);$("ocBox").hidden=!!s?.ov&&!admin;
+  $("iIg").value=s?.ig?"@"+s.ig:"";$("iOc").checked=!!s?.oc;$("iOv").checked=!!s?.ov;$("iOvW").hidden=!(admin&&s);$("ocBox").hidden=!!s?.ov&&!admin;
   const canPay=!!profile.wa&&(!s||s.by===me);
   $("payOn").hidden=!canPay;$("payOff").hidden=canPay;
   $("iP").checked=!!(s&&s.pay&&s.pay===profile.wa);$("iPL").textContent=`このウォレット（${shortWa(profile.wa||"")}）で受け取る`;
@@ -2097,6 +2105,7 @@ $("form").addEventListener("submit",async e=>{
   if(!pref)pref=rv?.pref||0;
   const body={name,addr,cat:$("iC").value,how:$("iH").value,note:$("iM").value.trim(),url,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),pref};
   body.oc=$("iOc").checked;if(editing&&admin)body.ov=$("iOv").checked;
+  {const ig=normIg($("iIg").value);if(ig&&!IG_RE.test(ig)){$("fE").textContent="Instagramは @ユーザー名 か、プロフィールのURLを入れてください";return}body.ig=ig}
   const ph=$("iPh").value.trim();
   if(ph&&!PHOTO_RE.test(ph)){$("fE").textContent="写真はXかInstagramの投稿URL（https://〜）を入れてください";return}
   body.open=$("iOpen").value||"";body.close=$("iClose").value||"";
@@ -2656,7 +2665,7 @@ function renderNetPane(L2){const el=$("netPane");if(!el)return;const g=$("ng").v
     <div class="npT"><span class="t2">${esc(o.genre||"その他")}</span>${isNew(o)?'<span class="t2 new">NEW</span>':""}${vBadge(o)}</div>
     <h3 translate="no">${esc(o.name)}</h3><p class="npD" translate="no">${esc(hostOf(o.url))}</p>
     ${(o.payNet||[]).length?`<p class="npN">⛓ ${o.payNet.map(esc).join("・")}</p>`:""}
-    ${o.note?`<p class="npM" translate="no">${esc(o.note)}</p>`:""}
+    ${o.note?`<p class="npM" translate="no">${esc(o.note)}</p>`:""}${o.ig?`<p class="igR">${igLink(o)}</p>`:""}
     <p class="npK">${ok?`✅ ツカエタ ${ok}`:esc(checkText(o))}</p>
     <div class="npA"><a class="btn hot netGo" href="${esc(o.url)}" target="_blank" rel="noopener nofollow ugc">ショップを開く ↗</a><button type="button" class="btn alt" data-npd="${esc(o.id)}">くわしく</button></div></article>`}).join("")||`<p class="npE">${onlineList.length?"条件に合うショップはありません":"まだ登録がありません"}</p>`}
   <button type="button" class="npAdd" data-reg>＋ ネットショップを登録する（無料）</button></div>`}
@@ -2693,7 +2702,7 @@ function renderNet(){
         <a class="btn go netGo" href="${esc(o.url)}" target="_blank" rel="noopener nofollow ugc">開く ↗</a></div>
       ${op?`<div class="ndet">
         ${(o.payNet||[]).length?`<div class="dom">⛓ ${o.payNet.map(esc).join("・")}</div>`:""}
-        ${o.note?`<div class="nn" translate="no">${esc(o.note)}</div>`:""}
+        ${o.note?`<div class="nn" translate="no">${esc(o.note)}</div>`:""}${o.ig?`<div class="igR">${igLink(o)}</div>`:""}
         <div class="chk2">${esc(checkText(o))}</div>
         <div class="row"><button type="button" class="btn alt${voted}" data-nv="ok" data-id="${esc(o.id)}">ツカエタ ${ok}</button><button type="button" class="btn alt${votedN}" data-nv="ng" data-id="${esc(o.id)}">ツカエナカッタ ${ng}</button></div>
         <div class="row sm"><button type="button" class="lnk" data-nshare="${esc(o.id)}">Xでシェア</button><button type="button" class="lnk" data-nrp="${esc(o.id)}">通報</button>${mine?`<button type="button" class="lnk" data-ned="${esc(o.id)}">編集</button><button type="button" class="lnk" data-ndel="${esc(o.id)}">削除</button>`:""}${(fb||DEMO)&&!o.ov?(me&&o.by===me?`<div class="clmL"><span><b>📨 お店に知らせる</b><small>オーナー申請の案内文をコピーします</small></span><button type="button" data-nclinv="${esc(o.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この掲載を無料で管理できます</small></span><button type="button" data-nclaim="${esc(o.id)}">オーナー申請 ›</button></div>`):""}</div>
@@ -2722,7 +2731,7 @@ function openNetForm(o){
   $("onH").textContent=o?"🛒 ネットショップを編集":"🛒 ネットショップを登録";$("onSteps").hidden=!!o;$("oS").textContent=o?"保存する":"登録する";
   $("oN").value=o?.name||"";$("oU").value=o?.url||"";$("oG").value=o?.genre||"その他";$("oM").value=o?.note||"";
   $("oNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(o?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
-  $("oOc").checked=!!o?.oc;$("oOv").checked=!!o?.ov;$("oOvW").hidden=!(admin&&o);$("oOcBox").hidden=!!o?.ov&&!admin;
+  $("oIg").value=o?.ig?"@"+o.ig:"";$("oOc").checked=!!o?.oc;$("oOv").checked=!!o?.ov;$("oOvW").hidden=!(admin&&o);$("oOcBox").hidden=!!o?.ov&&!admin;
   $("onS").classList.add("open");setTimeout(()=>$("oN").focus(),50);
 }
 const closeNetForm=()=>{$("onS").classList.remove("open");onEditing=null};
@@ -2737,6 +2746,7 @@ $("onF").addEventListener("submit",async e=>{
   if(!onEditing&&onlineList.some(x=>hostOf(x.url)===hostOf(url)&&norm(x.url)===norm(url))){$("oE").textContent="このURLはすでに登録されています";return}
   const body={name:name.slice(0,60),url:url.slice(0,200),genre:$("oG").value,note,payNet:[...$("oNet").querySelectorAll("input:checked")].map(i=>i.value),oc:$("oOc").checked};
   if(onEditing&&admin)body.ov=$("oOv").checked;
+  {const ig=normIg($("oIg").value);if(ig&&!IG_RE.test(ig)){$("oE").textContent="Instagramは @ユーザー名 か、プロフィールのURLを入れてください";return}body.ig=ig}
   const btn=$("oS");btn.disabled=true;
   try{
     if(F&&DB){
