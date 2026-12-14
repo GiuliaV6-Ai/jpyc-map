@@ -347,13 +347,19 @@ async function pushCleanup(env) {
 // ---- 運営へのお知らせを Discord に送る ----
 // 情報提供・オーナー申請・通報・お問い合わせのうち、前に見たあとに届いたものだけを送る。
 // はじめて動いたときは「ここまで見た」と覚えるだけで、過去の分は送らない。お問い合わせは中身を送らない（個人の連絡先が入りうるため）
+const PREF_NAMES = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const DC_COLS = [
+  // 新しく登録されたお店（地図・ネット）
+  ["spots", (f, id) => ({ title: "📍 新しいお店が地図に登録されました", lines: [`${f.name || ""}（${PREF_NAMES[(+f.pref || 0) - 1] || ""}・${f.cat || ""}）`, f.addr && `住所：${f.addr}`, f.how && `払い方：${f.how}`], link: `https://jpyc-map.pages.dev/s/${encodeURIComponent(id)}` })],
+  ["online", (f) => ({ title: "🛒 新しいネットのお店が登録されました", lines: [`${f.name || ""}（${f.genre || ""}）`, f.url && f.url, f.note && `ひとこと：${f.note}`], link: "https://jpyc-map.pages.dev/" })],
   ["tips", (f) => ({ title: "💡 お店の情報提供", lines: [f.name && `店名：${f.name}`, f.place && `場所：${f.place}`, f.fetched && `📄 ${f.fetched}`, f.note && `ひとこと：${f.note}`, f.url && f.url] })],
   ["claims", (f) => ({ title: "🏪 オーナー申請", lines: [`お店：${f.spotName || ""}`, `申請した人：${f.name || ""}`, `確認の言葉：${f.code || ""}`, f.proof] })],
   ["reports", (f) => ({ title: f.reason === "review" ? "🚩 口コミの通報" : "🚩 看板の通報", lines: [`お店：${f.spotName || ""}`, f.note && `内容：${f.note}`] })],
   ["contact", () => ({ title: "✉️ お問い合わせ", lines: ["内容は管理画面で確認してください"] })],
 ];
-const fsVal = (v) => (v == null ? "" : v.stringValue ?? v.timestampValue ?? v.integerValue ?? "");
+const fsVal = (v) => (v == null ? "" : v.stringValue ?? v.timestampValue ?? v.integerValue ?? v.doubleValue ?? "");
+// 届いた時刻（ミリ秒）：タイムスタンプでも、数（ミリ秒）でも読む
+const fsAt = (v) => (v == null ? 0 : v.timestampValue ? Date.parse(v.timestampValue) || 0 : +(v.integerValue ?? v.doubleValue ?? 0) || 0);
 async function dcPost(env, content) {
   try {
     const r = await fetch(env.DISCORD_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "JPYCツカエルMAP", content: content.slice(0, 1900), allowed_mentions: { parse: [] } }) });
@@ -369,13 +375,13 @@ async function discordPoll(env) {
     const key = "dc:seen:" + col, lastS = await env.STATE.get(key), last = lastS ? +lastS : 0;
     const r = await fetch(`${FS}/${col}?orderBy=at%20desc&pageSize=10`, { headers: { authorization: "Bearer " + tok } });
     if (!r.ok) { console.log("dc list", col, r.status); continue; }
-    const docs = ((await r.json()).documents || []).map((d) => ({ at: Date.parse(fsVal(d.fields?.at)) || 0, f: Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, String(fsVal(v))])) })).filter((d) => d.at);
+    const docs = ((await r.json()).documents || []).map((d) => ({ id: String(d.name || "").split("/").pop(), at: fsAt(d.fields?.at), f: Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, String(fsVal(v))])) })).filter((d) => d.at);
     const newest = docs.reduce((m, d) => (d.at > m ? d.at : m), last);
     if (!lastS) { await env.STATE.put(key, String(newest || Date.now())); continue; }
     for (const d of docs.filter((d) => d.at > last).reverse()) {
-      if (sent >= 10) break;
-      const m = fmt(d.f);
-      const text = `**${m.title}**\n` + m.lines.filter(Boolean).map((l) => clip(l, 300).replace(/@/g, "＠")).join("\n") + "\n→ https://jpyc-map.pages.dev/ （管理画面で確認）";
+      if (sent >= 15) break;
+      const m = fmt(d.f, d.id);
+      const text = `**${m.title}**\n` + m.lines.filter(Boolean).map((l) => clip(l, 300).replace(/@/g, "＠")).join("\n") + (m.link ? `\n→ ${m.link}` : "\n→ https://jpyc-map.pages.dev/ （管理画面で確認）");
       if (await dcPost(env, text)) sent++;
     }
     if (newest > last) await env.STATE.put(key, String(newest));
@@ -385,7 +391,7 @@ async function discordTest(env) {
   if (!env.DISCORD_WEBHOOK) return { ok: false, error: "DISCORD_WEBHOOK が入っていません" };
   if (await env.STATE.get("dc:test")) return { ok: false, error: "試しの投稿は10分に1回までです" };
   await env.STATE.put("dc:test", "1", { expirationTtl: 600 });
-  return { ok: await dcPost(env, "✅ JPYCツカエルMAP とつながりました。運営へのお知らせ（情報提供・オーナー申請・通報・お問い合わせ）が、ここに届きます。") };
+  return { ok: await dcPost(env, "✅ JPYCツカエルMAP とつながりました。新しいお店の登録と、運営へのお知らせ（情報提供・オーナー申請・通報・お問い合わせ）が、ここに届きます。") };
 }
 
 // ---- ログインなしの「お店の情報提供」----

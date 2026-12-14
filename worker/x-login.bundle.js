@@ -2904,13 +2904,18 @@ async function pushCleanup(env) {
     } while (cursor);
   }
 }
+var PREF_NAMES = ["\u5317\u6D77\u9053", "\u9752\u68EE\u770C", "\u5CA9\u624B\u770C", "\u5BAE\u57CE\u770C", "\u79CB\u7530\u770C", "\u5C71\u5F62\u770C", "\u798F\u5CF6\u770C", "\u8328\u57CE\u770C", "\u6803\u6728\u770C", "\u7FA4\u99AC\u770C", "\u57FC\u7389\u770C", "\u5343\u8449\u770C", "\u6771\u4EAC\u90FD", "\u795E\u5948\u5DDD\u770C", "\u65B0\u6F5F\u770C", "\u5BCC\u5C71\u770C", "\u77F3\u5DDD\u770C", "\u798F\u4E95\u770C", "\u5C71\u68A8\u770C", "\u9577\u91CE\u770C", "\u5C90\u961C\u770C", "\u9759\u5CA1\u770C", "\u611B\u77E5\u770C", "\u4E09\u91CD\u770C", "\u6ECB\u8CC0\u770C", "\u4EAC\u90FD\u5E9C", "\u5927\u962A\u5E9C", "\u5175\u5EAB\u770C", "\u5948\u826F\u770C", "\u548C\u6B4C\u5C71\u770C", "\u9CE5\u53D6\u770C", "\u5CF6\u6839\u770C", "\u5CA1\u5C71\u770C", "\u5E83\u5CF6\u770C", "\u5C71\u53E3\u770C", "\u5FB3\u5CF6\u770C", "\u9999\u5DDD\u770C", "\u611B\u5A9B\u770C", "\u9AD8\u77E5\u770C", "\u798F\u5CA1\u770C", "\u4F50\u8CC0\u770C", "\u9577\u5D0E\u770C", "\u718A\u672C\u770C", "\u5927\u5206\u770C", "\u5BAE\u5D0E\u770C", "\u9E7F\u5150\u5CF6\u770C", "\u6C96\u7E04\u770C"];
 var DC_COLS = [
+  // 新しく登録されたお店（地図・ネット）
+  ["spots", (f, id) => ({ title: "\u{1F4CD} \u65B0\u3057\u3044\u304A\u5E97\u304C\u5730\u56F3\u306B\u767B\u9332\u3055\u308C\u307E\u3057\u305F", lines: [`${f.name || ""}\uFF08${PREF_NAMES[(+f.pref || 0) - 1] || ""}\u30FB${f.cat || ""}\uFF09`, f.addr && `\u4F4F\u6240\uFF1A${f.addr}`, f.how && `\u6255\u3044\u65B9\uFF1A${f.how}`], link: `https://jpyc-map.pages.dev/s/${encodeURIComponent(id)}` })],
+  ["online", (f) => ({ title: "\u{1F6D2} \u65B0\u3057\u3044\u30CD\u30C3\u30C8\u306E\u304A\u5E97\u304C\u767B\u9332\u3055\u308C\u307E\u3057\u305F", lines: [`${f.name || ""}\uFF08${f.genre || ""}\uFF09`, f.url && f.url, f.note && `\u3072\u3068\u3053\u3068\uFF1A${f.note}`], link: "https://jpyc-map.pages.dev/" })],
   ["tips", (f) => ({ title: "\u{1F4A1} \u304A\u5E97\u306E\u60C5\u5831\u63D0\u4F9B", lines: [f.name && `\u5E97\u540D\uFF1A${f.name}`, f.place && `\u5834\u6240\uFF1A${f.place}`, f.fetched && `\u{1F4C4} ${f.fetched}`, f.note && `\u3072\u3068\u3053\u3068\uFF1A${f.note}`, f.url && f.url] })],
   ["claims", (f) => ({ title: "\u{1F3EA} \u30AA\u30FC\u30CA\u30FC\u7533\u8ACB", lines: [`\u304A\u5E97\uFF1A${f.spotName || ""}`, `\u7533\u8ACB\u3057\u305F\u4EBA\uFF1A${f.name || ""}`, `\u78BA\u8A8D\u306E\u8A00\u8449\uFF1A${f.code || ""}`, f.proof] })],
   ["reports", (f) => ({ title: f.reason === "review" ? "\u{1F6A9} \u53E3\u30B3\u30DF\u306E\u901A\u5831" : "\u{1F6A9} \u770B\u677F\u306E\u901A\u5831", lines: [`\u304A\u5E97\uFF1A${f.spotName || ""}`, f.note && `\u5185\u5BB9\uFF1A${f.note}`] })],
   ["contact", () => ({ title: "\u2709\uFE0F \u304A\u554F\u3044\u5408\u308F\u305B", lines: ["\u5185\u5BB9\u306F\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044"] })]
 ];
-var fsVal = (v) => v == null ? "" : v.stringValue ?? v.timestampValue ?? v.integerValue ?? "";
+var fsVal = (v) => v == null ? "" : v.stringValue ?? v.timestampValue ?? v.integerValue ?? v.doubleValue ?? "";
+var fsAt = (v) => v == null ? 0 : v.timestampValue ? Date.parse(v.timestampValue) || 0 : +(v.integerValue ?? v.doubleValue ?? 0) || 0;
 async function dcPost(env, content) {
   try {
     const r = await fetch(env.DISCORD_WEBHOOK, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "JPYC\u30C4\u30AB\u30A8\u30EBMAP", content: content.slice(0, 1900), allowed_mentions: { parse: [] } }) });
@@ -2932,17 +2937,18 @@ async function discordPoll(env) {
       console.log("dc list", col, r.status);
       continue;
     }
-    const docs = ((await r.json()).documents || []).map((d) => ({ at: Date.parse(fsVal(d.fields?.at)) || 0, f: Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, String(fsVal(v))])) })).filter((d) => d.at);
+    const docs = ((await r.json()).documents || []).map((d) => ({ id: String(d.name || "").split("/").pop(), at: fsAt(d.fields?.at), f: Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, String(fsVal(v))])) })).filter((d) => d.at);
     const newest = docs.reduce((m, d) => d.at > m ? d.at : m, last);
     if (!lastS) {
       await env.STATE.put(key, String(newest || Date.now()));
       continue;
     }
     for (const d of docs.filter((d2) => d2.at > last).reverse()) {
-      if (sent >= 10) break;
-      const m = fmt(d.f);
+      if (sent >= 15) break;
+      const m = fmt(d.f, d.id);
       const text = `**${m.title}**
-` + m.lines.filter(Boolean).map((l) => clip(l, 300).replace(/@/g, "\uFF20")).join("\n") + "\n\u2192 https://jpyc-map.pages.dev/ \uFF08\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\uFF09";
+` + m.lines.filter(Boolean).map((l) => clip(l, 300).replace(/@/g, "\uFF20")).join("\n") + (m.link ? `
+\u2192 ${m.link}` : "\n\u2192 https://jpyc-map.pages.dev/ \uFF08\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\uFF09");
       if (await dcPost(env, text)) sent++;
     }
     if (newest > last) await env.STATE.put(key, String(newest));
@@ -2952,7 +2958,7 @@ async function discordTest(env) {
   if (!env.DISCORD_WEBHOOK) return { ok: false, error: "DISCORD_WEBHOOK \u304C\u5165\u3063\u3066\u3044\u307E\u305B\u3093" };
   if (await env.STATE.get("dc:test")) return { ok: false, error: "\u8A66\u3057\u306E\u6295\u7A3F\u306F10\u5206\u306B1\u56DE\u307E\u3067\u3067\u3059" };
   await env.STATE.put("dc:test", "1", { expirationTtl: 600 });
-  return { ok: await dcPost(env, "\u2705 JPYC\u30C4\u30AB\u30A8\u30EBMAP \u3068\u3064\u306A\u304C\u308A\u307E\u3057\u305F\u3002\u904B\u55B6\u3078\u306E\u304A\u77E5\u3089\u305B\uFF08\u60C5\u5831\u63D0\u4F9B\u30FB\u30AA\u30FC\u30CA\u30FC\u7533\u8ACB\u30FB\u901A\u5831\u30FB\u304A\u554F\u3044\u5408\u308F\u305B\uFF09\u304C\u3001\u3053\u3053\u306B\u5C4A\u304D\u307E\u3059\u3002") };
+  return { ok: await dcPost(env, "\u2705 JPYC\u30C4\u30AB\u30A8\u30EBMAP \u3068\u3064\u306A\u304C\u308A\u307E\u3057\u305F\u3002\u65B0\u3057\u3044\u304A\u5E97\u306E\u767B\u9332\u3068\u3001\u904B\u55B6\u3078\u306E\u304A\u77E5\u3089\u305B\uFF08\u60C5\u5831\u63D0\u4F9B\u30FB\u30AA\u30FC\u30CA\u30FC\u7533\u8ACB\u30FB\u901A\u5831\u30FB\u304A\u554F\u3044\u5408\u308F\u305B\uFF09\u304C\u3001\u3053\u3053\u306B\u5C4A\u304D\u307E\u3059\u3002") };
 }
 var clip = (v, n) => [...String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].slice(0, n).join("");
 var stripTags = (h) => h.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&mdash;/g, "\u2014").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
