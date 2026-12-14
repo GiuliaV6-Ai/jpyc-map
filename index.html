@@ -403,6 +403,7 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .vb.ov{background:#1565c0;color:#fff}.vb.oc{background:#e3f0ff;color:#0d47a1;border:1px solid #90caf9}
 html.dark .vb.oc{background:#1b2a40;color:#9cc7ff;border-color:#35557d}
 .ocBox{border:1.5px dashed #90caf9;border-radius:10px;padding:8px 10px;margin:10px 0;display:grid;gap:4px}.ocBox small{color:var(--mute);font-size:12px}
+#netList li.hl{background:rgba(255,214,0,.25);transition:background .6s}
 .clmL span{display:grid;line-height:1.3}.clmL b{font-size:13px;color:#1565c0}.clmL small{font-size:11px;color:var(--mute)}
 .clmL button{flex:none;background:#1565c0;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-weight:800;font-size:12px;cursor:pointer}
 html.dark .clmL b{color:#7fb6ff}html.dark .clmL{background:rgba(127,182,255,.08);border-color:#7fb6ff}
@@ -1918,7 +1919,7 @@ setInterval(()=>{try{renderSched(filtered())}catch{}},60000);
 let initFit=false,userMoved=false;
 ["mousedown","touchstart","wheel"].forEach(ev=>$("map").addEventListener(ev,()=>{userMoved=true},{passive:true,once:true}));
 function fitShopsOnce(){if(initFit||!spots.length)return;initFit=true;
-  if(userMoved||/^#(spot|pref)-/.test(location.hash)||/[?&](s|near|q)=/.test(location.search))return;
+  if(userMoved||/^#(spot|pref|net)-/.test(location.hash)||/[?&](s|near|q)=/.test(location.search))return;
   const pts=spots.filter(x=>x.lat&&x.lng&&!stOn(x)).map(x=>[x.lat,x.lng]);if(!pts.length)return;
   const mob=innerWidth<=600;
   try{map.fitBounds(L.latLngBounds(pts),{maxZoom:pts.length===1?14:12,paddingTopLeft:[mob?60:80,mob?130:90],paddingBottomRight:[mob?60:80,mob?120:60]})}catch{}}
@@ -2436,7 +2437,7 @@ async function fireStore(cfg){
   window.__A={AU,auth};
   // 店主：看板を立てた人が「私の店」にその看板を選んでいるときだけ「店主にメッセージ」を出す
   F.onSnapshot(F.query(F.collection(db,"users"),F.where("shopId","!=","")),snap=>{owners=new Map(snap.docs.map(d=>[d.id,d.data().shopId]));render()},e=>console.error(e));
-  F.onSnapshot(F.collection(db,"online"),snap=>{onlineList=snap.docs.map(d=>({...d.data({serverTimestamps:"estimate"}),id:d.id})).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet()},e=>console.error(e));
+  F.onSnapshot(F.collection(db,"online"),snap=>{onlineList=snap.docs.map(d=>({...d.data({serverTimestamps:"estimate"}),id:d.id})).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet();netHash()},e=>console.error(e));
   F.onSnapshot(col,snap=>{if(snap.metadata.fromCache&&cacheT)return;if(cacheT){cacheT=0;modeText()}spots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);render();saveCache();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
   return{
     add:b=>F.addDoc(col,b),
@@ -2476,7 +2477,7 @@ const demoStore=()=>{
   // お試しモードでも「ツカエタ」は画面の上では反映する（保存はしない）。スタンプ帳とミッションの表示を合わせるため
   return{add:async()=>{},update:async()=>{},vote:async(id,ok,ng,stamp)=>{const s=spots.find(x=>x.id===id);if(s){s.ok=ok;s.ng=ng;if(stamp)s.okAt=Date.now();render()}},del:async()=>{}};
 };
-if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"u7",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();store=demoStore();setTimeout(watchFeedLast,0);window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
+if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"u7",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();netHash();store=demoStore();setTimeout(watchFeedLast,0);window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
 else if(window.FIREBASE_CONFIG){
   // 前回のデータを先に出す（地下・電波が弱いときでも見られる）
   setTimeout(()=>{const c=loadCache();if(c&&!spots.length&&Array.isArray(c.spots)&&c.spots.length){cacheT=c.t||1;spots=c.spots;render();openFromHash();modeText()}},0);
@@ -2520,13 +2521,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-claim]");i
   const n=e.target.closest("[data-nclaim]");if(n){const o=onlineList.find(x=>x.id===n.dataset.nclaim);if(o)openClaim(o,"online")}
   const iv=e.target.closest("[data-clinv],[data-nclinv]");if(iv){const net=!!iv.dataset.nclinv,o=net?onlineList.find(x=>x.id===iv.dataset.nclinv):spots.find(x=>x.id===iv.dataset.clinv);if(o)copyClaimInvite(o,net)}});
 async function copyClaimInvite(o,net){
-  const link=net?"https://jpyc-map.pages.dev/":"https://jpyc-map.pages.dev/s/"+encodeURIComponent(o.id);
-  const where=net?"「ネットのお店」の一覧で「▾」を開き、":"看板の中の";
+  const link=net?"https://jpyc-map.pages.dev/#net-"+encodeURIComponent(o.id):"https://jpyc-map.pages.dev/s/"+encodeURIComponent(o.id);
+  const where=net?"開いたお店の":"看板の中の";
   const t=`「${o.name}」様\n\nJPYCツカエルMAPに、JPYCが使えるお店として掲載されています。\nオーナー申請をすると、お店の情報の編集や口コミへの返信が無料でできるようになります。\n\n【申請のしかた（1分）】\n① 下のリンクを開く\n② ${where}「オーナー申請」を押す\n③ お店のXで確認ポスト →「申請する」\n\n${link}`;
   try{await navigator.clipboard.writeText(t);say("お店の方への案内をコピーしました。DMなどで送ってください")}catch{prompt("お店の方への案内（コピーしてください）",t)}}
 $("clX").onclick=()=>$("clS").classList.remove("open");$("clS").addEventListener("click",e=>{if(e.target.id==="clS")$("clS").classList.remove("open")});
 $("clXp").onclick=()=>{const s=clSpot;if(!s)return;
-  const link=clKind==="online"?"https://jpyc-map.pages.dev/":"https://jpyc-map.pages.dev/s/"+encodeURIComponent(s.id);
+  const link=clKind==="online"?"https://jpyc-map.pages.dev/#net-"+encodeURIComponent(s.id):"https://jpyc-map.pages.dev/s/"+encodeURIComponent(s.id);
   const t="JPYCツカエルMAPのオーナー確認です "+$("clC").textContent+"\n#JPYC #JPYCツカエルMAP\n"+link;
   window.open("https://x.com/intent/post?text="+encodeURIComponent(t),"_blank","noopener");
   if(profile.xh&&!$("clU").value.trim())$("clU").value="https://x.com/"+profile.xh;
@@ -2643,6 +2644,12 @@ function renderNetPane(L2){const el=$("netPane");if(!el)return;const g=$("ng").v
     <p class="npK">${ok?`✅ ツカエタ ${ok}`:esc(checkText(o))}</p>
     <div class="npA"><a class="btn hot" href="${esc(o.url)}" target="_blank" rel="noopener nofollow ugc">ショップを開く ↗</a><button type="button" class="btn alt" data-npd="${esc(o.id)}">くわしく</button></div></article>`}).join("")||`<p class="npE">${onlineList.length?"条件に合うショップはありません":"まだ登録がありません"}</p>`}
   <button type="button" class="npAdd" data-reg>＋ ネットショップを登録する（無料）</button></div>`}
+// ネットのお店へ直接飛ぶリンク（/#net-ID）：一覧を開いて、そのお店のくわしい内容を開いた状態にする
+let netHashDone=false;
+function netHash(){if(netHashDone)return;const m=location.hash.match(/^#net-([A-Za-z0-9_-]{1,64})$/);if(!m){netHashDone=true;return}
+  const o=onlineList.find(x=>x.id===m[1]);if(!o)return;netHashDone=true;setNetMode(true);netOpen.add(o.id);renderNet();
+  if(innerWidth<=600&&!document.body.classList.contains("listOpen"))$("sideT").click();
+  setTimeout(()=>{const b=document.querySelector(`#netList [data-nx="${CSS.escape(o.id)}"]`);const c=document.querySelector(`#netPane [data-npd="${CSS.escape(o.id)}"]`);const li=b&&b.closest("li");(innerWidth>600&&c?c.closest("article"):li)?.scrollIntoView({block:"start"});if(li){li.classList.add("hl");setTimeout(()=>li.classList.remove("hl"),2500)}},900)}
 function renderNet(){
   $("netN").textContent=onlineList.length?" "+onlineList.length:"";sumText();nwStrip();
   $("netSign").hidden=!onlineList.length;$("netSignN").textContent=onlineList.length;
@@ -2936,7 +2943,7 @@ const closeHelp=()=>$("hpS").classList.remove("open");
 $("helpB").onclick=openHelp;$("hpX").onclick=closeHelp;
 $("hpS").addEventListener("click",e=>{if(e.target.id==="hpS")closeHelp()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHelp()});
-try{if(!localStorage.getItem("jpyc-help")&&!DEMO&&!/^#(spot-|xt=|error=)/.test(location.hash))setTimeout(openHelp,800)}catch{}
+try{if(!localStorage.getItem("jpyc-help")&&!DEMO&&!/^#(spot-|net-|xt=|error=)/.test(location.hash))setTimeout(openHelp,800)}catch{}
 
 // ---- 前回のデータ（端末に保存）
 let cacheT=0,authed=false;
