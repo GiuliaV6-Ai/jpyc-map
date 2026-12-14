@@ -126,7 +126,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['name','url','genre','note','payNet','by','at','ok','ng','okAt','xh','xid','wa'])
         && d.keys().hasAll(['name','url','genre','note','by','at','ok','ng'])
         && str(d.name, 1, 60) && str(d.url, 12, 200) && d.url.matches('^https://[^ <>"]+[.][^ <>"]+$')
-        && d.genre in ['総合通販サイト','ファッション','食品・飲料','デジタル・ソフト','本・音楽・エンタメ','雑貨・ホビー','サービス','その他']
+        && d.genre in ['総合通販サイト','ファッション','食品・飲料','デジタル・ソフト','本・音楽・エンタメ','雑貨・ホビー','サービス','Web3・NFT','ギフト券・プリペイド','寄付・応援','その他']
         && str(d.note, 0, 200)
         && d.get('payNet', []) is list && d.get('payNet', []).size() <= 4
         && d.get('payNet', []).toSet().difference(['Ethereum','Polygon','Avalanche','Kaia'].toSet()).size() == 0
