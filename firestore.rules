@@ -117,8 +117,39 @@ service cloud.firestore {
           && request.resource.data.by == resource.data.by
           && request.resource.data.at == resource.data.at
           && request.resource.data.ok == resource.data.ok
-          && request.resource.data.ng == resource.data.ng));
+          && request.resource.data.ng == resource.data.ng)
+        ||
+        // オーナーの引き継ぎ（Claim）：申請が届いていて、運営が承認したときだけ。
+        // 持ち主を申請した人に替え、その人の本人確認の情報を載せ、前の人の受け取りアドレスは外す
+        (isAdmin()
+          && exists(/databases/$(database)/documents/claims/$(id + '_' + request.resource.data.by))
+          && request.resource.data.by != resource.data.by
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['by','xh','xid','wa','pay'])
+          && request.resource.data.get('pay', '') == ''
+          && request.resource.data.get('xh', '') == get(/databases/$(database)/documents/users/$(request.resource.data.by)).data.get('xh', '')
+          && request.resource.data.get('xid', '') == get(/databases/$(database)/documents/users/$(request.resource.data.by)).data.get('xid', '')
+          && request.resource.data.get('wa', '') == get(/databases/$(database)/documents/users/$(request.resource.data.by)).data.get('wa', '')));
       allow delete: if signedIn() && (resource.data.by == me() || isAdmin());
+    }
+
+    // ---------- オーナー申請（Claim）----------
+    // 本当の店主が「このお店のオーナーです」と名乗り出る。確認の言葉をお店の公式SNSやサイトに書き、そのURLを送る。
+    // 文書IDは「看板ID_申請した人のID」。読めるのは本人と運営だけ。
+    match /claims/{cid} {
+      allow read: if isAdmin() || (signedIn() && cid.matches('.*_' + me()));
+      allow create: if signedIn()
+        && cid == request.resource.data.spot + '_' + me()
+        && request.resource.data.keys().hasOnly(['spot','spotName','by','name','code','proof','at'])
+        && request.resource.data.by == me()
+        && exists(/databases/$(database)/documents/spots/$(request.resource.data.spot))
+        && get(/databases/$(database)/documents/spots/$(request.resource.data.spot)).data.by != me()
+        && request.resource.data.code is string && request.resource.data.code.matches('JPYC-MAP-[A-Z0-9]{6}')
+        && str(request.resource.data.proof, 12, 200) && request.resource.data.proof.matches('https://[^ ]+')
+        && str(request.resource.data.spotName, 1, 60)
+        && request.resource.data.name == getAfter(userPath()).data.name
+        && request.resource.data.at == request.time
+        && throttled();
+      allow delete: if isAdmin() || (signedIn() && resource.data.by == me());
     }
 
     // ---------- ネットで使える（地図とは別の一覧）----------
