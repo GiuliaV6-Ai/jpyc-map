@@ -304,7 +304,7 @@ body:has(#map.popOpen) #addB{display:none!important}
 .netList .row.sm{gap:14px;font-size:13px;margin-top:6px}
 .netList .btn.go{background:#000;color:#fff;border-color:#000;text-decoration:none;display:inline-flex;align-items:center}
 .netList small{display:block;margin-top:4px;font-size:12px}
-.nets legend{font-size:13px;font-weight:700;margin-bottom:4px}#oNet{display:flex;flex-wrap:wrap;gap:10px}
+.nets legend,.netf legend{font-size:13px;font-weight:700;margin-bottom:4px}#oNet{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:600px){.side:not(.open) .tabs2,.side:not(.open) .netBox{display:none!important}.netMode .side .foot{display:none}}
 .guide .steps{list-style:none;margin:10px 0;padding:0;display:grid;gap:0}
 .guide .steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px dashed #000}
@@ -557,8 +557,8 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .reports li{padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
 .reports li b{display:block}.reports li .row{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 .reports li .row button{height:34px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:700;padding:0 10px}
-.payf{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
-.payf legend{font-size:13px;font-weight:700;padding:0 4px}
+.payf,.netf{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.payf legend,.netf legend{font-size:13px;font-weight:700;padding:0 4px}
 .chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:15px}
 .chk input,.nets input{width:20px;height:20px}
 .nets{display:flex;flex-wrap:wrap;gap:4px 14px}
@@ -1473,10 +1473,11 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="hint" data-i18n="mobHint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
   <label class="fld"><span>メモ</span><textarea id="iM" maxlength="300" placeholder="例：レジでQRを提示。500円から。"></textarea></label>
   <label class="fld"><span>お店のURL（https://〜）</span><input id="iU" type="url" maxlength="200" placeholder="https://"></label>
+  <fieldset class="fld netf"><legend>使えるチェーン（分かれば）</legend><div class="nets" id="iNet"></div>
+    <p class="hint">お客さんが違うチェーンで送ってしまわないように、お店で受け取れるチェーンを選んでください。分からなければ空のままで大丈夫です。</p></fieldset>
   <fieldset class="fld payf"><legend>JPYCの受け取り（任意）</legend>
     <div id="payOn"><label class="chk"><input type="checkbox" id="iP"> <span id="iPL">このウォレットで受け取る</span></label>
-      <div class="nets" id="iNet"></div>
-      <p class="hint">看板に支払い用のQRコードが出ます。受け取れるチェーンにチェックを入れてください。</p></div>
+      <p class="hint">看板に支払い用のQRコードが出ます。上の「使えるチェーン」を1つ以上選んでください。</p></div>
     <p class="hint" id="payOff" data-i18n="payOff">支払いQRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです（なりすまし防止のため、本人確認できたアドレスしか載せられません）。</p>
   </fieldset>
   <p class="err" id="fE"></p>
@@ -1484,8 +1485,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=63"><\/script>')})()</script>
-<script src="i18n.js?v=131"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=64"><\/script>')})()</script>
+<script src="i18n.js?v=132"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1915,7 +1916,7 @@ async function openForm(s,ll){
   $("moreD").open=!!(s&&(s.open||s.promo||s.photo||(s.closed||[]).length));
   $("stF").hidden=!s;$("iSt").value=s?.st||"";$("iSU").value=s?.stUntil?ymd(s.stUntil):"";$("iSN").value=s?.stNote||"";$("iSUw").hidden=$("iSt").value!=="休業";
   $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);
-  $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||["Polygon"]).includes(n)?" checked":""}> ${n}</label>`).join("");
+  $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
   const canPay=!!profile.wa&&(!s||s.by===me);
   $("payOn").hidden=!canPay;$("payOff").hidden=canPay;
   $("iP").checked=!!(s&&s.pay&&s.pay===profile.wa);$("iPL").textContent=`このウォレット（${shortWa(profile.wa||"")}）で受け取る`;
@@ -2041,10 +2042,11 @@ $("form").addEventListener("submit",async e=>{
     body.sched=body.sched.sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).slice(0,30);
   }
   if(!editing)body.liveUntil=0;else if(!body.mobile)body.liveUntil=0;
+  body.payNet=[...$("iNet").querySelectorAll("input:checked")].map(x=>x.value);
   if(fb){
     const keepPay=editing&&editing.by!==me;// 管理者が他人の看板を直すときは支払い先に触らない
-    if(!keepPay){const on=!$("payOn").hidden&&$("iP").checked;body.pay=on?profile.wa:"";body.payNet=on?[...$("iNet").querySelectorAll("input:checked")].map(x=>x.value):[];
-      if(on&&!body.payNet.length){$("fE").textContent="受け取れるチェーンを1つ以上選んでください";return}}
+    if(!keepPay){const on=!$("payOn").hidden&&$("iP").checked;body.pay=on?profile.wa:"";
+      if(on&&!body.payNet.length){$("fE").textContent="支払いQRを出すときは、使えるチェーンを1つ以上選んでください";return}}
   }
   const wasEdit=!!editing;$("fS").disabled=true;
   try{
