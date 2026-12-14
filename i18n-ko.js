@@ -233,3 +233,4 @@ Object.assign(window.I18N_KO.D,{"運営とXのDMでやり取りしたお店（�
 Object.assign(window.I18N_KO.D,{"お店の公式Instagram（分かれば）": "가게 공식 Instagram(알면)", "@ユーザー名 か InstagramのURL": "@사용자명 또는 Instagram URL", "Instagramは @ユーザー名 か、プロフィールのURLを入れてください": "Instagram은 @사용자명이나 프로필 URL을 넣어 주세요"});
 Object.assign(window.I18N_KO.D,{"お店の公式X（分かれば）": "가게 공식 X(알면)", "@ユーザー名 か XのURL": "@사용자명 또는 X URL", "Xは @ユーザー名 か、プロフィールのURLを入れてください": "X는 @사용자명이나 프로필 URL을 넣어 주세요"});
 Object.assign(window.I18N_KO.D,{"送った内容は運営だけが読みます。ログインしているときは、表示名とXのアカウントも運営にだけ伝わります（公開はされません）。": "보낸 내용은 운영만 읽어요. 로그인한 경우 표시 이름과 X 계정도 운영에게만 전달돼요(공개되지 않아요)."});
+Object.assign(window.I18N_KO.D,{"医療・ヘルスケア": "의료·헬스케어", "治療院・ボディケア": "치료원·바디케어", "いやし運◎ 体をほぐすと、運もほぐれそう。": "힐링운◎ 몸을 풀면 운도 풀릴 것 같아요."});

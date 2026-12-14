@@ -210,6 +210,7 @@ Object.assign(D,{"運営とXのDMでやり取りしたお店（ポスト不要�
 Object.assign(D,{"お店の公式Instagram（分かれば）": "Shop's official Instagram (if known)", "@ユーザー名 か InstagramのURL": "@username or Instagram URL", "Instagramは @ユーザー名 か、プロフィールのURLを入れてください": "Enter the Instagram @username or profile URL"});
 Object.assign(D,{"お店の公式X（分かれば）": "Shop's official X (if known)", "@ユーザー名 か XのURL": "@username or X URL", "Xは @ユーザー名 か、プロフィールのURLを入れてください": "Enter the X @username or profile URL"});
 Object.assign(D,{"送った内容は運営だけが読みます。ログインしているときは、表示名とXのアカウントも運営にだけ伝わります（公開はされません）。": "Only the team reads what you send. If you're logged in, your display name and X account are shared with the team only (never made public)."});
+Object.assign(D,{"医療・ヘルスケア": "Medical & healthcare", "治療院・ボディケア": "Therapy & body care", "いやし運◎ 体をほぐすと、運もほぐれそう。": "Healing luck ◎ Loosen up your body and your luck will follow."});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}

@@ -1571,17 +1571,17 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=87"><\/script>')})()</script>
-<script src="i18n.js?v=155"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=88"><\/script>')})()</script>
+<script src="i18n.js?v=156"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
 <script type="module">
 const ICON={"bell": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/><path d=\"M9.8 20.3a2.3 2.3 0 0 0 4.4 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>", "moon": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/></svg>", "sun": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\"/><path d=\"M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>"};
 const FB_VER="10.12.2";
-const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","宿泊・観光","神社・お寺","その他"];
+const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","医療・ヘルスケア","治療院・ボディケア","宿泊・観光","神社・お寺","その他"];
 const GENRES=["総合通販サイト","ファッション","食品・飲料","デジタル・ソフト","本・音楽・エンタメ","雑貨・ホビー","サービス","Web3・NFT","ギフト券・プリペイド","寄付・応援","その他"];
-const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🛍️"],"サービス":["#8e24aa","💇"],"宿泊・観光":["#00897b","🏨"],"神社・お寺":["#d84315","⛩️"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
+const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🛍️"],"サービス":["#8e24aa","💇"],"医療・ヘルスケア":["#0277bd","🏥"],"治療院・ボディケア":["#2e7d32","💆"],"宿泊・観光":["#00897b","🏨"],"神社・お寺":["#d84315","⛩️"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
 const catSt=c=>CAT_STYLE[c]||CAT_STYLE["その他"];
 const HOWS=["店頭でQR・アドレス提示","Rejiレジ（金額入りQR）","請求書・送金","ECサイト決済","その他"];
 const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
@@ -2250,7 +2250,7 @@ const ZEN=[["日日是好日","にちにちこれこうじつ","毎日がかけ�
   ["柳緑花紅","やなぎはみどりはなはくれない","柳は緑、花は紅。みんな、そのままでいい。"],
   ["莞爾","かんじ","にっこり笑おう。笑顔が福を呼ぶよ。"]];
 // ラッキーなジャンル（特定のお店ではなく、ジャンルで出す）
-const LUCKY=[["飲食","おいしいもの運◎ おなかも心も満たされそう。"],["カフェ・バー","カフェ運◎ ほっとひと息つくと、いいことがありそう。"],["小売・ショップ","お買いもの運◎ すてきな物に出会えそう。"],["サービス","おまかせ運◎ だれかにお願いすると、うまくいきそう。"],["宿泊・観光","おでかけ運◎ ちょっと遠くへ足をのばしてみよう。"],["神社・お寺","ご縁運◎ 手を合わせると、心が整いそう。"]];
+const LUCKY=[["飲食","おいしいもの運◎ おなかも心も満たされそう。"],["カフェ・バー","カフェ運◎ ほっとひと息つくと、いいことがありそう。"],["小売・ショップ","お買いもの運◎ すてきな物に出会えそう。"],["サービス","おまかせ運◎ だれかにお願いすると、うまくいきそう。"],["宿泊・観光","おでかけ運◎ ちょっと遠くへ足をのばしてみよう。"],["神社・お寺","ご縁運◎ 手を合わせると、心が整いそう。"],["治療院・ボディケア","いやし運◎ 体をほぐすと、運もほぐれそう。"]];
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 const rnd=n=>Math.floor(Math.random()*n);
 function pickFortune(){let r=Math.random()*100;for(const f of FORTUNE){if((r-=f[1])<0)return f}return FORTUNE[3]}
