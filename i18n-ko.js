@@ -231,3 +231,4 @@ Object.assign(window.I18N_KO.D,{"📄 紹介ページ": "📄 소개 페이지"}
 Object.assign(window.I18N_KO.D,{"JPYC株式会社の発表（PR TIMES）と、運営が選んだJPYC関連ニュースです。押すと元の記事が開きます。": "JPYC 주식회사의 발표(PR TIMES)와 운영이 고른 JPYC 관련 뉴스예요. 누르면 원래 기사가 열려요."});
 Object.assign(window.I18N_KO.D,{"運営とXのDMでやり取りしたお店（ポスト不要）": "운영과 X DM으로 이야기한 가게(게시 불필요)", "このまま「申請する」を押してください。運営がDMの相手と同じアカウントか確かめて承認します。": "그대로 ‘신청하기’를 눌러 주세요. 운영이 DM 상대와 같은 계정인지 확인하고 승인해요."});
 Object.assign(window.I18N_KO.D,{"お店の公式Instagram（分かれば）": "가게 공식 Instagram(알면)", "@ユーザー名 か InstagramのURL": "@사용자명 또는 Instagram URL", "Instagramは @ユーザー名 か、プロフィールのURLを入れてください": "Instagram은 @사용자명이나 프로필 URL을 넣어 주세요"});
+Object.assign(window.I18N_KO.D,{"お店の公式X（分かれば）": "가게 공식 X(알면)", "@ユーザー名 か XのURL": "@사용자명 또는 X URL", "Xは @ユーザー名 か、プロフィールのURLを入れてください": "X는 @사용자명이나 프로필 URL을 넣어 주세요"});
