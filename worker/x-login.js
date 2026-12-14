@@ -257,7 +257,7 @@ function readServiceAccount(raw) {
 // 1対1メッセージとグループは個人のやりとりなので含めない
 const PROJECT = "jpyc-map";
 const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-const BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact", "tips"];
+const BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact", "tips", "claims"];
 const BACKUP_DAYS = 30;
 async function signJwt(env, payload) {
   const sa = readServiceAccount(env.FB_SERVICE_ACCOUNT);

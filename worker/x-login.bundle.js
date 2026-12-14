@@ -2797,7 +2797,7 @@ function readServiceAccount(raw) {
 }
 var PROJECT = "jpyc-map";
 var FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-var BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact", "tips"];
+var BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact", "tips", "claims"];
 var BACKUP_DAYS = 30;
 async function signJwt(env, payload) {
   const sa = readServiceAccount(env.FB_SERVICE_ACCOUNT);
