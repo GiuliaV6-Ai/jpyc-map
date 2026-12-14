@@ -1452,9 +1452,10 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <li>地図の左下のBOくんを押すと、JPYCの豆知識や使い方のコツを教えてくれます。</li>
     <li>☆のお店の今日の出店・キャンペーン・営業中、見守り中の県の新着などがある日は、BOくんの「<b>今日の案内</b>」が1日1回開きます。BOくんの吹き出しの「今日の案内を見る」からも開けます。</li></ul>
     </details>
-    <details class="hpD"><summary>🛒 ネットで使える</summary>
-    <ul><li>一覧の上の「<b>ネットで使える</b>」タブで、JPYCで払えるネットショップ・ECサイト・オンラインサービスを探したり、登録したりできます（地図には出ません）。</li>
-    <li>リンク先は運営が確認したものではありません。URL（ドメイン）を確かめてからお使いください。</li></ul>
+    <details class="hpD"><summary>🛒 ネットのお店</summary>
+    <ul><li>一覧の上の「🛒 ネットのお店」タブか、地図の右下の看板から開けます。</li>
+    <li>JPYCで払えるネットショップ・サービスを探したり、登録したりできます（地図には出ません）。</li>
+    <li>リンク先は運営未確認です。URLを確かめてからどうぞ。</li></ul>
     </details>
     <details class="hpD"><summary>📍 お店を登録する</summary>
     <p><button type="button" class="btn hot" data-guide>店主の方へ：かんたん登録を始める</button></p>
@@ -1552,8 +1553,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=75"><\/script>')})()</script>
-<script src="i18n.js?v=143"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=76"><\/script>')})()</script>
+<script src="i18n.js?v=144"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1814,7 +1815,7 @@ $("findF").addEventListener("submit",async e=>{e.preventDefault();if(netMode)set
   if(hit.length===1){focusSpot(hit[0]);return}
   if(!hit.length&&k.length>=2){const nh=onlineList.filter(o=>norm(o.name+hostOf(o.url)).includes(k));
     if(nh.length){if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();
-      setNetMode(true);$("nq").value=q;renderNet();say(`ネットで使えるショップに ${nh.length} 件あります`);return}}
+      setNetMode(true);$("nq").value=q;renderNet();say(`ネットのお店に ${nh.length} 件あります`);return}}
   if(hit.length>1){["fp","fc","fm"].forEach(i=>$(i).value="");$("fq").value=q;render();
     map.fitBounds(L.latLngBounds(hit.map(s=>[s.lat,s.lng])).pad(.3),{maxZoom:16});
     if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();
@@ -2033,7 +2034,7 @@ let dnUrl="";
 function openDone(o){
   const pref=o.pref?(PREFS[o.pref-1]||""):"";
   dnUrl=o.kind==="net"?SITE_URL+"area/net":(o.id&&!String(o.id).startsWith("l")?SITE_URL+"s/"+encodeURIComponent(o.id):SITE_URL);
-  $("dnP").textContent=o.kind==="net"?`「${o.name}」をネットで使えるショップに登録しました。`:`「${o.name}」${pref?"（"+pref+"）":""}を地図に登録しました。`;
+  $("dnP").textContent=o.kind==="net"?`「${o.name}」をネットのお店に登録しました。`:`「${o.name}」${pref?"（"+pref+"）":""}を地図に登録しました。`;
   const t=o.kind==="net"?`JPYCで払えるネットショップを登録しました！\n「${o.name}」\n#JPYC #JPYCツカエルMAP`:`JPYCで払えるお店を地図に登録しました！\n「${o.name}」${pref?"（"+pref+"）":""}\n#JPYC #JPYCツカエルMAP`;
   $("dnX").href="https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(dnUrl);
   $("dnPop").hidden=o.kind==="net";$("dnPop").href="/pop"+(o.id&&!String(o.id).startsWith("l")?"?id="+encodeURIComponent(o.id):"");
@@ -2564,14 +2565,14 @@ const UPDATES=[
   {v:"2026-12-14",d:"2026年12月14日",items:[
     ["💬","口コミ","JPYCで払ったときの様子を、タグとひとことで残せます。「ツカエタ」か「ツカエナカッタ」を押した人だけが書け、お店の人は返信できます。点数は付けません。"],
     ["🏪","オーナーの引き継ぎ","ほかの人が登録したお店でも、本当の店主なら「このお店のオーナーですか？」から申請して、自分の看板にできます。"],
-    ["🛒","ネットのお店の看板","地図の右下に「🛒 ネットのお店」の看板を置きました。押すとネットで使えるお店の一覧が開きます。"],
+    ["🛒","ネットのお店の看板","地図の右下に「🛒 ネットのお店」の看板を置きました。押すとネットのお店の一覧が開きます。"],
     ["🔗","URLだけで情報提供","「JPYC使えます」と書かれたXの投稿や記事のURLを貼るだけで、お店の情報を運営に送れます。"],
     ["🏪","店主へのお知らせ","自分のお店に口コミや「ツカエタ」「ツカエナカッタ」が届くと、アプリを開いたときにお知らせします。そこから口コミに返信できます。"],
     ["🖨️","店頭POP","お店の人は、自分のお店のピンから「JPYC使えます」のPOPを作って印刷できます。QRを読むと地図でそのお店が開きます。"],
     ["🗾","はじめに開く地図","はじめて開いたときに、お店がある場所が見えるように地図を合わせます。"],
     ["🔍","「絞る」が分かりやすく","地図の「絞る」に説明と件数が付きました。選んでいるときは横の✕で解除できます。"]]},
   {v:"2026-12-13",d:"2026年12月13日",items:[
-    ["🆕","新着","地図のお店とネットで使えるお店の新着（2週間以内）を、一覧の上にまとめて表示します。📍は地図、🛒はネットのお店です。"],
+    ["🆕","新着","地図のお店とネットのお店の新着（2週間以内）を、一覧の上にまとめて表示します。📍は地図、🛒はネットのお店です。"],
     ["🚚","移動販売の出店予定","キッチンカー・移動販売は、出店予定を3か月先まで入れられます。当日は営業開始の1時間前から、終了の30分後まで、その場所に「移動販売」と出ます。"],
     ["📍","お店の登録がかんたんに","住所を入れれば、看板を住所の場所に自動で置きます。住所と看板の位置がずれているときは、保存の前に知らせます。"],
     ["🎉","登録したらXで知らせる","登録が終わった画面から、そのままXに投稿できます。"]]},
