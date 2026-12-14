@@ -182,6 +182,7 @@ Object.assign(D,{"Web3・NFT": "Web3 & NFT", "ギフト券・プリペイド": "
 Object.assign(D,{"ネットのお店": "Online shops"});
 Object.assign(D,{"🛒 ネットのお店の看板": "🛒 Online shops sign", "地図の右下に「🛒 ネットのお店」の看板を置きました。押すとネットで使えるお店の一覧が開きます。": "A “🛒 Online shops” sign now sits at the bottom right of the map. Tap it to see shops you can pay with JPYC online."});
 Object.assign(D,{"使えるチェーン（分かれば）": "Supported chains (if you know)", "お客さんが違うチェーンで送ってしまわないように、お店で受け取れるチェーンを選んでください。分からなければ空のままで大丈夫です。": "Pick the chains the shop can receive on, so customers don't send on the wrong one. Leave it empty if you're not sure.", "看板に支払い用のQRコードが出ます。上の「使えるチェーン」を1つ以上選んでください。": "A payment QR code appears on the pin. Select at least one chain above.", "支払いQRを出すときは、使えるチェーンを1つ以上選んでください": "To show a payment QR, select at least one chain"});
+Object.assign(D,{"🗺️ 住所の場所へ": "🗺️ Go to address"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
