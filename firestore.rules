@@ -144,7 +144,9 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && cid.matches('.*_' + me()));
       allow create: if signedIn()
         && cid == request.resource.data.spot + '_' + me()
-        && request.resource.data.keys().hasOnly(['spot','spotName','by','name','code','proof','at','kind'])
+        && request.resource.data.keys().hasOnly(['spot','spotName','by','name','code','proof','at','kind','via'])
+        // 確認のしかた：post（お店のXで確認ポスト）・url（ページに書いた）・dm（運営とDMでやり取り済み）
+        && request.resource.data.get('via', 'url') in ['post','url','dm']
         && request.resource.data.by == me()
         // kind が 'online' ならネットのお店、なければ地図のお店
         && ((request.resource.data.get('kind', 'spot') == 'spot'
