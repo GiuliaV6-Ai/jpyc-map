@@ -1,0 +1,408 @@
+{
+ "title": "JPYC ECショップの出店者（12/14確認）",
+ "checked": "2026-12-14",
+ "items": [
+  {
+   "kind": "online",
+   "name": "JPYCで買い物ができるECショップ",
+   "url": "https://ec.jpyc-service.com/",
+   "genre": "総合通販サイト",
+   "note": "JPYCで売り買いできるECモール。出店者も募集中",
+   "payNet": [
+    "Ethereum",
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "ほづみせんい／月山緞通ラグストア",
+   "url": "https://ec.jpyc-service.com/shops/rugstore",
+   "genre": "雑貨・ホビー",
+   "note": "月山緞通のラグ",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "やまもり養鶏場",
+   "url": "https://ec.jpyc-service.com/shops/yamamoritamago",
+   "genre": "食品・飲料",
+   "note": "養鶏場の直販",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "猫雑貨店gato",
+   "url": "https://ec.jpyc-service.com/shops/gato",
+   "genre": "雑貨・ホビー",
+   "note": "猫の雑貨",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "GORODAO",
+   "url": "https://ec.jpyc-service.com/shops/56gorodao56",
+   "genre": "雑貨・ホビー",
+   "note": "ポストカードなどのグッズ",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "こしら物産協会",
+   "url": "https://ec.jpyc-service.com/shops/kosirabussan",
+   "genre": "雑貨・ホビー",
+   "note": "タオルなどの物産品",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "ダックスガーデン",
+   "url": "https://ec.jpyc-service.com/shops/ducks-garden",
+   "genre": "雑貨・ホビー",
+   "note": "日本製のカスタムパーツ",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "デジタルand H",
+   "url": "https://ec.jpyc-service.com/shops/andh",
+   "genre": "その他",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "ナガイファーム",
+   "url": "https://ec.jpyc-service.com/shops/sapporo",
+   "genre": "食品・飲料",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "葛粉漫画庵",
+   "url": "https://ec.jpyc-service.com/shops/kudzuco",
+   "genre": "デジタル・ソフト",
+   "note": "ゲーム・デジタル作品",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "有限会社イエローキャップ",
+   "url": "https://ec.jpyc-service.com/shops/yellowcap",
+   "genre": "その他",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "tibi, tibi, tibi.",
+   "url": "https://ec.jpyc-service.com/shops/horoyoisweetslab",
+   "genre": "食品・飲料",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "SOAR",
+   "url": "https://ec.jpyc-service.com/shops/soar-shop",
+   "genre": "その他",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "ゆるテックショップ",
+   "url": "https://ec.jpyc-service.com/shops/yurutekku",
+   "genre": "本・音楽・エンタメ",
+   "note": "詩集・電子書籍など",
+   "payNet": [
+    "Ethereum",
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "馬肉匠 鈴木",
+   "url": "https://ec.jpyc-service.com/shops/baniku",
+   "genre": "食品・飲料",
+   "note": "馬肉",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "Yori Works（Yoriko Matsudaira アートショップ）",
+   "url": "https://ec.jpyc-service.com/shops/yorikomatsudaira-officialwebsite",
+   "genre": "雑貨・ホビー",
+   "note": "アート作品",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "雪音りうオリジンショップ",
+   "url": "https://ec.jpyc-service.com/shops/yukineriu-online",
+   "genre": "その他",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "田舎の農家 ひとつの木",
+   "url": "https://ec.jpyc-service.com/shops/hitotsunoki",
+   "genre": "食品・飲料",
+   "note": "農家の直販",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "ふぐりの種まき農場",
+   "url": "https://ec.jpyc-service.com/shops/fugulingo-dzilla",
+   "genre": "食品・飲料",
+   "note": "農場の直販",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "ハッピーノート モザイク ショップ",
+   "url": "https://ec.jpyc-service.com/shops/mosaic",
+   "genre": "雑貨・ホビー",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "Mimilyサービス",
+   "url": "https://ec.jpyc-service.com/shops/mimily-beauty",
+   "genre": "サービス",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "加減のインジ",
+   "url": "https://ec.jpyc-service.com/shops/kagen",
+   "genre": "デジタル・ソフト",
+   "note": "トレード用ソフト",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "こ / VEGAN CAFE",
+   "url": "https://ec.jpyc-service.com/shops/ko",
+   "genre": "食品・飲料",
+   "note": "ヴィーガンカフェ",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "LIPOBOX",
+   "url": "https://ec.jpyc-service.com/shops/lipobox",
+   "genre": "食品・飲料",
+   "note": "サプリメント",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "『木の名刺』JPYCショップ",
+   "url": "https://ec.jpyc-service.com/shops/kl-no-meishi",
+   "genre": "雑貨・ホビー",
+   "note": "木の名刺",
+   "payNet": [
+    "Ethereum",
+    "Polygon"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "廣井書房",
+   "url": "https://ec.jpyc-service.com/shops/hiroipublishing",
+   "genre": "本・音楽・エンタメ",
+   "note": "出版社",
+   "payNet": [
+    "Ethereum",
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "加賀料理秋月",
+   "url": "https://ec.jpyc-service.com/shops/syugetu",
+   "genre": "食品・飲料",
+   "note": "金沢の加賀料理・治部煮など",
+   "payNet": [
+    "Polygon"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "肉旨しみきや",
+   "url": "https://ec.jpyc-service.com/shops/nikuumashi-mikiya",
+   "genre": "食品・飲料",
+   "note": "お肉・おそうざい",
+   "payNet": [
+    "Polygon"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "Financial Analyst Academy",
+   "url": "https://ec.jpyc-service.com/shops/fa-academy",
+   "genre": "サービス",
+   "note": "CFAのオンライン講座",
+   "payNet": [
+    "Ethereum",
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "P9TOYS",
+   "url": "https://ec.jpyc-service.com/shops/p9toys",
+   "genre": "雑貨・ホビー",
+   "note": "ソフビ",
+   "payNet": [
+    "Polygon"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "森の風",
+   "url": "https://ec.jpyc-service.com/shops/morinokaze",
+   "genre": "食品・飲料",
+   "note": "えごま油",
+   "payNet": [
+    "Polygon"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "道草屋",
+   "url": "https://ec.jpyc-service.com/shops/michikusaya",
+   "genre": "食品・飲料",
+   "note": "日本茶",
+   "payNet": [
+    "Ethereum",
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "THINKDAYS PUBLISHING",
+   "url": "https://ec.jpyc-service.com/shops/thinkdays",
+   "genre": "本・音楽・エンタメ",
+   "note": "出版社",
+   "payNet": [
+    "Ethereum",
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "Mimilyセレクト",
+   "url": "https://ec.jpyc-service.com/shops/nekosme",
+   "genre": "ファッション",
+   "note": "韓国・日本のコスメ",
+   "payNet": [
+    "Ethereum",
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "アポロのタロット占い",
+   "url": "https://ec.jpyc-service.com/shops/apollo-tarot",
+   "genre": "サービス",
+   "note": "タロット占い",
+   "payNet": [
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "Mongoo",
+   "url": "https://ec.jpyc-service.com/shops/mongoo",
+   "genre": "雑貨・ホビー",
+   "note": "カメラ用品・革小物",
+   "payNet": [
+    "Polygon"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "ぬか炊きの近藤クリエイト",
+   "url": "https://ec.jpyc-service.com/shops/kondo-create",
+   "genre": "食品・飲料",
+   "note": "北九州のぬか炊き",
+   "payNet": [
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "赤穂ギャベ",
+   "url": "https://ec.jpyc-service.com/shops/akogabbeh",
+   "genre": "雑貨・ホビー",
+   "note": "手織りの座布団",
+   "payNet": [
+    "Ethereum",
+    "Polygon",
+    "Avalanche"
+   ],
+   "src": "https://ec.jpyc-service.com/shops"
+  },
+  {
+   "kind": "online",
+   "name": "ふれん豆",
+   "url": "https://ec.jpyc-service.com/shops/friendbeans",
+   "genre": "食品・飲料",
+   "note": "",
+   "payNet": [],
+   "src": "https://ec.jpyc-service.com/shops"
+  }
+ ]
+}

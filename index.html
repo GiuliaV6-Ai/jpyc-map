@@ -780,6 +780,11 @@ body{background:#fff;color:#000}
   .sum{gap:6px}
 }
 html.dark .sumB:not(.sumAdd){background:#222;color:#fff;border-color:#888}
+
+.imList{list-style:none;margin:6px 0;padding:0;max-height:48dvh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.imList li{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-bottom:1px dashed var(--line);font-size:14px}
+.imList li.dup{opacity:.5}.imList li small{display:block;color:var(--mute);font-size:12px;word-break:break-all}
+.imList li.ok{background:rgba(31,157,85,.12)}.imList li.ng{background:rgba(229,23,58,.1)}
 </style>
 <style id="darkCSS">
 /* 暗い画面（自動生成：白い面を暗く、黒い文字と線を明るく。看板・ヘッダーの黄色はそのまま） */
@@ -1135,7 +1140,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="instRow"><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></p>
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
-      <p><a class="lnk" href="/guide">JPYCはじめてガイド</a> ／ <a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="/terms" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
+      <p><a class="lnk" href="/guide">JPYCはじめてガイド</a> ／ <a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="/terms" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button> <button type="button" class="lnk" id="imB" hidden>📥 まとめて登録（運営）</button></p></div>
   </aside>
 </div>
 </div>
@@ -1248,6 +1253,17 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="hint">ツカエルMAPに増えた機能や、変わったところのお知らせです。</p>
     <div class="upList" id="upL"></div>
     <div class="acts"><button type="button" class="btn alt" id="upX">閉じる</button></div>
+  </div>
+</div>
+<div class="sheet" id="imS" role="dialog" aria-modal="true" aria-labelledby="imH">
+  <div class="card fdCard">
+    <h2 class="dela" id="imH">📥 まとめて登録（運営）</h2>
+    <p class="hint">確認済みのお店のリストを読み込んで、選んだお店をまとめて登録します。すでに載っているお店は外してあります。</p>
+    <div class="flt"><input id="imU" value="/import/batch1.json" aria-label="リストのURL"><button type="button" class="btn alt" id="imLoad">読み込む</button></div>
+    <p class="hint small" id="imInfo"></p>
+    <ul class="imList" id="imL"></ul>
+    <p class="err" id="imE" role="alert"></p>
+    <div class="acts"><button type="button" class="btn alt" id="imX">閉じる</button><button type="button" class="btn hot" id="imGo" disabled>選んだお店を登録</button></div>
   </div>
 </div>
 <div class="sheet" id="newS" role="dialog" aria-modal="true" aria-labelledby="newH">
@@ -2675,6 +2691,33 @@ function newItems(){let on=[];try{on=onlineList}catch{}
 const nwKind=i=>i.k==="net"?"🛒":"📍";
 function nwStrip(){const el=$("nwStrip");if(!el)return;const nw=newItems();el.hidden=!nw.length;
   if(nw.length)$("nwLast").innerHTML=`${nwKind(nw[0])} <span translate="no">${esc(nw[0].x.name)}</span>${nw.length>1?` <small translate="no">+${nw.length-1}</small>`:""}`}
+
+// 運営：確認済みリストからまとめて登録（いまはネットのお店）
+let imItems=[];
+const normU=u=>String(u||"").trim().replace(/\/+$/,"").toLowerCase();
+async function imLoad(){
+  $("imE").textContent="";$("imL").innerHTML="";$("imGo").disabled=true;
+  let u=$("imU").value.trim();if(!/^\/import\/[\w.-]+\.json$/.test(u)){$("imE").textContent="/import/〇〇.json の形で入れてください";return}
+  try{const j=await fetch(u+"?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
+    const have=new Set(onlineList.map(o=>normU(o.url))),haveN=new Set(onlineList.map(o=>o.name));
+    imItems=(j.items||[]).filter(x=>x&&x.kind==="online"&&/^https:\/\//.test(x.url)&&x.name).map(x=>({...x,dup:have.has(normU(x.url))||haveN.has(x.name)}));
+    $("imInfo").textContent=`${j.title||""}　${imItems.length}件（すでに載っている${imItems.filter(x=>x.dup).length}件は外しています）`;
+    $("imL").innerHTML=imItems.map((x,i)=>`<li class="${x.dup?"dup":""}" data-imi="${i}"><input type="checkbox" ${x.dup?"disabled":"checked"} aria-label="${esc(x.name)}"><span><b translate="no">${esc(x.name)}</b>　${esc(x.genre)}<small translate="no">${esc(x.url)}${x.note?"　"+esc(x.note):""}</small></span></li>`).join("");
+    $("imGo").disabled=!imItems.some(x=>!x.dup);
+  }catch{$("imE").textContent="リストを読み込めませんでした"}}
+$("imB").onclick=()=>{$("imS").classList.add("open");imLoad()};
+$("imX").onclick=()=>$("imS").classList.remove("open");
+$("imLoad").onclick=imLoad;
+$("imGo").onclick=async()=>{
+  if(!admin||!me){$("imE").textContent="運営のアカウントでログインしてください";return}
+  const sel=[...$("imL").querySelectorAll("li")].filter(li=>li.querySelector("input:checked"));
+  if(!sel.length)return;$("imGo").disabled=true;let ok=0,ng=0;
+  for(const li of sel){const x=imItems[+li.dataset.imi];
+    const body={name:x.name.slice(0,60),url:x.url.slice(0,200),genre:GENRES.includes(x.genre)?x.genre:"その他",note:(x.note||"").slice(0,200),payNet:(x.payNet||[]).filter(n=>NETS.includes(n)),oc:false};
+    try{if(DEMO){window.__imAdded=(window.__imAdded||0)+1}else await F.addDoc(F.collection(DB,"online"),{...body,by:me,at:Date.now(),ok:[],ng:[],xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""});li.classList.add("ok");li.querySelector("input").checked=false;li.querySelector("input").disabled=true;ok++}
+    catch(e){li.classList.add("ng");ng++;console.error(e)}}
+  say(`${ok}件登録しました${ng?`（${ng}件はできませんでした）`:""}`);$("imInfo").textContent+=`　→ 登録 ${ok}件${ng?`・失敗 ${ng}件`:""}`};
+
 function openNew(){const nw=newItems();
   $("newL").innerHTML=nw.length?nw.map(i=>{const x=i.x,d=x.at?md(ms(x.at)):"";
     const sub=i.k==="net"?`<span class="k net">🛒 ネット</span><small>${esc(x.genre||"")}</small>`:`<span class="k map">📍 地図</span><small>${esc(PREFS[x.pref-1]||"")}</small>`;
@@ -3134,7 +3177,7 @@ function startAuth(){
 function authUI(){
   const b=$("loginB");delete b.dataset.sure;
   b.textContent=me?idLabel(profile):"ログイン";b.classList.toggle("ico",!!me);b.setAttribute("aria-label",me?idLabel(profile)+"（ログイン中）":"ログイン");
-  $("addB").style.display=me?"":"none";
+  $("addB").style.display=me?"":"none";$("imB").hidden=!admin;
   $("mode").innerHTML=me?`<b>${esc(idLabel(profile))}</b> でログイン中。お支払い前にお店でもご確認ください。`:"見るだけならログイン不要。看板を立てる・投票・チャットは「ログイン」から（X・ウォレット・Google）。";
   $("cs").querySelector("textarea").placeholder=me?"メッセージを入力":"タップしてログイン";
 }
