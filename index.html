@@ -2700,9 +2700,10 @@ async function imLoad(){
   let u=$("imU").value.trim();if(!/^\/import\/[\w.-]+\.json$/.test(u)){$("imE").textContent="/import/〇〇.json の形で入れてください";return}
   try{const j=await fetch(u+"?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()});
     const have=new Set(onlineList.map(o=>normU(o.url))),haveN=new Set(onlineList.map(o=>o.name));
-    imItems=(j.items||[]).filter(x=>x&&x.kind==="online"&&/^https:\/\//.test(x.url)&&x.name).map(x=>({...x,dup:have.has(normU(x.url))||haveN.has(x.name)}));
+    const haveS=new Set(spots.map(o=>norm(o.name)));
+    imItems=(j.items||[]).filter(x=>x&&x.name&&((x.kind==="online"&&/^https:\/\//.test(x.url))||(x.kind==="spot"&&x.addr))).map(x=>({...x,dup:x.kind==="spot"?haveS.has(norm(x.name)):(have.has(normU(x.url))||haveN.has(x.name))}));
     $("imInfo").textContent=`${j.title||""}　${imItems.length}件（すでに載っている${imItems.filter(x=>x.dup).length}件は外しています）`;
-    $("imL").innerHTML=imItems.map((x,i)=>`<li class="${x.dup?"dup":""}" data-imi="${i}"><input type="checkbox" ${x.dup?"disabled":"checked"} aria-label="${esc(x.name)}"><span><b translate="no">${esc(x.name)}</b>　${esc(x.genre)}<small translate="no">${esc(x.url)}${x.note?"　"+esc(x.note):""}</small></span></li>`).join("");
+    $("imL").innerHTML=imItems.map((x,i)=>`<li class="${x.dup?"dup":""}" data-imi="${i}"><input type="checkbox" ${x.dup?"disabled":"checked"} aria-label="${esc(x.name)}"><span><b translate="no">${x.kind==="spot"?"📍":"🛒"} ${esc(x.name)}</b>　${esc(x.kind==="spot"?x.cat:x.genre)}<small translate="no">${esc(x.kind==="spot"?x.addr:x.url)}${x.note?"　"+esc(x.note):""}</small></span></li>`).join("");
     $("imGo").disabled=!imItems.some(x=>!x.dup);
   }catch{$("imE").textContent="リストを読み込めませんでした"}}
 $("imB").onclick=()=>{$("imS").classList.add("open");imLoad()};
@@ -2713,6 +2714,16 @@ $("imGo").onclick=async()=>{
   const sel=[...$("imL").querySelectorAll("li")].filter(li=>li.querySelector("input:checked"));
   if(!sel.length)return;$("imGo").disabled=true;let ok=0,ng=0;
   for(const li of sel){const x=imItems[+li.dataset.imi];
+    if(x.kind==="spot"){
+      try{const g=await geocode(x.addr);if(!g)throw new Error("geo");
+        let pref=prefOf(x.addr);if(!pref){const rv=await reverse(g);pref=rv?.pref||0}if(!pref)throw new Error("pref");
+        const b={name:x.name.slice(0,60),addr:x.addr.slice(0,120),cat:CATS.includes(x.cat)?x.cat:"その他",how:HOWS.includes(x.how)?x.how:HOWS[0],note:(x.note||"").slice(0,300),url:/^https:\/\//.test(x.url||"")?x.url.slice(0,200):"",
+          lat:+g.lat.toFixed(6),lng:+g.lng.toFixed(6),pref,oc:!!x.oc,ig:"",xa:"",open:"",close:"",closed:[],hoursNote:(x.hoursNote||"").slice(0,60),photo:"",tags:(x.tags||"").slice(0,60),wallets:[],
+          promo:"",promoUntil:0,mobile:!!x.mobile,plan:"",sched:[],liveUntil:0,payNet:(x.payNet||[]).filter(n=>NETS.includes(n)),pay:""};
+        await store.add({...b,by:me,at:srvNow(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
+        li.classList.add("ok");li.querySelector("input").checked=false;li.querySelector("input").disabled=true;ok++}
+      catch(e){li.classList.add("ng");ng++;console.error(e)}
+      continue}
     const body={name:x.name.slice(0,60),url:x.url.slice(0,200),genre:GENRES.includes(x.genre)?x.genre:"その他",note:(x.note||"").slice(0,200),payNet:(x.payNet||[]).filter(n=>NETS.includes(n)),oc:false};
     try{if(DEMO){window.__imAdded=(window.__imAdded||0)+1}else await F.addDoc(F.collection(DB,"online"),{...body,by:me,at:Date.now(),ok:[],ng:[],xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""});li.classList.add("ok");li.querySelector("input").checked=false;li.querySelector("input").disabled=true;ok++}
     catch(e){li.classList.add("ng");ng++;console.error(e)}}
