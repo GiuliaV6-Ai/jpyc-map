@@ -1,0 +1,21 @@
+{
+ "title": "松屋銀座＋ネット3店（12/14）",
+ "checked": "2026-12-14",
+ "items": [
+  {
+   "kind": "spot",
+   "name": "松屋銀座（一部売場）",
+   "addr": "東京都中央区銀座3-6-1",
+   "cat": "小売・ショップ",
+   "how": "その他",
+   "note": "ステーブルコイン決済の実証（2027/2/28まで）。1・2・4・6・7階の一部売場で利用できます。MetaMaskと事前の本人確認（eKYC）が必要です。USDCにも対応。",
+   "url": "https://www.neweconomy.jp/posts/634540",
+   "hoursNote": "実証は2027/2/28まで",
+   "tags": "百貨店,銀座",
+   "payNet": ["Polygon"]
+  },
+  {"kind": "online", "name": "加賀料理秋月", "url": "https://ec.jpyc-service.com/shops/syugetu", "genre": "食品・飲料", "note": "金沢の加賀料理・治部煮など", "payNet": ["Polygon"]},
+  {"kind": "online", "name": "肉旨しみきや", "url": "https://ec.jpyc-service.com/shops/nikuumashi-mikiya", "genre": "食品・飲料", "note": "お肉・おそうざい", "payNet": ["Polygon"]},
+  {"kind": "online", "name": "道草屋", "url": "https://ec.jpyc-service.com/shops/michikusaya", "genre": "食品・飲料", "note": "日本茶", "payNet": ["Ethereum", "Polygon", "Avalanche"]}
+ ]
+}

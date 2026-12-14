@@ -767,6 +767,8 @@ body{background:#fff;color:#000}
 @media(min-width:601px){.side>.regB{order:2}}
 .instRow{margin:8px 14px;text-align:center}.instRow[hidden]{display:none}
 .sumB{display:none}
+.sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
+@media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
 @media(max-width:600px){
   /* 地図の上に浮かぶものを減らす：登録とネットのお店は下のバーへ、拡大縮小はピンチで */
   #addB,.netSign{display:none!important}
@@ -1112,7 +1114,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="main">
   <div class="wrap"><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛍️</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
   <aside class="side" aria-label="お店の一覧">
-    <div class="sum"><div class="n dela" id="cnt">0<small>か所</small></div><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sumB" id="sumNet" hidden>🛍️<b id="sumNetN" translate="no"></b></button><button type="button" class="sumB sumAdd" id="sumAdd" aria-label="お店を登録">＋登録</button><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
+    <div class="sum"><div class="n dela" id="cnt">0<small>か所</small></div><span class="sumM" id="sumM" hidden></span><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sumB" id="sumNet" hidden>🛍️<b id="sumNetN" translate="no"></b></button><button type="button" class="sumB sumAdd" id="sumAdd" aria-label="お店を登録">＋登録</button><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
     <div class="tabs2" role="tablist"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">📍 地図のお店<span id="mapN" translate="no"></span></button><button type="button" role="tab" id="tabNet" aria-selected="false">🛍️ ネットのお店<span id="netN" translate="no"></span></button></div>
     <div class="netBox" id="netBox" hidden>
       <p class="hint warn">⚠ リンク先は運営未確認です。URLを確かめてからどうぞ。</p>
@@ -1607,8 +1609,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=90"><\/script>')})()</script>
-<script src="i18n.js?v=158"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=91"><\/script>')})()</script>
+<script src="i18n.js?v=159"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2193,7 +2195,7 @@ $("form").addEventListener("submit",async e=>{
   }
   const wasEdit=!!editing;$("fS").disabled=true;
   try{
-    if(editing)await store.update(editing.id,body);
+    if(editing)await store.update(editing.id,{...body,ck:Math.round(srvNow())});
     let ref=null;if(!editing)ref=await store.add({...body,by:me,at:srvNow(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
     closeForm();if(wasEdit)say("更新しました");else{openDone({kind:"spot",name:body.name,pref:body.pref,id:ref&&ref.id});tipDone()}
   }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください（"+String(err&&(err.code||err.message)||err).slice(0,120)+(Math.abs(clockOff)>60000?"・端末の時計が"+Math.round(clockOff/60000)+"分ずれています":"")+"）"}
@@ -2545,7 +2547,7 @@ else if(window.FIREBASE_CONFIG){
     if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
 
-function sumText(){try{nwStrip()}catch{}try{$("mapN").textContent=spots.length?" "+spots.length:""}catch{}const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;let nn=0;try{nn=onlineList.length}catch{}$("sumP").textContent=spots.length?(nn?`${np}都道府県＋ネット${nn}店でJPYCがツカエル！`:`${np}都道府県でJPYCがツカエル！`):(nn?`ネット${nn}店でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。")}
+function sumText(){try{nwStrip()}catch{}try{const d=new Date(Date.now()+9*36e5),m0=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-9*36e5;let on=[];try{on=onlineList}catch{}const n=[...spots,...on].filter(x=>x.at&&ms(x.at)>=m0).length;$("sumM").hidden=!n;$("sumM").textContent=n?`今月 +${n}店`:""}catch{}try{$("mapN").textContent=spots.length?" "+spots.length:""}catch{}const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;let nn=0;try{nn=onlineList.length}catch{}$("sumP").textContent=spots.length?(nn?`${np}都道府県＋ネット${nn}店でJPYCがツカエル！`:`${np}都道府県でJPYCがツカエル！`):(nn?`ネット${nn}店でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。")}
 // ---- ネットで使える（地図とは別の一覧）
 let onlineList=[],netMode=false,onEditing=null;
 GENRES.forEach(g=>{$("ng").add(new Option(g,g));$("oG").add(new Option(g,g))});
@@ -2648,7 +2650,9 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
   if(b.dataset.owrv)openReviews(x);else if(b.dataset.ower)openForm(x);else{if(netMode)setNetMode(false);focusSpot(x)}});
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
-  {v:"2026-12-14b",d:"2026年12月14日",items:[
+  {v:"2026-12-14c",d:"2026年12月14日",items:[
+    ["🗓","最終確認日","お店ごとに「最終確認」の日付が出ます。「ツカエタ」の報告や、お店の情報を直して保存した日がつきます。情報の新しさが一目でわかります。"],
+    ["📈","今月増えたお店","一覧の上に、今月新しく載ったお店の数を出しています。"],
     ["💬","口コミ","JPYCで払ったときの様子を、タグとひとことで残せます。「ツカエタ」か「ツカエナカッタ」を押した人だけが書け、お店の人は返信できます。点数は付けません。"],
     ["🏪","オーナー申請","ほかの人が登録したお店でも、店主さんなら看板の「🏪 お店の方へ → オーナー申請」から、お店のXで確認ポストするだけで引き継げます。ネットのお店も同じです。"],
     ["✅","店主確認済みバッジ","店主さんが管理しているお店には「✓ 店主確認済み」、登録した人がお店に確認したお店には「☑ お店に掲載確認済み」が付きます。"],
@@ -2834,7 +2838,7 @@ $("onF").addEventListener("submit",async e=>{
   const btn=$("oS");btn.disabled=true;
   try{
     if(F&&DB){
-      if(onEditing)await F.updateDoc(F.doc(DB,"online",onEditing.id),body);
+      if(onEditing)await F.updateDoc(F.doc(DB,"online",onEditing.id),{...body,ck:Math.round(srvNow())});
       else await F.addDoc(F.collection(DB,"online"),{...body,by:me,at:Date.now(),ok:[],ng:[],xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""});
     }else if(onEditing){Object.assign(onEditing,body);renderNet()}else{onlineList.push({...body,id:"l"+Date.now(),by:me,at:Date.now(),ok:[],ng:[]});renderNet()}
     const was=!!onEditing;closeNetForm();if(was)say("更新しました");else{openDone({kind:"net",name:body.name});tipDone()}
@@ -3556,7 +3560,7 @@ async function loadBackupInfo(){if(Date.now()-adminBkAt<300000)return;adminBkAt=
 function adminSummary(){
   const now=Date.now(),DAY=864e5;
   const ns=spots.filter(s=>now-s.at<7*DAY).sort((a,b)=>b.at-a.at),nn=onlineList.filter(o=>now-o.at<7*DAY).sort((a,b)=>b.at-a.at);
-  const stale=spots.filter(s=>now-(s.okAt?ms(s.okAt):s.at)>90*DAY).sort((a,b)=>(a.okAt?ms(a.okAt):a.at)-(b.okAt?ms(b.okAt):b.at));
+  const stale=spots.filter(s=>now-lastChk(s)[0]>90*DAY).sort((a,b)=>lastChk(a)[0]-lastChk(b)[0]);
   const bk=adminBk&&adminBk.day?`${esc(adminBk.day)} ${esc(hm(adminBk.at))}（看板 ${adminBk.counts.spots}・ネット ${adminBk.counts.online}・広場 ${adminBk.counts.chat}・ユーザー ${adminBk.counts.users}）`:"確認中…";
   const sp=x=>`<button type="button" class="lnk" data-av="${esc(x.id)}" translate="no">${esc(x.name)}</button>`;
   const on=x=>`<button type="button" class="lnk" data-an="${esc(x.id)}" translate="no">${esc(x.name)}</button>`;
@@ -3803,15 +3807,16 @@ const ago=t=>{const d=Math.floor((Date.now()-t)/86400000);return d<=0?"今日":d
 const md=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()};
 // ツカエタを取り消して0件になったら「最後にツカエタ」は出さない
 const okTime=s=>s.okAt&&(s.ok||[]).length?ms(s.okAt):0;
-function freshLv(s){const t=okTime(s);if(!t)return "none";const d=(Date.now()-t)/86400000;return d<=30?"new":d<=90?"mid":"old"}
+function lastChk(s){const a=[[okTime(s),"ツカエタ"],[+s.ck||0,"情報の更新"],[s.at?ms(s.at):0,"登録"]].filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]);return a[0]||[0,""]}
+function freshLv(s){const t=lastChk(s)[0];if(!t)return "none";const d=(Date.now()-t)/86400000;return d<=30?"new":d<=90?"mid":"old"}
 function freshTag(s){const t=okTime(s);return t?`✅ ${ago(t)}に使えた`:"使えた報告なし"}
-function checkText(s){const t=okTime(s),n=(s.ok||[]).length;return t?`最後に「ツカエタ」：${esc(md(t))}（${esc(ago(t))}）`:n?`「ツカエタ」${n}件（登録 ${s.at?esc(md(s.at)):""}）`:`まだ「ツカエタ」はありません（登録 ${s.at?esc(md(s.at)):""}）`}
+function checkText(s){const[t,k]=lastChk(s);return t?`🗓 最終確認：${esc(md(t))}（${esc(ago(t))}・${k}）`:"🗓 まだ確認の記録はありません"}
 const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 // お店のお知らせ：臨時休業（期限が来たら自動で解除）・移転
 const stOn=s=>!!(s&&(s.st==="移転"||(s.st==="休業"&&(!s.stUntil||s.stUntil>Date.now()))));
 const stText=s=>s.st==="移転"?"移転しました":"臨時休業中"+(s.stUntil?"（"+md(s.stUntil)+"まで）":"");
 const promoOn=s=>!!(s&&s.promo&&typeof s.promoUntil==="number"&&s.promoUntil>Date.now());
-function listTags(s){const a=[];if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');(s.wallets||[]).filter(w=>WALLETS.includes(w)&&w!=="その他のウォレット").forEach(w=>a.push('<span class="t2 walt" translate="no">'+esc(w.replace(" Wallet",""))+'</span>'));{const lv=freshLv(s);if(lv==="new"||lv==="old")a.push('<span class="t2 fr-'+lv+'">'+esc(lv==="old"?"しばらく報告なし":freshTag(s))+'</span>')}const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
+function listTags(s){const a=[];if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');(s.wallets||[]).filter(w=>WALLETS.includes(w)&&w!=="その他のウォレット").forEach(w=>a.push('<span class="t2 walt" translate="no">'+esc(w.replace(" Wallet",""))+'</span>'));{const lv=freshLv(s),[t,k]=lastChk(s);const tx=lv==="old"?"しばらく確認なし":lv==="new"?(k==="ツカエタ"?freshTag(s):k==="情報の更新"?`🗓 ${ago(t)}に確認`:""):"";if(tx)a.push('<span class="t2 fr-'+lv+'">'+esc(tx)+'</span>')}const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
 // ---- 写真（X・Instagram の投稿を表示。写真はこちらに保存しません）
 const PHOTO_RE=/^https:\/\/((www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+|(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]+)\/?(\?[^\s"<>]*)?$/;
 const loaded={};

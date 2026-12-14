@@ -212,6 +212,7 @@ Object.assign(D,{"お店の公式X（分かれば）": "Shop's official X (if kn
 Object.assign(D,{"送った内容は運営だけが読みます。ログインしているときは、表示名とXのアカウントも運営にだけ伝わります（公開はされません）。": "Only the team reads what you send. If you're logged in, your display name and X account are shared with the team only (never made public)."});
 Object.assign(D,{"医療・ヘルスケア": "Medical & healthcare", "治療院・ボディケア": "Therapy & body care", "いやし運◎ 体をほぐすと、運もほぐれそう。": "Healing luck ◎ Loosen up your body and your luck will follow."});
 Object.assign(D,{"＋登録": "+ Add"});
+Object.assign(D,{"しばらく確認なし":"Not checked lately","🗓 まだ確認の記録はありません":"🗓 Not checked yet"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
 // 前後の空白は無視して引けるように（画面の文字は前後を詰めて照合するため）
 for(const k of Object.keys(D)){const s=k.trim();if(s!==k&&!(s in D))D[s]=D[k]}
@@ -288,6 +289,8 @@ const R=[
  [/^(.+) の掲示板$/,"$1 · board"],
  [/^(.+) の店主$/,"Owner of $1"],
 ];
+Object.assign(D,{"最終確認日":"Last checked date","お店ごとに「最終確認」の日付が出ます。「ツカエタ」の報告や、お店の情報を直して保存した日がつきます。情報の新しさが一目でわかります。":"Each shop now shows a “last checked” date: the latest payment report or the day its info was updated and saved. You can see at a glance how fresh the info is.","今月増えたお店":"Shops added this month","一覧の上に、今月新しく載ったお店の数を出しています。":"The top of the list shows how many shops were added this month."});
+R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
   const KO=lang==="ko"&&window.I18N_KO,DD=KO?KO.D:D,RR=KO?KO.R:R;

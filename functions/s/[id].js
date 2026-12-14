@@ -39,7 +39,7 @@ export async function onRequestGet({ params, request }) {
     name: val(f.name).slice(0, 60), addr: val(f.addr), cat: val(f.cat) || "その他", how: val(f.how), note: val(f.note), url: val(f.url),
     pref: +val(f.pref) || 0, hours: val(f.hoursNote), open: val(f.open), close: val(f.close), closed: arr(f.closed).map(Number),
     st: val(f.st), stNote: val(f.stNote), mobile: val(f.mobile) === true, nets: arr(f.payNet), wallets: arr(f.wallets),
-    ok: arr(f.ok).length, ng: arr(f.ng).length, okAt: val(f.okAt), at: +val(f.at) || 0, lat: +val(f.lat), lng: +val(f.lng),
+    ok: arr(f.ok).length, ng: arr(f.ng).length, okAt: val(f.okAt), ck: +val(f.ck) || 0, at: +val(f.at) || 0, lat: +val(f.lat), lng: +val(f.lng),
     ov: val(f.ov) === true, oc: val(f.oc) === true, promo: val(f.promo), promoUntil: +val(f.promoUntil) || 0, ig: /^[A-Za-z0-9._]{1,30}$/.test(val(f.ig)) ? val(f.ig) : "", xa: /^[A-Za-z0-9_]{1,15}$/.test(val(f.xa)) ? val(f.xa) : ""
   };
   const pref = PREFS[s.pref - 1] || "", c = CATS[s.cat] || CATS["その他"];
@@ -73,6 +73,7 @@ ${hours ? `<dt>営業時間</dt><dd>${esc(hours)}</dd>` : ""}
 ${s.url && /^https:\/\//.test(s.url) ? `<dt>お店のページ</dt><dd><a href="${esc(s.url)}" rel="nofollow ugc noopener" target="_blank">${esc(s.url.replace(/^https:\/\//, "").slice(0, 60))}</a></dd>` : ""}
 ${s.xa ? `<dt>X</dt><dd><a href="https://x.com/${esc(s.xa)}" rel="nofollow ugc noopener" target="_blank">@${esc(s.xa)}</a></dd>` : ""}
 ${s.ig ? `<dt>Instagram</dt><dd><a href="https://www.instagram.com/${esc(s.ig)}/" rel="nofollow ugc noopener" target="_blank">@${esc(s.ig)}</a></dd>` : ""}
+${(() => { const c = Math.max(s.ok ? +s.okAt || 0 : 0, s.ck, s.at); return c ? `<dt>最終確認</dt><dd>${ymd(c)}</dd>` : ""; })()}
 <dt>使えた報告</dt><dd>${s.ok ? `✅ ツカエタ ${s.ok}件${s.okAt ? `（最後：${ymd(s.okAt)}）` : ""}` : "まだありません"}${s.ng ? `／ツカエナカッタ ${s.ng}件` : ""}</dd>
 ${s.at ? `<dt>登録日</dt><dd>${ymd(s.at)}</dd>` : ""}
 </dl>
