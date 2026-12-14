@@ -2899,6 +2899,43 @@ async function pushCleanup(env) {
   }
 }
 var clip = (v, n) => [...String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].slice(0, n).join("");
+var stripTags = (h) => h.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&mdash;/g, "\u2014").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+async function peek(link) {
+  try {
+    const u = new URL(link);
+    if (u.protocol !== "https:" || /^(localhost|[\d.]+|\[.*\])$/i.test(u.hostname) || !u.hostname.includes(".")) return "";
+    const ctl = AbortSignal.timeout(4e3);
+    if (/^(www\.|mobile\.)?(x|twitter)\.com$/i.test(u.hostname) && /\/status\/\d+/.test(u.pathname)) {
+      const r2 = await fetch("https://publish.twitter.com/oembed?omit_script=1&dnt=1&url=" + encodeURIComponent(link), { signal: ctl });
+      if (!r2.ok) return "";
+      const j = await r2.json();
+      return clip(`[X] ${j.author_name || ""}\uFF1A${stripTags(String(j.html || "").replace(/<\/p>[\s\S]*$/i, ""))}`, 400);
+    }
+    const r = await fetch(link, { signal: ctl, redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; JPYC-Map-Tip/1.0)", accept: "text/html" } });
+    if (!r.ok || !/text\/html/i.test(r.headers.get("content-type") || "")) return "";
+    const reader = r.body.getReader();
+    let buf = new Uint8Array(0);
+    while (buf.length < 2e5) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const n = new Uint8Array(buf.length + value.length);
+      n.set(buf);
+      n.set(value, buf.length);
+      buf = n;
+    }
+    try {
+      reader.cancel();
+    } catch {
+    }
+    const html = new TextDecoder().decode(buf);
+    const meta = (k) => (html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${k}["']`, "i")) || [])[1] || "";
+    const title = meta("og:title") || (html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || "";
+    const desc = meta("og:description") || meta("description");
+    return clip(stripTags([title, desc].filter(Boolean).join(" \uFF0F ")), 400);
+  } catch {
+    return "";
+  }
+}
 async function tip(req, env) {
   let b;
   try {
@@ -2911,8 +2948,8 @@ async function tip(req, env) {
   if (b.hp) return json({ ok: true });
   const name = clip(b.name, 60), place = clip(b.place, 120), note = clip(b.note, 300);
   let link = clip(b.url, 200);
-  if (!name || !place) return json({ error: "required" }, 400);
   if (link && !/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(link)) link = "";
+  if (!link && (!name || !place)) return json({ error: "required" }, 400);
   const ip = req.headers.get("CF-Connecting-IP") || "0";
   const ih = (await hmac2(env, "tip:" + ip)).slice(0, 16);
   const kIp = "tip:ip:" + ih, kDay = "tip:day:" + jstDate();
@@ -2920,8 +2957,9 @@ async function tip(req, env) {
   if (nIp >= 5 || nDay >= 300) return json({ error: "busy" }, 429);
   await env.STATE.put(kIp, String(nIp + 1), { expirationTtl: 3600 });
   await env.STATE.put(kDay, String(nDay + 1), { expirationTtl: 2 * 86400 });
+  const fetched = link ? await peek(link) : "";
   const tok = await googleToken(env);
-  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, ih: { stringValue: ih }, at: { timestampValue: (/* @__PURE__ */ new Date()).toISOString() } };
+  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, fetched: { stringValue: fetched }, ih: { stringValue: ih }, at: { timestampValue: (/* @__PURE__ */ new Date()).toISOString() } };
   const r = await fetch(`${FS}/tips`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ fields }) });
   if (!r.ok) {
     console.log("tip", r.status, await r.text());

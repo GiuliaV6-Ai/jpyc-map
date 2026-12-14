@@ -344,14 +344,41 @@ async function pushCleanup(env) {
 // 店名と場所だけを受け取り、Firestore の tips に入れる（管理者だけが読める）。
 // 連投よけ：同じ回線から1時間に5件、全体で1日300件まで。IPそのものは保存しない。
 const clip = (v, n) => [...String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].slice(0, n).join("");
+// URLの中身をのぞく：Xの投稿は公式の埋め込み用の窓口から本文を、ほかのページはタイトルと説明文を取る。
+// 失敗しても送信は止めない。読むのは最初の200KBまで、4秒で打ち切る。
+const stripTags = h => h.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&mdash;/g, "—").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+async function peek(link) {
+  try {
+    const u = new URL(link);
+    if (u.protocol !== "https:" || /^(localhost|[\d.]+|\[.*\])$/i.test(u.hostname) || !u.hostname.includes(".")) return "";
+    const ctl = AbortSignal.timeout(4000);
+    if (/^(www\.|mobile\.)?(x|twitter)\.com$/i.test(u.hostname) && /\/status\/\d+/.test(u.pathname)) {
+      const r = await fetch("https://publish.twitter.com/oembed?omit_script=1&dnt=1&url=" + encodeURIComponent(link), { signal: ctl });
+      if (!r.ok) return "";
+      const j = await r.json();
+      return clip(`[X] ${j.author_name || ""}：${stripTags(String(j.html || "").replace(/<\/p>[\s\S]*$/i, ""))}`, 400);
+    }
+    const r = await fetch(link, { signal: ctl, redirect: "follow", headers: { "user-agent": "Mozilla/5.0 (compatible; JPYC-Map-Tip/1.0)", accept: "text/html" } });
+    if (!r.ok || !/text\/html/i.test(r.headers.get("content-type") || "")) return "";
+    const reader = r.body.getReader(); let buf = new Uint8Array(0);
+    while (buf.length < 200000) { const { done, value } = await reader.read(); if (done) break; const n = new Uint8Array(buf.length + value.length); n.set(buf); n.set(value, buf.length); buf = n; }
+    try { reader.cancel(); } catch {}
+    const html = new TextDecoder().decode(buf);
+    const meta = k => (html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${k}["']`, "i")) || [])[1] || "";
+    const title = meta("og:title") || (html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || "";
+    const desc = meta("og:description") || meta("description");
+    return clip(stripTags([title, desc].filter(Boolean).join(" ／ ")), 400);
+  } catch { return ""; }
+}
 async function tip(req, env) {
   let b;
   try { const t = await req.text(); if (t.length > 4000) return json({ error: "too_long" }, 413); b = JSON.parse(t); } catch { return json({ error: "bad_request" }, 400); }
   if (b.hp) return json({ ok: true }); // 機械の送信（見えない欄に入力あり）は受け取ったふりをして捨てる
   const name = clip(b.name, 60), place = clip(b.place, 120), note = clip(b.note, 300);
   let link = clip(b.url, 200);
-  if (!name || !place) return json({ error: "required" }, 400);
   if (link && !/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(link)) link = "";
+  // URLだけでも送れる（Xの投稿・記事・お店のページ）。名前と場所がないときは、URLの中身を少し読んで運営に見せる
+  if (!link && (!name || !place)) return json({ error: "required" }, 400);
   const ip = req.headers.get("CF-Connecting-IP") || "0";
   const ih = (await hmac(env, "tip:" + ip)).slice(0, 16);
   const kIp = "tip:ip:" + ih, kDay = "tip:day:" + jstDate();
@@ -359,8 +386,9 @@ async function tip(req, env) {
   if (nIp >= 5 || nDay >= 300) return json({ error: "busy" }, 429);
   await env.STATE.put(kIp, String(nIp + 1), { expirationTtl: 3600 });
   await env.STATE.put(kDay, String(nDay + 1), { expirationTtl: 2 * 86400 });
+  const fetched = link ? await peek(link) : "";
   const tok = await googleToken(env);
-  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, ih: { stringValue: ih }, at: { timestampValue: new Date().toISOString() } };
+  const fields = { name: { stringValue: name }, place: { stringValue: place }, note: { stringValue: note }, url: { stringValue: link }, fetched: { stringValue: fetched }, ih: { stringValue: ih }, at: { timestampValue: new Date().toISOString() } };
   const r = await fetch(`${FS}/tips`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ fields }) });
   if (!r.ok) { console.log("tip", r.status, await r.text()); return json({ error: "save" }, 500); }
   return json({ ok: true });
