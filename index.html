@@ -35,7 +35,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 </script>
 <meta name="google-site-verification" content="H0ipW_wHD2DrcbePQk5ugN-BRn7ykngl1FGturhw3jQ">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JPYCツカエルMAP</title>
+<title>JPYCツカエルMAP｜JPYCが使えるお店の地図・ネットショップ</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd60a">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -51,13 +51,14 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <link rel="canonical" href="https://jpyc-map.pages.dev/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ。ネットショップ・ECサイト・オンラインサービスの一覧も。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jpyc-map.pages.dev/#site","name":"JPYCツカエルMAP","alternateName":"ここ！JPYCツカエルMAP","url":"https://jpyc-map.pages.dev/","inLanguage":["ja","en","ko"],"description":"JPYC（日本円ステーブルコイン）で支払えるお店・場所とネットショップを、みんなで地図に登録するマップ。","publisher":{"@id":"https://jpyc-map.pages.dev/#org"}},{"@type":"Organization","@id":"https://jpyc-map.pages.dev/#org","name":"BushiDAO","url":"https://jpyc-map.pages.dev/","logo":"https://jpyc-map.pages.dev/icons/icon-512.png"}]}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
 <style>
 :root{color-scheme:light dark;--line:light-dark(#d4d6df,#3d4660);--bg:light-dark(#ffffff,#121726);--ink:light-dark(#000,#f1f1ec);--mute:light-dark(#5b6070,#a3a9ba);--sign:#ffd60a;--hot:#e5173a;--soft:light-dark(#f2f3f7,#1c2234)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}picture{display:contents}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -1240,7 +1241,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </div>
 <div class="sheet" id="dnS" role="dialog" aria-modal="true" aria-labelledby="dnH">
   <div class="card dnCard">
-    <img src="bo.webp" alt="" width="96" height="96" class="dnBo">
+    <picture><source srcset="bo.avif" type="image/avif"><img src="bo.webp" alt="" width="96" height="96" class="dnBo"></picture>
     <h2 class="dela" id="dnH">🎉 地図に載りました！</h2>
     <p id="dnP">登録ありがとうございます。</p>
     <p class="hint">Xで知らせると、JPYCを持っている人がお店を見つけやすくなります。</p>
@@ -1290,7 +1291,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="sgS" role="dialog" aria-modal="true" aria-labelledby="sgH">
   <div class="card guide">
     <h2 class="dela" id="sgH">店主のかんたん登録</h2>
-    <div class="boGuide"><img src="bo-guide.webp" alt="スマホの地図を見せて案内するBOくん" width="110" height="112" loading="lazy"><p class="say">お店を地図に載せるのは3分でできるよ。いっしょにやってみよう！</p></div>
+    <div class="boGuide"><picture><source srcset="bo-guide.avif" type="image/avif"><img src="bo-guide.webp" alt="スマホの地図を見せて案内するBOくん" width="110" height="112" loading="lazy"></picture><p class="say">お店を地図に載せるのは3分でできるよ。いっしょにやってみよう！</p></div>
     <p class="hint">上から順に進めると、3分で支払いQRつきの看板ができます。</p>
     <section class="clmBox">
       <h3>🏪 お店がもう地図に載っていたら</h3>
@@ -1318,7 +1319,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="stS" role="dialog" aria-modal="true" aria-labelledby="stH">
   <div class="card stp">
     <h2 class="dela" id="stH">BOくんのスタンプ帳</h2>
-    <div class="bo"><img src="bo-face.webp?v=2" alt="BOくん" width="96" height="96" loading="lazy"><p class="say" id="stSay"></p></div>
+    <div class="bo"><picture><source srcset="bo-face.avif" type="image/avif"><img src="bo-face.webp?v=2" alt="BOくん" width="96" height="96" loading="lazy"></picture><p class="say" id="stSay"></p></div>
     <div class="stpSum" id="stSum"></div>
     <div class="msn" id="stMs"></div>
     <ul class="stamps" id="stL"></ul>
@@ -1343,7 +1344,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="omS" role="dialog" aria-modal="true" aria-labelledby="omH">
   <div class="card omk">
     <h2 class="dela" id="omH">BOくんおみくじ</h2>
-    <div class="omBox" id="omBox"><img src="bo.webp?v=2" alt="BOくん" width="160" height="160" id="omImg" loading="lazy"><div id="omR"></div></div>
+    <div class="omBox" id="omBox"><picture><source srcset="bo.avif" type="image/avif"><img src="bo.webp?v=2" alt="BOくん" width="160" height="160" id="omImg" loading="lazy"></picture><div id="omR"></div></div>
     <div class="acts"><button type="button" class="btn alt" id="omX">閉じる</button><button type="button" class="btn hot" id="omGo">おみくじを引く</button></div>
   </div>
 </div>
@@ -1385,7 +1386,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="acts"><button type="button" class="btn alt" id="shXb">閉じる</button></div>
   </div>
 </div>
-<div class="instHint" id="instHint" hidden role="status"><img src="bo-face.webp?v=2" alt="" width="40" height="40"><p>ホーム画面に置くと、アプリみたいに使えるよ</p><button type="button" class="btn hot" id="instHintGo">やり方</button><button type="button" id="instHintX" aria-label="閉じる">×</button></div>
+<div class="instHint" id="instHint" hidden role="status"><picture><source srcset="bo-face.avif" type="image/avif"><img src="bo-face.webp?v=2" alt="" width="40" height="40"></picture><p>ホーム画面に置くと、アプリみたいに使えるよ</p><button type="button" class="btn hot" id="instHintGo">やり方</button><button type="button" id="instHintX" aria-label="閉じる">×</button></div>
 <div class="sheet" id="inS" role="dialog" aria-modal="true" aria-labelledby="inH">
   <div class="card">
     <h2 class="dela" id="inH">ホーム画面に追加</h2>
@@ -1397,7 +1398,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="okS" role="dialog" aria-modal="true" aria-labelledby="okH">
   <form class="card" id="okF">
     <h2 class="dela" id="okH">ツカエタ！ありがとう</h2>
-    <div class="okBo"><img src="bo-face.webp?v=2" alt="" width="52" height="52" loading="lazy"><p><b>スタンプゲット！</b><span id="okStN"></span><button type="button" class="lnk" id="okStB">スタンプ帳を見る</button></p></div>
+    <div class="okBo"><picture><source srcset="bo-face.avif" type="image/avif"><img src="bo-face.webp?v=2" alt="" width="52" height="52" loading="lazy"></picture><p><b>スタンプゲット！</b><span id="okStN"></span><button type="button" class="lnk" id="okStB">スタンプ帳を見る</button></p></div>
     <p class="hint"><b id="okN" translate="no"></b> の掲示板に、使えたときのひとことを残せます（任意）。次に行く人の参考になります。</p>
     <div class="okq" id="okQ"><button type="button" data-q="Polygonで払えた">Polygonで払えた</button><button type="button" data-q="Kaiaで払えた">Kaiaで払えた</button><button type="button" data-q="スムーズだった">スムーズだった</button><button type="button" data-q="少額から使えた">少額から使えた</button></div>
     <label class="fld"><span>ひとこと（200文字まで）</span><textarea id="okT" maxlength="200" rows="2" placeholder="例：レジでQRを出してもらって1分で完了"></textarea></label>
@@ -1429,7 +1430,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <div class="sheet" id="hpS" role="dialog" aria-modal="true" aria-labelledby="hpT">
   <div class="card help"><button type="button" class="upB" id="upB">📢 アップデート情報<span class="upN" id="upN" hidden>NEW</span></button><div id="hpB" data-i18n="help">
     <h2 class="dela" id="hpT">使い方</h2>
-    <div class="boGuide"><img src="bo-guide.webp" alt="スマホの地図を見せて案内するBOくん" width="110" height="112" loading="lazy"><p class="say">JPYCが使えるお店は、ぼくが地図で案内するよ！</p></div>
+    <div class="boGuide"><picture><source srcset="bo-guide.avif" type="image/avif"><img src="bo-guide.webp" alt="スマホの地図を見せて案内するBOくん" width="110" height="112" loading="lazy"></picture><p class="say">JPYCが使えるお店は、ぼくが地図で案内するよ！</p></div>
     <p class="hint">JPYC（日本円のステーブルコイン）で払えるお店を、みんなで地図に載せるサイトです。見るだけならログインは要りません。<br><small class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</small></p>
     <p class="hint">JPYCを持っていない・使い方がわからない方は <a href="/guide" target="_blank" rel="noopener">JPYCはじめてガイド</a> へ（手に入れ方・ガス代・お店での払い方）。</p>
     <ol class="hpQ"><li>地図の黄色い看板「ここ！」を押す</li><li>お店でJPYCを払う</li><li>「ツカエタ」を押す</li></ol>
@@ -1560,8 +1561,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=79"><\/script>')})()</script>
-<script src="i18n.js?v=147"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=80"><\/script>')})()</script>
+<script src="i18n.js?v=148"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1670,7 +1671,7 @@ const BO_TIPS=[
   "お店の人なら、いちばん下の「店主の方へ」から、かんたんに看板を立てられるよ。"];
 let boTipI=0,boTipT=0;
 const BoC=L.Control.extend({options:{position:"bottomleft"},onAdd(){
-  const d=L.DomUtil.create("div","boc");d.innerHTML='<button type="button" id="boBtn" aria-label="BOくんのひとこと" title="BOくんのひとこと"><img src="bo-face.webp?v=2" alt="" width="52" height="52"></button><p class="boSay" id="boSay" role="status" hidden></p>';
+  const d=L.DomUtil.create("div","boc");d.innerHTML='<button type="button" id="boBtn" aria-label="BOくんのひとこと" title="BOくんのひとこと"><picture><source srcset="bo-face.avif" type="image/avif"><img src="bo-face.webp?v=2" alt="" width="52" height="52"></picture></button><p class="boSay" id="boSay" role="status" hidden></p>';
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
 new BoC().addTo(map);
 function boSay(i){const b=$("boSay");b.textContent=BO_TIPS[i];b.hidden=false;b.classList.remove("in");void b.offsetWidth;b.classList.add("in");clearTimeout(boTipT);boTipT=setTimeout(()=>{b.hidden=true},12000)}
@@ -1679,7 +1680,7 @@ $("boBtn").onclick=()=>{$("today").hidden=true;boTipI=boTipI%(BO_TIPS.length-1)+
   try{if(todayItems().length){$("boSay").insertAdjacentHTML("beforeend",'<span class="beB"><button type="button" class="beX" data-botoday>今日の案内を見る</button></span>')}}catch{}};
 // ---- BOくんの今日の案内：☆のお店・見守る都道府県・近くのお店から、今日あなたに関係あることを1枚にまとめる
 const todayBox=document.createElement("section");todayBox.className="today";todayBox.id="today";todayBox.hidden=true;todayBox.setAttribute("aria-labelledby","tdH");
-todayBox.innerHTML=`<div class="tdHd"><img src="bo-face.webp?v=2" alt="" width="36" height="36"><h2 id="tdH">BOくんの今日の案内</h2><button type="button" id="tdX" aria-label="閉じる">×</button></div><ul id="tdL"></ul><p class="tdTip" id="tdTip"></p><div class="tdB"><button type="button" class="btn alt" id="tdNear">📍 近くのお店を見る</button><button type="button" class="btn alt" id="tdOm">おみくじ</button></div>`;
+todayBox.innerHTML=`<div class="tdHd"><picture><source srcset="bo-face.avif" type="image/avif"><img src="bo-face.webp?v=2" alt="" width="36" height="36"></picture><h2 id="tdH">BOくんの今日の案内</h2><button type="button" id="tdX" aria-label="閉じる">×</button></div><ul id="tdL"></ul><p class="tdTip" id="tdTip"></p><div class="tdB"><button type="button" class="btn alt" id="tdNear">📍 近くのお店を見る</button><button type="button" class="btn alt" id="tdOm">おみくじ</button></div>`;
 $("map").appendChild(todayBox);L.DomEvent.disableClickPropagation(todayBox);L.DomEvent.disableScrollPropagation(todayBox);
 function todayItems(){
   const L=[],t=ymd(Date.now()),fav=spots.filter(s=>favs.has(s.id)&&!stOn(s));
@@ -3094,7 +3095,7 @@ function badge(){
   const g=grpUnread(),d=unread(),l=loungeNew(),b=boardNew(),n=d+l+b+g;
   $("tBadge").textContent=d?" "+d:"";$("gBadge").textContent=g?" "+g:"";$("lBadge").textContent=l?" "+l:"";
   $("badge").textContent=n>99?"99+":n||"";$("badge").style.display=n?"inline-block":"none";
-  document.title=(n?`(${n>99?"99+":n}) `:"")+"JPYCツカエルMAP";
+  document.title=(n?`(${n>99?"99+":n}) `:"")+"JPYCツカエルMAP｜JPYCが使えるお店の地図・ネットショップ";
 }
 function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:profile.wa?" "+shortWa(profile.wa):""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}
 
