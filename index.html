@@ -2500,7 +2500,7 @@ $("netSign").onclick=()=>{setNetMode(true);if(innerWidth<=600&&!document.body.cl
 $("netPane").addEventListener("click",e=>{
   if(e.target.closest("[data-npmap]")){setNetMode(false);setTimeout(()=>map.invalidateSize(),50);return}
   const g=e.target.closest("[data-npg]");if(g){$("ng").value=g.dataset.npg;renderNet();return}
-  const d=e.target.closest("[data-npd]");if(d){netOpen.add(d.dataset.npd);renderNet();setTimeout(()=>{const b=$("netList").querySelector(`[data-nx="${CSS.escape(d.dataset.npd)}"]`);if(b)b.closest("li").scrollIntoView({behavior:"smooth",block:"center"})},80)}});
+  const d=e.target.closest("[data-npd]");if(d){{const o=onlineList.find(x=>x.id===d.dataset.npd);if(o)warmNet(o.url)}netOpen.add(d.dataset.npd);renderNet();setTimeout(()=>{const b=$("netList").querySelector(`[data-nx="${CSS.escape(d.dataset.npd)}"]`);if(b)b.closest("li").scrollIntoView({behavior:"smooth",block:"center"})},80)}});
 $("nq").addEventListener("input",()=>{netShow=NET_PAGE;renderNet()});$("ng").addEventListener("input",()=>{netShow=NET_PAGE;renderNet()});
 const hostOf=u=>{try{return new URL(u).hostname}catch{return""}};
 // 20件ずつ表示。1件はコンパクトに（名前・ジャンル・ツカエタ数・開く）、タップでくわしく
@@ -2642,7 +2642,7 @@ function renderNetPane(L2){const el=$("netPane");if(!el)return;const g=$("ng").v
     ${(o.payNet||[]).length?`<p class="npN">⛓ ${o.payNet.map(esc).join("・")}</p>`:""}
     ${o.note?`<p class="npM" translate="no">${esc(o.note)}</p>`:""}
     <p class="npK">${ok?`✅ ツカエタ ${ok}`:esc(checkText(o))}</p>
-    <div class="npA"><a class="btn hot" href="${esc(o.url)}" target="_blank" rel="noopener nofollow ugc">ショップを開く ↗</a><button type="button" class="btn alt" data-npd="${esc(o.id)}">くわしく</button></div></article>`}).join("")||`<p class="npE">${onlineList.length?"条件に合うショップはありません":"まだ登録がありません"}</p>`}
+    <div class="npA"><a class="btn hot netGo" href="${esc(o.url)}" target="_blank" rel="noopener nofollow ugc">ショップを開く ↗</a><button type="button" class="btn alt" data-npd="${esc(o.id)}">くわしく</button></div></article>`}).join("")||`<p class="npE">${onlineList.length?"条件に合うショップはありません":"まだ登録がありません"}</p>`}
   <button type="button" class="npAdd" data-reg>＋ ネットショップを登録する（無料）</button></div>`}
 // ネットのお店へ直接飛ぶリンク（/#net-ID）：一覧を開いて、そのお店のくわしい内容を開いた状態にする
 let netHashDone=false;
@@ -2650,6 +2650,14 @@ function netHash(){if(netHashDone)return;const m=location.hash.match(/^#net-([A-
   const o=onlineList.find(x=>x.id===m[1]);if(!o)return;netHashDone=true;setNetMode(true);netOpen.add(o.id);renderNet();
   if(innerWidth<=600&&!document.body.classList.contains("listOpen"))$("sideT").click();
   setTimeout(()=>{const b=document.querySelector(`#netList [data-nx="${CSS.escape(o.id)}"]`);const c=document.querySelector(`#netPane [data-npd="${CSS.escape(o.id)}"]`);const li=b&&b.closest("li");(innerWidth>600&&c?c.closest("article"):li)?.scrollIntoView({block:"start"});if(li){li.classList.add("hl");setTimeout(()=>li.classList.remove("hl"),2500)}},900)}
+// ネットのお店を開くのを少しでも速く：ボタンに指やマウスが乗った時点で、そのお店のサーバーへ先に接続しておく
+// （お店のページそのものの重さは変えられないが、接続の待ち時間を省ける）
+const netWarm=new Set();
+function warmNet(url){let u;try{u=new URL(url)}catch{return}if(u.protocol!=="https:"||netWarm.has(u.origin))return;netWarm.add(u.origin);
+  for(const rel of ["dns-prefetch","preconnect"]){const l=document.createElement("link");l.rel=rel;l.href=u.origin;if(rel==="preconnect")l.crossOrigin="anonymous";document.head.appendChild(l)}
+  const l2=document.createElement("link");l2.rel="preconnect";l2.href=u.origin;document.head.appendChild(l2);
+  const pf=document.createElement("link");pf.rel="prefetch";pf.href=u.href;pf.as="document";document.head.appendChild(pf)}
+for(const ev of ["pointerenter","touchstart","focusin"])document.addEventListener(ev,e=>{const a=e.target.closest&&e.target.closest("a.netGo");if(a)warmNet(a.href)},{capture:true,passive:true});
 function renderNet(){
   $("netN").textContent=onlineList.length?" "+onlineList.length:"";sumText();nwStrip();
   $("netSign").hidden=!onlineList.length;$("netSignN").textContent=onlineList.length;
@@ -2666,7 +2674,7 @@ function renderNet(){
         <span class="nh"><b translate="no">${esc(o.name)}</b><span class="t2">${esc(o.genre||"その他")}</span>${isNew(o)?'<span class="t2 new">NEW</span>':""}${vBadge(o)}</span>
         <span class="dom"><span translate="no">${esc(hostOf(o.url))}</span>${ok?` ・ <b class="okc">✅ ツカエタ ${ok}</b>`:""}</span>
         <span class="chev" aria-hidden="true">${op?"▴":"▾"}</span></button>
-        <a class="btn go" href="${esc(o.url)}" target="_blank" rel="noopener nofollow ugc">開く ↗</a></div>
+        <a class="btn go netGo" href="${esc(o.url)}" target="_blank" rel="noopener nofollow ugc">開く ↗</a></div>
       ${op?`<div class="ndet">
         ${(o.payNet||[]).length?`<div class="dom">⛓ ${o.payNet.map(esc).join("・")}</div>`:""}
         ${o.note?`<div class="nn" translate="no">${esc(o.note)}</div>`:""}
@@ -2679,7 +2687,7 @@ function renderNet(){
 }
 $("netList").addEventListener("click",async e=>{
   if(e.target.closest("#netMore")){netShow+=NET_PAGE;renderNet();return}
-  const nx=e.target.closest("[data-nx]");if(nx){const id=nx.dataset.nx;netOpen.has(id)?netOpen.delete(id):netOpen.add(id);renderNet();return}
+  const nx=e.target.closest("[data-nx]");if(nx){const id=nx.dataset.nx;netOpen.has(id)?netOpen.delete(id):(netOpen.add(id),warmNet(onlineList.find(x=>x.id===id)?.url||""));renderNet();return}
   const v=e.target.closest("[data-nv]"),ed=e.target.closest("[data-ned]"),dl=e.target.closest("[data-ndel]"),rp=e.target.closest("[data-nrp]"),sh=e.target.closest("[data-nshare]");
   if(v){const o=onlineList.find(x=>x.id===v.dataset.id);if(!o||!needLogin())return;
     const ok=new Set(o.ok||[]),ng=new Set(o.ng||[]);const A=v.dataset.nv==="ok"?ok:ng,B=v.dataset.nv==="ok"?ng:ok;
