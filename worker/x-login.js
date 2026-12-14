@@ -355,7 +355,7 @@ const DC_COLS = [
   ["spots", (f, id) => ({ title: "📍 新しいお店が地図に登録されました", lines: [`${f.name || ""}（${PREF_NAMES[(+f.pref || 0) - 1] || ""}・${f.cat || ""}）`, f.addr && `住所：${f.addr}`, f.how && `払い方：${f.how}`], link: `https://jpyc-map.pages.dev/s/${encodeURIComponent(id)}` })],
   ["online", (f) => ({ title: "🛒 新しいネットのお店が登録されました", lines: [`${f.name || ""}（${f.genre || ""}）`, f.url && f.url, f.note && `ひとこと：${f.note}`], link: "https://jpyc-map.pages.dev/" })],
   ["tips", (f) => ({ title: "💡 お店の情報提供", lines: [f.name && `店名：${f.name}`, f.place && `場所：${f.place}`, f.fetched && `📄 ${f.fetched}`, f.note && `ひとこと：${f.note}`, f.url && f.url] })],
-  ["claims", (f) => ({ title: "🏪 オーナー申請", lines: [`お店：${f.spotName || ""}`, `申請した人：${f.name || ""}`, `確認の言葉：${f.code || ""}`, f.proof] })],
+  ["claims", (f) => ({ title: f.kind === "online" ? "🏪 オーナー申請（ネットのお店）" : "🏪 オーナー申請", lines: [`お店：${f.spotName || ""}`, `申請した人：${f.name || ""}`, `確認の言葉：${f.code || ""}`, f.proof] })],
   ["reports", (f) => ({ title: f.reason === "review" ? "🚩 口コミの通報" : "🚩 看板の通報", lines: [`お店：${f.spotName || ""}`, f.note && `内容：${f.note}`] })],
   ["contact", () => ({ title: "✉️ お問い合わせ", lines: ["内容は管理画面で確認してください"] })],
 ];
