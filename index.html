@@ -1631,8 +1631,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=109"><\/script>')})()</script>
-<script src="i18n.js?v=177"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=110"><\/script>')})()</script>
+<script src="i18n.js?v=178"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1966,26 +1966,28 @@ function popHtml(s){
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
   const os=openState(s);
-  // まず要点（名前・払い方・ツカエタ・経路）。そのほかは「くわしく」に入れる
+  // 初めての人にも分かるよう、まず要点（場所・払い方・ツカエタ・払う・経路）だけ。口コミ・確認日・SNS・お店の方への案内などは「くわしく」に入れる
   return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${s.cat==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p><h3 translate="no">${esc(s.name)}</h3>${vBadge(s)}<div class="a" translate="no">${esc(s.addr)}</div>
   ${trOn(s)?`<div class="trb${trEnd(s)?" end":""}"><b>${esc(trText(s))}</b><span>期間が終わると、このお店は地図に出なくなります</span></div>`:""}
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
   ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
-  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div><p class="mobH">🌅 出店の日は、朝6時から営業時間つきで地図に「🚚 移動販売」と出ます。</p>${schedHtml(s)}`:""}
+  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${schedHtml(s)}`:""}
   <div class="meta">${s.how?`<span>${esc(s.how)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}${walBadges(s)}</div>
-  ${s.ig||s.xa?`<div class="igR">${snsHtml(s)}</div>`:""}
-  <div class="chk2 f-${freshLv(s)}">${checkText(s)}</div>
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
-  ${(fb||DEMO)&&!rvOff?`<div class="rvl" data-rvl="${esc(s.id)}">${rvLine(s.id)}</div>`:""}
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
-  ${s.feed?`<p class="mobH">📲 出店予定は、お店のアプリから自動で反映しています。</p>`:(mine||admin)&&s.mobile?`<div class="row"><button class="schEB" data-sche="${esc(s.id)}">📅 出店予定を編集</button></div>`:""}
+  ${!s.feed&&(mine||admin)&&s.mobile?`<div class="row"><button class="schEB" data-sche="${esc(s.id)}">📅 出店予定を編集</button></div>`:""}
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
   ${mine?`<div class="row"><a class="go popB" href="/pop?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🖨️ 店頭POPを作る</a></div>`:""}
+  <details class="more"><summary>くわしく（口コミ・お店の情報）</summary>
+  <div class="chk2 f-${freshLv(s)}">${checkText(s)}</div>
+  ${(fb||DEMO)&&!rvOff?`<div class="rvl" data-rvl="${esc(s.id)}">${rvLine(s.id)}</div>`:""}
+  ${s.ig||s.xa?`<div class="igR">${snsHtml(s)}</div>`:""}
+  ${s.mobile?`<p class="mobH">🌅 出店の日は、朝6時から営業時間つきで地図に「🚚 移動販売」と出ます。</p>`:""}
+  ${s.feed?`<p class="mobH">📲 出店予定は、お店のアプリから自動で反映しています。</p>`:""}
   ${(fb||DEMO)&&!s.ov?(mine?`<div class="clmL"><span><b>📨 お店に知らせる</b><small>オーナー申請の案内文をコピーします</small></span><button type="button" data-clinv="${esc(s.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この看板を無料で管理できます</small></span><button type="button" data-claim="${esc(s.id)}">オーナー申請 ›</button></div>`):""}
-  <details class="more"><summary>くわしく</summary>
   ${s.hoursNote?`<div class="chk2" translate="no">${esc(s.hoursNote)}</div>`:""}
   ${s.cat?`<div class="meta"><span>${esc(s.cat)}</span></div>`:""}
   ${s.mobile&&s.plan?`<div class="plan"><span>いつもの出店</span>\n<span translate="no">${esc(s.plan)}</span></div>`:""}

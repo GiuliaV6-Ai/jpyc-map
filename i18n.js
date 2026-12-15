@@ -308,6 +308,7 @@ R.unshift([/^出店予定を保存しました（(\d+)件）$/,"Schedule saved (
 Object.assign(D,{"📅 出店予定だけをかんたん編集": "📅 Quick schedule editing", "出店予定だけをかんたん編集": "Quick schedule editing", "移動販売のお店は、看板の「📅 出店予定を編集」から予定だけを直せます。「⧉ 1週間後にコピー」で毎週の予定もすぐ作れます。": "Mobile shops can edit just their schedule with “📅 Edit schedule” on the shop card. “⧉ Copy to next week” makes weekly stops quickly."});
 R.unshift([/^🗓 (今日|昨日|\d+日前)に?更新$/,(m,a)=>"🗓 Info updated "+ago(a)]);
 Object.assign(D,{"📲 出店予定は、お店のアプリから自動で反映しています。": "📲 The schedule is updated automatically from the shop's own app.", "📲 このお店の出店予定は、お店のアプリから自動で反映しています（ここでの入力は不要です）。": "📲 This shop's schedule comes automatically from its own app (no need to enter it here).", "時間はお店のアプリで": "See the shop's app for hours", "本日出店": "Here today"});
+Object.assign(D,{"くわしく（口コミ・お店の情報）":"Details (reviews & shop info)"});
 R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
