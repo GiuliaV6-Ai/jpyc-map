@@ -767,6 +767,7 @@ body{background:#fff;color:#000}
 @media(min-width:601px){.side>.regB{order:2}}
 .instRow{margin:8px 14px;text-align:center}.instRow[hidden]{display:none}
 .sumB{display:none}
+.adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden]{display:none}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
 @media(max-width:600px){
@@ -1560,7 +1561,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <ol class="regSteps" id="regSteps"><li>お店の名前と住所を入れる<small>必須はこの2つだけ</small></li><li>地図の白い看板の位置を確かめる<small>ずれていたらドラッグで直せます</small></li><li>いちばん下の「地図に登録する」を押す</li></ol>
   <p class="hint" id="regHint">ほかの項目は空のままでも大丈夫です。あとから「編集」で足せます。</p>
   <label class="fld"><span>お店・場所の名前 *</span><input id="iN" required maxlength="60" placeholder="例：カフェ○○ 本店"></label>
-  <label class="fld"><span>住所 *</span><span class="adr"><input id="iA" required maxlength="120" placeholder="例：東京都渋谷区神南1-1-1"><button class="btn alt" type="button" id="iGeo" title="今いる場所を住所と看板の位置にします">📍 今いる場所</button><button class="btn alt" type="button" id="iAB">🗺️ 住所の場所へ</button></span></label>
+  <label class="fld"><span id="iAL">住所 *</span><span class="adr"><input id="iA" required maxlength="120" placeholder="例：東京都渋谷区神南1-1-1"><button class="btn alt" type="button" id="iGeo" title="今いる場所を住所と看板の位置にします">📍 今いる場所</button><button class="btn alt" type="button" id="iAB">🗺️ 住所の場所へ</button></span><small class="adrH" id="adrH">🚚 キッチンカー・移動販売は、下の「移動販売」にチェックすると住所なしで登録できます</small></label>
   <label class="fld"><span>キーワード（駅名・料理名・ウォレット名など）</span><input id="iTg" maxlength="60" placeholder="例：水天宮前駅 ラーメン 餃子 HashPort Wallet"></label>
   <div class="two">
     <label class="fld"><span>カテゴリ</span><select id="iC"></select></label>
@@ -1609,8 +1610,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=93"><\/script>')})()</script>
-<script src="i18n.js?v=161"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=94"><\/script>')})()</script>
+<script src="i18n.js?v=162"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1862,7 +1863,8 @@ let clockOff=0;const srvNow=()=>Date.now()+clockOff;
 const prefOf=t=>{const s=norm(t);const i=PREFS.findIndex(p=>s.startsWith(p));return i+1};
 // 住所に出てくる都道府県（「東京」「埼玉」のように県を付けない書き方も数える）
 const prefsIn=t=>{const parts=String(t||"").normalize("NFKC").split(/[・、,，／/]+/).filter(Boolean);const out=[];for(const x of parts){const i=PREFS.findIndex(p=>x.startsWith(p==="北海道"?p:p.replace(/[都府県]$/,"")));if(i>=0&&!out.includes(i+1))out.push(i+1)}return out};
-const MULTI_PREF="住所は1か所にしてください。移動販売で場所が変わるお店は、拠点の市区町村（例：埼玉県川口市）を入れて、「移動販売」にチェックしてください";
+const MULTI_PREF="住所は1か所にしてください。キッチンカー・移動販売なら、下の「移動販売」にチェックすると、エリア（例：東京・埼玉）のままや空欄でも登録できます";
+const MOB_ADDR="移動販売（出店場所は日によって変わります）";
 
 function focusSpot(s){
   if(netMode)setNetMode(false);
@@ -2058,7 +2060,7 @@ async function openForm(s,ll){
   $("iPromo").value=s?.promo||"";$("iPU").value=s?.promoUntil?ymd(s.promoUntil):"";$("iPh").value=s?.photo||"";
   $("moreD").open=!!(s&&(s.open||s.promo||s.photo||(s.closed||[]).length));
   $("stF").hidden=!s;$("iSt").value=s?.st||"";$("iSU").value=s?.stUntil?ymd(s.stUntil):"";$("iSN").value=s?.stNote||"";$("iSUw").hidden=$("iSt").value!=="休業";
-  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);
+  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);mobAddrUI();
   $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
   $("iIg").value=s?.ig?"@"+s.ig:"";$("iXa").value=s?.xa?"@"+s.xa:"";$("iOc").checked=!!s?.oc;$("iOv").checked=!!s?.ov;$("iOvW").hidden=!(admin&&s);$("ocBox").hidden=!!s?.ov&&!admin;
   const canPay=!!profile.wa&&(!s||s.by===me);
@@ -2142,14 +2144,24 @@ map.on("click",e=>{if($("sheet").classList.contains("open"))return;if(tmp){tmp.s
   if(map.getZoom()<14){map.flyTo(e.latlng,Math.min(map.getZoom()+3,16),{duration:.6});say("もう少し拡大してから押すと、看板を立てられます");return}openForm(null,e.latlng)});
 $("form").addEventListener("submit",async e=>{
   e.preventDefault();
-  const name=$("iN").value.trim(),addr=$("iA").value.trim(),url=$("iU").value.trim();
-  if(!name||!addr){$("fE").textContent="名前と住所を入れてください";return}
-  const pIn=prefsIn(addr);if(pIn.length>1){$("fE").textContent=MULTI_PREF;return}
+  const name=$("iN").value.trim(),url=$("iU").value.trim();let addr=$("iA").value.trim();
+  const mobOn=$("iMob").checked,pIn0=prefsIn(addr);
+  // 移動販売：住所は空でも、エリア（東京・埼玉など）でもよい。看板は出店予定の場所か、置いた場所に立てる
+  const area=mobOn&&(!addr||pIn0.length>1);
+  if(!name||(!addr&&!mobOn)){$("fE").textContent="名前と住所を入れてください";return}
+  const pIn=area?[]:pIn0;if(pIn0.length>1&&!area){$("fE").textContent=MULTI_PREF;return}
   if(url&&!/^https:\/\//.test(url)){$("fE").textContent="URLは https:// で始まるものにしてください";return}
-  if(!editing&&!pinSet){const g=await geocode(addr);
+  if(area){if(!addr)addr=MOB_ADDR;
+    if(!editing&&!pinSet){let g=null;
+      for(const r of $("schL").querySelectorAll(".schR")){const p=r.querySelector(".schp").value.trim();if(!p)continue;
+        if(r.dataset.p===p&&r.dataset.lat){g={lat:+r.dataset.lat,lng:+r.dataset.lng};break}
+        try{g=await geocode(p)}catch{}if(g)break}
+      if(!g||!(g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154)){$("fE").textContent="移動販売は、下の「＋ 出店予定を追加」で出店場所を1つ入れるか、「📍 今いる場所」を押すか、地図で看板を置いてください";return}
+      setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],15)}}
+  else if(!editing&&!pinSet){const g=await geocode(addr);
     if(!g||!(g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154)){$("fE").textContent="看板の場所がまだ決まっていません。住所の下の「🗺️ 住所の場所へ」か「📍 今いる場所」を押すか、地図で看板をドラッグしてください";return}
     setTmp([g.lat,g.lng]);map.setView([g.lat,g.lng],17)}
-  const ll=tmp.getLatLng();let pref=prefOf(addr)||(pIn.length===1?pIn[0]:0);const rv=await reverse(ll);
+  const ll=tmp.getLatLng();let pref=area?0:(prefOf(addr)||(pIn.length===1?pIn[0]:0));const rv=await reverse(ll);
   if(pref&&rv?.pref&&rv.pref!==pref){$("fE").textContent=`住所は${PREFS[pref-1]}ですが、看板が${PREFS[rv.pref-1]}に置かれています。住所の下の「🗺️ 住所の場所へ」を押すか、看板をドラッグして合わせてください`;return}
   if(!pref)pref=rv?.pref||0;
   const body={name,addr,cat:$("iC").value,how:$("iH").value,note:$("iM").value.trim(),url,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),pref};
@@ -3684,7 +3696,8 @@ $("pyS").addEventListener("click",e=>{if(e.target.id==="pyS")$("pyS").classList.
 $("pyC").onclick=()=>{const a=$("pyA").textContent;navigator.clipboard.writeText(a).then(()=>say("アドレスをコピーしました")).catch(()=>say(a,8000))};
 
 // ---- 移動販売（キッチンカー）
-$("iMob").addEventListener("change",()=>$("mobF").classList.toggle("open",$("iMob").checked));
+function mobAddrUI(){const m=$("iMob").checked;$("iA").required=!m;$("iAL").textContent=m?"住所（移動販売は空欄・エリアでもOK）":"住所 *";$("adrH").hidden=m}
+$("iMob").addEventListener("change",()=>{$("mobF").classList.toggle("open",$("iMob").checked);mobAddrUI()});
 async function goLive(id,hours){
   const s=spots.find(x=>x.id===id);if(!s||s.by!==me)return;
   if(!navigator.geolocation){say("この端末では現在地を使えません");return}
