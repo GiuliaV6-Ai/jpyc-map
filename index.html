@@ -1788,7 +1788,7 @@ $("boSay").onclick=e=>{
   if(a&&a.dataset.invite!==undefined)openInvite();
   if(a&&a.dataset.bowatch){const [la,ln]=a.dataset.bowatch.split(",").map(Number);watchHere({lat:la,lng:ln})}
   if(a&&a.dataset.boadd!==undefined)$("addB").onclick();
-  if(a&&a.dataset.bonear){const t=spots.find(x=>x.id===a.dataset.bonear);if(t){const m=markers.get(t.id);map.flyTo([t.lat,t.lng],15,{duration:.8});if(m)map.once("moveend",()=>clusters.zoomToShowLayer(m,()=>m.openPopup()))}}
+  if(a&&a.dataset.bonear){const t=spots.find(x=>x.id===a.dataset.bonear);if(t){revealMk(t,m=>{map.flyTo(m.getLatLng(),15,{duration:.8});map.once("moveend",()=>m.openPopup())})}}
   $("boSay").hidden=true};
 // ---- 新着のお知らせ（選んだ都道府県に新しいお店ができたら、BOくんが知らせる）
 let watch=new Set(lsGet("jpyc-watch",[])),watchSeen=lsGet("jpyc-watch-seen",0),watchT=0;
@@ -1894,10 +1894,19 @@ const prefsIn=t=>{const parts=String(t||"").normalize("NFKC").split(/[・、,，
 const MULTI_PREF="住所は1か所にしてください。キッチンカー・移動販売なら、下の「移動販売」にチェックすると、エリア（例：東京・埼玉）のままや空欄でも登録できます";
 const MOB_ADDR="移動販売（出店場所は日によって変わります）";
 
+// 決まった場所がない移動販売（住所が「移動販売（…）」やエリアだけ）は、ふだんの看板を地図に出さない。
+// 出店の日は出店場所の「🚚 移動販売」、「今ここで営業中」のときは今の場所に出る
+const roaming=s=>!!(s&&s.mobile&&!isLive(s)&&(s.addr===MOB_ADDR||prefsIn(s.addr||"").length>1));
+// 看板を開く。隠れている移動販売の看板は、次の出店場所（なければ登録した位置）に一時的に出して開き、閉じたら片づける
+function revealMk(s,fn){const m=markers.get(s.id);if(!m)return;
+  if(clusters.hasLayer(m)){clusters.zoomToShowLayer(m,()=>fn(m));return}
+  const nx=schedOf(s).find(x=>x.lat);m.setLatLng(nx?[nx.lat,nx.lng]:[s.lat,s.lng]);
+  if(!map.hasLayer(m)){m.addTo(map);m.once("popupclose",()=>{if(!clusters.hasLayer(m))map.removeLayer(m)})}
+  fn(m)}
 function focusSpot(s){
   if(netMode)setNetMode(false);
-  if(!markers.get(s.id)||!clusters.hasLayer(markers.get(s.id))){["fq","fp","fc","fm","fn"].forEach(i=>$(i).value="");render()}
-  const mk=markers.get(s.id);if(mk)clusters.zoomToShowLayer(mk,()=>{map.setView(mk.getLatLng(),17);mk.openPopup()});
+  if(!roaming(s)&&(!markers.get(s.id)||!clusters.hasLayer(markers.get(s.id)))){["fq","fp","fc","fm","fn"].forEach(i=>$(i).value="");render()}
+  revealMk(s,mk=>{map.setView(mk.getLatLng(),17);mk.openPopup()});
 }
 $("findF").addEventListener("submit",async e=>{e.preventDefault();if(netMode)setNetMode(false);
   // まず登録済みの店名から探す
@@ -2030,10 +2039,10 @@ function render(){
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
     if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{minWidth:POPW(),maxWidth:POPW(),maxHeight:popMaxH(),autoPanPadding:[12,12]});markers.set(s.id,m);clusters.addLayer(m)}
-    else{const p=m.getLatLng();if(p.lat!==s.lat||p.lng!==s.lng)m.setLatLng([s.lat,s.lng]);const k=pinKey(s);if(m._pk!==k){m._pk=k;m.setIcon(pinIcon(0,s));m.setZIndexOffset(isLive(s)?500:0)}}
+    else{const p=m.getLatLng();if((p.lat!==s.lat||p.lng!==s.lng)&&!(map.hasLayer(m)&&!clusters.hasLayer(m)))m.setLatLng([s.lat,s.lng]);const k=pinKey(s);if(m._pk!==k){m._pk=k;m.setIcon(pinIcon(0,s));m.setZIndexOffset(isLive(s)?500:0)}}
     m.setPopupContent(popHtml(s));
     // 絞り込みに合わないお店は地図からも隠す
-    const show=fset.has(s.id);if(show&&!clusters.hasLayer(m))clusters.addLayer(m);else if(!show&&clusters.hasLayer(m))clusters.removeLayer(m);
+    const show=fset.has(s.id)&&!roaming(s);if(show&&map.hasLayer(m)&&!clusters.hasLayer(m))map.removeLayer(m);if(show&&!clusters.hasLayer(m)){m.setLatLng([s.lat,s.lng]);clusters.addLayer(m)}else if(!show&&clusters.hasLayer(m))clusters.removeLayer(m);
   }
   for(const [id,m] of markers)if(!seen.has(id)){clusters.removeLayer(m);markers.delete(id)}
   // ふだんの並び：「ツカエタ」があるお店が上（新しく使えた順）、その下は新しく登録された順
@@ -2045,7 +2054,7 @@ function render(){
     `<li class="empty"><strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?"この都道府県には、まだお店がありません":"条件に合う場所はありません"):"まだ看板がありません"}</strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。"):"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
-$("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const m=markers.get(b.dataset.go);if(m)clusters.zoomToShowLayer(m,()=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
+$("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const s=spots.find(x=>x.id===b.dataset.go);if(s)revealMk(s,m=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
 map.on("popupopen",e=>{e.popup.getElement().querySelectorAll("details.more,details.schMore").forEach(dt=>dt.addEventListener("toggle",()=>{try{e.popup._updateLayout();e.popup._updatePosition()}catch{}setTimeout(fitPopup,60)}));});
 map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   const v=ev.target.closest("[data-v]"),ed=ev.target.closest("[data-e]"),dl=ev.target.closest("[data-d]");
@@ -3586,7 +3595,7 @@ function openFromHash(){
     say(`${PREFS[n-1]}：${ps.length}か所`);return}
   const m=location.hash.match(/^#(spot|claim)-(.+)$/);if(!m){hashDone=true;return}
   const s=spots.find(x=>x.id===decodeURIComponent(m[2]));if(!s)return;hashDone=true;
-  const mk=markers.get(s.id);if(mk)clusters.zoomToShowLayer(mk,()=>{map.setView(mk.getLatLng(),17);mk.openPopup();if(m[1]==="claim")setTimeout(()=>claimFromLink(s,"spot"),400)});
+  revealMk(s,mk=>{map.setView(mk.getLatLng(),17);mk.openPopup();if(m[1]==="claim")setTimeout(()=>claimFromLink(s,"spot"),400)});
 }
 window.addEventListener("hashchange",()=>{hashDone=false;openFromHash()});
 
