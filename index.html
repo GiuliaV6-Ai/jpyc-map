@@ -98,6 +98,7 @@ button{cursor:pointer}
 .list li button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;width:100%;padding:10px 16px;cursor:pointer}
 .list li button:hover,.list li button:focus-visible{background:var(--soft)}
 .tag{grid-row:span 2;align-self:start;background:var(--sign);color:#000;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.list li.rgn{border-bottom:2px solid var(--line)}.rgn summary{display:flex;align-items:center;gap:8px;padding:12px 16px;cursor:pointer;font-size:15px;list-style:none;background:var(--soft)}.rgn summary::-webkit-details-marker{display:none}.rgn summary::before{content:"▸";color:var(--mute)}.rgn details[open] summary::before{content:"▾"}.rgn summary small{margin-left:auto;color:var(--mute);font-weight:700}.rgL{list-style:none;margin:0;padding:0}
 .list b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list span.a{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .empty{padding:22px 16px;color:var(--mute);font-size:14px}
@@ -474,7 +475,7 @@ html.dark .boGuide .say{background:#2b2e3a;color:#f2f2ee;border-color:#cfd2da}
   #nearB{display:none}
   .near{border-top:2px solid #000;background:var(--tint)}
   /* お店の一覧を押しやすく */
-  .list li{padding-top:12px;padding-bottom:12px}
+  .list li{padding-top:12px;padding-bottom:12px}.list li.rgn{padding:0}
   .list b{font-size:17px}
 }
 /* iPhone：ヘッダーのロゴが切れないように（ボタンを少し小さく・文字：大でもヘッダーは標準サイズ） */
@@ -1634,8 +1635,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=114"><\/script>')})()</script>
-<script src="i18n.js?v=183"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=115"><\/script>')})()</script>
+<script src="i18n.js?v=184"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2013,6 +2014,21 @@ function schedWin(x){if(x&&x.nt&&typeof x.d==="string"){const[y,m,d]=x.d.split("
   const am6=new Date(y,m-1,d,6,0).getTime();return{st,en,from:Math.min(am6,st-3600000),to:en+1800000}}
 function schedNow(s,now=Date.now()){if(!s||!s.mobile||stOn(s))return[];const out=[];
   (s.sched||[]).forEach((x,i)=>{const w=schedWin(x);if(w&&x.lat&&now>=w.from&&now<w.to)out.push({x,i,w,ph:x.nt||now<w.st-3600000?"today":now<w.st?"soon":now<w.en?"open":"end"})});return out}
+// ---- 一覧を地方ごとにまとめる（件数が多く、絞り込み・近くのお店・検索をしていないとき）
+const REGIONS=[["hk","北海道・東北",1,7],["kt","関東",8,14],["cb","中部",15,23],["kk","近畿",24,30],["cg","中国",31,35],["sk","四国",36,39],["ky","九州・沖縄",40,47]];
+function rgOpen(){try{return new Set(JSON.parse(localStorage.getItem("jpyc-rg-open")||'["kt"]'))}catch{return new Set(["kt"])}}
+function groupList(f){
+  const busy=nearFrom||["fq","fp","fc","fm","fn"].some(id=>$(id)&&$(id).value);
+  if(busy||f.length<=15)return;
+  const ul=$("list"),byId=new Map([...ul.children].map(li=>[li.querySelector("[data-go]")?.dataset.go,li]));
+  const op=rgOpen(),frag=document.createDocumentFragment();
+  for(const[k,name,a,b]of REGIONS){const its=f.filter(s=>s.pref>=a&&s.pref<=b);if(!its.length)continue;
+    const li=document.createElement("li");li.className="rgn";
+    li.innerHTML=`<details data-rg="${k}"${op.has(k)?" open":""}><summary><b>${esc(name)}</b><small>${its.length}件</small></summary><ul class="rgL"></ul></details>`;
+    const inner=li.querySelector(".rgL");its.forEach(s=>{const x=byId.get(s.id);if(x)inner.appendChild(x)});frag.appendChild(li)}
+  const rest=f.filter(s=>!(s.pref>=1&&s.pref<=47)).map(s=>byId.get(s.id)).filter(Boolean);
+  ul.innerHTML="";ul.appendChild(frag);rest.forEach(x=>ul.appendChild(x));
+  ul.querySelectorAll("details[data-rg]").forEach(d=>d.addEventListener("toggle",()=>{const o=rgOpen();d.open?o.add(d.dataset.rg):o.delete(d.dataset.rg);try{localStorage.setItem("jpyc-rg-open",JSON.stringify([...o]))}catch{}}))}
 function renderSched(list){
   const now=Date.now(),items=[];for(const s of list)for(const it of schedNow(s,now))items.push({s,...it});
   const key=items.map(i=>[i.s.id,i.i,i.ph,i.x.d,i.x.s,i.x.e,i.x.p,i.x.lat,i.x.lng,i.x.nt?1:0].join(",")).join("|")+"#"+list.length;if(key===schedKey&&schedMarks.length===items.length)return;schedKey=key;
@@ -2058,6 +2074,7 @@ function render(){
   sumText();
   $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedOf(s)[0]))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?"この都道府県には、まだお店がありません":"条件に合う場所はありません"):"まだ看板がありません"}</strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。"):"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
+  groupList(f);
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const s=spots.find(x=>x.id===b.dataset.go);if(s)revealMk(s,m=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});

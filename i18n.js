@@ -314,6 +314,7 @@ R.unshift([/^(\d+)件登録しました（(\d+)件は近くに同じお店があ
 Object.assign(D,{"📲 お店のアプリで時間・最新を見る": "📲 See hours & latest in the shop's app", "🚚 今日は出店日です（場所は下の予定）": "🚚 Out today (see the place below)"});
 Object.assign(D,{"📲 お店のアプリ（App Store）":"📲 Shop app (App Store)"});
 Object.assign(D,{"🚚 今日は出店日（時間はお店のアプリで）": "🚚 Out today (see the shop's app for hours)", "今日は出店日": "Out today", "お休み": "Off today"});
+Object.assign(D,{});
 R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
