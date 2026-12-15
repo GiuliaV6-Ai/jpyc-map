@@ -613,7 +613,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .live.on{background:#ff8a00;color:#000}.live.offc{background:var(--soft);color:var(--mute)}
 .schF .schR{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 40px;gap:4px 6px;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #999}
 .schF .schR input{min-width:0;width:100%;font-size:15px;padding:6px}
-.schF .schR .schd{grid-column:1/4;grid-row:1}.schF .schR .schs{grid-column:1;grid-row:2}.schF .schR>span:not(.tsel){grid-column:2;grid-row:2}.schF .schR .tsS{grid-column:1;grid-row:2}.schF .schR .tsE{grid-column:3;grid-row:2}.schF .schR .sche{grid-column:3;grid-row:2}.schF .schR .schp{grid-column:1/4;grid-row:3}.schF .schR .scha{grid-column:1/4;grid-row:4}
+.schF .schR .schd{grid-column:1/4;grid-row:1}.schF .schR .schs{grid-column:1;grid-row:2}.schF .schR>span:not(.tsel){grid-column:2;grid-row:2}.schF .schR .tsS{grid-column:1;grid-row:2}.schF .schR .tsE{grid-column:3;grid-row:2}.schF .schR .sche{grid-column:3;grid-row:2}.schF .schR .schp{grid-column:1/4;grid-row:3}.schF .schR .scha{grid-column:1/4;grid-row:4}.schF .schR .schC{grid-column:1/4;grid-row:5;justify-self:start;font-size:12px;padding:4px 10px;border:1.5px solid #888;border-radius:8px;background:transparent;color:inherit}.pop .schEB{background:#ff8a00;color:#000;font-weight:800}
 .schF .schR .schX{grid-column:4;grid-row:1/4;align-self:center;width:36px;height:36px;border:2px solid #000;background:#fff;font-size:18px;border-radius:3px;cursor:pointer}
 .schF #schAdd{width:100%}
 .spin{position:relative;background:#fff;border:2px dashed #ff8a00;border-radius:6px;padding:2px 6px;text-align:center;line-height:1.15;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap;color:#000}
@@ -1265,6 +1265,17 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="acts"><button type="button" class="btn alt" id="upX">閉じる</button></div>
   </div>
 </div>
+<div class="sheet" id="seS" role="dialog" aria-modal="true" aria-labelledby="seH">
+  <div class="card fdCard schF">
+    <h2 class="dela" id="seH">📅 出店予定</h2>
+    <p class="hint" id="seN"></p>
+    <p class="hint small">日付・時間・場所を入れて「保存する」を押してください（3か月先まで・30件まで）。「⧉ 1週間後にコピー」で、同じ時間・場所の次の週の予定をすぐ作れます。当日の朝6時から、営業時間つきで地図に出ます。</p>
+    <div id="seL"></div>
+    <button type="button" class="btn alt" id="seAdd">＋ 出店予定を追加</button>
+    <p class="err" id="seE" role="alert"></p>
+    <div class="acts"><button type="button" class="btn alt" id="seX">やめる</button><button type="button" class="btn hot" id="seGo">保存する</button></div>
+  </div>
+</div>
 <div class="sheet" id="imS" role="dialog" aria-modal="true" aria-labelledby="imH">
   <div class="card fdCard">
     <h2 class="dela" id="imH">📥 まとめて登録（運営）</h2>
@@ -1620,8 +1631,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=105"><\/script>')})()</script>
-<script src="i18n.js?v=173"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=107"><\/script>')})()</script>
+<script src="i18n.js?v=175"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1961,6 +1972,7 @@ function popHtml(s){
   ${(fb||DEMO)&&!rvOff?`<div class="rvl" data-rvl="${esc(s.id)}">${rvLine(s.id)}</div>`:""}
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
+  ${(mine||admin)&&s.mobile?`<div class="row"><button class="schEB" data-sche="${esc(s.id)}">📅 出店予定を編集</button></div>`:""}
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
   ${mine?`<div class="row"><a class="go popB" href="/pop?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🖨️ 店頭POPを作る</a></div>`:""}
   ${(fb||DEMO)&&!s.ov?(mine?`<div class="clmL"><span><b>📨 お店に知らせる</b><small>オーナー申請の案内文をコピーします</small></span><button type="button" data-clinv="${esc(s.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この看板を無料で管理できます</small></span><button type="button" data-claim="${esc(s.id)}">オーナー申請 ›</button></div>`):""}
@@ -2053,6 +2065,7 @@ map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
   if(mm){const s=spots.find(x=>x.id===mm.dataset.m);if(s)openDM(s)}
   const gmb=ev.target.closest("[data-gm]");if(gmb){map.closePopup();openGroupForm(null,gmb.dataset.gm)}
   if(ed){map.closePopup();openForm(spots.find(s=>s.id===ed.dataset.e))}
+  const se=ev.target.closest("[data-sche]");if(se){map.closePopup();openSchEd(spots.find(s=>s.id===se.dataset.sche))}
   if(dl){if(dl.dataset.sure){remove(dl.dataset.d);map.closePopup()}else{dl.dataset.sure="1";dl.textContent="本当に削除"}}
 }});
 
@@ -2061,16 +2074,34 @@ map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
 let pinSet=false;
 function setTmp(ll,set=true){if(tmp)tmp.setLatLng(ll);else{tmp=L.marker(ll,{icon:pinIcon(1),draggable:true,zIndexOffset:1000}).addTo(map);tmp.on("dragend",()=>{pinSet=true})}if(set)pinSet=true}
 // 出店予定の入力欄（1件ぶん）
-function addSchRow(x){
-  if($("schL").children.length>=30){say("出店予定は30件までです",3000);return}
+function addSchRow(x,box=$("schL"),after=null){
+  if(box.children.length>=30){say("出店予定は30件までです",3000);return}
   const r=document.createElement("div");r.className="schR";
-  r.innerHTML=`<input type="date" class="schd" aria-label="日付"><input type="time" class="schs tsI" aria-label="始まり"><span aria-hidden="true">〜</span><input type="time" class="sche tsI" aria-label="終わり"><button type="button" class="schX" aria-label="この予定を消す">×</button><input class="schp" maxlength="60" placeholder="出店場所の名前（例：イオンモール川口 駐車場）" aria-label="出店場所の名前"><input class="scha" maxlength="120" placeholder="住所（例：埼玉県川口市安行領根岸3180）" aria-label="出店場所の住所">`;
+  r.innerHTML=`<input type="date" class="schd" aria-label="日付"><input type="time" class="schs tsI" aria-label="始まり"><span aria-hidden="true">〜</span><input type="time" class="sche tsI" aria-label="終わり"><button type="button" class="schX" aria-label="この予定を消す">×</button><button type="button" class="schC" title="同じ時間・場所で1週間後の予定を作る">⧉ 1週間後にコピー</button><input class="schp" maxlength="60" placeholder="出店場所の名前（例：イオンモール川口 駐車場）" aria-label="出店場所の名前"><input class="scha" maxlength="120" placeholder="住所（例：埼玉県川口市安行領根岸3180）" aria-label="出店場所の住所">`;
   r.querySelector(".schd").min=ymd(Date.now());r.querySelector(".schd").max=schedMax();
   if(x){r.querySelector(".schd").value=x.d||"";r.querySelector(".schs").value=x.s||"";r.querySelector(".sche").value=x.e||"";r.querySelector(".schp").value=x.p||"";r.querySelector(".scha").value=x.a||"";r.dataset.p=(x.p||"")+"|"+(x.a||"");if(x.lat){r.dataset.lat=x.lat;r.dataset.lng=x.lng}}
   r.querySelector(".schX").onclick=()=>r.remove();
+  // 前の予定をコピー：同じ時間・場所で、日付だけ1週間後にした予定をすぐ下に作る
+  r.querySelector(".schC").onclick=()=>{const v=q=>r.querySelector(q).value;let d=v(".schd");if(d){const t=new Date(d+"T00:00:00");t.setDate(t.getDate()+7);d=ymd(t.getTime())}
+    addSchRow({d,s:v(".schs"),e:v(".sche"),p:v(".schp"),a:v(".scha"),lat:r.dataset.lat?+r.dataset.lat:0,lng:r.dataset.lng?+r.dataset.lng:0,_k:r.dataset.p},box,r)};
   r.querySelectorAll("input.tsI").forEach(i=>{tsWrap(i);tsSync(i)});
-  $("schL").appendChild(r);if(!x)r.querySelector(".schd").focus()}
+  if(after)after.after(r);else box.appendChild(r);if(!x)r.querySelector(".schd").focus()}
 $("schAdd").onclick=()=>addSchRow(null);
+// 出店予定の入力欄を読み取り、場所を地図で探して並べる。うまくいかないときは {err}
+async function readSched(box){const out=[];
+  for(const r of box.querySelectorAll(".schR")){
+    const d=r.querySelector(".schd").value,pa=[...r.querySelector(".scha").value.trim()].slice(0,120).join(""),p=[...r.querySelector(".schp").value.trim()].slice(0,60).join("")||[...pa].slice(0,60).join(""),st=r.querySelector(".schs").value,en=r.querySelector(".sche").value;
+    if(!d&&!p&&!st&&!en)continue;
+    if(!d||!p||!/^\d\d:\d\d$/.test(st)||!/^\d\d:\d\d$/.test(en))return{err:"出店予定は、日付・営業時間（始まりと終わり）・場所（名前か住所）を入れてください"};
+    if(en<=st)return{err:"出店予定の終わりの時間は、始まりより後にしてください"};
+    if(d<ymd(Date.now()))continue;
+    if(d>schedMax())return{err:"出店予定は3か月先までです"};
+    const x={d,s:st,e:en,p};if(pa&&pa!==p)x.a=pa;
+    if(r.dataset.p===p+"|"+(x.a||"")&&r.dataset.lat){x.lat=+r.dataset.lat;x.lng=+r.dataset.lng}
+    else{try{const g=(pa&&await geocode(pa))||await geocode(p);if(g&&g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154){x.lat=+(+g.lat).toFixed(6);x.lng=+(+g.lng).toFixed(6)}}catch{}}
+    if(!x.lat)return{err:`出店予定の場所「${pa||p}」を地図で見つけられませんでした。住所を入れてみてください`};
+    out.push(x)}
+  return{sched:out.sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).slice(0,30)}}
 async function openForm(s,ll){
   editing=s||null;tipRef=null;$("fE").textContent="";
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>お店を地図に登録</b>";$("regSteps").hidden=$("regHint").hidden=!!s;
@@ -2243,21 +2274,7 @@ $("form").addEventListener("submit",async e=>{
   }
   body.mobile=$("iMob").checked;body.plan=body.mobile?[...$("iPlan").value.trim()].slice(0,200).join(""):"";
   body.sched=[];
-  if(body.mobile){
-    for(const r of $("schL").querySelectorAll(".schR")){
-      const d=r.querySelector(".schd").value,pa=[...r.querySelector(".scha").value.trim()].slice(0,120).join(""),p=[...r.querySelector(".schp").value.trim()].slice(0,60).join("")||[...pa].slice(0,60).join(""),st=r.querySelector(".schs").value,en=r.querySelector(".sche").value;
-      if(!d&&!p&&!st&&!en)continue;
-      if(!d||!p||!/^\d\d:\d\d$/.test(st)||!/^\d\d:\d\d$/.test(en)){$("fE").textContent="出店予定は、日付・営業時間（始まりと終わり）・場所（名前か住所）を入れてください";return}
-      if(en<=st){$("fE").textContent="出店予定の終わりの時間は、始まりより後にしてください";return}
-      if(d<ymd(Date.now()))continue;
-      if(d>schedMax()){$("fE").textContent="出店予定は3か月先までです";return}
-      const x={d,s:st,e:en,p};if(pa&&pa!==p)x.a=pa;
-      if(r.dataset.p===p+"|"+(x.a||"")&&r.dataset.lat){x.lat=+r.dataset.lat;x.lng=+r.dataset.lng}
-      else{try{const g=(pa&&await geocode(pa))||await geocode(p);if(g&&g.lat>=20&&g.lat<=46&&g.lng>=122&&g.lng<=154){x.lat=+(+g.lat).toFixed(6);x.lng=+(+g.lng).toFixed(6)}}catch{}}
-      if(!x.lat){$("fE").textContent=`出店予定の場所「${pa||p}」を地図で見つけられませんでした。住所を入れてみてください`;return}
-      body.sched.push(x)}
-    body.sched=body.sched.sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).slice(0,30);
-  }
+  if(body.mobile){const rs=await readSched($("schL"));if(rs.err){$("fE").textContent=rs.err;return}body.sched=rs.sched}
   if(!editing)body.liveUntil=0;else if(!body.mobile)body.liveUntil=0;
   body.payNet=[...$("iNet").querySelectorAll("input:checked")].map(x=>x.value);
   if(fb){
@@ -2726,6 +2743,7 @@ const UPDATES=[
     ["🧪","実証実験のお店","期間限定で使えるお店は「🧪 実証実験・○/○まで」と出ます。期間が終わると、地図から自動で消えます。"],
     ["✅","「ツカエタ」のお店が上に","一覧は、最近「ツカエタ」があったお店から順に並ぶようになりました。"],
     ["💇","カテゴリ「美容・サロン」","美容室・理容室・ネイル・エステなどのカテゴリを追加しました。"],
+    ["📅","出店予定だけをかんたん編集","移動販売のお店は、看板の「📅 出店予定を編集」から予定だけを直せます。「⧉ 1週間後にコピー」で毎週の予定もすぐ作れます。"],
     ["🌅","移動販売は朝から表示","出店の日は朝6時から、営業時間つきで地図に「🚚 移動販売」と出ます。"],
     ["🚚","キッチンカーは住所なしでOK","「移動販売」にチェックすると、住所は空欄やエリア（東京・埼玉など）のままで登録できます。看板は出店予定の場所に立ちます。"],
     ["📍","住所の確認","住所と、地図で見つかった場所の都道府県が違うときは、お知らせが出るようにしました。"],
@@ -2792,6 +2810,20 @@ async function imLoad(){
     $("imL").innerHTML=imItems.map((x,i)=>`<li class="${x.dup?"dup":""}" data-imi="${i}"><input type="checkbox" ${x.dup?"disabled":"checked"} aria-label="${esc(x.name)}"><span><b translate="no">${x.kind==="spot"?"📍":"🛍️"} ${esc(x.name)}</b>　${esc(x.kind==="spot"?x.cat:x.genre)}<small translate="no">${esc(x.kind==="spot"?x.addr:x.url)}${x.note?"　"+esc(x.note):""}</small></span></li>`).join("");
     $("imGo").disabled=!imItems.some(x=>!x.dup);
   }catch{$("imE").textContent="リストを読み込めませんでした"}}
+// ---- 出店予定だけを直す画面（移動販売のお店の店主・運営）
+let seSpot=null;
+function openSchEd(s){if(!s)return;seSpot=s;$("seN").textContent=s.name;$("seE").textContent="";$("seL").innerHTML="";
+  schedOf(s).forEach(x=>addSchRow(x,$("seL")));if(!$("seL").children.length)addSchRow(null,$("seL"));
+  $("seS").classList.add("open")}
+$("seAdd").onclick=()=>addSchRow(null,$("seL"));
+$("seX").onclick=()=>$("seS").classList.remove("open");
+$("seS").addEventListener("click",e=>{if(e.target.id==="seS")$("seS").classList.remove("open")});
+$("seGo").onclick=async()=>{if(!seSpot)return;const b=$("seGo");b.disabled=true;$("seE").textContent="保存しています…";
+  try{const rs=await readSched($("seL"));if(rs.err){$("seE").textContent=rs.err;return}
+    await store.update(seSpot.id,{sched:rs.sched,ck:Math.round(srvNow())});
+    $("seS").classList.remove("open");say(rs.sched.length?`出店予定を保存しました（${rs.sched.length}件）`:"出店予定を空にしました",3000)}
+  catch(e){$("seE").textContent="保存できませんでした。もう一度お試しください（"+(e.code||e.message||e)+"）"}
+  finally{b.disabled=false}};
 $("imB").onclick=()=>{$("imS").classList.add("open");imLoad()};
 $("imX").onclick=()=>$("imS").classList.remove("open");
 $("imLoad").onclick=imLoad;
