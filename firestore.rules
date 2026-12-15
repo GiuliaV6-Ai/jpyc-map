@@ -31,9 +31,9 @@ service cloud.firestore {
     // ---------- 看板 ----------
     function hhmm(t) { return t == '' || (t is string && t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')); }
     function schedOk(x) {
-      return x is map && x.keys().hasOnly(['d','s','e','p','lat','lng']) && x.keys().hasAll(['d','p'])
+      return x is map && x.keys().hasOnly(['d','s','e','p','a','lat','lng']) && x.keys().hasAll(['d','p'])
         && x.d is string && x.d.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
-        && hhmm(x.get('s', '')) && hhmm(x.get('e', '')) && str(x.p, 1, 60)
+        && hhmm(x.get('s', '')) && hhmm(x.get('e', '')) && str(x.p, 1, 60) && x.get('a', '') is string && x.get('a', '').size() <= 120
         && (!('lat' in x) || (x.lat is number && x.lat >= 20 && x.lat <= 46 && x.get('lng', 0) is number && x.get('lng', 0) >= 122 && x.get('lng', 0) <= 154));
     }
     // 出店予定：空なら1回の比較で終わる（式の評価回数の上限1000に収めるため）。中身があるときだけ1件ずつ確かめる
