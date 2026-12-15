@@ -301,6 +301,7 @@ Object.assign(D,{"出店場所の名前（例：イオンモール川口 駐車�
 R.unshift([/^出店予定の場所「(.+)」を地図で見つけられませんでした。住所を入れてみてください$/,"Couldn’t find “$1” on the map. Try entering the address."]);
 Object.assign(D,{"📝 前回の入力の続きです":"📝 Restored your last input","消して最初から":"Clear and start over"});
 Object.assign(D,{"🌅 移動販売は朝から表示": "🌅 Mobile shops show from the morning", "移動販売は朝から表示": "Mobile shops show from the morning", "出店の日は朝6時から、営業時間つきで地図に「🚚 移動販売」と出ます。": "On the day, “🚚 Mobile shop” shows on the map with its hours from 6 a.m."});
+Object.assign(D,{"🌅 出店の日は、朝6時から営業時間つきで地図に「🚚 移動販売」と出ます。": "🌅 On days it's out, it shows on the map as “🚚 Mobile shop” with its hours from 6 a.m."});
 R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;

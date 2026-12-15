@@ -65,6 +65,7 @@ export async function onRequestGet({ params, request }) {
 <p class="tags">${badge}<span class="tag">${esc(s.cat)}</span>${pref ? `<span class="tag">${esc(pref)}</span>` : ""}${s.mobile ? `<span class="tag">移動販売</span>` : ""}</p>
 ${stText ? `<p class="stb">${stText}${s.stNote ? `：${esc(s.stNote)}` : ""}</p>` : ""}
 ${promoOn ? `<p class="promo">🎁 ${esc(s.promo)}（${ymd(s.promoUntil)}まで）</p>` : ""}
+${s.mobile ? `<p class="mob">🚚 移動販売のお店です。出店の日は、朝6時から営業時間つきで地図に「🚚 移動販売」と出ます。出店予定は地図のお店の看板で見られます。</p>` : ""}
 <a class="go" href="${esc(mapUrl)}">🗺️ 地図で見る・JPYCで払う</a>
 <dl class="info">
 ${s.addr ? `<dt>住所</dt><dd>${esc(s.addr)}</dd>` : ""}
@@ -131,6 +132,7 @@ h1{font-size:26px;line-height:1.35;margin:2px 0 6px}.k{color:#e8173a;font-weight
 .vb{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;margin:0 6px 4px 0}.vb.ov{background:#1565c0;color:#fff}.vb.oc{background:#e3f0ff;color:#0d47a1;border:1px solid #90caf9}
 .stb{background:#e8173a;color:#fff;font-weight:800;border:2px solid #000;border-radius:8px;padding:8px 12px}
 .promo{background:#fff;border:2px solid #e8173a;border-radius:8px;padding:8px 12px;font-weight:700}
+.mob{background:#fff7e6;border:2px dashed #ff8a00;border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.6}
 .go{display:block;text-align:center;background:#e8173a;color:#fff;font-weight:900;text-decoration:none;border:3px solid #000;border-radius:10px;padding:14px;margin:16px 0;box-shadow:4px 4px 0 #000;font-size:17px}
 .go.alt{background:#fff;color:#000;font-size:15px;padding:11px}
 .info{background:#fff;border:2px solid #000;border-radius:10px;padding:10px 14px;margin:16px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}

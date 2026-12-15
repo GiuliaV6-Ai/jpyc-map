@@ -772,6 +772,7 @@ body{background:#fff;color:#000}
 .trb{margin:6px 0;padding:6px 10px;border-radius:10px;background:#eef4ff;border:1.5px solid #3b6fd8;color:#1c3d7a;font-size:13px}.trb b{display:block}.trb span{font-size:11.5px;opacity:.85}.trb.end{background:#f1f1f1;border-color:#999;color:#555}html.dark .trb{background:#1c2a45;color:#cfe0ff}html.dark .trb.end{background:#2a2a2a;color:#bbb}.t2.tri{background:#eef4ff;color:#1c3d7a;border-color:#3b6fd8}html.dark .t2.tri{background:#1c2a45;color:#cfe0ff}
 .drB{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:6px 10px;border-radius:10px;background:#fff7d6;border:1.5px dashed #d4a017;font-size:13px;font-weight:700}.drB[hidden]{display:none}.drB button{font-size:12px;padding:4px 8px}html.dark .drB{background:#3a3220;color:#ffe9a8}
 .tsel{display:inline-flex;align-items:center;gap:3px}.tsel select{padding:6px 4px;font-size:16px;min-width:3.6em}.tsel b{font-weight:700}
+.pop .mobH{margin:4px 0 2px;font-size:12px;line-height:1.5;color:var(--mute)}
 .adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden]{display:none}#cnt{white-space:nowrap}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
@@ -1618,8 +1619,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=103"><\/script>')})()</script>
-<script src="i18n.js?v=171"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=104"><\/script>')})()</script>
+<script src="i18n.js?v=172"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1948,7 +1949,7 @@ function popHtml(s){
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
   ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
-  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${schedHtml(s)}`:""}
+  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div><p class="mobH">🌅 出店の日は、朝6時から営業時間つきで地図に「🚚 移動販売」と出ます。</p>${schedHtml(s)}`:""}
   <div class="meta">${s.how?`<span>${esc(s.how)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}${walBadges(s)}</div>
   ${s.ig||s.xa?`<div class="igR">${snsHtml(s)}</div>`:""}
   <div class="chk2 f-${freshLv(s)}">${checkText(s)}</div>
