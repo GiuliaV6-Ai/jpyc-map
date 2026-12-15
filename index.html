@@ -1826,6 +1826,10 @@ if(!lsGet("jpyc-bo-hi"))setTimeout(()=>{if(!document.querySelector(".sheet.open"
 {const mc=map.getContainer();mc.addEventListener("scroll",()=>{if(mc.scrollLeft||mc.scrollTop){mc.scrollLeft=0;mc.scrollTop=0}},{passive:true});
  const fitChips=()=>{const c=$("mchips");if(!c)return;const lay=document.querySelector(".leaflet-top.leaflet-right");const rw=lay?lay.offsetWidth:70;const z=parseFloat(getComputedStyle(c).zoom)||1;c.style.width=Math.max(150,(mc.clientWidth-62-rw-14)/z)+"px"};fitChips();map.on("resize",fitChips);setTimeout(fitChips,500);setTimeout(fitChips,2000);new MutationObserver(fitChips).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});}
 map.on("popupopen",()=>$("map").classList.add("popOpen"));map.on("popupclose",()=>$("map").classList.remove("popOpen"));
+// 看板を開いている間は、地図を動かしたり拡大したりしない（看板の位置と大きさを固定）。閉じたら元に戻す
+const MAPMOVE=["dragging","touchZoom","scrollWheelZoom","doubleClickZoom","boxZoom","keyboard"];
+map.on("popupopen",()=>setTimeout(()=>MAPMOVE.forEach(h=>map[h]?.disable()),400));
+map.on("popupclose",()=>MAPMOVE.forEach(h=>map[h]?.enable()));
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
 map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{}});
