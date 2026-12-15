@@ -1631,8 +1631,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=110"><\/script>')})()</script>
-<script src="i18n.js?v=178"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=111"><\/script>')})()</script>
+<script src="i18n.js?v=179"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2751,7 +2751,12 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
   if(b.dataset.owrv)openReviews(x);else if(b.dataset.ower)openForm(x);else{if(netMode)setNetMode(false);focusSpot(x)}});
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
-  {v:"2026-12-15",d:"2026年12月15日",items:[
+  {v:"2026-12-15b",d:"2026年12月15日",items:[
+    ["✨","看板をすっきり","看板には、場所・払い方・ツカエタ・経路だけを出すようにしました。口コミやお店の情報は「くわしく」の中にあります。"],
+    ["📲","お店のアプリと連携","キッチンカーのアプリで公開されている出店予定を、自動で地図に出せるようになりました（まずは、おにぎり屋かなたけさん）。"],
+    ["🗺️","移動販売の看板","決まった場所がないキッチンカーは、出店の日だけ出店場所に出ます。一覧から開くと、次の出店場所で看板が開きます。"],
+    ["📝","入力が消えない","登録フォームの入力は、自動で下書きとして残ります。閉じてしまっても、開き直せば続きから入力できます。"],
+    ["⏰","時刻は「時」「分」で選択","営業時間や出店時間は、00〜23時・00〜59分から選べます。"],
     ["🧪","実証実験のお店","期間限定で使えるお店は「🧪 実証実験・○/○まで」と出ます。期間が終わると、地図から自動で消えます。"],
     ["✅","「ツカエタ」のお店が上に","一覧は、最近「ツカエタ」があったお店から順に並ぶようになりました。"],
     ["💇","カテゴリ「美容・サロン」","美容室・理容室・ネイル・エステなどのカテゴリを追加しました。"],
