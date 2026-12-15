@@ -1526,7 +1526,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <li>支払い用QRを出せるのは、<b>ウォレットでログイン</b>して立てた看板だけです。</li>
     <li>レジがまだのお店は、無料のJPYCレジ「<a href="https://reji.angotaro.workers.dev/" target="_blank" rel="noopener">Reji</a>」も使えます（個人のオープンソースで、JPYC社の公式サービスではありません）。使う場合は「払い方」で「Rejiレジ」を選んでください。</li>
     <li>キッチンカーは「移動販売」にチェックします。出店した日に看板の「<b>今ここで営業中</b>」を押すと、その場所に看板が移ります。</li>
-    <li>移動販売は「<b>＋ 出店予定を追加</b>」で、日付・営業時間・場所を3か月先まで30件入れられます（時間と場所は必須）。当日の営業開始1時間前になると、地図のその場所に「移動販売」と出て、営業終了の30分後に消えます。</li>
+    <li>移動販売は「<b>＋ 出店予定を追加</b>」で、日付・営業時間・場所を3か月先まで30件入れられます（時間と場所は必須）。当日の朝6時になると、地図のその場所に営業時間つきで「移動販売」と出て、営業終了の30分後に消えます。</li>
     <li>行きつけのお店がまだJPYCに対応していないときは、「<b>お店にJPYCをおすすめ</b>」でQR付きのカードを作って見せられます。</li></ul>
     </details>
     <details class="hpD"><summary>💬 チャット</summary>
@@ -1597,7 +1597,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <fieldset class="fld schF"><legend>出店予定（日付と場所）</legend>
       <div id="schL"></div>
       <button type="button" class="btn alt" id="schAdd">＋ 出店予定を追加</button>
-      <p class="hint">日付・時間・場所を入れてください（3か月先まで）。当日、開店1時間前から閉店30分後まで地図に出ます。</p>
+      <p class="hint">日付・時間・場所を入れてください（3か月先まで）。当日の朝6時から、営業時間つきで地図に出ます（閉店30分後に消えます）。</p>
     </fieldset>
     <label class="fld"><span>いつもの出店（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
     <p class="hint" data-i18n="mobHint">出店した日は、看板の「今ここで営業中」を押すと、その場所に看板が移動して「営業中」になります。</p></div>
@@ -1618,8 +1618,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=101"><\/script>')})()</script>
-<script src="i18n.js?v=169"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=103"><\/script>')})()</script>
+<script src="i18n.js?v=171"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1966,23 +1966,23 @@ function popHtml(s){
   <small>${d?"登録 "+esc(d):""}${xLink(s)?" ・"+xLink(s):""}</small>
   </details></div>`;
 }
-// 出店予定：当日の営業開始1時間前から、営業終了の30分後まで、その場所に「移動販売」の札を出す
+// 出店予定：当日の朝6時（それより早い営業なら開始1時間前）から、営業終了の30分後まで、その場所に営業時間つきの「移動販売」の札を出す
 const schedLayer=L.layerGroup().addTo(map);let schedMarks=[],schedKey="";
 function schedWin(x){if(!x||typeof x.d!=="string"||!/^\d\d:\d\d$/.test(x.s||"")||!/^\d\d:\d\d$/.test(x.e||""))return null;
   const [y,m,d]=x.d.split("-").map(Number),hm2=t=>t.split(":").map(Number);const [sh,sm]=hm2(x.s),[eh,em]=hm2(x.e);
   const st=new Date(y,m-1,d,sh,sm).getTime();let en=new Date(y,m-1,d,eh,em).getTime();if(en<=st)en+=86400000;
-  return{st,en,from:st-3600000,to:en+1800000}}
+  const am6=new Date(y,m-1,d,6,0).getTime();return{st,en,from:Math.min(am6,st-3600000),to:en+1800000}}
 function schedNow(s,now=Date.now()){if(!s||!s.mobile||stOn(s))return[];const out=[];
-  (s.sched||[]).forEach((x,i)=>{const w=schedWin(x);if(w&&x.lat&&now>=w.from&&now<w.to)out.push({x,i,w,ph:now<w.st?"soon":now<w.en?"open":"end"})});return out}
+  (s.sched||[]).forEach((x,i)=>{const w=schedWin(x);if(w&&x.lat&&now>=w.from&&now<w.to)out.push({x,i,w,ph:now<w.st-3600000?"today":now<w.st?"soon":now<w.en?"open":"end"})});return out}
 function renderSched(list){
   const now=Date.now(),items=[];for(const s of list)for(const it of schedNow(s,now))items.push({s,...it});
   const key=items.map(i=>i.s.id+i.i+i.ph).join("|")+"#"+list.length;if(key===schedKey&&schedMarks.length===items.length)return;schedKey=key;
   schedLayer.clearLayers();schedMarks=[];
   for(const {s,x,i,w,ph} of items){
-    const lab=ph==="soon"?`${x.s}から`:ph==="open"?`${x.e}まで`:"本日終了";
+    const lab=ph==="today"||ph==="soon"?`${x.s}〜${x.e}`:ph==="open"?`${x.e}まで`:"本日終了";
     const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin ${ph}"><b>🚚 移動販売</b><span>${esc(lab)}</span></div>`,iconSize:[86,36],iconAnchor:[43,44],popupAnchor:[0,-42]}),title:s.name,zIndexOffset:ph==="open"?600:300});
     m._sid=s.id;m._si=i;
-    m.bindPopup(`<div class="pop"><p class="k">🚚 移動販売${ph==="open"?"・営業中":ph==="soon"?"・まもなく営業":"・本日の営業は終了"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a"><span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br><b>${esc(x.p)}</b>${x.a?`<br><small>${esc(x.a)}</small>`:""}</span></div><div class="row"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">ここへ行く（経路）</a></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{minWidth:POPW(),maxWidth:POPW()});
+    m.bindPopup(`<div class="pop"><p class="k">🚚 移動販売${ph==="open"?"・営業中":ph==="soon"?"・まもなく営業":ph==="today"?"・本日出店":"・本日の営業は終了"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a"><span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br><b>${esc(x.p)}</b>${x.a?`<br><small>${esc(x.a)}</small>`:""}</span></div><div class="row"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">ここへ行く（経路）</a></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{minWidth:POPW(),maxWidth:POPW()});
     m.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{if(ev.target.closest("[data-shop]")){map.closePopup();const t=spots.find(y=>y.id===s.id);if(t)focusSpot(t)}}});
     schedLayer.addLayer(m);schedMarks.push(m)}
 }
@@ -2715,6 +2715,7 @@ const UPDATES=[
     ["🧪","実証実験のお店","期間限定で使えるお店は「🧪 実証実験・○/○まで」と出ます。期間が終わると、地図から自動で消えます。"],
     ["✅","「ツカエタ」のお店が上に","一覧は、最近「ツカエタ」があったお店から順に並ぶようになりました。"],
     ["💇","カテゴリ「美容・サロン」","美容室・理容室・ネイル・エステなどのカテゴリを追加しました。"],
+    ["🌅","移動販売は朝から表示","出店の日は朝6時から、営業時間つきで地図に「🚚 移動販売」と出ます。"],
     ["🚚","キッチンカーは住所なしでOK","「移動販売」にチェックすると、住所は空欄やエリア（東京・埼玉など）のままで登録できます。看板は出店予定の場所に立ちます。"],
     ["📍","住所の確認","住所と、地図で見つかった場所の都道府県が違うときは、お知らせが出るようにしました。"],
   ]},
@@ -2734,7 +2735,7 @@ const UPDATES=[
     ["🔍","「絞る」が分かりやすく","地図の「絞る」に説明と件数が付きました。選んでいるときは横の✕で解除できます。"]]},
   {v:"2026-12-13",d:"2026年12月13日",items:[
     ["🆕","新着","地図のお店とネットのお店の新着（2週間以内）を、一覧の上にまとめて表示します。📍は地図、🛍️はネットのお店です。"],
-    ["🚚","移動販売の出店予定","キッチンカー・移動販売は、出店予定を3か月先まで入れられます。当日は営業開始の1時間前から、終了の30分後まで、その場所に「移動販売」と出ます。"],
+    ["🚚","移動販売の出店予定","キッチンカー・移動販売は、出店予定を3か月先まで入れられます。当日は朝6時から、終了の30分後まで、その場所に営業時間つきで「移動販売」と出ます。"],
     ["📍","お店の登録がかんたんに","住所を入れれば、看板を住所の場所に自動で置きます。住所と看板の位置がずれているときは、保存の前に知らせます。"],
     ["🎉","登録したらXで知らせる","登録が終わった画面から、そのままXに投稿できます。"]]},
   {v:"2026-12-12",d:"2026年12月前半",items:[
