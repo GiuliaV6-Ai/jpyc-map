@@ -616,12 +616,13 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .schF .schR .schd{grid-column:1/4;grid-row:1}.schF .schR .schs{grid-column:1;grid-row:2}.schF .schR>span:not(.tsel){grid-column:2;grid-row:2}.schF .schR .tsS{grid-column:1;grid-row:2}.schF .schR .tsE{grid-column:3;grid-row:2}.schF .schR .sche{grid-column:3;grid-row:2}.schF .schR .schp{grid-column:1/4;grid-row:3}.schF .schR .scha{grid-column:1/4;grid-row:4}.schF .schR .schC{grid-column:1/4;grid-row:5;justify-self:start;font-size:12px;padding:4px 10px;border:1.5px solid #888;border-radius:8px;background:transparent;color:inherit}.pop .schEB{background:#ff8a00;color:#000;font-weight:800}
 .schF .schR .schX{grid-column:4;grid-row:1/4;align-self:center;width:36px;height:36px;border:2px solid #000;background:#fff;font-size:18px;border-radius:3px;cursor:pointer}
 .schF #schAdd{width:100%}
-.spin{position:relative;background:#fff;border:2px dashed #ff8a00;border-radius:6px;padding:2px 6px;text-align:center;line-height:1.15;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap;color:#000}
-.spin b{display:block;font-size:12px}.spin span{display:block;font-size:9px;font-weight:700;color:#b35a00}
-.spin::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-5px;border:5px solid transparent;border-top:6px solid #ff8a00}
+.spin{position:relative;background:#ffd400;border:3px solid #000;border-radius:10px;padding:4px 10px 5px;text-align:center;line-height:1.2;box-shadow:3px 3px 0 #000;white-space:nowrap;color:#000}
+.spin b{display:block;font-size:15px;font-weight:900}.spin span{display:block;margin-top:2px;padding:1px 6px;border-radius:6px;background:#e8202a;color:#fff;font-size:12px;font-weight:800}
+.spin::after{content:"";position:absolute;left:50%;bottom:-12px;margin-left:-7px;border:7px solid transparent;border-top:8px solid #000}
 .spin.td{background:#ff8a00;border-style:solid;border-color:#000}.spin.td span{color:#000}.spin.td::after{border-top-color:#000}
-.spin.sp-soon{background:#fff3e0}
-.spin.sp-open{background:#ff8a00;border-style:solid;border-color:#000}.spin.sp-open span{color:#000}.spin.sp-open::after{border-top-color:#000}.spin.sp-end{background:#eee;border-color:#888;color:#555}.spin.sp-end span{color:#666}
+.spin.sp-soon{background:#ffd400}
+.spin.sp-open{background:#ff8a00;animation:spPulse 1.6s ease-in-out infinite}.spin.sp-open span{background:#000;color:#fff}.spin.sp-end{background:#eee;border-color:#888;color:#555;box-shadow:2px 2px 0 #888}.spin.sp-end span{background:#888;color:#fff}.spin.sp-end::after{border-top-color:#888}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.spin.sp-open{animation:none}}
 #map.far .spin{transform:scale(.8)}#map.vfar .spin{display:none}
 .btn .ic,.near .ic{width:20px;height:20px;flex:none;vertical-align:-4px;margin-right:6px}
 #wtB,#themeB{display:inline-flex;align-items:center;justify-content:center}
@@ -2016,7 +2017,7 @@ function renderSched(list){
   schedLayer.clearLayers();schedMarks=[];
   for(const {s,x,i,w,ph} of items){
     const lab=x.nt?"本日出店":ph==="today"||ph==="soon"?`${x.s}〜${x.e}`:ph==="open"?`${x.e}まで`:"本日終了";
-    const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin sp-${ph}"><b>🚚 移動販売</b><span>${esc(lab)}</span></div>`,iconSize:[86,36],iconAnchor:[43,44],popupAnchor:[0,-42]}),title:s.name,zIndexOffset:ph==="open"?600:300});
+    const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin sp-${ph}"><b>🚚 移動販売</b><span>${esc(lab)}</span></div>`,iconSize:[120,54],iconAnchor:[60,66],popupAnchor:[0,-64]}),title:s.name,zIndexOffset:ph==="open"?600:300});
     m._sid=s.id;m._si=i;
     m.bindPopup(`<div class="pop"><p class="k">🚚 移動販売${ph==="open"?"・営業中":ph==="soon"?"・まもなく営業":ph==="today"?"・本日出店":"・本日の営業は終了"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a"><span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br><b>${esc(x.p)}</b>${x.a?`<br><small>${esc(x.a)}</small>`:""}</span></div><div class="row"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">ここへ行く（経路）</a></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{minWidth:POPW(),maxWidth:POPW()});
     m.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{if(ev.target.closest("[data-shop]")){map.closePopup();const t=spots.find(y=>y.id===s.id);if(t)focusSpot(t)}}});
