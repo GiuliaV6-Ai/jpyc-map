@@ -290,6 +290,8 @@ const R=[
  [/^(.+) の店主$/,"Owner of $1"],
 ];
 Object.assign(D,{"最終確認日":"Last checked date","お店ごとに「最終確認」の日付が出ます。「ツカエタ」の報告や、お店の情報を直して保存した日がつきます。情報の新しさが一目でわかります。":"Each shop now shows a “last checked” date: the latest payment report or the day its info was updated and saved. You can see at a glance how fresh the info is.","今月増えたお店":"Shops added this month","一覧の上に、今月新しく載ったお店の数を出しています。":"The top of the list shows how many shops were added this month."});
+Object.assign(D,{"住所は1か所にしてください。移動販売で場所が変わるお店は、拠点の市区町村（例：埼玉県川口市）を入れて、「移動販売」にチェックしてください":"Please enter one address. For mobile shops that move around, enter the city they are based in and check “Mobile shop”."});
+R.unshift([/^「(.+)」の住所ですが、見つかった場所は(.+)でした。市区町村から書いてみてください$/,(m,a,b)=>`The address says ${D[a]||a}, but the place found was in ${D[b]||b}. Try writing it starting from the city.`]);
 R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
