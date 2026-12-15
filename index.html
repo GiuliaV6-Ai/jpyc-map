@@ -768,7 +768,7 @@ body{background:#fff;color:#000}
 .instRow{margin:8px 14px;text-align:center}.instRow[hidden]{display:none}
 .sumB{display:none}
 .trb{margin:6px 0;padding:6px 10px;border-radius:10px;background:#eef4ff;border:1.5px solid #3b6fd8;color:#1c3d7a;font-size:13px}.trb b{display:block}.trb span{font-size:11.5px;opacity:.85}.trb.end{background:#f1f1f1;border-color:#999;color:#555}html.dark .trb{background:#1c2a45;color:#cfe0ff}html.dark .trb.end{background:#2a2a2a;color:#bbb}.t2.tri{background:#eef4ff;color:#1c3d7a;border-color:#3b6fd8}html.dark .t2.tri{background:#1c2a45;color:#cfe0ff}
-.adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden]{display:none}
+.adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden]{display:none}#cnt{white-space:nowrap}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
 @media(max-width:600px){
@@ -1613,8 +1613,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=95"><\/script>')})()</script>
-<script src="i18n.js?v=163"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=97"><\/script>')})()</script>
+<script src="i18n.js?v=165"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2674,6 +2674,13 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
   if(b.dataset.owrv)openReviews(x);else if(b.dataset.ower)openForm(x);else{if(netMode)setNetMode(false);focusSpot(x)}});
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
+  {v:"2026-12-15",d:"2026年12月15日",items:[
+    ["🧪","実証実験のお店","期間限定で使えるお店は「🧪 実証実験・○/○まで」と出ます。期間が終わると、地図から自動で消えます。"],
+    ["✅","「ツカエタ」のお店が上に","一覧は、最近「ツカエタ」があったお店から順に並ぶようになりました。"],
+    ["💇","カテゴリ「美容・サロン」","美容室・理容室・ネイル・エステなどのカテゴリを追加しました。"],
+    ["🚚","キッチンカーは住所なしでOK","「移動販売」にチェックすると、住所は空欄やエリア（東京・埼玉など）のままで登録できます。看板は出店予定の場所に立ちます。"],
+    ["📍","住所の確認","住所と、地図で見つかった場所の都道府県が違うときは、お知らせが出るようにしました。"],
+  ]},
   {v:"2026-12-14c",d:"2026年12月14日",items:[
     ["🗓","最終確認日","お店ごとに「最終確認」の日付が出ます。「ツカエタ」の報告や、お店の情報を直して保存した日がつきます。情報の新しさが一目でわかります。"],
     ["📈","今月増えたお店","一覧の上に、今月新しく載ったお店の数を出しています。"],
