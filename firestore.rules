@@ -127,21 +127,22 @@ service cloud.firestore {
           && (request.resource.data.get('okAt', null) == resource.data.get('okAt', null)
               || request.resource.data.get('okAt', null) == request.time))
         ||
+        // 先に安い比較で「ふつうの編集」かどうかを決め、重い中身チェック（spotOk）は最後に1回だけ（評価できる式は1000まで）
         ((resource.data.by == me() || isAdmin())
-          && spotOk(request.resource.data)
-          && payOk(request.resource.data, resource.data.get('pay', ''))
+          && request.resource.data.by == resource.data.by
+          && request.resource.data.at == resource.data.at
+          && request.resource.data.ok == resource.data.ok
+          && request.resource.data.ng == resource.data.ng
           && request.resource.data.get('wa', '') == resource.data.get('wa', '')
           && request.resource.data.get('okAt', null) == resource.data.get('okAt', null)
           // キャンペーンを変えられるのは店主（看板を立てた本人）だけ
           && (resource.data.by == me()
               || (request.resource.data.get('promo', '') == resource.data.get('promo', '')
                   && request.resource.data.get('promoUntil', 0) == resource.data.get('promoUntil', 0)))
-          && request.resource.data.by == resource.data.by
           // 「店主確認済み」の印を付け外しできるのは運営だけ
           && (isAdmin() || request.resource.data.get('ov', false) == resource.data.get('ov', false))
-          && request.resource.data.at == resource.data.at
-          && request.resource.data.ok == resource.data.ok
-          && request.resource.data.ng == resource.data.ng)
+          && payOk(request.resource.data, resource.data.get('pay', ''))
+          && spotOk(request.resource.data))
         ||
         // オーナーの引き継ぎ（Claim）：申請が届いていて、運営が承認したときだけ。
         // 持ち主を申請した人に替え、その人の本人確認の情報を載せ、前の人の受け取りアドレスは外す
@@ -219,9 +220,9 @@ service cloud.firestore {
               || request.resource.data.get('okAt', null) == request.time))
         ||
         ((resource.data.by == me() || isAdmin())
-          && onlineOk(request.resource.data)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','url','genre','note','payNet','ov','oc','ig','xa','ck'])
-          && (isAdmin() || request.resource.data.get('ov', false) == resource.data.get('ov', false)))
+          && (isAdmin() || request.resource.data.get('ov', false) == resource.data.get('ov', false))
+          && onlineOk(request.resource.data))
         ||
         // オーナーの引き継ぎ（Claim）：看板と同じ。運営が承認したときだけ、持ち主と本人確認の情報を申請した人に替える
         (isAdmin()
