@@ -769,6 +769,7 @@ body{background:#fff;color:#000}
 .instRow{margin:8px 14px;text-align:center}.instRow[hidden]{display:none}
 .sumB{display:none}
 .trb{margin:6px 0;padding:6px 10px;border-radius:10px;background:#eef4ff;border:1.5px solid #3b6fd8;color:#1c3d7a;font-size:13px}.trb b{display:block}.trb span{font-size:11.5px;opacity:.85}.trb.end{background:#f1f1f1;border-color:#999;color:#555}html.dark .trb{background:#1c2a45;color:#cfe0ff}html.dark .trb.end{background:#2a2a2a;color:#bbb}.t2.tri{background:#eef4ff;color:#1c3d7a;border-color:#3b6fd8}html.dark .t2.tri{background:#1c2a45;color:#cfe0ff}
+.drB{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:6px 10px;border-radius:10px;background:#fff7d6;border:1.5px dashed #d4a017;font-size:13px;font-weight:700}.drB[hidden]{display:none}.drB button{font-size:12px;padding:4px 8px}html.dark .drB{background:#3a3220;color:#ffe9a8}
 .adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden]{display:none}#cnt{white-space:nowrap}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
@@ -1562,6 +1563,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <h2 class="dela" id="fT"><b>ここ！</b>JPYCツカエル！</h2>
   <ol class="regSteps" id="regSteps"><li>お店の名前と住所を入れる<small>必須はこの2つだけ</small></li><li>地図の白い看板の位置を確かめる<small>ずれていたらドラッグで直せます</small></li><li>いちばん下の「地図に登録する」を押す</li></ol>
   <p class="hint" id="regHint">ほかの項目は空のままでも大丈夫です。あとから「編集」で足せます。</p>
+  <div class="drB" id="drB" hidden><span>📝 前回の入力の続きです</span><button type="button" id="drX">消して最初から</button></div>
   <label class="fld"><span>お店・場所の名前 *</span><input id="iN" required maxlength="60" placeholder="例：カフェ○○ 本店"></label>
   <label class="fld"><span id="iAL">住所 *</span><span class="adr"><input id="iA" required maxlength="120" placeholder="例：東京都渋谷区神南1-1-1"><button class="btn alt" type="button" id="iGeo" title="今いる場所を住所と看板の位置にします">📍 今いる場所</button><button class="btn alt" type="button" id="iAB">🗺️ 住所の場所へ</button></span><small class="adrH" id="adrH">🚚 キッチンカー・移動販売は、下の「移動販売」にチェックすると住所なしで登録できます</small></label>
   <label class="fld"><span>キーワード（駅名・料理名・ウォレット名など）</span><input id="iTg" maxlength="60" placeholder="例：水天宮前駅 ラーメン 餃子 HashPort Wallet"></label>
@@ -1614,8 +1616,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=99"><\/script>')})()</script>
-<script src="i18n.js?v=167"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=100"><\/script>')})()</script>
+<script src="i18n.js?v=168"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2075,8 +2077,29 @@ async function openForm(s,ll){
   setTmp(s?[s.lat,s.lng]:(ll||map.getCenter()),false);pinSet=!!(s||ll);
   if(s)markers.get(s.id)?.setOpacity(.3);
   $("sheet").classList.add("open");setTimeout(()=>$("iN").focus(),50);
-  if(!s&&ll){const r=await reverse(ll);if(r&&!$("iA").value)$("iA").value=r.text}
+  const dr=draftLoad();$("drB").hidden=!dr;
+  if(!s&&ll&&!dr){const r=await reverse(ll);if(r&&!$("iA").value)$("iA").value=r.text}
 }
+// ---- 入力の下書き：保存できなかった・閉じてしまったときに消えないよう、入力のたびに端末に残す（保存できたら消す）
+const DRAFT_GROUPS=["iNet","iDays","iWal"];
+function draftKey(){return "jpyc-draft-"+(editing?editing.id:"new")}
+function draftSave(){try{const f={};$("form").querySelectorAll("input[id],select[id],textarea[id]").forEach(el=>{if(el.type==="file"||el.type==="password")return;f[el.id]=el.type==="checkbox"?el.checked:el.value});
+  const g={};DRAFT_GROUPS.forEach(id=>{g[id]=[...$(id).querySelectorAll("input:checked")].map(x=>x.value)});
+  const sc=[...$("schL").querySelectorAll(".schR")].map(r=>({d:r.querySelector(".schd").value,s:r.querySelector(".schs").value,e:r.querySelector(".sche").value,p:r.querySelector(".schp").value,a:r.querySelector(".scha").value}));
+  const pin=pinSet&&tmp?[tmp.getLatLng().lat,tmp.getLatLng().lng]:null;
+  if(!f.iN&&!f.iA&&!f.iM&&!sc.length)return;
+  localStorage.setItem(draftKey(),JSON.stringify({t:Date.now(),f,g,sc,pin}))}catch{}}
+function draftClear(k){try{localStorage.removeItem(k||draftKey())}catch{}}
+function draftLoad(){let d=null;try{d=JSON.parse(localStorage.getItem(draftKey())||"null")}catch{}
+  if(!d||Date.now()-d.t>14*864e5)return null;
+  for(const[id,v]of Object.entries(d.f||{})){const el=$(id);if(!el||!$("form").contains(el))continue;if(el.type==="checkbox")el.checked=!!v;else el.value=v}
+  for(const[id,vals]of Object.entries(d.g||{}))$(id)?.querySelectorAll("input[type=checkbox]").forEach(x=>{x.checked=vals.includes(x.value)});
+  if((d.sc||[]).length){$("schL").innerHTML="";d.sc.forEach(x=>addSchRow(x))}
+  $("mobF").classList.toggle("open",$("iMob").checked);mobAddrUI();$("trF").hidden=!$("iTr").checked;$("shrH").hidden=$("iC").value!=="神社・お寺";$("iSUw").hidden=$("iSt").value!=="休業";
+  if(d.pin){setTmp(d.pin,false);pinSet=true;map.setView(d.pin,Math.max(map.getZoom(),15))}
+  return d}
+let draftT=0;["input","change"].forEach(ev=>$("form").addEventListener(ev,()=>{clearTimeout(draftT);draftT=setTimeout(draftSave,400)}));
+$("drX").onclick=()=>{draftClear();const s=editing;openForm(s||undefined)};
 function closeForm(){$("sheet").classList.remove("open");if(editing)markers.get(editing.id)?.setOpacity(1);editing=null;if(tmp){map.removeLayer(tmp);tmp=null}}
 $("fX").onclick=closeForm;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").classList.contains("open"))closeForm()});
@@ -2222,7 +2245,7 @@ $("form").addEventListener("submit",async e=>{
   try{
     if(editing)await store.update(editing.id,{...body,ck:Math.round(srvNow())});
     let ref=null;if(!editing)ref=await store.add({...body,by:me,at:srvNow(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
-    closeForm();if(wasEdit)say("更新しました");else{openDone({kind:"spot",name:body.name,pref:body.pref,id:ref&&ref.id});tipDone()}
+    draftClear(wasEdit?"jpyc-draft-"+editing?.id:"jpyc-draft-new");closeForm();if(wasEdit)say("更新しました");else{openDone({kind:"spot",name:body.name,pref:body.pref,id:ref&&ref.id});tipDone()}
   }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください（"+String(err&&(err.code||err.message)||err).slice(0,120)+(Math.abs(clockOff)>60000?"・端末の時計が"+Math.round(clockOff/60000)+"分ずれています":"")+"）"}
   finally{$("fS").disabled=false}
 });

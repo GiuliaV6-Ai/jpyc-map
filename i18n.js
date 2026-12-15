@@ -299,6 +299,7 @@ Object.assign(D,{"🧪 実証実験のお店": "🧪 Trial shops", "✅ 「ツ�
 R.unshift([/^(\d+)件$/,(m,n)=>n==="1"?"1 item":n+" items"]);
 Object.assign(D,{"出店場所の名前（例：イオンモール川口 駐車場）": "Place name (e.g. AEON Mall Kawaguchi parking lot)", "住所（例：埼玉県川口市安行領根岸3180）": "Address (e.g. 3180 Angyo-ryonegishi, Kawaguchi, Saitama)", "出店場所の名前": "Place name", "出店場所の住所": "Place address", "出店予定は、日付・営業時間（始まりと終わり）・場所（名前か住所）を入れてください": "For each scheduled stop, enter the date, hours (start and end) and the place (name or address)."});
 R.unshift([/^出店予定の場所「(.+)」を地図で見つけられませんでした。住所を入れてみてください$/,"Couldn’t find “$1” on the map. Try entering the address."]);
+Object.assign(D,{"📝 前回の入力の続きです":"📝 Restored your last input","消して最初から":"Clear and start over"});
 R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
