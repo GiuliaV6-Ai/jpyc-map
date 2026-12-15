@@ -774,7 +774,7 @@ body{background:#fff;color:#000}
 .tsel{display:inline-flex;align-items:center;gap:3px}.tsel select{padding:6px 4px;font-size:16px;min-width:3.6em}.tsel b{font-weight:700}
 .pop .schMore summary{cursor:pointer;font-size:13px;font-weight:700;padding:6px 2px;color:var(--ink,inherit)}.pop .schMore[open] summary{margin-bottom:4px}
 .pop .mobH{margin:4px 0 2px;font-size:12px;line-height:1.5;color:var(--mute)}
-.adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden]{display:none}#cnt{white-space:nowrap}
+.adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden],#schAdd[hidden]{display:none}#cnt{white-space:nowrap}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
 @media(max-width:600px){
@@ -1609,7 +1609,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <div class="mobf" id="mobF">
     <fieldset class="fld schF"><legend>出店予定（日付と場所）</legend>
       <div id="schL"></div>
-      <button type="button" class="btn alt" id="schAdd">＋ 出店予定を追加</button>
+      <p class="hint" id="schFeedN" hidden>📲 このお店の出店予定は、お店のアプリから自動で反映しています（ここでの入力は不要です）。</p><button type="button" class="btn alt" id="schAdd">＋ 出店予定を追加</button>
       <p class="hint">日付・時間・場所を入れてください（3か月先まで）。当日の朝6時から、営業時間つきで地図に出ます（閉店30分後に消えます）。</p>
     </fieldset>
     <label class="fld"><span>いつもの出店（任意）</span><textarea id="iPlan" maxlength="200" placeholder="例：毎週水曜 ○○駅前 11:30〜14:00"></textarea></label>
@@ -1936,7 +1936,7 @@ const shareUrl=s=>"https://x.com/intent/post?text="+encodeURIComponent(`ここ�
 const schedMax=()=>{const d=new Date();d.setMonth(d.getMonth()+3);return ymd(d.getTime())};// 出店予定は3か月先まで
 const schedOf=s=>(s&&s.mobile&&Array.isArray(s.sched)?s.sched:[]).filter(x=>x&&typeof x.d==="string"&&x.d>=ymd(new Date())).sort((a,b)=>(a.d+(a.s||"")).localeCompare(b.d+(b.s||"")));
 const schedDay=x=>{const [y,m,d]=x.d.split("-").map(Number);const L=(window.I18N&&I18N.lang)||"ja";return new Date(y,m-1,d).toLocaleDateString(L==="en"?"en-US":L==="ko"?"ko-KR":"ja-JP",{month:"numeric",day:"numeric",weekday:"short"})};
-const schedTime=x=>x.s||x.e?`${x.s||""}〜${x.e||""}`:"";
+const schedTime=x=>x.nt?"時間はお店のアプリで":x.s||x.e?`${x.s||""}〜${x.e||""}`:"";
 const isToday=x=>x.d===ymd(new Date());
 function schedHtml(s){const L=schedOf(s);if(!L.length)return"";
   // 先の4件を出し、残りは「ほかN件を見る」を押すと開く（だれでも全部見られる）
@@ -1972,7 +1972,7 @@ function popHtml(s){
   ${(fb||DEMO)&&!rvOff?`<div class="rvl" data-rvl="${esc(s.id)}">${rvLine(s.id)}</div>`:""}
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
-  ${(mine||admin)&&s.mobile?`<div class="row"><button class="schEB" data-sche="${esc(s.id)}">📅 出店予定を編集</button></div>`:""}
+  ${s.feed?`<p class="mobH">📲 出店予定は、お店のアプリから自動で反映しています。</p>`:(mine||admin)&&s.mobile?`<div class="row"><button class="schEB" data-sche="${esc(s.id)}">📅 出店予定を編集</button></div>`:""}
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
   ${mine?`<div class="row"><a class="go popB" href="/pop?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🖨️ 店頭POPを作る</a></div>`:""}
   ${(fb||DEMO)&&!s.ov?(mine?`<div class="clmL"><span><b>📨 お店に知らせる</b><small>オーナー申請の案内文をコピーします</small></span><button type="button" data-clinv="${esc(s.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この看板を無料で管理できます</small></span><button type="button" data-claim="${esc(s.id)}">オーナー申請 ›</button></div>`):""}
@@ -1991,18 +1991,19 @@ function popHtml(s){
 }
 // 出店予定：当日の朝6時（それより早い営業なら開始1時間前）から、営業終了の30分後まで、その場所に営業時間つきの「移動販売」の札を出す
 const schedLayer=L.layerGroup().addTo(map);let schedMarks=[],schedKey="";
-function schedWin(x){if(!x||typeof x.d!=="string"||!/^\d\d:\d\d$/.test(x.s||"")||!/^\d\d:\d\d$/.test(x.e||""))return null;
+function schedWin(x){if(x&&x.nt&&typeof x.d==="string"){const[y,m,d]=x.d.split("-").map(Number);const a=new Date(y,m-1,d,6,0).getTime(),b=new Date(y,m-1,d,18,0).getTime();return{st:b,en:b,from:a,to:b}}
+  if(!x||typeof x.d!=="string"||!/^\d\d:\d\d$/.test(x.s||"")||!/^\d\d:\d\d$/.test(x.e||""))return null;
   const [y,m,d]=x.d.split("-").map(Number),hm2=t=>t.split(":").map(Number);const [sh,sm]=hm2(x.s),[eh,em]=hm2(x.e);
   const st=new Date(y,m-1,d,sh,sm).getTime();let en=new Date(y,m-1,d,eh,em).getTime();if(en<=st)en+=86400000;
   const am6=new Date(y,m-1,d,6,0).getTime();return{st,en,from:Math.min(am6,st-3600000),to:en+1800000}}
 function schedNow(s,now=Date.now()){if(!s||!s.mobile||stOn(s))return[];const out=[];
-  (s.sched||[]).forEach((x,i)=>{const w=schedWin(x);if(w&&x.lat&&now>=w.from&&now<w.to)out.push({x,i,w,ph:now<w.st-3600000?"today":now<w.st?"soon":now<w.en?"open":"end"})});return out}
+  (s.sched||[]).forEach((x,i)=>{const w=schedWin(x);if(w&&x.lat&&now>=w.from&&now<w.to)out.push({x,i,w,ph:x.nt||now<w.st-3600000?"today":now<w.st?"soon":now<w.en?"open":"end"})});return out}
 function renderSched(list){
   const now=Date.now(),items=[];for(const s of list)for(const it of schedNow(s,now))items.push({s,...it});
   const key=items.map(i=>i.s.id+i.i+i.ph).join("|")+"#"+list.length;if(key===schedKey&&schedMarks.length===items.length)return;schedKey=key;
   schedLayer.clearLayers();schedMarks=[];
   for(const {s,x,i,w,ph} of items){
-    const lab=ph==="today"||ph==="soon"?`${x.s}〜${x.e}`:ph==="open"?`${x.e}まで`:"本日終了";
+    const lab=x.nt?"本日出店":ph==="today"||ph==="soon"?`${x.s}〜${x.e}`:ph==="open"?`${x.e}まで`:"本日終了";
     const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin ${ph}"><b>🚚 移動販売</b><span>${esc(lab)}</span></div>`,iconSize:[86,36],iconAnchor:[43,44],popupAnchor:[0,-42]}),title:s.name,zIndexOffset:ph==="open"?600:300});
     m._sid=s.id;m._si=i;
     m.bindPopup(`<div class="pop"><p class="k">🚚 移動販売${ph==="open"?"・営業中":ph==="soon"?"・まもなく営業":ph==="today"?"・本日出店":"・本日の営業は終了"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a"><span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br><b>${esc(x.p)}</b>${x.a?`<br><small>${esc(x.a)}</small>`:""}</span></div><div class="row"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">ここへ行く（経路）</a></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{minWidth:POPW(),maxWidth:POPW()});
@@ -2113,7 +2114,7 @@ async function openForm(s,ll){
   $("iPromo").value=s?.promo||"";$("iPU").value=s?.promoUntil?ymd(s.promoUntil):"";$("iPh").value=s?.photo||"";
   $("moreD").open=!!(s&&(s.open||s.promo||s.photo||(s.closed||[]).length));
   $("stF").hidden=!s;$("iSt").value=s?.st||"";$("iSU").value=s?.stUntil?ymd(s.stUntil):"";$("iSN").value=s?.stNote||"";$("iSUw").hidden=$("iSt").value!=="休業";
-  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);mobAddrUI();$("iTr").checked=trOn(s);$("iTU").value=trOn(s)?ymd(+s.trialUntil):"";$("trF").hidden=!trOn(s);
+  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.feed?[]:(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now()))).forEach(x=>addSchRow(x));$("schFeedN").hidden=!s?.feed;$("schAdd").hidden=!!s?.feed;$("mobF").classList.toggle("open",!!s?.mobile);mobAddrUI();$("iTr").checked=trOn(s);$("iTU").value=trOn(s)?ymd(+s.trialUntil):"";$("trF").hidden=!trOn(s);
   $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
   $("iIg").value=s?.ig?"@"+s.ig:"";$("iXa").value=s?.xa?"@"+s.xa:"";$("iOc").checked=!!s?.oc;$("iOv").checked=!!s?.ov;$("iOvW").hidden=!(admin&&s);$("ocBox").hidden=!!s?.ov&&!admin;
   const canPay=!!profile.wa&&(!s||s.by===me);
@@ -3934,7 +3935,22 @@ const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 const trOn=s=>!!(s&&+s.trialUntil>0);
 const trEnd=s=>trOn(s)&&+s.trialUntil<Date.now();
 const trText=s=>trEnd(s)?"🧪 実証実験は終了しました":"🧪 実証実験・"+md(+s.trialUntil)+"まで";
-function visSpots(){return rawSpots.filter(s=>!trEnd(s)||admin||(me&&s.by===me))}
+function visSpots(){return rawSpots.filter(s=>!trEnd(s)||admin||(me&&s.by===me)).map(s=>FEED_SCHED[s.id]?{...s,sched:FEED_SCHED[s.id],feed:1}:s)}
+// ---- お店のアプリと連携：出店予定をお店が公開しているデータから自動で読み込む（お店の了承済み）
+// 形式：[{date:"2026-12-20",name:"場所",time:"11:00-15:00"（空欄可）,lat,lng}]。「一般販売なし」の日は出さない
+const SCHED_FEEDS={"6wFCqRIEaNGv3VVT54j9":"https://kimura-jane.github.io/kanatae-app/spots-feed.json"};
+const FEED_SCHED={};
+async function loadFeeds(){let changed=false;
+  for(const[id,url]of Object.entries(SCHED_FEEDS)){
+    try{const r=await fetch(url,{cache:"no-cache"});if(!r.ok)continue;const a=await r.json();if(!Array.isArray(a))continue;
+      const t=ymd(Date.now()),max=schedMax();
+      const L=a.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&x.date>=t&&x.date<=max&&isFinite(x.lat)&&isFinite(x.lng)&&!/一般販売なし/.test(x.name||""))
+        .map(x=>{const m=String(x.time||"").match(/^(\d{1,2}):(\d{2})\s*[-〜~]\s*(\d{1,2}):(\d{2})$/);const p=String(x.name||"出店").slice(0,60);
+          const o={d:x.date,p,lat:+x.lat,lng:+x.lng};if(m){o.s=m[1].padStart(2,"0")+":"+m[2];o.e=m[3].padStart(2,"0")+":"+m[4]}else{o.s="";o.e="";o.nt=1}return o})
+        .sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).slice(0,30);
+      FEED_SCHED[id]=L;changed=true}catch{}}
+  if(changed&&rawSpots.length){spots=visSpots();render()}}
+setTimeout(loadFeeds,1500);setInterval(loadFeeds,3*3600e3);
 const stOn=s=>!!(s&&(s.st==="移転"||(s.st==="休業"&&(!s.stUntil||s.stUntil>Date.now()))));
 const stText=s=>s.st==="移転"?"移転しました":"臨時休業中"+(s.stUntil?"（"+md(s.stUntil)+"まで）":"");
 const promoOn=s=>!!(s&&s.promo&&typeof s.promoUntil==="number"&&s.promoUntil>Date.now());
