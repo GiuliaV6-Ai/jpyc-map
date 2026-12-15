@@ -610,7 +610,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .mtag.sttag{background:#ececec;color:#333;border:1px solid #777}
 .stF{border:2px solid #000;padding:6px 10px 2px;margin:8px 0}.stF legend{font-weight:700;font-size:13px;padding:0 4px}.stF[hidden],#iSUw[hidden]{display:none}
 .live{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:700}
-.live.on{background:#ff8a00;color:#000}.live.offc{background:var(--soft);color:var(--mute)}
+.live.on{background:#ff8a00;color:#000}.live.tdy{background:#ffd400;color:#000;font-weight:800}.live.offc{background:var(--soft);color:var(--mute)}
 .schF .schR{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 40px;gap:4px 6px;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #999}
 .schF .schR input{min-width:0;width:100%;font-size:15px;padding:6px}
 .schF .schR .schd{grid-column:1/4;grid-row:1}.schF .schR .schs{grid-column:1;grid-row:2}.schF .schR>span:not(.tsel){grid-column:2;grid-row:2}.schF .schR .tsS{grid-column:1;grid-row:2}.schF .schR .tsE{grid-column:3;grid-row:2}.schF .schR .sche{grid-column:3;grid-row:2}.schF .schR .schp{grid-column:1/4;grid-row:3}.schF .schR .scha{grid-column:1/4;grid-row:4}.schF .schR .schC{grid-column:1/4;grid-row:5;justify-self:start;font-size:12px;padding:4px 10px;border:1.5px solid #888;border-radius:8px;background:transparent;color:inherit}.pop .schEB{background:#ff8a00;color:#000;font-weight:800}
@@ -775,6 +775,7 @@ body{background:#fff;color:#000}
 .drB{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:6px 10px;border-radius:10px;background:#fff7d6;border:1.5px dashed #d4a017;font-size:13px;font-weight:700}.drB[hidden]{display:none}.drB button{font-size:12px;padding:4px 8px}html.dark .drB{background:#3a3220;color:#ffe9a8}
 .tsel{display:inline-flex;align-items:center;gap:3px}.tsel select{padding:6px 4px;font-size:16px;min-width:3.6em}.tsel b{font-weight:700}
 .pop .schMore summary{cursor:pointer;font-size:13px;font-weight:700;padding:6px 2px;color:var(--ink,inherit)}.pop .schMore[open] summary{margin-bottom:4px}
+.pop .schApp{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.pop .schApp a{display:inline-block;padding:6px 10px;border:2px solid currentColor;border-radius:8px;font-size:13px;font-weight:800;text-decoration:none}.pop .schApp a:first-child{background:#ffd400;color:#000;border-color:#000}
 .pop .mobH{margin:4px 0 2px;font-size:12px;line-height:1.5;color:var(--mute)}
 .adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden],#schAdd[hidden]{display:none}#cnt{white-space:nowrap}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
@@ -1633,8 +1634,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=111"><\/script>')})()</script>
-<script src="i18n.js?v=180"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=112"><\/script>')})()</script>
+<script src="i18n.js?v=181"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1952,7 +1953,8 @@ const isToday=x=>x.d===ymd(new Date());
 function schedHtml(s){const L=schedOf(s);if(!L.length)return"";
   // 先の4件を出し、残りは「ほかN件を見る」を押すと開く（だれでも全部見られる）
   const one=x=>`<button type="button" class="schI${isToday(x)?" td":""}" data-sch="${esc(s.id)}" data-si="${s.sched.indexOf(x)}"${x.lat?"":" disabled"}><span class="schD">${isToday(x)?"<span>今日</span> ":""}<span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}</span></span><span class="schP" translate="no">${esc(x.p)}${x.a?`<small>${esc(x.a)}</small>`:""}</span></button>`;
-  return `<div class="sch"><b>📅 出店予定</b>${L.slice(0,4).map(one).join("")}${L.length>4?`<details class="schMore"><summary>ほか${L.length-4}件を見る</summary>${L.slice(4).map(one).join("")}</details>`:""}</div>`}
+  const ap=s.feed&&SCHED_APPS[s.id];
+  return `<div class="sch"><b>📅 出店予定</b>${ap?`<div class="schApp"><a href="${esc(ap.web)}" target="_blank" rel="noopener">📲 お店のアプリで時間・最新を見る</a>${ap.ios?`<a href="${esc(ap.ios)}" target="_blank" rel="noopener">App Store</a>`:""}</div>`:""}${L.slice(0,4).map(one).join("")}${L.length>4?`<details class="schMore"><summary>ほか${L.length-4}件を見る</summary>${L.slice(4).map(one).join("")}</details>`:""}</div>`}
 // 店主の確認：✓ 店主確認済み（オーナー申請を運営が承認）／☑ お店に掲載確認済み（登録した人がお店に確かめた）
 const vBadge=x=>x&&x.ov?'<span class="vb ov">✓ 店主確認済み</span>':x&&x.oc?'<span class="vb oc">☑ お店に掲載確認済み</span>':"";
 // お店の公式Instagram：ユーザー名だけを保存。入力は @名前 でもURLでもOK
@@ -1974,7 +1976,7 @@ function popHtml(s){
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
   ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
-  ${s.mobile?`<div><span class="live ${isLive(s)?"on":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":"移動販売・いまは営業していません"}</span></div>${schedHtml(s)}`:""}
+  ${s.mobile?`<div><span class="live ${isLive(s)?"on":schedNow(s).length?"tdy":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":schedNow(s).length?"🚚 今日は出店日です（場所は下の予定）":"移動販売・いまは営業していません"}</span></div>${schedHtml(s)}`:""}
   <div class="meta">${s.how?`<span>${esc(s.how)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}${walBadges(s)}</div>
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
@@ -2013,7 +2015,7 @@ function schedNow(s,now=Date.now()){if(!s||!s.mobile||stOn(s))return[];const out
   (s.sched||[]).forEach((x,i)=>{const w=schedWin(x);if(w&&x.lat&&now>=w.from&&now<w.to)out.push({x,i,w,ph:x.nt||now<w.st-3600000?"today":now<w.st?"soon":now<w.en?"open":"end"})});return out}
 function renderSched(list){
   const now=Date.now(),items=[];for(const s of list)for(const it of schedNow(s,now))items.push({s,...it});
-  const key=items.map(i=>i.s.id+i.i+i.ph).join("|")+"#"+list.length;if(key===schedKey&&schedMarks.length===items.length)return;schedKey=key;
+  const key=items.map(i=>[i.s.id,i.i,i.ph,i.x.d,i.x.s,i.x.e,i.x.p,i.x.lat,i.x.lng,i.x.nt?1:0].join(",")).join("|")+"#"+list.length;if(key===schedKey&&schedMarks.length===items.length)return;schedKey=key;
   schedLayer.clearLayers();schedMarks=[];
   for(const {s,x,i,w,ph} of items){
     const lab=x.nt?"本日出店":ph==="today"||ph==="soon"?`${x.s}〜${x.e}`:ph==="open"?`${x.e}まで`:"本日終了";
@@ -3961,6 +3963,8 @@ function visSpots(){return rawSpots.filter(s=>!trEnd(s)||admin||(me&&s.by===me))
 // 形式：[{date:"2026-12-20",name:"場所",time:"11:00-15:00"（空欄可）,lat,lng}]。「一般販売なし」の日は出さない
 const SCHED_FEEDS={"6wFCqRIEaNGv3VVT54j9":"https://kimura-jane.github.io/kanatae-app/spots-feed.json"};
 const FEED_SCHED={};
+// お店のアプリ（時間などは、お店のアプリで最新を見てもらう）
+const SCHED_APPS={"6wFCqRIEaNGv3VVT54j9":{web:"https://kanatake-v2.pages.dev/",ios:"https://apps.apple.com/jp/app/id6760612778"}};
 async function loadFeeds(){let changed=false;
   for(const[id,url]of Object.entries(SCHED_FEEDS)){
     try{const r=await fetch(url,{cache:"no-cache"});if(!r.ok)continue;const a=await r.json();if(!Array.isArray(a))continue;
