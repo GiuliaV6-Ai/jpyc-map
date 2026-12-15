@@ -15,7 +15,11 @@ service cloud.firestore {
     function myXid() { return isX() ? request.auth.token.xid : ''; }
     function myXh() { return isX() ? request.auth.token.xh : ''; }
     function myWa() { return isW() ? request.auth.token.wa : ''; }
-    function idOk(d) { return d.get('xid', '') == myXid() && d.get('xh', '') == myXh() && d.get('wa', '') == myWa(); }
+    function idOk(d) {
+      let x = isX();
+      let w = isW();
+      return d.get('xid', '') == (x ? request.auth.token.xid : '') && d.get('xh', '') == (x ? request.auth.token.xh : '') && d.get('wa', '') == (w ? request.auth.token.wa : '');
+    }
     function me() { return request.auth.uid; }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(me())); }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
@@ -30,22 +34,9 @@ service cloud.firestore {
 
     // ---------- 看板 ----------
     function hhmm(t) { return t == '' || (t is string && t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')); }
-    // 出店予定1件：日付・時間・場所（名前）・住所・座標。ルールの評価回数（1回の書き込みで1000まで）に収まるよう軽く確かめる
-    function schedOk(x) {
-      return x is map && x.keys().hasOnly(['d','s','e','p','a','lat','lng'])
-        && x.d is string && x.d.size() == 10
-        && x.get('s', '') is string && x.get('s', '').size() <= 5 && x.get('e', '') is string && x.get('e', '').size() <= 5
-        && str(x.p, 1, 60) && x.get('a', '') is string && x.get('a', '').size() <= 120
-        && x.get('lat', 30) is number && x.get('lng', 130) is number;
-    }
-    // 出店予定：ある件数ぶんだけ、5件ずつに分けて確かめる（30件まで）
-    function schedAt(l, i) { return l.size() <= i || schedOk(l[i]); }
-    function sched5(l, i) { return schedAt(l, i) && schedAt(l, i + 1) && schedAt(l, i + 2) && schedAt(l, i + 3) && schedAt(l, i + 4); }
-    function schedListOk(l) {
-      return l is list && l.size() <= 30 && (l.size() == 0 || (sched5(l, 0)
-        && (l.size() <= 5 || (sched5(l, 5) && (l.size() <= 10 || (sched5(l, 10) && (l.size() <= 15 || (sched5(l, 15)
-        && (l.size() <= 20 || (sched5(l, 20) && (l.size() <= 25 || sched5(l, 25))))))))))));
-    }
+    // 出店予定：30件まで。中身（日付・時間・場所）は画面で確かめ、表示するときは必ずエスケープする。
+    // 1件ずつルールで確かめると、1回の書き込みで評価できる式（1000まで）を超えてしまうため、件数だけを見る
+    function schedListOk(l) { return l is list && l.size() <= 30; }
     // 看板の中身。1回の書き込みで評価できる式は1000までなので、同じ値は let で1回だけ取り出す
     function spotOk1(d) {
       let ig = d.get('ig', '');
@@ -54,7 +45,6 @@ service cloud.firestore {
       let tu = d.get('trialUntil', 0);
       let wl = d.get('wallets', []);
       return d.keys().hasOnly(['trialUntil','ck','xa','ig','ov','oc','name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt','st','stNote','stUntil','sched','tags','wallets'])
-        && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
         && d.get('ov', false) is bool && d.get('oc', false) is bool
         // 最終確認（情報を直して保存した時刻）・実証実験の最後の日（2年以内）
         && ck is number && ck < request.time.toMillis() + 600000
