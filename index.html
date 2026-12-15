@@ -2003,7 +2003,8 @@ function render(){
     const show=fset.has(s.id);if(show&&!clusters.hasLayer(m))clusters.addLayer(m);else if(!show&&clusters.hasLayer(m))clusters.removeLayer(m);
   }
   for(const [id,m] of markers)if(!seen.has(id)){clusters.removeLayer(m);markers.delete(id)}
-  const f=filtered().sort(nearFrom?(a,b)=>distM(nearFrom,a)-distM(nearFrom,b):(a,b)=>(b.at||0)-(a.at||0));
+  // ふだんの並び：「ツカエタ」があるお店が上（新しく使えた順）、その下は新しく登録された順
+  const f=filtered().sort(nearFrom?(a,b)=>distM(nearFrom,a)-distM(nearFrom,b):(a,b)=>(okTime(b)-okTime(a))||(((b.ok||[]).length>0)-((a.ok||[]).length>0))||(ms(b.at||0)-ms(a.at||0)));
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   sumText();
