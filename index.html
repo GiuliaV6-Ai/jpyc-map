@@ -612,7 +612,7 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 .live.on{background:#ff8a00;color:#000}.live.offc{background:var(--soft);color:var(--mute)}
 .schF .schR{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 40px;gap:4px 6px;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #999}
 .schF .schR input{min-width:0;width:100%;font-size:15px;padding:6px}
-.schF .schR .schd{grid-column:1/4;grid-row:1}.schF .schR .schs{grid-column:1;grid-row:2}.schF .schR>span{grid-column:2;grid-row:2}.schF .schR .sche{grid-column:3;grid-row:2}.schF .schR .schp{grid-column:1/4;grid-row:3}.schF .schR .scha{grid-column:1/4;grid-row:4}
+.schF .schR .schd{grid-column:1/4;grid-row:1}.schF .schR .schs{grid-column:1;grid-row:2}.schF .schR>span:not(.tsel){grid-column:2;grid-row:2}.schF .schR .tsS{grid-column:1;grid-row:2}.schF .schR .tsE{grid-column:3;grid-row:2}.schF .schR .sche{grid-column:3;grid-row:2}.schF .schR .schp{grid-column:1/4;grid-row:3}.schF .schR .scha{grid-column:1/4;grid-row:4}
 .schF .schR .schX{grid-column:4;grid-row:1/4;align-self:center;width:36px;height:36px;border:2px solid #000;background:#fff;font-size:18px;border-radius:3px;cursor:pointer}
 .schF #schAdd{width:100%}
 .spin{position:relative;background:#fff;border:2px dashed #ff8a00;border-radius:6px;padding:2px 6px;text-align:center;line-height:1.15;box-shadow:0 2px 0 rgba(0,0,0,.35);white-space:nowrap;color:#000}
@@ -770,6 +770,7 @@ body{background:#fff;color:#000}
 .sumB{display:none}
 .trb{margin:6px 0;padding:6px 10px;border-radius:10px;background:#eef4ff;border:1.5px solid #3b6fd8;color:#1c3d7a;font-size:13px}.trb b{display:block}.trb span{font-size:11.5px;opacity:.85}.trb.end{background:#f1f1f1;border-color:#999;color:#555}html.dark .trb{background:#1c2a45;color:#cfe0ff}html.dark .trb.end{background:#2a2a2a;color:#bbb}.t2.tri{background:#eef4ff;color:#1c3d7a;border-color:#3b6fd8}html.dark .t2.tri{background:#1c2a45;color:#cfe0ff}
 .drB{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:6px 10px;border-radius:10px;background:#fff7d6;border:1.5px dashed #d4a017;font-size:13px;font-weight:700}.drB[hidden]{display:none}.drB button{font-size:12px;padding:4px 8px}html.dark .drB{background:#3a3220;color:#ffe9a8}
+.tsel{display:inline-flex;align-items:center;gap:3px}.tsel select{padding:6px 4px;font-size:16px;min-width:3.6em}.tsel b{font-weight:700}
 .adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden]{display:none}#cnt{white-space:nowrap}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
@@ -1581,7 +1582,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <p class="hint">移転したら、新しい場所に看板を立ててから、こちらを「移転しました」にしてください。</p>
   </fieldset>
   <details class="more" id="moreD"><summary>くわしい情報（任意）：営業時間・キャンペーン・写真</summary>
-    <div class="two"><label class="fld"><span>開店</span><input type="time" id="iOpen"></label><label class="fld"><span>閉店</span><input type="time" id="iClose"></label></div>
+    <div class="two"><label class="fld"><span>開店</span><input type="time" class="tsI" id="iOpen"></label><label class="fld"><span>閉店</span><input type="time" class="tsI" id="iClose"></label></div>
     <div class="fld"><span style="display:block;font-size:13px;font-weight:700">定休日</span><div class="days" id="iDays"></div></div>
     <label class="fld"><span>営業時間の補足</span><input id="iHN" maxlength="60" placeholder="例：LO 19:30／祝日は不定休"></label>
     <label class="fld"><span>キャンペーン（店主のみ）</span><input id="iPromo" maxlength="60" placeholder="例：JPYC払いで10%オフ"></label>
@@ -2051,10 +2052,11 @@ function setTmp(ll,set=true){if(tmp)tmp.setLatLng(ll);else{tmp=L.marker(ll,{icon
 function addSchRow(x){
   if($("schL").children.length>=30){say("出店予定は30件までです",3000);return}
   const r=document.createElement("div");r.className="schR";
-  r.innerHTML=`<input type="date" class="schd" aria-label="日付"><input type="time" class="schs" aria-label="始まり"><span aria-hidden="true">〜</span><input type="time" class="sche" aria-label="終わり"><button type="button" class="schX" aria-label="この予定を消す">×</button><input class="schp" maxlength="60" placeholder="出店場所の名前（例：イオンモール川口 駐車場）" aria-label="出店場所の名前"><input class="scha" maxlength="120" placeholder="住所（例：埼玉県川口市安行領根岸3180）" aria-label="出店場所の住所">`;
+  r.innerHTML=`<input type="date" class="schd" aria-label="日付"><input type="time" class="schs tsI" aria-label="始まり"><span aria-hidden="true">〜</span><input type="time" class="sche tsI" aria-label="終わり"><button type="button" class="schX" aria-label="この予定を消す">×</button><input class="schp" maxlength="60" placeholder="出店場所の名前（例：イオンモール川口 駐車場）" aria-label="出店場所の名前"><input class="scha" maxlength="120" placeholder="住所（例：埼玉県川口市安行領根岸3180）" aria-label="出店場所の住所">`;
   r.querySelector(".schd").min=ymd(Date.now());r.querySelector(".schd").max=schedMax();
   if(x){r.querySelector(".schd").value=x.d||"";r.querySelector(".schs").value=x.s||"";r.querySelector(".sche").value=x.e||"";r.querySelector(".schp").value=x.p||"";r.querySelector(".scha").value=x.a||"";r.dataset.p=(x.p||"")+"|"+(x.a||"");if(x.lat){r.dataset.lat=x.lat;r.dataset.lng=x.lng}}
   r.querySelector(".schX").onclick=()=>r.remove();
+  r.querySelectorAll("input.tsI").forEach(i=>{tsWrap(i);tsSync(i)});
   $("schL").appendChild(r);if(!x)r.querySelector(".schd").focus()}
 $("schAdd").onclick=()=>addSchRow(null);
 async function openForm(s,ll){
@@ -2077,9 +2079,19 @@ async function openForm(s,ll){
   setTmp(s?[s.lat,s.lng]:(ll||map.getCenter()),false);pinSet=!!(s||ll);
   if(s)markers.get(s.id)?.setOpacity(.3);
   $("sheet").classList.add("open");setTimeout(()=>$("iN").focus(),50);
-  const dr=draftLoad();$("drB").hidden=!dr;
+  tsAll();const dr=draftLoad();$("drB").hidden=!dr;tsAll();
   if(!s&&ll&&!dr){const r=await reverse(ll);if(r&&!$("iA").value)$("iA").value=r.text}
 }
+// ---- 時刻の入力：ブラウザの時刻欄は分が 59→00 とぐるぐる回って選びにくいので、「時」「分」の選択（00〜23・00〜59）にする
+function tsWrap(inp){if(inp.dataset.ts)return;inp.dataset.ts="1";inp.type="hidden";
+  const w=document.createElement("span");w.className="tsel"+(inp.classList.contains("schs")?" tsS":inp.classList.contains("sche")?" tsE":"");
+  const o=(n)=>'<option value="">--</option>'+Array.from({length:n},(_,i)=>{const v=String(i).padStart(2,"0");return `<option value="${v}">${v}</option>`}).join("");
+  w.innerHTML=`<select class="tsH" aria-label="時">${o(24)}</select><b>:</b><select class="tsM" aria-label="分">${o(60)}</select>`;
+  inp.after(w);const h=w.querySelector(".tsH"),m=w.querySelector(".tsM");
+  const put=()=>{if(h.value&&!m.value)m.value="00";inp.value=h.value&&m.value?h.value+":"+m.value:"";inp.dispatchEvent(new Event("input",{bubbles:true}))};
+  h.onchange=put;m.onchange=put;tsSync(inp)}
+function tsSync(inp){const w=inp.nextElementSibling;if(!w||!w.classList.contains("tsel"))return;const[a,b]=(inp.value||"").split(":");w.querySelector(".tsH").value=a||"";w.querySelector(".tsM").value=b||""}
+function tsAll(){$("form").querySelectorAll("input.tsI").forEach(i=>{tsWrap(i);tsSync(i)})}
 // ---- 入力の下書き：保存できなかった・閉じてしまったときに消えないよう、入力のたびに端末に残す（保存できたら消す）
 const DRAFT_GROUPS=["iNet","iDays","iWal"];
 function draftKey(){return "jpyc-draft-"+(editing?editing.id:"new")}
