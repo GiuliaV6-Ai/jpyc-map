@@ -30,38 +30,46 @@ service cloud.firestore {
 
     // ---------- 看板 ----------
     function hhmm(t) { return t == '' || (t is string && t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')); }
+    // 出店予定1件：日付・時間・場所（名前）・住所・座標。ルールの評価回数（1回の書き込みで1000まで）に収まるよう軽く確かめる
     function schedOk(x) {
-      return x is map && x.keys().hasOnly(['d','s','e','p','a','lat','lng']) && x.keys().hasAll(['d','p'])
-        && x.d is string && x.d.matches('^20[0-9]{2}-[01][0-9]-[0-3][0-9]$')
-        && hhmm(x.get('s', '')) && hhmm(x.get('e', '')) && str(x.p, 1, 60) && x.get('a', '') is string && x.get('a', '').size() <= 120
-        && (!('lat' in x) || (x.lat is number && x.lat >= 20 && x.lat <= 46 && x.get('lng', 0) is number && x.get('lng', 0) >= 122 && x.get('lng', 0) <= 154));
+      return x is map && x.keys().hasOnly(['d','s','e','p','a','lat','lng'])
+        && x.d is string && x.d.size() == 10
+        && x.get('s', '') is string && x.get('s', '').size() <= 5 && x.get('e', '') is string && x.get('e', '').size() <= 5
+        && str(x.p, 1, 60) && x.get('a', '') is string && x.get('a', '').size() <= 120
+        && x.get('lat', 30) is number && x.get('lng', 130) is number;
     }
-    // 出店予定：空なら1回の比較で終わる（式の評価回数の上限1000に収めるため）。中身があるときだけ1件ずつ確かめる
-    // 1件ずつ（ない番号は飛ばす）。式を短く分けて、ルールが評価できる長さに収める
+    // 出店予定：ある件数ぶんだけ、5件ずつに分けて確かめる（30件まで）
     function schedAt(l, i) { return l.size() <= i || schedOk(l[i]); }
     function sched5(l, i) { return schedAt(l, i) && schedAt(l, i + 1) && schedAt(l, i + 2) && schedAt(l, i + 3) && schedAt(l, i + 4); }
     function schedListOk(l) {
-      return l is list && l.size() <= 30
-        && sched5(l, 0) && sched5(l, 5) && sched5(l, 10) && sched5(l, 15) && sched5(l, 20) && sched5(l, 25);
+      return l is list && l.size() <= 30 && (l.size() == 0 || (sched5(l, 0)
+        && (l.size() <= 5 || (sched5(l, 5) && (l.size() <= 10 || (sched5(l, 10) && (l.size() <= 15 || (sched5(l, 15)
+        && (l.size() <= 20 || (sched5(l, 20) && (l.size() <= 25 || sched5(l, 25))))))))))));
     }
-    // 条件が長すぎると評価できなくなる（&& の連なりに上限がある）ので、3つに分けて確かめる
+    // 看板の中身。1回の書き込みで評価できる式は1000までなので、同じ値は let で1回だけ取り出す
     function spotOk1(d) {
+      let ig = d.get('ig', '');
+      let xa = d.get('xa', '');
+      let ck = d.get('ck', 0);
+      let tu = d.get('trialUntil', 0);
+      let wl = d.get('wallets', []);
       return d.keys().hasOnly(['trialUntil','ck','xa','ig','ov','oc','name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng','xh','xid','wa','pay','payNet','mobile','liveUntil','plan','open','close','closed','hoursNote','promo','promoUntil','photo','okAt','st','stNote','stUntil','sched','tags','wallets'])
-        && d.get('ov', false) is bool && d.get('oc', false) is bool
-        // 最終確認（情報を直して保存した時刻）
-        && d.get('ck', 0) is number && d.get('ck', 0) < request.time.toMillis() + 600000
-        && d.get('trialUntil', 0) is number && d.get('trialUntil', 0) <= request.time.toMillis() + 63158400000
-        // お店の公式Instagram（ユーザー名だけ）
-        && d.get('ig', '') is string && (d.get('ig', '') == '' || d.get('ig', '').matches('^[A-Za-z0-9._]{1,30}$'))
-        // お店の公式X（ユーザー名だけ）
-        && d.get('xa', '') is string && (d.get('xa', '') == '' || d.get('xa', '').matches('^[A-Za-z0-9_]{1,15}$'))
         && d.keys().hasAll(['name','addr','cat','how','note','url','lat','lng','pref','by','at','ok','ng'])
+        && d.get('ov', false) is bool && d.get('oc', false) is bool
+        // 最終確認（情報を直して保存した時刻）・実証実験の最後の日（2年以内）
+        && ck is number && ck < request.time.toMillis() + 600000
+        && tu is number && tu <= request.time.toMillis() + 63158400000
+        // お店の公式Instagram・X（ユーザー名だけ）
+        && ig is string && (ig == '' || ig.matches('^[A-Za-z0-9._]{1,30}$'))
+        && xa is string && (xa == '' || xa.matches('^[A-Za-z0-9_]{1,15}$'))
         && str(d.name, 1, 60) && str(d.addr, 1, 120) && str(d.note, 0, 300)
         && str(d.get('tags', ''), 0, 60)
-        && d.get('wallets', []) is list && d.get('wallets', []).size() <= 4
-        && d.get('wallets', []).hasOnly(['HashPort Wallet','MynaWallet','MetaMask','その他のウォレット']);
+        && wl is list && wl.size() <= 4 && wl.hasOnly(['HashPort Wallet','MynaWallet','MetaMask','その他のウォレット']);
     }
     function spotOk2(d) {
+      let lu = d.get('liveUntil', 0);
+      let op = d.get('open', '');
+      let cl = d.get('close', '');
       return str(d.url, 0, 200) && (d.url == '' || d.url.matches('^https://[^ <>"]+$'))
         && d.cat in ['飲食','カフェ・バー','小売・ショップ','サービス','医療・ヘルスケア','治療院・ボディケア','美容・サロン','宿泊・観光','神社・お寺','オンライン','その他']
         && d.how in ['店頭でQR・アドレス提示','Rejiレジ（金額入りQR）','請求書・送金','ECサイト決済','その他']
@@ -71,28 +79,31 @@ service cloud.firestore {
         && d.at is number && d.ok is list && d.ng is list
         // 移動販売：営業中の期限は最長24時間先まで
         && d.get('mobile', false) is bool
-        && d.get('liveUntil', 0) is number && d.get('liveUntil', 0) <= request.time.toMillis() + 86400000
+        && lu is number && lu <= request.time.toMillis() + 86400000
         && str(d.get('plan', ''), 0, 200)
-        // 営業時間・キャンペーン・写真
-        && (d.get('open', '') == '' || d.get('open', '').matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'));
+        // 営業時間
+        && (op == '' || op.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
+        && (cl == '' || cl.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'));
     }
     function spotOk3(d) {
-      return (d.get('close', '') == '' || d.get('close', '').matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'))
-        && d.get('closed', []) is list && d.get('closed', []).size() <= 7
+      let cd = d.get('closed', []);
+      let pu = d.get('promoUntil', 0);
+      let su = d.get('stUntil', 0);
+      let ph = d.get('photo', '');
+      return cd is list && cd.size() <= 7
         && str(d.get('hoursNote', ''), 0, 60)
         && str(d.get('promo', ''), 0, 60)
-        && d.get('promoUntil', 0) is number && d.get('promoUntil', 0) <= request.time.toMillis() + 7776000000
-        // 移動販売の出店予定（30件まで・1か月先まで（日付は画面で確認）。日付・時間・場所。場所の座標は任意）
-        && schedListOk(d.get('sched', []))
+        && pu is number && pu <= request.time.toMillis() + 7776000000
         // お店のお知らせ：臨時休業（終わりは最長180日先）・移転
         && d.get('st', '') in ['', '休業', '移転']
         && str(d.get('stNote', ''), 0, 100)
-        && d.get('stUntil', 0) is number && d.get('stUntil', 0) <= request.time.toMillis() + 15638400000
-        && str(d.get('photo', ''), 0, 200)
-        && (d.get('photo', '') == '' || d.get('photo', '').matches('^https://((www[.])?(x|twitter)[.]com/[A-Za-z0-9_]{1,15}/status/[0-9]+|(www[.])?instagram[.]com/(p|reel)/[A-Za-z0-9_-]+)/?([?][^ <>"]*)?$'));
+        && su is number && su <= request.time.toMillis() + 15638400000
+        // 写真（XかInstagramの投稿URL）
+        && str(ph, 0, 200)
+        && (ph == '' || ph.matches('^https://((www[.])?(x|twitter)[.]com/[A-Za-z0-9_]{1,15}/status/[0-9]+|(www[.])?instagram[.]com/(p|reel)/[A-Za-z0-9_-]+)/?([?][^ <>"]*)?$'));
     }
     function spotOk(d) {
-      return spotOk1(d) && spotOk2(d) && spotOk3(d);
+      return spotOk1(d) && spotOk2(d) && spotOk3(d) && schedListOk(d.get('sched', []));
     }
     // JPYC の受け取りアドレス：ウォレットでログインした本人のアドレスだけ（または空・変更なし）
     function payOk(d, old) {
