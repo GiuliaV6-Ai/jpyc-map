@@ -1632,7 +1632,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </div>
 
 <script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=111"><\/script>')})()</script>
-<script src="i18n.js?v=179"></script>
+<script src="i18n.js?v=180"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2847,22 +2847,25 @@ $("imLoad").onclick=imLoad;
 $("imGo").onclick=async()=>{
   if(!admin||!me){$("imE").textContent="運営のアカウントでログインしてください";return}
   const sel=[...$("imL").querySelectorAll("li")].filter(li=>li.querySelector("input:checked"));
-  if(!sel.length)return;$("imGo").disabled=true;let ok=0,ng=0;
+  if(!sel.length)return;$("imGo").disabled=true;let ok=0,ng=0,dp=0;
   for(const li of sel){const x=imItems[+li.dataset.imi];
     if(x.kind==="spot"){
       try{const g=await geocode(x.addr);if(!g)throw new Error("geo");
+        // 同じ場所（30m以内）に、名前が似たお店がもうあれば登録しない（表記ゆれの重複を防ぐ）
+        {const k=t=>norm(t).toLowerCase().replace(/[\s・（）()]/g,"");const kn=k(x.name);
+         if(spots.some(o=>distM({lat:+g.lat,lng:+g.lng},o)<30&&(k(o.name).includes(kn.slice(0,4))||kn.includes(k(o.name).slice(0,4)))))throw new Error("dup")}
         let pref=prefOf(x.addr);if(!pref){const rv=await reverse(g);pref=rv?.pref||0}if(!pref)throw new Error("pref");
         const b={name:x.name.slice(0,60),addr:x.addr.slice(0,120),cat:CATS.includes(x.cat)?x.cat:"その他",how:HOWS.includes(x.how)?x.how:HOWS[0],note:(x.note||"").slice(0,300),url:/^https:\/\//.test(x.url||"")?x.url.slice(0,200):"",
           lat:+g.lat.toFixed(6),lng:+g.lng.toFixed(6),pref,oc:!!x.oc,ig:"",xa:"",open:"",close:"",closed:[],hoursNote:(x.hoursNote||"").slice(0,60),trialUntil:/^\d{4}-\d{2}-\d{2}$/.test(x.until||"")?new Date(x.until+"T23:59:59+09:00").getTime():0,photo:"",tags:(x.tags||"").slice(0,60),wallets:[],
           promo:"",promoUntil:0,mobile:!!x.mobile,plan:"",sched:[],liveUntil:0,payNet:(x.payNet||[]).filter(n=>NETS.includes(n)),pay:""};
         await store.add({...b,by:me,at:srvNow(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
         li.classList.add("ok");li.querySelector("input").checked=false;li.querySelector("input").disabled=true;ok++}
-      catch(e){li.classList.add("ng");ng++;console.error(e)}
+      catch(e){if(e.message==="dup"){li.classList.add("dup");li.querySelector("input").checked=false;dp++}else{li.classList.add("ng");ng++;console.error(e)}}
       continue}
     const body={name:x.name.slice(0,60),url:x.url.slice(0,200),genre:GENRES.includes(x.genre)?x.genre:"その他",note:(x.note||"").slice(0,200),payNet:(x.payNet||[]).filter(n=>NETS.includes(n)),oc:false};
     try{if(DEMO){window.__imAdded=(window.__imAdded||0)+1}else await F.addDoc(F.collection(DB,"online"),{...body,by:me,at:Date.now(),ok:[],ng:[],xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""});li.classList.add("ok");li.querySelector("input").checked=false;li.querySelector("input").disabled=true;ok++}
     catch(e){li.classList.add("ng");ng++;console.error(e)}}
-  say(`${ok}件登録しました${ng?`（${ng}件はできませんでした）`:""}`);$("imInfo").textContent+=`　→ 登録 ${ok}件${ng?`・失敗 ${ng}件`:""}`};
+  say(`${ok}件登録しました${ng?`（${ng}件はできませんでした）`:""}${dp?`（${dp}件は近くに同じお店があるので外しました）`:""}`);$("imInfo").textContent+=`　→ 登録 ${ok}件${ng?`・失敗 ${ng}件`:""}${dp?`・重複で外した ${dp}件`:""}`};
 
 function openNew(){const nw=newItems();
   $("newL").innerHTML=nw.length?nw.map(i=>{const x=i.x,d=x.at?md(ms(x.at)):"";
