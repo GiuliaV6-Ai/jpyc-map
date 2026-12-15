@@ -69,6 +69,7 @@ button{cursor:pointer}
 .top{display:flex;align-items:center;gap:10px 12px;padding:10px max(2vw,12px);background:var(--sign);color:#000;flex-wrap:wrap}
 .logo{font-size:22px;line-height:1.05;margin:0;white-space:nowrap}
 .logo b{color:var(--hot);font-weight:400}
+.logo a{display:inline-flex;align-items:center}.logoPin{height:1.9em;width:auto;margin-right:.25em;flex:none}@media(max-width:600px){.logoPin{height:2.5em}}
 .langB{font-size:13px}
 .helpB{font-weight:700;min-width:40px;justify-content:center}
 .help h3{font-size:15px;margin:16px 0 4px}
@@ -1105,7 +1106,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 <noscript><p>JPYCツカエルMAPは、JPYC（日本円ステーブルコイン）で払えるお店の地図です。地図を見るにはJavaScriptを有効にしてください。<a href="/area">都道府県・カテゴリからお店を探す</a> ／ <a href="/area/net">ネットのお店</a> ／ <a href="/guide">JPYCはじめてガイド</a></p></noscript>
 <div class="app">
 <header class="top">
-  <h1 class="logo dela"><a href="./" id="homeL" title="最初の画面に戻る" aria-label="JPYCツカエルMAP（最初の画面に戻る）"><b>ここ！</b>JPYCツカエルMAP</a></h1>
+  <h1 class="logo dela"><a href="./" id="homeL" title="最初の画面に戻る" aria-label="JPYCツカエルMAP（最初の画面に戻る）"><img class="logoPin" src="logo-pin.webp" alt="" width="35" height="48" decoding="async"><b>ここ！</b>JPYCツカエルMAP</a></h1>
   <form class="find" id="findF" autocomplete="off">
     <input id="q" type="search" placeholder="店名・駅名・料理名・地名で探す" aria-label="店名・住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
