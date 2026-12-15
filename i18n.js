@@ -306,6 +306,7 @@ R.unshift([/^ほか(\d+)件を見る$/,"Show $1 more"]);
 Object.assign(D,{"📅 出店予定を編集": "📅 Edit schedule", "⧉ 1週間後にコピー": "⧉ Copy to next week", "同じ時間・場所で1週間後の予定を作る": "Make the same stop one week later", "日付・時間・場所を入れて「保存する」を押してください（3か月先まで・30件まで）。「⧉ 1週間後にコピー」で、同じ時間・場所の次の週の予定をすぐ作れます。当日の朝6時から、営業時間つきで地図に出ます。": "Enter date, time and place, then tap “Save” (up to 3 months ahead, 30 stops). “⧉ Copy to next week” makes the same stop a week later. On the day it shows on the map with its hours from 6 a.m.", "出店予定を空にしました": "Schedule cleared", "保存しています…": "Saving…"});
 R.unshift([/^出店予定を保存しました（(\d+)件）$/,"Schedule saved ($1)"]);
 Object.assign(D,{"📅 出店予定だけをかんたん編集": "📅 Quick schedule editing", "出店予定だけをかんたん編集": "Quick schedule editing", "移動販売のお店は、看板の「📅 出店予定を編集」から予定だけを直せます。「⧉ 1週間後にコピー」で毎週の予定もすぐ作れます。": "Mobile shops can edit just their schedule with “📅 Edit schedule” on the shop card. “⧉ Copy to next week” makes weekly stops quickly."});
+R.unshift([/^🗓 (今日|昨日|\d+日前)に?更新$/,(m,a)=>"🗓 Info updated "+ago(a)]);
 R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
