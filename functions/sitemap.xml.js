@@ -9,9 +9,9 @@ export async function onRequestGet({ request }) {
   const prefs = new Set(), cats = new Set(), shops = []; let token = "";
   try {
     for (let i = 0; i < 10; i++) {
-      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/spots?key=${API_KEY}&pageSize=300&mask.fieldPaths=pref&mask.fieldPaths=cat&mask.fieldPaths=st${token ? "&pageToken=" + token : ""}`, { cf: { cacheTtl: 600, cacheEverything: true } });
+      const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/spots?key=${API_KEY}&pageSize=300&mask.fieldPaths=pref&mask.fieldPaths=cat&mask.fieldPaths=st&mask.fieldPaths=trialUntil${token ? "&pageToken=" + token : ""}`, { cf: { cacheTtl: 600, cacheEverything: true } });
       if (!r.ok) break; const j = await r.json();
-      for (const d of j.documents || []) { const f = d.fields || {}; const p = +(f.pref && (f.pref.integerValue ?? f.pref.doubleValue)) || 0; if (p >= 1 && p <= 47) prefs.add(p); const c = f.cat && f.cat.stringValue; if (CATN[c]) cats.add(CATN[c]); if (!(f.st && f.st.stringValue === "移転")) shops.push(d.name.split("/").pop()); }
+      for (const d of j.documents || []) { const f = d.fields || {}; const p = +(f.pref && (f.pref.integerValue ?? f.pref.doubleValue)) || 0; if (p >= 1 && p <= 47) prefs.add(p); const c = f.cat && f.cat.stringValue; if (CATN[c]) cats.add(CATN[c]); const tu = f.trialUntil ? +(f.trialUntil.integerValue ?? f.trialUntil.doubleValue) : 0; if (!(f.st && f.st.stringValue === "移転") && !(tu > 0 && tu < Date.now())) shops.push(d.name.split("/").pop()); }
       if (!j.nextPageToken) break; token = j.nextPageToken;
     }
   } catch {}

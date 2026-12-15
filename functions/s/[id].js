@@ -39,11 +39,13 @@ export async function onRequestGet({ params, request }) {
     name: val(f.name).slice(0, 60), addr: val(f.addr), cat: val(f.cat) || "その他", how: val(f.how), note: val(f.note), url: val(f.url),
     pref: +val(f.pref) || 0, hours: val(f.hoursNote), open: val(f.open), close: val(f.close), closed: arr(f.closed).map(Number),
     st: val(f.st), stNote: val(f.stNote), mobile: val(f.mobile) === true, nets: arr(f.payNet), wallets: arr(f.wallets),
-    ok: arr(f.ok).length, ng: arr(f.ng).length, okAt: val(f.okAt), ck: +val(f.ck) || 0, at: +val(f.at) || 0, lat: +val(f.lat), lng: +val(f.lng),
+    ok: arr(f.ok).length, ng: arr(f.ng).length, okAt: val(f.okAt), ck: +val(f.ck) || 0, tu: +val(f.trialUntil) || 0, at: +val(f.at) || 0, lat: +val(f.lat), lng: +val(f.lng),
     ov: val(f.ov) === true, oc: val(f.oc) === true, promo: val(f.promo), promoUntil: +val(f.promoUntil) || 0, ig: /^[A-Za-z0-9._]{1,30}$/.test(val(f.ig)) ? val(f.ig) : "", xa: /^[A-Za-z0-9_]{1,15}$/.test(val(f.xa)) ? val(f.xa) : ""
   };
   const pref = PREFS[s.pref - 1] || "", c = CATS[s.cat] || CATS["その他"];
-  const stText = s.st === "移転" ? "移転しました" : s.st ? "臨時休業中" : "";
+  const trEnd = s.tu > 0 && s.tu < Date.now();
+  const trTxt = s.tu ? (trEnd ? "実証実験は終了しました" : `実証実験・${ymd(s.tu)}まで`) : "";
+  const stText = [trTxt, s.st === "移転" ? "移転しました" : s.st ? "臨時休業中" : ""].filter(Boolean).join("／");
   const promoOn = s.promo && s.promoUntil > Date.now();
   const hours = [s.open && s.close ? `${s.open}〜${s.close}` : "", s.closed.length ? `定休日：${s.closed.map(i => WD[i]).join("・")}曜` : "", s.hours].filter(Boolean).join("　");
 
@@ -100,7 +102,7 @@ ${pref ? `<h2>${esc(pref)}のJPYCが使えるお店</h2><p><a href="/area/${SLUG
     { "@type": "ListItem", position: pref ? 3 : 2, name: s.name, item: origin + "/s/" + id }] };
 
   return html(page({ origin, path: "/s/" + id, title, desc, image: `${origin}/og/${c[0] === "shrine" ? "other" : c[0]}.jpg`, body,
-    ld: [ld, crumbs], noindex: s.st === "移転" }));
+    ld: [ld, crumbs], noindex: s.st === "移転" || trEnd }));
 }
 
 const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });

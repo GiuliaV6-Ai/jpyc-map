@@ -24,7 +24,7 @@ async function listAll(col, fields) {
   return out;
 }
 
-const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile","tags","payNet","wallets","okAt","ok"];
+const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile","tags","payNet","wallets","okAt","ok","trialUntil"];
 const toSpot = d => ({ id: d.id, name: val(d.f.name), addr: val(d.f.addr), cat: val(d.f.cat), how: val(d.f.how), note: val(d.f.note),
   pref: +val(d.f.pref) || 0, hours: val(d.f.hoursNote), st: val(d.f.st), mobile: val(d.f.mobile) === true, tags: val(d.f.tags), nets: arr(d.f.payNet), wallets: arr(d.f.wallets), okAt: d.f.okAt && d.f.okAt.timestampValue && arr(d.f.ok).length ? Date.parse(d.f.okAt.timestampValue) : 0 });
 
@@ -72,7 +72,7 @@ function shopList(list, origin, { showPref } = {}) {
     const c = CATS.find(x => x[0] === s.cat);
     const st = s.st === "移転" ? "移転しました" : s.st ? "臨時休業中" : "";
     return `<li><h3><a href="/s/${esc(s.id)}">${c ? c[2] + " " : ""}${esc(s.name)}</a></h3>
-<p class="meta">${showPref && PREFS[s.pref - 1] ? `<span class="tag">${esc(PREFS[s.pref - 1])}</span>` : ""}<span class="tag">${esc(s.cat || "その他")}</span>${s.mobile ? `<span class="tag">移動販売</span>` : ""}${st ? `<span class="st">${st}</span>` : ""}</p>
+<p class="meta">${showPref && PREFS[s.pref - 1] ? `<span class="tag">${esc(PREFS[s.pref - 1])}</span>` : ""}<span class="tag">${esc(s.cat || "その他")}</span>${s.mobile ? `<span class="tag">移動販売</span>` : ""}${s.tu ? `<span class="tag">実証実験・${new Date(s.tu + 9 * 3600000).toISOString().slice(5, 10).replace("-", "/").replace(/^0/, "")}まで</span>` : ""}${st ? `<span class="st">${st}</span>` : ""}</p>
 <p class="meta">${esc(s.addr)}</p>
 ${s.okAt ? `<p class="meta" style="color:#14532d;font-weight:700">✅ 最後に使えた：${new Date(s.okAt + 9 * 3600e3).toISOString().slice(0, 10).replace(/-0?/g, (m, i) => i === 4 ? "年" : "月").replace(/$/, "日")}</p>` : ""}
 ${s.hours ? `<p class="meta">営業時間：${esc(s.hours)}</p>` : ""}
@@ -102,7 +102,7 @@ ${list.length ? `<ul class="shops">${list.map(o => `<li><h3>${esc(o.name)}</h3><
     return html(page({ origin, path: "/area/net", title: `JPYCで払えるネットショップ一覧（${list.length}件）｜JPYCツカエルMAP`, desc: `JPYCで支払えるネットショップ・ECサイト・オンラインサービスの一覧です。現在${list.length}件。`, h1: `JPYCで払えるネットショップ（${list.length}件）`, lead: "ネットショップ・ECサイト・オンラインサービスの一覧です。", body }));
   }
 
-  const spots = (await listAll("spots", SPOT_F)).map(toSpot).filter(s => s.name);
+  const spots = (await listAll("spots", SPOT_F)).filter(d => !(+val(d.f.trialUntil) > 0 && +val(d.f.trialUntil) < Date.now())).map(d => ({ ...toSpot(d), tu: +val(d.f.trialUntil) || 0 })).filter(s => s.name);
   const byName = (a, b) => a.name.localeCompare(b.name, "ja");
 
   // 都道府県のページ

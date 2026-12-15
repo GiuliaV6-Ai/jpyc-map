@@ -14,7 +14,8 @@
    "tags": "百貨店,銀座",
    "payNet": [
     "Polygon"
-   ]
+   ],
+   "until": "2027-02-28"
   },
   {
    "kind": "spot",

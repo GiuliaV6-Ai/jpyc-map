@@ -767,7 +767,8 @@ body{background:#fff;color:#000}
 @media(min-width:601px){.side>.regB{order:2}}
 .instRow{margin:8px 14px;text-align:center}.instRow[hidden]{display:none}
 .sumB{display:none}
-.adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden]{display:none}
+.trb{margin:6px 0;padding:6px 10px;border-radius:10px;background:#eef4ff;border:1.5px solid #3b6fd8;color:#1c3d7a;font-size:13px}.trb b{display:block}.trb span{font-size:11.5px;opacity:.85}.trb.end{background:#f1f1f1;border-color:#999;color:#555}html.dark .trb{background:#1c2a45;color:#cfe0ff}html.dark .trb.end{background:#2a2a2a;color:#bbb}.t2.tri{background:#eef4ff;color:#1c3d7a;border-color:#3b6fd8}html.dark .t2.tri{background:#1c2a45;color:#cfe0ff}
+.adrH{display:block;margin-top:4px;font-size:12px;color:var(--mute)}.adrH[hidden],.trF[hidden]{display:none}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
 @media(max-width:600px){
@@ -1584,6 +1585,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <label class="fld"><span>キャンペーンの期限</span><input type="date" id="iPU"></label>
     <label class="fld"><span>写真：XかInstagramの投稿URL</span><input id="iPh" type="url" maxlength="200" placeholder="XかInstagramの投稿のURL"></label>
   </details>
+  <label class="chk"><input type="checkbox" id="iTr"> 🧪 実証実験・期間限定（終わる日を決める）</label>
+  <label class="fld trF" id="trF" hidden><span>JPYCが使える最後の日</span><input type="date" id="iTU"></label>
   <label class="chk"><input type="checkbox" id="iMob"> 移動販売（キッチンカー・屋台・イベント出店）</label>
   <div class="mobf" id="mobF">
     <fieldset class="fld schF"><legend>出店予定（日付と場所）</legend>
@@ -1610,8 +1613,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=94"><\/script>')})()</script>
-<script src="i18n.js?v=162"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=95"><\/script>')})()</script>
+<script src="i18n.js?v=163"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -1632,7 +1635,7 @@ const RV_RP=["失礼・攻撃的な内容","事実と違う・JPYCと関係な�
 const RV=Object.fromEntries(RV_TAGS.map(t=>[t[0],t]));
 let rvOff=false,rvSpot=null;const rvCache=new Map();// id -> 口コミの配列
 const rvMs=x=>x&&typeof x.toMillis==="function"?x.toMillis():(+x||0);
-let CITY={},spots=[],me=null,admin=false,fb=null,editing=null,tmp=null;
+let CITY={},spots=[],rawSpots=[],me=null,admin=false,fb=null,editing=null,tmp=null;
 const markers=new Map();
 let msgT;const say=(t,ms=2800)=>{const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(msgT);msgT=setTimeout(()=>m.style.display="none",ms)};
 
@@ -1929,6 +1932,7 @@ function popHtml(s){
   const os=openState(s);
   // まず要点（名前・払い方・ツカエタ・経路）。そのほかは「くわしく」に入れる
   return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${s.cat==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p><h3 translate="no">${esc(s.name)}</h3>${vBadge(s)}<div class="a" translate="no">${esc(s.addr)}</div>
+  ${trOn(s)?`<div class="trb${trEnd(s)?" end":""}"><b>${esc(trText(s))}</b><span>期間が終わると、このお店は地図に出なくなります</span></div>`:""}
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
   ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
@@ -2061,7 +2065,7 @@ async function openForm(s,ll){
   $("iPromo").value=s?.promo||"";$("iPU").value=s?.promoUntil?ymd(s.promoUntil):"";$("iPh").value=s?.photo||"";
   $("moreD").open=!!(s&&(s.open||s.promo||s.photo||(s.closed||[]).length));
   $("stF").hidden=!s;$("iSt").value=s?.st||"";$("iSU").value=s?.stUntil?ymd(s.stUntil):"";$("iSN").value=s?.stNote||"";$("iSUw").hidden=$("iSt").value!=="休業";
-  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);mobAddrUI();
+  $("iMob").checked=!!s?.mobile;$("iPlan").value=s?.plan||"";$("schL").innerHTML="";(s?.sched||[]).filter(x=>x&&x.d>=ymd(Date.now())).forEach(addSchRow);$("mobF").classList.toggle("open",!!s?.mobile);mobAddrUI();$("iTr").checked=trOn(s);$("iTU").value=trOn(s)?ymd(+s.trialUntil):"";$("trF").hidden=!trOn(s);
   $("iNet").innerHTML=NETS.map(n=>`<label><input type="checkbox" value="${n}"${(s?.payNet||[]).includes(n)?" checked":""}> ${n}</label>`).join("");
   $("iIg").value=s?.ig?"@"+s.ig:"";$("iXa").value=s?.xa?"@"+s.xa:"";$("iOc").checked=!!s?.oc;$("iOv").checked=!!s?.ov;$("iOvW").hidden=!(admin&&s);$("ocBox").hidden=!!s?.ov&&!admin;
   const canPay=!!profile.wa&&(!s||s.by===me);
@@ -2167,6 +2171,9 @@ $("form").addEventListener("submit",async e=>{
   if(!pref)pref=rv?.pref||0;
   const body={name,addr,cat:$("iC").value,how:$("iH").value,note:$("iM").value.trim(),url,lat:+ll.lat.toFixed(6),lng:+ll.lng.toFixed(6),pref};
   body.oc=$("iOc").checked;if(editing&&admin)body.ov=$("iOv").checked;
+  if($("iTr").checked){const v=$("iTU").value;if(!v){$("fE").textContent="実証実験の最後の日を入れてください";return}
+    const t=new Date(v+"T23:59:59+09:00").getTime();if(!(t>Date.now())){$("fE").textContent="実証実験の最後の日は、今日以降の日付にしてください";return}
+    if(t>Date.now()+730*864e5){$("fE").textContent="実証実験の最後の日は、2年以内にしてください";return}body.trialUntil=t}else body.trialUntil=0;
   {const ig=normIg($("iIg").value);if(ig&&!IG_RE.test(ig)){$("fE").textContent="Instagramは @ユーザー名 か、プロフィールのURLを入れてください";return}body.ig=ig}
   {const xa=normXa($("iXa").value);if(xa&&!XA_RE.test(xa)){$("fE").textContent="Xは @ユーザー名 か、プロフィールのURLを入れてください";return}body.xa=xa}
   const ph=$("iPh").value.trim();
@@ -2517,7 +2524,7 @@ async function fireStore(cfg){
   // 店主：看板を立てた人が「私の店」にその看板を選んでいるときだけ「店主にメッセージ」を出す
   F.onSnapshot(F.query(F.collection(db,"users"),F.where("shopId","!=","")),snap=>{owners=new Map(snap.docs.map(d=>[d.id,d.data().shopId]));render()},e=>console.error(e));
   F.onSnapshot(F.collection(db,"online"),snap=>{onlineList=snap.docs.map(d=>({...d.data({serverTimestamps:"estimate"}),id:d.id})).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet();netHash()},e=>console.error(e));
-  F.onSnapshot(col,snap=>{if(snap.metadata.fromCache&&cacheT)return;if(cacheT){cacheT=0;modeText()}spots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);render();saveCache();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
+  F.onSnapshot(col,snap=>{if(snap.metadata.fromCache&&cacheT)return;if(cacheT){cacheT=0;modeText()}rawSpots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);spots=visSpots();render();saveCache();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
   return{
     add:b=>F.addDoc(col,b),
     update:(id,b)=>F.updateDoc(F.doc(db,"spots",id),b),
@@ -2739,7 +2746,7 @@ $("imGo").onclick=async()=>{
       try{const g=await geocode(x.addr);if(!g)throw new Error("geo");
         let pref=prefOf(x.addr);if(!pref){const rv=await reverse(g);pref=rv?.pref||0}if(!pref)throw new Error("pref");
         const b={name:x.name.slice(0,60),addr:x.addr.slice(0,120),cat:CATS.includes(x.cat)?x.cat:"その他",how:HOWS.includes(x.how)?x.how:HOWS[0],note:(x.note||"").slice(0,300),url:/^https:\/\//.test(x.url||"")?x.url.slice(0,200):"",
-          lat:+g.lat.toFixed(6),lng:+g.lng.toFixed(6),pref,oc:!!x.oc,ig:"",xa:"",open:"",close:"",closed:[],hoursNote:(x.hoursNote||"").slice(0,60),photo:"",tags:(x.tags||"").slice(0,60),wallets:[],
+          lat:+g.lat.toFixed(6),lng:+g.lng.toFixed(6),pref,oc:!!x.oc,ig:"",xa:"",open:"",close:"",closed:[],hoursNote:(x.hoursNote||"").slice(0,60),trialUntil:/^\d{4}-\d{2}-\d{2}$/.test(x.until||"")?new Date(x.until+"T23:59:59+09:00").getTime():0,photo:"",tags:(x.tags||"").slice(0,60),wallets:[],
           promo:"",promoUntil:0,mobile:!!x.mobile,plan:"",sched:[],liveUntil:0,payNet:(x.payNet||[]).filter(n=>NETS.includes(n)),pay:""};
         await store.add({...b,by:me,at:srvNow(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
         li.classList.add("ok");li.querySelector("input").checked=false;li.querySelector("input").disabled=true;ok++}
@@ -3184,6 +3191,7 @@ function startAuth(){
     if(unsubGroups){unsubGroups();unsubGroups=null}groups=[];
     if(me){
       try{admin=(await F.getDoc(F.doc(DB,"admins",me))).exists()}catch{}
+      if(rawSpots.length){spots=visSpots();render()}
       try{
         const ref=F.doc(DB,"users",me),d=await F.getDoc(ref),c=d.exists()?d.data():{};
         const id={xh:isX?cl.xh:"",xid:isX?cl.xid:"",wa:isW?cl.wa:""};
@@ -3789,6 +3797,7 @@ function ntfUI(){
   $("ntfI").classList.toggle("on",notifyOn());
 }
 $("iSt").addEventListener("change",()=>{$("iSUw").hidden=$("iSt").value!=="休業"});
+$("iTr").addEventListener("change",()=>{$("trF").hidden=!$("iTr").checked});
 // お知らせの設定は🔔を押したときだけ出す（いつも出ていると気になるため）
 $("ntfI").onclick=()=>{const o=$("ntf").hidden;$("ntf").hidden=!o;$("ntfI").setAttribute("aria-expanded",o)};
 $("ntfB").onclick=async()=>{
@@ -3831,10 +3840,15 @@ function freshTag(s){const t=okTime(s);return t?`✅ ${ago(t)}に使えた`:"使
 function checkText(s){const[t,k]=lastChk(s);return t?`🗓 最終確認：${esc(md(t))}（${esc(ago(t))}・${k}）`:"🗓 まだ確認の記録はありません"}
 const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 // お店のお知らせ：臨時休業（期限が来たら自動で解除）・移転
+// 実証実験（期間限定）：終わる日を過ぎたら、登録した人と運営以外には出さない
+const trOn=s=>!!(s&&+s.trialUntil>0);
+const trEnd=s=>trOn(s)&&+s.trialUntil<Date.now();
+const trText=s=>trEnd(s)?"🧪 実証実験は終了しました":"🧪 実証実験・"+md(+s.trialUntil)+"まで";
+function visSpots(){return rawSpots.filter(s=>!trEnd(s)||admin||(me&&s.by===me))}
 const stOn=s=>!!(s&&(s.st==="移転"||(s.st==="休業"&&(!s.stUntil||s.stUntil>Date.now()))));
 const stText=s=>s.st==="移転"?"移転しました":"臨時休業中"+(s.stUntil?"（"+md(s.stUntil)+"まで）":"");
 const promoOn=s=>!!(s&&s.promo&&typeof s.promoUntil==="number"&&s.promoUntil>Date.now());
-function listTags(s){const a=[];if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');(s.wallets||[]).filter(w=>WALLETS.includes(w)&&w!=="その他のウォレット").forEach(w=>a.push('<span class="t2 walt" translate="no">'+esc(w.replace(" Wallet",""))+'</span>'));{const lv=freshLv(s),[t,k]=lastChk(s);const tx=lv==="old"?"しばらく確認なし":lv==="new"?(k==="ツカエタ"?freshTag(s):k==="情報の更新"?`🗓 ${ago(t)}に確認`:""):"";if(tx)a.push('<span class="t2 fr-'+lv+'">'+esc(tx)+'</span>')}const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
+function listTags(s){const a=[];if(trOn(s))a.push('<span class="t2 tri">'+esc(trEnd(s)?"🧪 終了":"🧪 〜"+md(+s.trialUntil))+'</span>');if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');(s.wallets||[]).filter(w=>WALLETS.includes(w)&&w!=="その他のウォレット").forEach(w=>a.push('<span class="t2 walt" translate="no">'+esc(w.replace(" Wallet",""))+'</span>'));{const lv=freshLv(s),[t,k]=lastChk(s);const tx=lv==="old"?"しばらく確認なし":lv==="new"?(k==="ツカエタ"?freshTag(s):k==="情報の更新"?`🗓 ${ago(t)}に確認`:""):"";if(tx)a.push('<span class="t2 fr-'+lv+'">'+esc(tx)+'</span>')}const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
 // ---- 写真（X・Instagram の投稿を表示。写真はこちらに保存しません）
 const PHOTO_RE=/^https:\/\/((www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+|(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]+)\/?(\?[^\s"<>]*)?$/;
 const loaded={};
