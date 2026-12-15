@@ -357,6 +357,7 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .upB{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border:2px solid #000;border-radius:999px;background:var(--sign);color:#000;font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 0 #000}
 .upN{background:var(--hot);color:#fff;font-size:11px;padding:1px 6px;border-radius:999px}.upN[hidden]{display:none}
 .upList section{border-top:1px dashed var(--line);padding:10px 0}.upList h3{margin:0 0 6px;font-size:15px}.upList h3 small{color:var(--mute);font-weight:400;margin-left:6px}
+.upList details.upOld{border-top:1px dashed var(--line);padding:8px 0}.upList details.upOld summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center;gap:6px}.upList details.upOld summary::-webkit-details-marker{display:none}.upList details.upOld summary::before{content:"▸";color:var(--mute)}.upList details.upOld[open] summary::before{content:"▾"}.upList details.upOld summary small{color:var(--mute);font-weight:400}.upList details.upOld ul{margin-top:6px}
 .upList ul{margin:0;padding-left:1.2em}.upList li{margin:4px 0;line-height:1.6}.upList li b{display:block}.upList li span{color:var(--mute);font-size:13px}
 .fltOn{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;font-size:13px}.fltOn[hidden]{display:none}.fltOn b{padding:2px 8px;border-radius:999px;background:var(--sign);color:#000;font-size:12px}.fltOn button{margin-left:auto;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px 0}
 .dnCard a.btn[hidden]{display:none}.pop .popB{background:var(--sign)!important;color:#000!important}
@@ -1613,8 +1614,8 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=97"><\/script>')})()</script>
-<script src="i18n.js?v=165"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=98"><\/script>')})()</script>
+<script src="i18n.js?v=166"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
@@ -2710,7 +2711,9 @@ const UPDATES=[
 const UP_VER=UPDATES[0].v;
 function upUnseen(){return lsGet("jpyc-up-seen")!==UP_VER}
 function upMark(){lsSet("jpyc-up-seen",UP_VER);$("upN").hidden=true}
-function openUpdates(){$("upL").innerHTML=UPDATES.map(u=>`<section><h3>${esc(u.d)}${u.v===UP_VER?"<small>最新</small>":""}</h3><ul>${u.items.map(([e,t,x])=>`<li><b>${e} ${esc(t)}</b><span>${esc(x)}</span></li>`).join("")}</ul></section>`).join("");
+function openUpdates(){const li=u=>`<ul>${u.items.map(([e,t,x])=>`<li><b>${e} ${esc(t)}</b><span>${esc(x)}</span></li>`).join("")}</ul>`;
+  // 最新だけ開いて見せ、それより前は日付をタップで開く
+  $("upL").innerHTML=UPDATES.map((u,i)=>i===0?`<section><h3>${esc(u.d)}<small>最新</small></h3>${li(u)}</section>`:`<details class="upOld"><summary>${esc(u.d)}<small>${u.items.length}件</small></summary>${li(u)}</details>`).join("");
   $("upS").classList.add("open");upMark()}
 $("upB").onclick=()=>{$("hpS").classList.remove("open");openUpdates()};$("upX").onclick=()=>$("upS").classList.remove("open");
 $("upS").addEventListener("click",e=>{if(e.target.id==="upS")$("upS").classList.remove("open")});
