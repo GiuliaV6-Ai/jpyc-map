@@ -20,21 +20,34 @@ export async function onRequestGet({ params, request }) {
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return Response.redirect(origin + "/", 302);
   const mapUrl = origin + "/#spot-" + encodeURIComponent(id);
 
-  let f = null, reviews = [];
+  // 実在しない店舗の404と、Firestoreの一時障害を分ける。
+  const cf = { cacheEverything: true, cacheTtlByStatus: { "200-299": 300, "400-599": -1 } };
+  let missing = false, f = null;
+  const reviewsTask = (async () => {
+    try {
+      const r = await fetch(`${FS}/spots/${id}/reviews?key=${API_KEY}&pageSize=50`, { cf });
+      if (r.ok) return ((await r.json()).documents || []).map(d => d.fields || {});
+    } catch {}
+    return [];
+  })();
   try {
-    const [r, rr] = await Promise.all([
-      fetch(`${FS}/spots/${id}?key=${API_KEY}`, { cf: { cacheTtl: 300, cacheEverything: true } }),
-      fetch(`${FS}/spots/${id}/reviews?key=${API_KEY}&pageSize=50`, { cf: { cacheTtl: 300, cacheEverything: true } })
-    ]);
+    const r = await fetch(`${FS}/spots/${id}?key=${API_KEY}`, { cf });
+    missing = r.status === 404;
     if (r.ok) f = (await r.json()).fields || null;
-    if (rr.ok) reviews = ((await rr.json()).documents || []).map(d => d.fields || {});
   } catch {}
 
-  if (!f || !val(f.name)) {
+  if (!missing && (!f || !val(f.name))) {
+    const body = page({ origin, path: "/s/" + id, title: "店舗情報を一時的に読み込めません｜JPYCツカエルMAP",
+      desc: "店舗情報を一時的に読み込めません。少し時間をおいて、もう一度お試しください。",
+      body: `<h1>店舗情報を一時的に読み込めません</h1><p>少し時間をおいて、もう一度お試しください。</p><a class="go" href="/">地図へ戻る</a>` });
+    return new Response(body, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "retry-after": "120" } });
+  }
+  if (missing) {
     return html(page({ origin, path: "/s/" + id, title: "見つかりませんでした｜JPYCツカエルMAP", desc: "このお店は見つかりませんでした。", noindex: true,
       body: `<h1>お店が見つかりませんでした</h1><p>削除されたか、リンクが間違っている可能性があります。</p><a class="go" href="/">地図でお店を探す</a>` }), 404);
   }
 
+  const reviews = await reviewsTask;
   const s = {
     name: val(f.name).slice(0, 60), addr: val(f.addr), cat: val(f.cat) || "その他", how: val(f.how), note: val(f.note), url: val(f.url),
     pref: +val(f.pref) || 0, hours: val(f.hoursNote), open: val(f.open), close: val(f.close), closed: arr(f.closed).map(Number),
@@ -55,8 +68,22 @@ export async function onRequestGet({ params, request }) {
   const tagHtml = Object.entries(tagCount).sort((a, b) => b[1] - a[1]).map(([t, n]) => `<span class="rt">${esc(RV_TAGS[t])} <b>${n}</b></span>`).join("");
   const texts = reviews.filter(r => val(r.text)).sort((a, b) => (+val(b.at) || 0) - (+val(a.at) || 0)).slice(0, 5);
 
-  const title = `${s.name}｜JPYCで払えるお店${pref ? `（${pref}）` : ""}｜JPYCツカエルMAP`;
-  const desc = `${s.name}${pref ? `（${pref}${s.cat ? "・" + s.cat : ""}）` : ""}はJPYCで支払えるお店です。${stText ? stText + "。" : ""}${s.how ? "払い方：" + s.how + "。" : ""}${s.ok ? `「ツカエタ」${s.ok}件。` : ""}住所・払い方・口コミを掲載。`;
+  // 終了日と対象範囲を説明の冒頭に出し、通常の店舗と混同しない。
+  const partial = /[（(]一部売場[）)]$/.test(s.name);
+  const shopName = partial ? s.name.replace(/[（(]一部売場[）)]$/, "").trim() : s.name;
+  let title, desc;
+  if (s.st === "移転" || trEnd) {
+    const state = s.st === "移転" ? "移転のお知らせ" : "JPYC決済の実証実験は終了";
+    title = `${s.name}｜${state}｜JPYCツカエルMAP`;
+    desc = `${s.name}：${stText}。近くのJPYC対応店は地図で探せます。`;
+  } else if (s.tu) {
+    title = `${s.name}でJPYCは使える？ 対象・支払い方法｜JPYCツカエルMAP`;
+    const payment = [s.how && `払い方：${s.how}`, s.nets.length && `対応チェーン：${s.nets.join("・")}`, s.wallets.length && `対応ウォレット：${s.wallets.join("・")}`].filter(Boolean);
+    desc = `${shopName}のJPYC決済実証実験は、${partial ? "一部売場のみ、" : ""}${ymd(s.tu)}までです。${s.st ? "臨時休業中。": ""}${payment.length ? payment.join("。") + "。" : "対象や支払い条件は店舗案内をご確認ください。"}`;
+  } else {
+    title = `${s.name}｜JPYCで払えるお店${pref ? `（${pref}）` : ""}｜JPYCツカエルMAP`;
+    desc = `${s.name}${pref ? `（${pref}${s.cat ? "・" + s.cat : ""}）` : ""}はJPYCで支払えるお店です。${stText ? stText + "。" : ""}${s.how ? "払い方：" + s.how + "。" : ""}${s.ok ? `「ツカエタ」${s.ok}件。` : ""}住所・払い方・口コミを掲載。`;
+  }
   const badge = s.ov ? `<span class="vb ov">✓ 店主確認済み</span>` : s.oc ? `<span class="vb oc">☑ お店に掲載確認済み</span>` : "";
 
   const body = `<p class="crumb"><a href="/area">都道府県・カテゴリ</a>${pref ? ` ＞ <a href="/area/${SLUG[s.pref - 1]}">${esc(pref)}</a>` : ""} ＞ ${esc(s.name)}</p>
