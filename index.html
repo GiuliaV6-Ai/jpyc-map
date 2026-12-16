@@ -465,7 +465,7 @@ html.dark .boGuide .say{background:#2b2e3a;color:#f2f2ee;border-color:#cfd2da}
   /* 並び順（スマホもパソコンも）：件数 → タブ → 絞り込みボタン → (絞り込み) → お店の一覧 → そのほかのボタン → 案内 */
   .side>.sum{order:0}.side>.tabs2{order:1}.side>.qrow{order:2}.side>.flt{order:3}.side>.cats{order:4}
   .side>.list,.side>.netBox{order:5}.side>.near{order:6}.side>.foot{order:7}
-  .side .qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 14px;border-bottom:1px solid #000}
+  .side .qrow{display:grid;grid-template-columns:1fr;gap:8px;padding:8px 14px;border-bottom:1px solid #000}
   @media(max-width:600px){.side:not(.open) .qrow{display:none}}
   .netMode .side .qrow{display:none!important}
   .qrow .btn{height:44px;font-size:15px;justify-content:center;gap:6px}
@@ -1106,6 +1106,20 @@ html.dark .cats button.on,html.dark .mchips button.on{background:var(--sign)}
 html.dark .m.me .bub{background:var(--sign);color:#000}
 html.dark .sheet{background:#0008}
 html.dark .emo .tabs2 button.on{background:var(--sign)}
+/* 近くの実店舗を探す入口と、掲載確認・JPYC支払い報告を分ける表示 */
+.find input{min-width:0}
+.find .nearPrimary{background:#075d3b;border-color:#075d3b;color:#fff;font-size:15px}
+.find .nearPrimary[aria-pressed="true"]{background:#fff;color:#075d3b}
+.netMode .find .nearPrimary{display:none}
+@media(max-width:600px){
+  .find{flex-wrap:wrap}
+  .find .nearPrimary{flex:1 0 100%;height:44px}
+}
+.shopEvidence{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;line-height:1.35;font-size:12px;color:var(--mute)}
+.list .shopEvidence{grid-column:2;min-width:0;margin:2px 0}
+.pop .shopEvidence{margin:4px 0 6px}
+.shopEvidence .payProof{color:#14532d;font-weight:700}
+html.dark .shopEvidence .payProof{color:#bff0cd}
 </style>
 </head>
 <body>
@@ -1116,6 +1130,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <form class="find" id="findF" autocomplete="off">
     <input id="q" type="search" placeholder="店名・駅名・料理名・地名で探す" aria-label="店名・住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
+    <button class="btn nearPrimary" id="nearQ" type="button" aria-pressed="false">📍 近くのお店</button>
   </form>
   <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">？</button>
   <button class="btn alt langB" id="langB" type="button" translate="no">🌐 JA</button>
@@ -1133,7 +1148,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
       <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" hidden aria-label="ネットショップを登録">＋ 登録</button></div>
       <ul class="netList" id="netList"></ul>
     </div>
-    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><p class="fltOn" id="fltOn" hidden></p></div>
+    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><p class="fltOn" id="fltOn" hidden></p></div>
     <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
     <div class="hub" id="hub">
       <button type="button" class="fdStrip" id="fdStrip"><b>📣 使えた報告</b><span id="fdLast">読み込み中…</span><i>もっと見る ›</i></button>
@@ -1972,7 +1987,7 @@ function popHtml(s){
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
   const os=openState(s);
   // 初めての人にも分かるよう、まず要点（場所・払い方・ツカエタ・払う・経路）だけ。口コミ・確認日・SNS・お店の方への案内などは「くわしく」に入れる
-  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${s.cat==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p><h3 translate="no">${esc(s.name)}</h3>${vBadge(s)}<div class="a" translate="no">${esc(s.addr)}</div>
+  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${s.cat==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p><h3 translate="no">${esc(s.name)}</h3>${shopEvidence(s,"div")}<div class="a" translate="no">${esc(s.addr)}</div>
   ${trOn(s)?`<div class="trb${trEnd(s)?" end":""}"><b>${esc(trText(s))}</b><span>期間が終わると、このお店は地図に出なくなります</span></div>`:""}
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
@@ -1987,7 +2002,7 @@ function popHtml(s){
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
   ${mine?`<div class="row"><a class="go popB" href="/pop?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🖨️ 店頭POPを作る</a></div>`:""}
   <details class="more"><summary>くわしく（口コミ・お店の情報）</summary>
-  <div class="chk2 f-${freshLv(s)}">${checkText(s)}</div>
+  ${shopInfoDate(s)?`<div class="chk2">${esc(shopInfoDate(s))}</div>`:""}
   ${(fb||DEMO)&&!rvOff?`<div class="rvl" data-rvl="${esc(s.id)}">${rvLine(s.id)}</div>`:""}
   ${s.ig||s.xa?`<div class="igR">${snsHtml(s)}</div>`:""}
   ${s.mobile?`<p class="mobH">🌅 出店の日は、朝6時から営業時間つきで地図に「🚚 移動販売」と出ます。</p>`:""}
@@ -2072,7 +2087,7 @@ function render(){
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   sumText();
-  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedOf(s)[0]))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
+  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b>${shopEvidence(s)}<span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedOf(s)[0]))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?"この都道府県には、まだお店がありません":"条件に合う場所はありません"):"まだ看板がありません"}</strong>${spots.length?($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。"):"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。"}</li>`;
   groupList(f);
 }
@@ -3584,7 +3599,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#fltClr")){fltIds.for
 function setFlt(open){document.querySelector(".side").classList.toggle("fltOpen",open);$("fltT").setAttribute("aria-expanded",open)}
 $("fltT").onclick=()=>setFlt(!document.querySelector(".side").classList.contains("fltOpen"));
 $("nearQ").onclick=()=>$("nearB").click();
-new MutationObserver(()=>$("nearQ").classList.toggle("on",$("nearB").classList.contains("on"))).observe($("nearB"),{attributes:true,attributeFilter:["class"]});
+new MutationObserver(()=>{$("nearQ").setAttribute("aria-pressed",String($("nearB").classList.contains("on")));$("nearQ").disabled=$("nearB").disabled}).observe($("nearB"),{attributes:true,attributeFilter:["class","disabled"]});
 fltIds.forEach(i=>{$(i).addEventListener("input",fltCount);$(i).addEventListener("change",fltCount)});
 $("cats").addEventListener("click",()=>setTimeout(fltCount,0));
 fltCount();if(fltIds.some(i=>$(i).value))setFlt(true);
@@ -3643,17 +3658,17 @@ async function goHere(){
 $("nearB").onclick=()=>{
   if(nearFrom){nearFrom=null;$("nearB").classList.remove("on");$("nearB").textContent="近くのお店（現在地）";if(meMarker){map.removeLayer(meMarker);meMarker=null}render();return}
   if(!navigator.geolocation){say("この端末では現在地を使えません");return}
-  $("nearB").textContent="現在地を確認中…";
+  $("nearB").textContent="現在地を確認中…";$("nearB").disabled=true;
   navigator.geolocation.getCurrentPosition(p=>{
     nearFrom={lat:p.coords.latitude,lng:p.coords.longitude};
-    $("nearB").classList.add("on");$("nearB").textContent="近い順を解除";
+    $("nearB").disabled=false;$("nearB").classList.add("on");$("nearB").textContent="近い順を解除";
     if(meMarker)map.removeLayer(meMarker);
     meMarker=L.marker([nearFrom.lat,nearFrom.lng],{icon:L.divIcon({className:"",html:'<div class="me-dot"></div>',iconSize:[18,18]}),interactive:false,zIndexOffset:900}).addTo(map);
     map.flyTo([nearFrom.lat,nearFrom.lng],15,{duration:.8});
     $("fp").value="";render();
     const n=spots.filter(s=>distM(nearFrom,s)<3000).length;
     if(n)say(`3km以内に ${n} か所あります`);else{beAt=Date.now();emptyAreaHelp(nearFrom,"3km以内には、まだお店がないみたい…")}
-  },err=>{$("nearB").textContent="近くのお店（現在地）";say(err.code===1?"現在地の利用が許可されていません（ブラウザの設定で許可してください）":"現在地を取得できませんでした",5000)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  },err=>{$("nearB").disabled=false;$("nearB").textContent="近くのお店（現在地）";say(err.code===1?"現在地の利用が許可されていません（ブラウザの設定で許可してください）":"現在地を取得できませんでした",5000)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 };
 
 // ---- 通報
@@ -3967,7 +3982,17 @@ const md=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()};
 const okTime=s=>s.okAt&&(s.ok||[]).length?ms(s.okAt):0;
 function lastChk(s){const a=[[okTime(s),"ツカエタ"],[+s.ck||0,"情報の更新"],[s.at?ms(s.at):0,"登録"]].filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]);return a[0]||[0,""]}
 function freshLv(s){const t=lastChk(s)[0];if(!t)return "none";const d=(Date.now()-t)/86400000;return d<=30?"new":d<=90?"mid":"old"}
-function freshTag(s){const t=okTime(s);return t?`✅ ${ago(t)}に使えた`:"使えた報告なし"}
+function shopEvidence(s,tag="span"){
+  const t=okTime(s), n=(s.ok||[]).length;
+  const age=t?ago(t):"";
+  const when=age==="今日"||age==="昨日"?age+"、":age+"に";
+  const proof=t?"✅ "+when+"JPYCで払えた":n?"✅ JPYCで払えた報告あり（日付不明）":"JPYCで払えた報告はまだありません";
+  return `<${tag} class="shopEvidence">${vBadge(s)}<span class="${n?"payProof":"payUnknown"}">${esc(proof)}</span></${tag}>`;
+}
+function shopInfoDate(s){
+  const t=+s.ck||0, at=s.at?ms(s.at):0;
+  return t?"🗓 店舗情報の更新："+md(t):at?"🗓 掲載日："+md(at):"";
+}
 function checkText(s){const[t,k]=lastChk(s);return t?`🗓 最終確認：${esc(md(t))}（${esc(ago(t))}・${k}）`:"🗓 まだ確認の記録はありません"}
 const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 // お店のお知らせ：臨時休業（期限が来たら自動で解除）・移転
@@ -3996,7 +4021,7 @@ setTimeout(loadFeeds,1500);setInterval(loadFeeds,3*3600e3);
 const stOn=s=>!!(s&&(s.st==="移転"||(s.st==="休業"&&(!s.stUntil||s.stUntil>Date.now()))));
 const stText=s=>s.st==="移転"?"移転しました":"臨時休業中"+(s.stUntil?"（"+md(s.stUntil)+"まで）":"");
 const promoOn=s=>!!(s&&s.promo&&typeof s.promoUntil==="number"&&s.promoUntil>Date.now());
-function listTags(s){const a=[];if(trOn(s))a.push('<span class="t2 tri">'+esc(trEnd(s)?"🧪 終了":"🧪 〜"+md(+s.trialUntil))+'</span>');if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');(s.wallets||[]).filter(w=>WALLETS.includes(w)&&w!=="その他のウォレット").forEach(w=>a.push('<span class="t2 walt" translate="no">'+esc(w.replace(" Wallet",""))+'</span>'));{const lv=freshLv(s),[t,k]=lastChk(s);const tx=lv==="old"?"しばらく確認なし":lv==="new"?(k==="ツカエタ"?freshTag(s):k==="情報の更新"?(a=>"🗓 "+a+(/日前$/.test(a)?"に更新":"更新"))(ago(t)):""):"";if(tx)a.push('<span class="t2 fr-'+lv+'">'+esc(tx)+'</span>')}const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
+function listTags(s){const a=[];if(trOn(s))a.push('<span class="t2 tri">'+esc(trEnd(s)?"🧪 終了":"🧪 〜"+md(+s.trialUntil))+'</span>');if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');(s.wallets||[]).filter(w=>WALLETS.includes(w)&&w!=="その他のウォレット").forEach(w=>a.push('<span class="t2 walt" translate="no">'+esc(w.replace(" Wallet",""))+'</span>'));{const lv=freshLv(s);const tx=lv==="old"&&!okTime(s)?"しばらく情報の更新なし":"";if(tx)a.push('<span class="t2 fr-'+lv+'">'+esc(tx)+'</span>')}const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
 // ---- 写真（X・Instagram の投稿を表示。写真はこちらに保存しません）
 const PHOTO_RE=/^https:\/\/((www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+|(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]+)\/?(\?[^\s"<>]*)?$/;
 const loaded={};
