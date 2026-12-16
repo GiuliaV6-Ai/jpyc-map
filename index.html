@@ -45,11 +45,12 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <meta name="apple-mobile-web-app-title" content="ツカエルMAP">
 <meta property="og:title" content="ここ！JPYCツカエルMAP">
 <meta property="og:description" content="JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ。">
-<meta property="og:image" content="https://jpyc-map.pages.dev/og/all.jpg">
+<meta property="og:image" content="https://jpyc-map.pages.dev/og/card-20261217.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jpyc-map.pages.dev/">
 <link rel="canonical" href="https://jpyc-map.pages.dev/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jpyc-map.pages.dev/og/card-20261217.jpg">
 <meta name="description" content="JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ。ネットショップ・ECサイト・オンラインサービスの一覧も。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jpyc-map.pages.dev/#site","name":"JPYCツカエルMAP","alternateName":"ここ！JPYCツカエルMAP","url":"https://jpyc-map.pages.dev/","inLanguage":["ja","en","ko"],"description":"JPYC（日本円ステーブルコイン）で支払えるお店・場所とネットショップを、みんなで地図に登録するマップ。","publisher":{"@id":"https://jpyc-map.pages.dev/#org"}},{"@type":"Organization","@id":"https://jpyc-map.pages.dev/#org","name":"BushiDAO","url":"https://jpyc-map.pages.dev/","logo":"https://jpyc-map.pages.dev/icons/icon-512.png"}]}</script>
@@ -728,8 +729,12 @@ html.dark .hintBar .hintX{background:#232633;color:#f2f2ee;border-color:#cfd2da}
 .st.op{background:#1f9d55;color:#fff}.st.cl{background:var(--soft);color:var(--mute)}.st.hol{background:#6b7080;color:#fff}
 .pop .chk2{font-size:12px;color:var(--mute);margin:2px 0}.pop .chk2.f-new{display:inline-block;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;border-radius:6px;padding:1px 8px;font-weight:700}.pop .chk2.f-mid{display:inline-block;background:#fff8d6;color:#5a3b00;border:1.5px solid #c9a24a;border-radius:6px;padding:1px 8px}.pop .chk2.f-old,.pop .chk2.f-none{color:#777}
 html.dark .pop .chk2.f-new{background:#1d3a26;color:#bff0cd}html.dark .pop .chk2.f-mid{background:#3a3520;color:#f2e7b8}
-.t2.fr-new{background:#e6f6ea;color:#14532d;border:1px solid #16a34a}.t2.fr-none,.t2.fr-old{background:#f1f1f1;color:#666}
-html.dark .t2.fr-new{background:#1d3a26;color:#bff0cd}html.dark .t2.fr-none,html.dark .t2.fr-old{background:#2b2e3a;color:#9a9da8}
+.t2.fr-new,.t2.used{background:#e6f6ea;color:#14532d;border:1px solid #16a34a}.t2.fr-none,.t2.fr-old{background:#f1f1f1;color:#666}
+.used{margin:8px 0 2px;padding:6px 8px;border:2px solid #000;border-radius:8px;background:#fff8d6;font-size:13px;line-height:1.45;display:flex;flex-wrap:wrap;gap:2px 10px}
+.used.empty{display:block;background:#fff;font-weight:700}
+html.dark .used{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}
+html.dark .used.empty{background:#232633}
+html.dark .t2.fr-new,html.dark .t2.used{background:#1d3a26;color:#bff0cd}html.dark .t2.fr-none,html.dark .t2.fr-old{background:#2b2e3a;color:#9a9da8}
 .list .tags2{grid-column:2;display:flex;gap:4px;flex-wrap:wrap}
 .t2{font-size:11px;font-weight:700;border-radius:5px;padding:0 5px}
 .t2.new{background:#2563eb;color:#fff}.t2.pro{background:var(--hot);color:#fff}.t2.fav{background:#f5b700;color:#000}
@@ -1678,6 +1683,9 @@ const ICON={"bell": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\
 const FB_VER="10.12.2";
 const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","医療・ヘルスケア","治療院・ボディケア","美容・サロン","宿泊・観光","神社・お寺","その他"];
 const GENRES=["総合通販サイト","ファッション","食品・飲料","デジタル・ソフト","本・音楽・エンタメ","雑貨・ホビー","サービス","Web3・NFT","ギフト券・プリペイド","寄付・応援","その他"];
+// ネットのお店で「その他」のまま残っていた店。名前と店のページを見て、既存のジャンルへ寄せる（保存データは次に編集したとき新しいジャンルになる）
+const GENRE_FIX={"2jW6dW4yiTnL5cMqRrwV":"ファッション","6V2xHq8XqVwd1P3j4F5m":"雑貨・ホビー","UqpWA84ODCXUMLqkqb6y":"雑貨・ホビー","aQ5A3GP9VdbPqzd3fKDt":"食品・飲料"};
+const fixGenre=o=>{const g=GENRE_FIX[o.id];return g&&g!==o.genre?{...o,genre:g}:o};
 const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🏬"],"サービス":["#8e24aa","🤝"],"医療・ヘルスケア":["#0277bd","🏥"],"治療院・ボディケア":["#2e7d32","💆"],"美容・サロン":["#d81b60","💇"],"宿泊・観光":["#00897b","🏨"],"神社・お寺":["#d84315","⛩️"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
 const catSt=c=>CAT_STYLE[c]||CAT_STYLE["その他"];
 const HOWS=["店頭でQR・アドレス提示","Rejiレジ（金額入りQR）","請求書・送金","ECサイト決済","その他"];
@@ -2049,6 +2057,7 @@ function popHtml(s){
   ${s.mobile?`<div><span class="live ${isLive(s)?"on":schedNow(s).length?"tdy":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":schedNow(s).length?"🚚 今日は出店日です（場所は下の予定）":"移動販売・いまは営業していません"}</span></div>${schedHtml(s)}`:""}
   <div class="meta">${s.how?`<span>${esc(s.how)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}${walBadges(s)}</div>
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
+  ${usedHtml(s)}
   <div class="row"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
@@ -2700,7 +2709,7 @@ async function fireStore(cfg){
   window.__A={AU,auth};
   // 店主：看板を立てた人が「私の店」にその看板を選んでいるときだけ「店主にメッセージ」を出す
   F.onSnapshot(F.query(F.collection(db,"users"),F.where("shopId","!=","")),snap=>{owners=new Map(snap.docs.map(d=>[d.id,d.data().shopId]));render()},e=>console.error(e));
-  F.onSnapshot(F.collection(db,"online"),snap=>{onlineList=snap.docs.map(d=>({...d.data({serverTimestamps:"estimate"}),id:d.id})).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet();netHash()},e=>console.error(e));
+  F.onSnapshot(F.collection(db,"online"),snap=>{onlineList=snap.docs.map(d=>fixGenre({...d.data({serverTimestamps:"estimate"}),id:d.id})).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet();netHash()},e=>console.error(e));
   F.onSnapshot(col,snap=>{if(snap.metadata.fromCache&&cacheT)return;if(cacheT){cacheT=0;modeText()}rawSpots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);spotsLoaded=true;spots=visSpots();render();saveCache();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
   return{
     add:b=>F.addDoc(col,b),
@@ -3024,6 +3033,7 @@ function renderNet(){
       ${op?`<div class="ndet">
         ${(o.payNet||[]).length?`<div class="dom">⛓ ${o.payNet.map(esc).join("・")}</div>`:""}
         ${o.note?`<div class="nn" translate="no">${esc(o.note)}</div>`:""}${o.ig||o.xa?`<div class="igR">${snsHtml(o)}</div>`:""}
+        ${usedHtml(o)}
         <div class="chk2">${esc(checkText(o))}</div>
         <div class="row"><button type="button" class="btn alt${voted}" data-nv="ok" data-id="${esc(o.id)}">ツカエタ ${ok}</button><button type="button" class="btn alt${votedN}" data-nv="ng" data-id="${esc(o.id)}">ツカエナカッタ ${ng}</button></div>
         <div class="row sm"><button type="button" class="lnk" data-nshare="${esc(o.id)}">Xでシェア</button><button type="button" class="lnk" data-nrp="${esc(o.id)}">通報</button>${mine?`<button type="button" class="lnk" data-ned="${esc(o.id)}">編集</button><button type="button" class="lnk" data-ndel="${esc(o.id)}">削除</button>`:""}${(fb||DEMO)&&!o.ov?(me&&o.by===me?`<div class="clmL"><span><b>📨 お店に知らせる</b><small>オーナー申請の案内文をコピーします</small></span><button type="button" data-nclinv="${esc(o.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この掲載を無料で管理できます</small></span><button type="button" data-nclaim="${esc(o.id)}">オーナー申請 ›</button></div>`):""}</div>
@@ -4062,6 +4072,9 @@ function lastChk(s){const a=[[okTime(s),"ツカエタ"],[+s.ck||0,"情報の更�
 function freshLv(s){const t=lastChk(s)[0];if(!t)return "none";const d=(Date.now()-t)/86400000;return d<=30?"new":d<=90?"mid":"old"}
 function freshTag(s){const t=okTime(s);return t?`✅ ${ago(t)}に使えた`:"使えた報告なし"}
 function checkText(s){const[t,k]=lastChk(s);return t?`🗓 最終確認：${esc(md(t))}（${esc(ago(t))}・${k}）`:"🗓 まだ確認の記録はありません"}
+// ツカエタの件数と、最後に押された日だけ。誰が押したかは出さない
+function usedHtml(s){const n=(s.ok||[]).length,t=okTime(s);if(!n)return `<p class="used empty">まだ報告なし。使ったら教えてね</p>`;
+  return `<p class="used"><span>使えた報告 ${n}件</span>${t?`<span>最近使われた日: ${esc(md(t))}</span>`:""}</p>`}
 const isNew=s=>s.at&&Date.now()-s.at<14*86400000;
 // お店のお知らせ：臨時休業（期限が来たら自動で解除）・移転
 // 実証実験（期間限定）：終わる日を過ぎたら、登録した人と運営以外には出さない
@@ -4089,7 +4102,8 @@ setTimeout(loadFeeds,1500);setInterval(loadFeeds,3*3600e3);
 const stOn=s=>!!(s&&(s.st==="移転"||(s.st==="休業"&&(!s.stUntil||s.stUntil>Date.now()))));
 const stText=s=>s.st==="移転"?"移転しました":"臨時休業中"+(s.stUntil?"（"+md(s.stUntil)+"まで）":"");
 const promoOn=s=>!!(s&&s.promo&&typeof s.promoUntil==="number"&&s.promoUntil>Date.now());
-function listTags(s){const a=[];if(trOn(s))a.push('<span class="t2 tri">'+esc(trEnd(s)?"🧪 終了":"🧪 〜"+md(+s.trialUntil))+'</span>');if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');(s.wallets||[]).filter(w=>WALLETS.includes(w)&&w!=="その他のウォレット").forEach(w=>a.push('<span class="t2 walt" translate="no">'+esc(w.replace(" Wallet",""))+'</span>'));{const lv=freshLv(s),[t,k]=lastChk(s);const tx=lv==="old"?"しばらく確認なし":lv==="new"?(k==="ツカエタ"?freshTag(s):k==="情報の更新"?(a=>"🗓 "+a+(/日前$/.test(a)?"に更新":"更新"))(ago(t)):""):"";if(tx)a.push('<span class="t2 fr-'+lv+'">'+esc(tx)+'</span>')}const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
+function listTags(s){const a=[];if(trOn(s))a.push('<span class="t2 tri">'+esc(trEnd(s)?"🧪 終了":"🧪 〜"+md(+s.trialUntil))+'</span>');if(favs.has(s.id))a.push('<span class="t2 fav">★</span>');if(isNew(s))a.push('<span class="t2 new">NEW</span>');if(promoOn(s))a.push('<span class="t2 pro" translate="no">'+esc(s.promo.slice(0,40))+'</span>');(s.wallets||[]).filter(w=>WALLETS.includes(w)&&w!=="その他のウォレット").forEach(w=>a.push('<span class="t2 walt" translate="no">'+esc(w.replace(" Wallet",""))+'</span>'));{const n=(s.ok||[]).length,t=okTime(s);if(n)a.push('<span class="t2 used">'+(t?'✅ '+esc(md(t)):'使えた '+n)+'</span>')}
+  {const lv=freshLv(s),[t,k]=lastChk(s);const tx=lv==="old"?"しばらく確認なし":lv==="new"&&k!=="ツカエタ"?(k==="情報の更新"?(a=>"🗓 "+a+(/日前$/.test(a)?"に更新":"更新"))(ago(t)):""):"";if(tx)a.push('<span class="t2 fr-'+lv+'">'+esc(tx)+'</span>')}const os=openState(s);if(os.k)a.push(`<span class="st ${os.k}">${esc(os.label)}</span>`);return a.length?`<span class="tags2">${a.join("")}</span>`:""}
 // ---- 写真（X・Instagram の投稿を表示。写真はこちらに保存しません）
 const PHOTO_RE=/^https:\/\/((www\.)?(x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d+|(www\.)?instagram\.com\/(p|reel)\/[A-Za-z0-9_-]+)\/?(\?[^\s"<>]*)?$/;
 const loaded={};
