@@ -225,6 +225,18 @@ Object.assign(D,{
 "ログインなしのときは260文字までです。":"Without login, up to 260 characters.",
 "チャット・スタンプ帳・おみくじ・わりかんは、一覧の下の「あそぶ・その他」にまとまっています。":"Chat, the stamp book, fortune and bill-splitting are under “Play & more”, below the list.",
 "まだ報告なし。使ったら教えてね":"No reports yet. Tell us if you pay here",
+"📍 現在地から近い順":"📍 Nearest to me",
+"📍 近い順で表示中":"📍 Sorted by distance",
+"現在地に戻す":"Back to my location",
+"近い順を解除しました":"Distance order cleared",
+"Xでシェアする":"Share on X",
+"🆕 新着":"🆕 New",
+"✅ 最近使われた":"✅ Recently used",
+"この2週間に増えたお店はありません":"No shops were added in the last 2 weeks",
+"まだ使えた報告があるお店はありません":"No shops have a payment report yet",
+"お試し表示なので、ひとことは保存していません":"Demo only, so the note was not saved",
+"現在地の利用が許可されていません。ブラウザの設定で許可してください":"Location is blocked. Allow it in the browser settings",
+"現在地の取得が時間切れになりました。もう一度お試しください":"Finding your location timed out. Please try again",
 });
 Object.assign(D,{"しばらく確認なし":"Not checked lately","🗓 まだ確認の記録はありません":"🗓 Not checked yet"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
@@ -252,6 +264,9 @@ const R=[
  [/^「(.+)」で 1 件を表示中$/,"Showing 1 for “$1”"],
  [/^使えた報告 (\d+)件$/,"$1 payment report(s)"],
  [/^使えた (\d+)$/,"Used $1"],
+ [/^🆕 新着 (\d+)$/,"🆕 New $1"],
+ [/^✅ 最近使われた (\d+)$/,"✅ Recently used $1"],
+ [/^追加 (\d+)\/(\d+)$/,"Added $1/$2"],
  [/^最近使われた日: (\d+)\/(\d+)$/,"Last used: $1/$2"],
  [/^(.+)のお店は、いまはありません$/,"No shops for $1 right now"],
  [/^ほか(\d+)件$/,"$1 more"],

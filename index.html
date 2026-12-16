@@ -671,7 +671,24 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 .findSt{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:700}
 .findSt[hidden]{display:none!important}
 .findSt button{margin-left:auto;background:none;border:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:4px 0}
-#nearQ{background:var(--sign);color:#000;font-weight:800}
+#nearQ{grid-column:1/-1;min-height:48px;height:auto;background:var(--sign);color:#000;font-weight:800;font-size:16px;box-shadow:2px 2px 0 #000}
+#nearQ.on{background:#000;color:#fff}
+.nearBar{grid-column:1/-1;display:flex;gap:8px;margin:0}
+.nearBar[hidden]{display:none!important}
+.nearBar .btn{flex:1;height:36px;font-size:13px}
+@media(max-width:600px){
+  .side:not(.open) .qrow{display:grid}
+  .side:not(.open) .qrow>#fltT,.side:not(.open) .qrow>#fltOn,.side:not(.open) .qrow>#findSt{display:none!important}
+}
+.fresh{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid var(--line)}
+.fresh button{flex:1;height:36px;border:2px solid #000;border-radius:999px;background:#fff;color:#000;font-weight:800;font-size:13px;cursor:pointer}
+.fresh button.on{background:var(--sign)}
+html.dark .fresh button{background:#232633;color:#f2f2ee;border-color:#cfd2da}
+html.dark .fresh button.on{background:var(--sign);color:#000}
+@media(max-width:600px){.side:not(.open) .fresh{display:none}}
+.netMode .fresh{display:none!important}
+.side>.fresh{order:6}
+#okShare{display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0;text-decoration:none;background:#000;color:#fff}
 .play{border-top:2px solid #000;background:var(--soft)}
 .play>summary{cursor:pointer;font-weight:800;padding:12px 16px;list-style:none;display:flex;align-items:center;gap:8px}
 .play>summary::-webkit-details-marker{display:none}
@@ -1161,7 +1178,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
       <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" hidden aria-label="ネットショップを登録">＋ 登録</button></div>
       <ul class="netList" id="netList"></ul>
     </div>
-    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 近くのお店</button><p class="fltOn" id="fltOn" hidden></p><p class="findSt" id="findSt" hidden></p></div>
+    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox">🔍 絞り込み<b id="fltN" hidden></b><span class="car" aria-hidden="true">▼</span></button><button type="button" class="btn alt" id="nearQ">📍 現在地から近い順</button><p class="nearBar" id="nearBar" hidden><button type="button" class="btn alt" id="nearRec">現在地に戻す</button><button type="button" class="btn alt" id="nearClr">近い順を解除</button></p><p class="fltOn" id="fltOn" hidden></p><p class="findSt" id="findSt" hidden></p></div>
     <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
     <div class="hub" id="hub">
       <button type="button" class="fdStrip" id="fdStrip"><b>📣 使えた報告</b><span id="fdLast">読み込み中…</span><i>もっと見る ›</i></button>
@@ -1181,6 +1198,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
       <summary>あそぶ・その他<i id="playN" hidden></i></summary>
       <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳</button><button type="button" class="btn alt" id="omB">おみくじ</button><button type="button" class="btn alt chatB" id="chatB" hidden>チャット<i id="badge"></i></button><a class="btn alt" href="/warikan">💴 JPYCわりかん（集金）</a><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">新着のお知らせ</button><button type="button" class="btn alt" id="themeB">画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
     </details>
+    <div class="fresh" id="fresh" role="group" aria-label="新しいお店と最近使われたお店"><button type="button" id="frNew" data-fr="new" aria-pressed="false">🆕 新着</button><button type="button" id="frUsed" data-fr="used" aria-pressed="false">✅ 最近使われた</button></div>
     <ul class="list" id="list"></ul>
     <p class="instRow"><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></p>
     <div class="foot" id="mode">読み込み中…</div>
@@ -1505,6 +1523,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <form class="card" id="okF">
     <h2 class="dela" id="okH">ツカエタ！ありがとう</h2>
     <div class="okBo"><picture><source srcset="bo-face.avif" type="image/avif"><img src="bo-face.webp?v=2" alt="" width="52" height="52" loading="lazy"></picture><p><b>スタンプゲット！</b><span id="okStN"></span><button type="button" class="lnk" id="okStB">スタンプ帳を見る</button></p></div>
+    <a class="btn" id="okShare" href="#" target="_blank" rel="noopener">Xでシェアする</a>
     <p class="hint"><b id="okN" translate="no"></b> の掲示板に、使えたときのひとことを残せます（任意）。次に行く人の参考になります。</p>
     <div class="okq" id="okQ"><button type="button" data-q="Polygonで払えた">Polygonで払えた</button><button type="button" data-q="Kaiaで払えた">Kaiaで払えた</button><button type="button" data-q="スムーズだった">スムーズだった</button><button type="button" data-q="少額から使えた">少額から使えた</button></div>
     <label class="fld"><span>ひとこと（200文字まで）</span><textarea id="okT" maxlength="200" rows="2" placeholder="例：レジでQRを出してもらって1分で完了"></textarea></label>
@@ -1974,8 +1993,9 @@ function focusSpot(s){
 // 上の検索：店名だけでなく住所・地名でも一覧を絞る。地名のときは、その場所の地図の中のお店も出す。
 let findState=null;
 const shopBlob=s=>norm([s.name,s.addr,s.plan,s.tags,s.note,s.cat,s.how,s.hoursNote,(s.payNet||[]).join(" "),(s.wallets||[]).join(" ")].filter(Boolean).join(" "));
-function listed(){const f=filtered();if(!findState)return f;const q=norm(findState.q),b=findState.bounds;
-  return f.filter(s=>(q&&shopBlob(s).includes(q))||(b&&b.contains([s.lat,s.lng])))}
+let freshMode="";
+function listed(){let f=filtered();if(findState){const q=norm(findState.q),b=findState.bounds;f=f.filter(s=>(q&&shopBlob(s).includes(q))||(b&&b.contains([s.lat,s.lng])))}
+  if(freshMode==="new")f=f.filter(isNew);else if(freshMode==="used")f=f.filter(s=>okTime(s)>0);return f}
 function findStatus(){const el=$("findSt");if(!el)return;if(!findState){el.hidden=true;el.innerHTML="";return}
   const n=listed().length;el.hidden=false;
   el.innerHTML=findState.pending?`<span>「${esc(findState.q)}」を検索中…</span><button type="button" id="findClr">検索を解除</button>`
@@ -2022,6 +2042,7 @@ const SITE_URL=new URL("./",location.origin+location.pathname).href;
 const goUrl=s=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lat+","+s.lng)+(nearFrom?"&origin="+encodeURIComponent(nearFrom.lat+","+nearFrom.lng):"");
 const spotUrl=s=>SITE_URL+"s/"+encodeURIComponent(s.id);// シェア用ページ（お店の名前入りカードが出る）→ 開くと #spot-ID へ
 const shareUrl=s=>"https://x.com/intent/post?text="+encodeURIComponent(`ここ！JPYCツカエル！\n${s.name}（${(PREFS[s.pref-1]||"")}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(spotUrl(s));
+const tsukaetaShareUrl=s=>"https://twitter.com/intent/tweet?text="+encodeURIComponent(`${s.name}でJPYC使えた！\n#JPYCツカエル`)+"&url="+encodeURIComponent(spotUrl(s));
 // ---- 移動販売の出店予定（日付・時間・場所。場所がわかれば地図にも出す）
 const schedMax=()=>{const d=new Date();d.setMonth(d.getMonth()+3);return ymd(d.getTime())};// 出店予定は3か月先まで
 const schedOf=s=>(s&&s.mobile&&Array.isArray(s.sched)?s.sched:[]).filter(x=>x&&typeof x.d==="string"&&x.d>=ymd(new Date())).sort((a,b)=>(a.d+(a.s||"")).localeCompare(b.d+(b.s||"")));
@@ -2096,7 +2117,7 @@ function schedNow(s,now=Date.now()){if(!s||!s.mobile||stOn(s))return[];const out
 const REGIONS=[["hk","北海道・東北",1,7],["kt","関東",8,14],["cb","中部",15,23],["kk","近畿",24,30],["cg","中国",31,35],["sk","四国",36,39],["ky","九州・沖縄",40,47]];
 function rgOpen(){try{return new Set(JSON.parse(localStorage.getItem("jpyc-rg-open")||'["kt"]'))}catch{return new Set(["kt"])}}
 function groupList(f){
-  const busy=nearFrom||findState||["fq","fp","fc","fm","fn"].some(id=>$(id)&&$(id).value);
+  const busy=nearFrom||findState||freshMode||["fq","fp","fc","fm","fn"].some(id=>$(id)&&$(id).value);
   if(busy||f.length<=15)return;
   const ul=$("list"),byId=new Map([...ul.children].map(li=>[li.querySelector("[data-go]")?.dataset.go,li]));
   const op=rgOpen(),frag=document.createDocumentFragment();
@@ -2147,13 +2168,13 @@ function render(){
   }
   for(const [id,m] of markers)if(!seen.has(id)){clusters.removeLayer(m);markers.delete(id)}
   // ふだんの並び：「ツカエタ」があるお店が上（新しく使えた順）、その下は新しく登録された順
-  const f=listed().sort(nearFrom?(a,b)=>distM(nearFrom,a)-distM(nearFrom,b):(a,b)=>(okTime(b)-okTime(a))||(((b.ok||[]).length>0)-((a.ok||[]).length>0))||(ms(b.at||0)-ms(a.at||0)));
+  const f=listed().sort(freshMode==="used"?(a,b)=>okTime(b)-okTime(a):freshMode==="new"?(a,b)=>(ms(b.at)||0)-(ms(a.at)||0):nearFrom?(a,b)=>distM(nearFrom,a)-distM(nearFrom,b):(a,b)=>(okTime(b)-okTime(a))||(((b.ok||[]).length>0)-((a.ok||[]).length>0))||(ms(b.at||0)-ms(a.at||0)));
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   sumText();
-  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedOf(s)[0]))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}</button></li>`).join(""):
-    `<li class="empty"><strong>${!spots.length?"まだ看板がありません":findState?.pending?"検索しています…":findState?"見つかりませんでした":($("fp").value&&!spots.some(s=>s.pref==$("fp").value))?"この都道府県には、まだお店がありません":"条件に合う場所はありません"}</strong>${!spots.length?"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。":findState?(findState.pending?"場所を探しています。":"検索を解除すると、すべてのお店に戻ります。"):($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。")}</li>`;
-  groupList(f);try{findStatus()}catch{}
+  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedOf(s)[0]))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}${freshMode==="new"&&s.at?`<span class="dist">追加 ${esc(md(ms(s.at)))}</span>`:""}</button></li>`).join(""):
+    `<li class="empty"><strong>${!spots.length?"まだ看板がありません":findState?.pending?"検索しています…":findState?"見つかりませんでした":freshMode==="new"?"この2週間に増えたお店はありません":freshMode==="used"?"まだ使えた報告があるお店はありません":($("fp").value&&!spots.some(s=>s.pref==$("fp").value))?"この都道府県には、まだお店がありません":"条件に合う場所はありません"}</strong>${!spots.length?"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。":findState?(findState.pending?"場所を探しています。":"検索を解除すると、すべてのお店に戻ります。"):freshMode?"ほかの条件を外すと見つかることがあります。":($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。")}</li>`;
+  groupList(f);try{findStatus()}catch{}try{freshUI()}catch{}
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const s=spots.find(x=>x.id===b.dataset.go);if(s)revealMk(s,m=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
@@ -2168,6 +2189,7 @@ map.on("popupopen",e=>{e.popup.getElement().querySelectorAll("details.more,detai
   });
 });});
 map.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{
+  ev.stopPropagation();
   const v=ev.target.closest("[data-v]"),ed=ev.target.closest("[data-e]"),dl=ev.target.closest("[data-d]");
   const rvo=ev.target.closest("[data-rvo]");if(rvo){const s=spots.find(x=>x.id===rvo.dataset.rvo);if(s)openReviews(s)}
   if(v)vote(v.dataset.id,v.dataset.v);
@@ -2416,7 +2438,7 @@ async function vote(id,v){
   const ok=new Set(s.ok||[]),ng=new Set(s.ng||[]);const A=v==="ok"?ok:ng,B=v==="ok"?ng:ok;
   if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
   if(v==="ok"&&ok.has(me))logStamp(s);
-  try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me));if(v==="ok"&&ok.has(me)&&F&&DB)openOkNote(s)}catch{say("記録できませんでした")}
+  try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me));if(v==="ok"&&ok.has(me)){$("okShare").href=tsukaetaShareUrl(s);openOkNote(s)}}catch{say("記録できませんでした")}
 }
 // ---------- BOくんのスタンプ帳：「ツカエタ」を押したお店が集まる ----------
 const RANKS=[[0,"見習い前"],[1,"見習い"],[3,"修行中"],[5,"一人前"],[10,"達人"],[20,"名人"],[50,"JPYC和尚"]];
@@ -2582,14 +2604,14 @@ $("stpB").onclick=openStamps;$("stX").onclick=closeStamps;$("stS").addEventListe
 $("okStB").onclick=()=>{const f=$("okStB").dataset.first;closeOk();f?openCert():openStamps()};
 // 「ツカエタ」のあとに一言（お店の掲示板に残ります）
 let okSpot=null;
-function openOkNote(s){okSpot=s;const n=stampSpots(s).length;$("okStN").textContent="（全部で"+n+"個）";
+function openOkNote(s){okSpot=s;$("okShare").href=tsukaetaShareUrl(s);const n=stampSpots(s).length;$("okStN").textContent="（全部で"+n+"個）";
   const first=n===1&&!lsGet("jpyc-first");if(first)lsSet("jpyc-first",{name:s.name,t:Date.now()});
   $("okStB").textContent=first?"はじめての記念証をもらう":"スタンプ帳を見る";$("okStB").dataset.first=first?"1":"";$("okN").textContent=s.name;$("okT").value="";$("okPh").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
 const closeOk=()=>{$("okS").classList.remove("open");okSpot=null};
 $("okX").onclick=closeOk;$("okS").addEventListener("click",e=>{if(e.target.id==="okS")closeOk()});
 $("okQ").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const t=$("okT");t.value=(t.value?t.value+" ":"")+b.dataset.q;t.focus()});
 $("okF").addEventListener("submit",async e=>{
-  e.preventDefault();const s=okSpot;if(!s)return;const t=[...$("okT").value.trim()].slice(0,200).join("");if(!t){closeOk();return}
+  e.preventDefault();const s=okSpot;if(!s)return;if(!F||!DB){closeOk();say("お試し表示なので、ひとことは保存していません",4000);return}const t=[...$("okT").value.trim()].slice(0,200).join("");if(!t){closeOk();return}
   const ph=$("okPh").value.trim();if(ph&&!PHOTO_RE.test(ph)){say("写真はXかInstagramの投稿URL（https://〜）を入れてください",4000);return}
   if(!profile.name){closeOk();say("表示名を決めてください");editProfile();return}
   const btn=$("okF").querySelector("[type=submit]");btn.disabled=true;
@@ -3742,22 +3764,32 @@ async function goHere(){
   try{const h=await getHere();showMe(h.lat,h.lng);map.flyTo([h.lat,h.lng],16,{duration:.8})}catch(err){geoErr(err)}finally{b.classList.remove("busy")}
 }
 
-// ---- 近くのお店
-$("nearB").onclick=()=>{
-  if(nearFrom){nearFrom=null;$("nearB").classList.remove("on");$("nearB").textContent="近くのお店（現在地）";if(meMarker){map.removeLayer(meMarker);meMarker=null}render();return}
-  if(!navigator.geolocation){say("この端末では現在地を使えません");return}
-  $("nearB").textContent="現在地を確認中…";
+// ---- 近くのお店（現在地から近い順）
+function geoMsg(err){if(!navigator.geolocation||(err&&err.code===0))return "この端末では現在地を使えません";if(err&&err.code===1)return "現在地の利用が許可されていません。ブラウザの設定で許可してください";if(err&&err.code===3)return "現在地の取得が時間切れになりました。もう一度お試しください";return "現在地を取得できませんでした"}
+function nearUI(on){$("nearB").classList.toggle("on",!!on);$("nearQ").textContent=on?"📍 近い順で表示中":"📍 現在地から近い順";const bar=$("nearBar");if(bar)bar.hidden=!on}
+function clearNear(){nearFrom=null;nearUI(false);if(meMarker){map.removeLayer(meMarker);meMarker=null}render();say("近い順を解除しました",2000)}
+function fitNear(){if(!nearFrom)return;
+  const ranked=spots.filter(s=>s.lat&&s.lng&&!stOn(s)).map(s=>[s,distM(nearFrom,s)]).sort((a,b)=>a[1]-b[1]);
+  const pick=ranked.filter((x,i)=>i<1||(i<6&&x[1]<15000)).slice(0,6);
+  const pts=[[nearFrom.lat,nearFrom.lng],...pick.map(([s])=>[s.lat,s.lng])];
+  const mob=innerWidth<=600;
+  try{map.fitBounds(L.latLngBounds(pts).pad(.15),{maxZoom:15,paddingTopLeft:[24,mob?70:40],paddingBottomRight:[24,mob?30:40]})}catch{map.setView([nearFrom.lat,nearFrom.lng],14)}}
+function startNear(){
+  if(!navigator.geolocation){say(geoMsg({code:0}));return}
+  $("nearQ").textContent="現在地を確認中…";
   navigator.geolocation.getCurrentPosition(p=>{
-    nearFrom={lat:p.coords.latitude,lng:p.coords.longitude};
-    $("nearB").classList.add("on");$("nearB").textContent="近い順を解除";
-    if(meMarker)map.removeLayer(meMarker);
-    meMarker=L.marker([nearFrom.lat,nearFrom.lng],{icon:L.divIcon({className:"",html:'<div class="me-dot"></div>',iconSize:[18,18]}),interactive:false,zIndexOffset:900}).addTo(map);
-    map.flyTo([nearFrom.lat,nearFrom.lng],15,{duration:.8});
-    $("fp").value="";render();
+    nearFrom={lat:p.coords.latitude,lng:p.coords.longitude};freshMode="";
+    nearUI(true);showMe(nearFrom.lat,nearFrom.lng);
+    openList();$("fp").value="";render();
+    setTimeout(fitNear,innerWidth<=600?280:40);
     const n=spots.filter(s=>distM(nearFrom,s)<3000).length;
     if(n)say(`3km以内に ${n} か所あります`);else{beAt=Date.now();emptyAreaHelp(nearFrom,"3km以内には、まだお店がないみたい…")}
-  },err=>{$("nearB").textContent="近くのお店（現在地）";say(err.code===1?"現在地の利用が許可されていません（ブラウザの設定で許可してください）":"現在地を取得できませんでした",5000)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
-};
+  },err=>{nearUI(!!nearFrom);say(geoMsg(err),5000)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+$("nearB").onclick=()=>{if(nearFrom){fitNear();return}startNear()};
+$("nearClr").onclick=clearNear;$("nearRec").onclick=()=>{if(nearFrom){showMe(nearFrom.lat,nearFrom.lng);fitNear()}};
+function freshUI(){const nn=spots.filter(isNew).length,un=spots.filter(s=>okTime(s)>0).length;const a=$("frNew"),b=$("frUsed");if(!a||!b)return;a.textContent=nn?`🆕 新着 ${nn}`:"🆕 新着";b.textContent=un?`✅ 最近使われた ${un}`:"✅ 最近使われた";a.classList.toggle("on",freshMode==="new");b.classList.toggle("on",freshMode==="used");a.setAttribute("aria-pressed",String(freshMode==="new"));b.setAttribute("aria-pressed",String(freshMode==="used"))}
+$("fresh").addEventListener("click",e=>{const b=e.target.closest("[data-fr]");if(!b)return;freshMode=freshMode===b.dataset.fr?"":b.dataset.fr;openList();render()});
 
 // ---- 通報
 let rpSpot=null;
