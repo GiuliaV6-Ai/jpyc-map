@@ -1106,6 +1106,13 @@ html.dark .cats button.on,html.dark .mchips button.on{background:var(--sign)}
 html.dark .m.me .bub{background:var(--sign);color:#000}
 html.dark .sheet{background:#0008}
 html.dark .emo .tabs2 button.on{background:var(--sign)}
+.find input{min-width:0}
+.find .areaSearch{align-self:center;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;white-space:nowrap;font-size:13px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.find .areaSearch:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+@media(max-width:600px){
+  .find{flex-wrap:wrap}
+  .find .areaSearch{flex:1 0 100%;justify-content:flex-start;min-height:44px;padding:0 4px}
+}
 </style>
 </head>
 <body>
@@ -1116,6 +1123,7 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
   <form class="find" id="findF" autocomplete="off">
     <input id="q" type="search" placeholder="店名・駅名・料理名・地名で探す" aria-label="店名・住所・地名で探す">
     <button class="btn alt" type="submit">探す</button>
+    <a class="areaSearch" href="/area">都道府県・カテゴリから探す</a>
   </form>
   <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">？</button>
   <button class="btn alt langB" id="langB" type="button" translate="no">🌐 JA</button>
