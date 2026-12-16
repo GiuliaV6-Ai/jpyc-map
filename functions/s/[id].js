@@ -78,7 +78,7 @@ export async function onRequestGet({ params, request }) {
     desc = `${s.name}：${stText}。近くのJPYC対応店は地図で探せます。`;
   } else if (s.tu) {
     title = `${s.name}でJPYCは使える？ 対象・支払い方法｜JPYCツカエルMAP`;
-    const payment = [s.how && `払い方：${s.how}`, s.nets.length && `対応チェーン：${s.nets.join("・")}`, s.wallets.length && `対応ウォレット：${s.wallets.join("・")}`].filter(Boolean);
+    const payment = [s.how && s.how !== "その他" && `払い方：${s.how}`, s.nets.length && `対応チェーン：${s.nets.join("・")}`, s.wallets.length && `対応ウォレット：${s.wallets.join("・")}`].filter(Boolean);
     desc = `${shopName}のJPYC決済実証実験は、${partial ? "一部売場のみ、" : ""}${ymd(s.tu)}までです。${s.st ? "臨時休業中。": ""}${payment.length ? payment.join("。") + "。" : "対象や支払い条件は店舗案内をご確認ください。"}`;
   } else {
     title = `${s.name}｜JPYCで払えるお店${pref ? `（${pref}）` : ""}｜JPYCツカエルMAP`;
