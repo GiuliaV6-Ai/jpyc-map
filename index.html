@@ -35,7 +35,8 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 </script>
 <meta name="google-site-verification" content="H0ipW_wHD2DrcbePQk5ugN-BRn7ykngl1FGturhw3jQ">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>JPYCツカエルMAP｜JPYCが使えるお店の地図・ネットショップ</title>
+<title>JPYCが使える店の地図｜JPYCツカエルMAP</title>
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#ffd60a">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -44,16 +45,16 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="ツカエルMAP">
 <meta property="og:title" content="ここ！JPYCツカエルMAP">
-<meta property="og:description" content="JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ。">
+<meta property="og:description" content="JPYCが使える店を地図で探せます。現在地から近い順、東京など都道府県別、ネットショップも。非公式のコミュニティマップです。">
 <meta property="og:image" content="https://jpyc-map.pages.dev/og/card-20261217.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jpyc-map.pages.dev/">
 <link rel="canonical" href="https://jpyc-map.pages.dev/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://jpyc-map.pages.dev/og/card-20261217.jpg">
-<meta name="description" content="JPYCで支払えるお店・場所を、みんなで日本地図に登録するマップ。ネットショップ・ECサイト・オンラインサービスの一覧も。">
+<meta name="description" content="JPYCが使える店を地図で探せます。現在地から近い順、東京など都道府県別、ネットショップも。非公式のコミュニティマップです。お支払い前に各店でご確認ください。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jpyc-map.pages.dev/#site","name":"JPYCツカエルMAP","alternateName":"ここ！JPYCツカエルMAP","url":"https://jpyc-map.pages.dev/","inLanguage":["ja","en","ko"],"description":"JPYC（日本円ステーブルコイン）で支払えるお店・場所とネットショップを、みんなで地図に登録するマップ。","publisher":{"@id":"https://jpyc-map.pages.dev/#org"}},{"@type":"Organization","@id":"https://jpyc-map.pages.dev/#org","name":"BushiDAO","url":"https://jpyc-map.pages.dev/","logo":"https://jpyc-map.pages.dev/icons/icon-512.png"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://jpyc-map.pages.dev/#site","name":"JPYCツカエルMAP","alternateName":["ここ！JPYCツカエルMAP","JPYCが使える店"],"url":"https://jpyc-map.pages.dev/","inLanguage":["ja","en","ko"],"description":"JPYCが使える店を、地図と都道府県から探す非公式のコミュニティマップ。","publisher":{"@id":"https://jpyc-map.pages.dev/#org"}},{"@type":"Organization","@id":"https://jpyc-map.pages.dev/#org","name":"BushiDAO","url":"https://jpyc-map.pages.dev/","logo":"https://jpyc-map.pages.dev/icons/icon-512.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"JPYCが使える店の地図","item":"https://jpyc-map.pages.dev/"}]}]}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
@@ -1196,14 +1197,14 @@ html.dark .emo .tabs2 button.on{background:var(--sign)}
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
     <details class="play" id="play">
       <summary>あそぶ・その他<i id="playN" hidden></i></summary>
-      <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳</button><button type="button" class="btn alt" id="omB">おみくじ</button><button type="button" class="btn alt chatB" id="chatB" hidden>チャット<i id="badge"></i></button><a class="btn alt" href="/warikan">💴 JPYCわりかん（集金）</a><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">新着のお知らせ</button><button type="button" class="btn alt" id="themeB">画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
+      <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳</button><button type="button" class="btn alt" id="omB">おみくじ</button><button type="button" class="btn alt chatB" id="chatB" hidden>チャット<i id="badge"></i></button><a class="btn alt" href="/for-shops">🏪 お店の方へ</a><a class="btn alt" href="/warikan">💴 JPYCわりかん（集金）</a><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">新着のお知らせ</button><button type="button" class="btn alt" id="themeB">画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
     </details>
     <div class="fresh" id="fresh" role="group" aria-label="新しいお店と最近使われたお店"><button type="button" id="frNew" data-fr="new" aria-pressed="false">🆕 新着</button><button type="button" id="frUsed" data-fr="used" aria-pressed="false">✅ 最近使われた</button></div>
     <ul class="list" id="list"></ul>
     <p class="instRow"><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></p>
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
-      <p><a class="lnk" href="/guide">JPYCはじめてガイド</a> ／ <a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="/terms" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button> <button type="button" class="lnk" id="imB" hidden>📥 まとめて登録（運営）</button></p></div>
+      <p><a class="lnk" href="/guide">JPYCはじめてガイド</a> ／ <a class="lnk" href="/for-shops">お店の方へ</a> ／ <a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="/terms" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button> <button type="button" class="lnk" id="imB" hidden>📥 まとめて登録（運営）</button></p></div>
   </aside>
 </div>
 </div>
@@ -3491,7 +3492,7 @@ function badge(){
   $("tBadge").textContent=d?" "+d:"";$("gBadge").textContent=g?" "+g:"";$("lBadge").textContent=l?" "+l:"";
   $("badge").textContent=n>99?"99+":n||"";$("badge").style.display=n?"inline-block":"none";
   if($("playN")){$("playN").hidden=!n;$("playN").textContent=n>99?"99+":n||"";}
-  document.title=(n?`(${n>99?"99+":n}) `:"")+"JPYCツカエルMAP｜JPYCが使えるお店の地図・ネットショップ";
+  document.title=(n?`(${n>99?"99+":n}) `:"")+"JPYCが使える店の地図｜JPYCツカエルMAP";
 }
 function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:profile.wa?" "+shortWa(profile.wa):""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}
 
