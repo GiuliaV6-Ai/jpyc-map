@@ -223,7 +223,8 @@ Object.assign(D,{
 "探しています…":"Searching…",
 "ログインなしでは260文字までです。長いときは短くするか、ログインして送ってください":"Without login, messages can be up to 260 characters. Shorten it, or log in to send a longer one.",
 "ログインなしのときは260文字までです。":"Without login, up to 260 characters.",
-"チャット・スタンプ帳・おみくじ・わりかんは、一覧の下の「あそぶ・その他」にまとまっています。":"Chat, the stamp book, fortune and bill-splitting are under “Play & more”, below the list."
+"チャット・スタンプ帳・おみくじ・わりかんは、一覧の下の「あそぶ・その他」にまとまっています。":"Chat, the stamp book, fortune and bill-splitting are under “Play & more”, below the list.",
+"まだ報告なし。使ったら教えてね":"No reports yet. Tell us if you pay here",
 });
 Object.assign(D,{"しばらく確認なし":"Not checked lately","🗓 まだ確認の記録はありません":"🗓 Not checked yet"});
 PREF_JA.forEach((p,i)=>{D[p]=PREF_EN[i];D[p.replace(/[都府県]$/,"")]=PREF_EN[i]});
@@ -249,6 +250,9 @@ const R=[
  [/^「(.+)」を検索中…$/,"Searching for “$1”…"],
  [/^「(.+)」の近くには、まだお店がありません$/,"No shops near “$1” yet"],
  [/^「(.+)」で 1 件を表示中$/,"Showing 1 for “$1”"],
+ [/^使えた報告 (\d+)件$/,"$1 payment report(s)"],
+ [/^使えた (\d+)$/,"Used $1"],
+ [/^最近使われた日: (\d+)\/(\d+)$/,"Last used: $1/$2"],
  [/^(.+)のお店は、いまはありません$/,"No shops for $1 right now"],
  [/^ほか(\d+)件$/,"$1 more"],
  [/^🔔 新着のお知らせ（(\d+)）$/,"🔔 New shop alerts ($1)"],
