@@ -25,7 +25,7 @@ button{cursor:pointer}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 360px;flex:1;min-height:0}
 .wrap{position:relative;min-height:0;display:grid}
 #map{min-height:0;background:#cfe3f5}
-.leaflet-container{font-family:inherit}
+.leaflet-container{font-family:inherit;overflow-anchor:none}
 .msg{position:fixed;z-index:5000;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-weight:700;line-height:1.6;width:max-content;max-width:min(86vw,420px)!important;padding:12px 18px!important;font-size:15px!important;background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px #0004;font-size:14px;display:none;max-width:92%;text-align:center}
 .side{border-left:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-height:0}
 .sum{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
@@ -625,7 +625,9 @@ html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 #map.far .spin{transform:scale(.8)}#map.vfar .spin{display:none}
 .btn .ic,.near .ic{width:20px;height:20px;flex:none;vertical-align:-4px;margin-right:6px}
 #wtB,#themeB{display:inline-flex;align-items:center;justify-content:center}
-#map:not(.photo) .leaflet-tile-pane{filter:saturate(.45) brightness(1.04)}/* 地図の色を少し落として、黄色い看板を目立たせる */
+/* 色の調整は、拡大で transform されるタイル枠自身に付ける。親の .leaflet-tile-pane に filter があると、Chrome が変形と重ねてタイルを横へずらして描く */
+#map:not(.photo) .leaflet-tile-container{filter:saturate(.45) brightness(1.04)}
+.leaflet-tile{filter:none!important}
 .foot .suke{margin:0 0 10px}.foot .suke a{display:flex;flex-direction:column;gap:2px;border:2px solid #000;border-radius:3px;box-shadow:2px 2px 0 #000;background:#fff;color:#000;text-decoration:none;padding:8px 12px;position:relative}
 .foot .suke a::after{content:"↗";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-weight:700}
 .foot .suke b{font-size:15px}.foot .suke span{font-size:12px;color:#444;padding-right:20px}
@@ -1139,8 +1141,8 @@ html.dark .tiles i.on,
 html.dark .wtc fieldset,
 html.dark .wtc label:has(input:checked),
 html.dark .zen{border-color:#cfd2da}
-html.dark .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
-html.dark #map.photo .leaflet-tile-pane{filter:brightness(.8)}
+html.dark .leaflet-tile-container{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}
+html.dark #map.photo .leaflet-tile-container{filter:brightness(.8)}
 html.dark .leaflet-container{background:#1b1e27}
 html.dark .leaflet-bar a,html.dark .leaflet-control-layers{background:#232633;color:#f2f2ee;border-color:#cfd2da}
 html.dark .leaflet-control-attribution{background:rgba(22,24,31,.8)!important;color:#ccc}html.dark .leaflet-control-attribution a{color:#9cc3ff}
