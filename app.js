@@ -1823,7 +1823,7 @@ function badge(){
   const g=grpUnread(),d=unread(),l=loungeNew(),b=boardNew(),n=d+l+b+g;
   $("tBadge").textContent=d?" "+d:"";$("gBadge").textContent=g?" "+g:"";$("lBadge").textContent=l?" "+l:"";
   $("badge").textContent=n>99?"99+":n||"";$("badge").style.display=n?"inline-block":"none";
-  if($("playN")){$("playN").hidden=!n;$("playN").textContent=n>99?"99+":n||"";}
+  if($("playN"))$("playN").hidden=true;
   document.title=(n?`(${n>99?"99+":n}) `:"")+"JPYCが使える店の地図｜JPYCツカエルMAP";
 }
 function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:profile.wa?" "+shortWa(profile.wa):""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}

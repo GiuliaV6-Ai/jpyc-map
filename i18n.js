@@ -223,7 +223,7 @@ Object.assign(D,{
 "探しています…":"Searching…",
 "ログインなしでは260文字までです。長いときは短くするか、ログインして送ってください":"Without login, messages can be up to 260 characters. Shorten it, or log in to send a longer one.",
 "ログインなしのときは260文字までです。":"Without login, up to 260 characters.",
-"チャット・スタンプ帳・おみくじ・わりかんは、一覧の下の「あそぶ・その他」にまとまっています。":"Chat, the stamp book, fortune and bill-splitting are under “Play & more”, below the list.",
+"チャットは画面上の「チャット」から開けます。スタンプ帳・おみくじ・わりかんは、一覧の下の「あそぶ・その他」にあります。":"Open chat from the Chat button. The stamp book, fortune and bill-splitting are under “Play & more”, below the list.",
 "まだ報告なし。使ったら教えてね":"No reports yet. Tell us if you pay here",
 "📍 現在地から近い順":"📍 Nearest to me",
 "📍 近い順で表示中":"📍 Sorted by distance",
