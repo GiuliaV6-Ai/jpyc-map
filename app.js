@@ -466,8 +466,9 @@ function fitShopsOnce(){if(initFit||!spots.length)return;initFit=true;
   const pts=spots.filter(x=>x.lat&&x.lng&&!stOn(x)).map(x=>[x.lat,x.lng]);if(!pts.length)return;
   const mob=innerWidth<=600;
   try{map.fitBounds(L.latLngBounds(pts),{maxZoom:pts.length===1?14:12,paddingTopLeft:[mob?60:80,mob?130:90],paddingBottomRight:[mob?60:80,mob?120:60]})}catch{}}
+let paintStampNav=()=>{};
 function render(){
-  if(!spotsLoaded){$("cnt").innerHTML=`<span class="cntWait">読み込み中…</span>`;if(!$("list").children.length)$("list").innerHTML=`<li class="empty"><strong>読み込み中…</strong></li>`;return}
+  if(!spotsLoaded){$("cnt").innerHTML=`<span class="cntWait">読み込み中…</span>`;if(!$("list").children.length)$("list").innerHTML=`<li class="empty"><strong>読み込み中…</strong></li>`;try{paintStampNav()}catch{}return}
   fitShopsOnce();try{ownerCheck()}catch{}
   shopGuide();watchSoon();todayAuto();
   for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on&&!!b.dataset.m);b.setAttribute("aria-pressed",on);if(!b.dataset.m)b.hidden=!$("fm").value}
@@ -492,6 +493,7 @@ function render(){
     `<li class="empty"><strong>${!spots.length?"まだ看板がありません":findState?.pending?"検索しています…":findState?"見つかりませんでした":freshMode==="new"?"この2週間に増えたお店はありません":freshMode==="used"?"まだ使えた報告があるお店はありません":($("fp").value&&!spots.some(s=>s.pref==$("fp").value))?"この都道府県には、まだお店がありません":"条件に合う場所はありません"}</strong>${!spots.length?"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。":findState?(findState.pending?"場所を探しています。":"検索を解除すると、すべてのお店に戻ります。"):freshMode?"ほかの条件を外すと見つかることがあります。":($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。")}</li>`;
   groupList(f);try{findStatus()}catch{}try{freshUI()}catch{}try{fillAreaNav()}catch{}
   if(netMode)try{renderNet()}catch{}
+  try{paintStampNav()}catch{}
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const s=spots.find(x=>x.id===b.dataset.go);if(s)revealMk(s,m=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
@@ -793,6 +795,7 @@ function openStamps(){
   drawTiles(new Set(a.map(x=>x.pref)));
   renderSbt();
   $("stS").classList.add("open");
+  if(!me)requestAnimationFrame(()=>{const el=$("stSbt");if(el&&$("stS").classList.contains("open"))el.scrollIntoView({block:"nearest"})});
   loadMySbt().then(()=>{if($("stS").classList.contains("open"))renderSbt()});
 }
 const closeStamps=()=>$("stS").classList.remove("open");
@@ -854,7 +857,18 @@ function renderSbt(){
     return `<li class="${id} ${got?"got":open?"open":"lock"}"><picture><source srcset="sbt/${id}.webp" type="image/webp"><img src="sbt/${id}.png" alt="${esc(name)}のFrog BO記念バッジ" width="96" height="96" loading="lazy"></picture><b>${esc(name)}</b><small>${esc(title)}・${need}店舗</small><span class="stt">${st}</span></li>`}).join("");
   $("stSbtP").innerHTML=`<span>${esc(text)}</span><i class="bar" aria-hidden="true"><i style="width:${pct}%"></i></i>`;
   $("stSbtB").hidden=!SBT_TIERS.some(([id,,,need])=>n>=need&&!sbtMine.has(id));
+  if($("stLoginB"))$("stLoginB").hidden=!!me;
+  paintStampNav();
 }
+paintStampNav=function(){
+  const n=me?stampSpots().length:0,claim=!!me&&SBT_TIERS.some(([id,,,need])=>n>=need&&!sbtMine.has(id));
+  for(const b of document.querySelectorAll(".stpGo")){
+    const c=b.querySelector(".stpC");if(c){c.hidden=n<1;c.textContent=n>99?"99+":String(n)}
+    const d=b.querySelector(".stpDot");if(d)d.hidden=!claim;
+    if(claim)b.title="申請できる記念SBTがあります";else b.removeAttribute("title");
+  }
+  const md=$("stpMenuDot");if(md)md.hidden=!claim;
+};
 function openSbtForm(){
   const n=stampSpots().length,open=SBT_TIERS.filter(([id,,,need])=>n>=need&&!sbtMine.has(id));
   if(!open.length){say("申請できる階級はありません");return}
@@ -867,6 +881,9 @@ function openSbtForm(){
 const SBT_ERR={bad_wallet:"ウォレットアドレスは 0x ではじまる42文字（0xと16進数40桁）で入れてください",bad_tier:"申請する階級を選んでください",auth:"ログインしてから申請してください",locked:"ツカエタの数がまだ足りないようです。少し待ってからもう一度お試しください",busy:"しばらくしてからもう一度お試しください",save:"申請を送れませんでした。時間をおいてもう一度お試しください",origin:"今は申請を受け付けていません"};
 const sbtNoteSaved=(saved,already)=>saved.length?"申請を受け付けました。月1〜2回のまとめて配布で、このウォレットに届きます。":already.length?"この階級は、このアカウントかこのアドレスですでに申請済みです。":SBT_ERR.locked;
 $("stSbtB").onclick=openSbtForm;
+$("stLoginB").onclick=()=>openLoginMenu();
+document.addEventListener("click",e=>{if(e.target.closest(".stpGo"))openStamps()});
+if(/^#stamps?$/.test(location.hash))setTimeout(()=>{if(!$("stS").classList.contains("open"))openStamps()},0);
 $("sbX").onclick=()=>$("sbS").classList.remove("open");
 $("sbS").addEventListener("click",e=>{if(e.target.id==="sbS")$("sbS").classList.remove("open")});
 $("sbW").addEventListener("input",()=>{const v=$("sbW").value.trim();if(!v||sbtNorm(v)){if($("sbE").textContent===SBT_ERR.bad_wallet)$("sbE").textContent="";return}if(v.length>=42||(v.length>1&&!/^0x/i.test(v.replace(/\s+/g,""))))$("sbE").textContent=SBT_ERR.bad_wallet});
@@ -1875,6 +1892,7 @@ function startAuth(){
       },e=>console.error(e));
     }
     showProfile();authUI();modeText();badge();render();watchReports();startWatch();startPresence();if(me)tryJoin();roomSeenAt={};
+    if(me)loadMySbt().then(()=>{paintStampNav();if($("stS").classList.contains("open"))renderSbt()});
     if(me)pendingClaim();
     if($("chat").classList.contains("open"))openChat(view.type==="dm"?{type:"lounge"}:view);
   });
@@ -2178,7 +2196,9 @@ function applyAreaQuery(){
 }
 function openFromHash(){
   try{applyAreaQuery()}catch{}
-  if(hashDone)return;const pm=location.hash.match(/^#pref-(\d{1,2})$/);
+  if(hashDone)return;
+  if(/^#stamps?$/.test(location.hash)){hashDone=true;openStamps();return}
+  const pm=location.hash.match(/^#pref-(\d{1,2})$/);
   if(pm){const n=+pm[1];if(n<1||n>47){hashDone=true;return}if(!spots.length)return;hashDone=true;const ps=spots.filter(x=>+x.pref===n);
     if(ps.length)map.fitBounds(L.latLngBounds(ps.map(x=>[x.lat,x.lng])).pad(.3),{maxZoom:14});else geocode(PREFS[n-1]).then(g=>{if(g)map.flyTo([g.lat,g.lng],9,{duration:.8})});
     say(`${PREFS[n-1]}：${ps.length}か所`);return}
