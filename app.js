@@ -2629,9 +2629,10 @@ const md=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()};
 // ツカエタを取り消して0件になったら「最後にツカエタ」は出さない
 const okTime=s=>s.okAt&&(s.ok||[]).length?ms(s.okAt):0;
 function lastChk(s){const a=[[okTime(s),"ツカエタ"],[+s.ck||0,"情報の更新"],[s.at?ms(s.at):0,"登録"]].filter(x=>x[0]>0).sort((x,y)=>y[0]-x[0]);return a[0]||[0,""]}
-// 一覧の新しさ。使えた日は okAt、情報を直した日は ck、載せた日は at。確認も利用も無い、または60日より古い店は「まだ使えますか？」
+// 一覧の新しさ。使えた日は okAt、情報を直した日は ck、載せた日は at。
+// 詳細の「最終確認」と同じく、この3つのうちいちばん新しい日を見る。日付が無い、または60日より古い店だけ「まだ使えますか？」
 const STALE_MS=60*86400000;
-const confirmAt=s=>Math.max(okTime(s),+s.ck||0);
+const confirmAt=s=>Math.max(okTime(s),+s.ck||0,s.at?ms(s.at):0);
 function isStale(s){const t=confirmAt(s);return !t||Date.now()-t>STALE_MS}
 function freshChip(s){
   const used=okTime(s),ck=+s.ck||0,at=s.at?ms(s.at):0;

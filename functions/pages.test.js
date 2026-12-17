@@ -60,17 +60,49 @@ async function env(fn) {
     Date.now = prev.now;
   }
 }
+function listenFrame(items) {
+  const body = JSON.stringify(items);
+  return `${body.length}\n${body}`;
+}
+function listenDocs(documents, { current = true } = {}) {
+  const items = [[1, [{ targetChange: { targetChangeType: "ADD", targetIds: [2] } }]]];
+  documents.forEach((d, i) => items.push([i + 2, [{ documentChange: { document: d, targetIds: [2] } }]]));
+  if (current) items.push([documents.length + 2, [{ targetChange: { targetChangeType: "CURRENT", targetIds: [2] } }]]);
+  return listenFrame(items);
+}
 function install(spots, online, reviews) {
   const calls = [];
+  const jobs = new Map();
+  let seq = 0;
   globalThis.fetch = async (url, init) => {
     calls.push({ url: String(url), init });
     const u = new URL(url);
     assert.equal(u.hostname, "firestore.googleapis.com");
     assert.equal(init && init.cf, undefined);
-    if (u.pathname.endsWith("/reviews")) return reviews ? reviews(u) : json(200, { documents: [] });
-    if (u.pathname.endsWith("/documents/spots")) return spots(u);
-    if (u.pathname.endsWith("/documents/online")) return online(u);
-    return json(404, { error: { code: 404 } });
+    assert.equal(u.pathname, "/google.firestore.v1.Firestore/Listen/channel");
+    assert.equal(u.pathname.includes("/v1/"), false);
+    if (init && init.method === "POST") {
+      const raw = String(init.body || "");
+      const msg = JSON.parse(decodeURIComponent(raw.split("req0___data__=")[1] || ""));
+      const col = msg.addTarget.query.structuredQuery.from[0].collectionId;
+      const parent = String(msg.addTarget.query.parent || "");
+      const handler = col === "reviews" || parent.includes("/spots/") ? reviews : col === "online" ? online : spots;
+      const res = await (handler ? handler(u) : json(200, { documents: [] }));
+      if (!res.ok) return res;
+      const body = await res.json();
+      const sid = "s" + (++seq);
+      jobs.set(sid, body);
+      const hello = `[[0,["c","${sid}","",8]]]`;
+      return new Response(`${hello.length}\n${hello}`, {
+        status: 200,
+        headers: { "x-http-session-id": "g" + sid, "content-type": "text/plain" },
+      });
+    }
+    const job = jobs.get(u.searchParams.get("SID"));
+    if (!job) return json(404, { error: { code: 404 } });
+    const docs = job.documents || [];
+    const current = !job.nextPageToken && job.current !== false;
+    return new Response(listenDocs(docs, { current }), { status: 200, headers: { "content-type": "text/plain" } });
   };
   globalThis.fetch.calls = calls;
   return calls;
@@ -232,17 +264,12 @@ serial("a later 429 serves the cached shops and does not replace them with 0", a
   });
 });
 
-serial("a partial list that then 429s is not cached as the whole catalog", async () => {
+serial("a listen that closes before CURRENT is not cached as the whole catalog", async () => {
   await env(async () => {
     let phase = "bad";
-    install(u => {
-      const token = u.searchParams.get("pageToken");
-      if (phase === "bad") {
-        if (!token) return json(200, { documents: [cafe], nextPageToken: "p2" });
-        return quota();
-      }
-      if (!token) return json(200, { documents: [cafe], nextPageToken: "p2" });
-      return json(200, { documents: [shop] });
+    install(() => {
+      if (phase === "bad") return json(200, { documents: [cafe], nextPageToken: "partial" });
+      return json(200, { documents: [cafe, shop] });
     }, allOnline);
     const failed = await getArea("");
     assert.equal(failed.status, 503);
