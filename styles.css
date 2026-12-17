@@ -761,7 +761,8 @@ html.dark #stpTop:focus-visible,html.dark #stpFab:focus-visible{outline-color:#f
 @media(max-width:1399px){
   #stpTop{display:none!important}
   #stpFab{display:inline-flex;position:absolute;z-index:640;left:10px;height:44px;padding:0 14px}
-  .popOpen #stpFab{display:none!important}
+  /* popOpen は #map に付く。ボタンは地図の兄弟なので、看板を開いているあいだだけ隠す */
+  body:has(#map.popOpen) #stpFab{display:none!important}
 }
 /* ズームと現在地の下。スマホはズームが無いので、現在地のすぐ下 */
 @media(min-width:601px) and (max-width:1399px){#stpFab{top:118px}}

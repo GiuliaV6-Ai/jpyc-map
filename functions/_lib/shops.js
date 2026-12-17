@@ -1,11 +1,14 @@
 // お店一覧の取得とエッジキャッシュ。
-// Cloudflare Pages Functions はリクエストのたびに Firestore REST を叩いていた。
-// 失敗（429 Quota exceeded を含む）を「0件」とみなすと、紹介ページは 404、
-// 都道府県ページは noindex の 0件、サイトマップは静的URLだけになる。
-// ここでは成功した一覧だけを caches.default に置き、失敗では上書きしない。
+// ブラウザは Firebase SDK の onSnapshot（Listen チャネル）で読む。
+// REST の documents.list と documents:runQuery は、同じ公開ルールでも
+// 429 Quota exceeded になり、地図は出るのに /area と /sitemap.xml だけ 503 になる。
+// ここでは SDK と同じ Listen チャネルを1回開き、CURRENT まで揃った一覧だけを使う。
+// 失敗（429 を含む）や、CURRENT の前に切れた一覧は「0件」にせず、キャッシュも上書きしない。
 const PROJECT = "jpyc-map";
-const API_KEY = "AIzaSyDOamphq-_lkGh9LNguNAokmlKSW3XbGoY"; // 公開して問題ない値（config.js と同じ）
-const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+const APP_ID = "1:646375994562:web:788a65c8db02f91355b75b"; // config.js と同じ公開アプリID
+const DATABASE = `projects/${PROJECT}/databases/(default)`;
+const LISTEN = "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel";
+const LISTEN_MS = 12000;
 
 export const FRESH_MS = 10 * 60 * 1000;
 export const STALE_MS = 24 * 60 * 60 * 1000;
@@ -17,8 +20,6 @@ export const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県
 export const SLUG = ["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
 const CATN = { "飲食": "food", "カフェ・バー": "cafe", "小売・ショップ": "shop", "サービス": "svc", "医療・ヘルスケア": "med", "治療院・ボディケア": "care", "美容・サロン": "beauty", "宿泊・観光": "stay", "神社・お寺": "shrine", "その他": "other" };
 const CAT_ORDER = ["food", "cafe", "shop", "svc", "med", "care", "beauty", "stay", "shrine", "other"];
-const SPOT_FIELDS = ["name","addr","cat","how","note","url","pref","hoursNote","open","close","closed","st","stNote","mobile","tags","payNet","wallets","ok","ng","okAt","ck","trialUntil","at","lat","lng","ov","oc","promo","promoUntil","ig","xa"];
-const ONLINE_FIELDS = ["name","url","genre","note","payNet"];
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const inflight = new WeakMap();
 
@@ -113,28 +114,109 @@ export function findSpot(catalog, id) {
   return ((catalog && catalog.spots) || []).find(s => s && s.id === id && s.name) || null;
 }
 
-async function fetchCollection(fetchImpl, col, fields) {
-  const out = [];
-  let token = "";
-  const mask = fields.map(f => "mask.fieldPaths=" + f).join("&");
-  for (let i = 0; i < 8; i++) {
-    const url = `${FS}/${col}?key=${API_KEY}&pageSize=300&${mask}${token ? "&pageToken=" + encodeURIComponent(token) : ""}`;
-    let r;
-    try {
-      // cf.cacheEverything は付けない。429 を成功と同じ時間キャッシュすると、空の一覧が固定される。
-      r = await fetchImpl(url, { method: "GET" });
-    } catch {
-      return { ok: false, docs: [] };
-    }
-    if (!r || !r.ok) return { ok: false, status: r && r.status, docs: [] };
+function listenHeaders(jsonBody) {
+  const h = {
+    "x-goog-api-client": "gl-js/ fire/10.12.2",
+    "x-firebase-gmpid": APP_ID,
+  };
+  if (jsonBody) h["content-type"] = "application/x-www-form-urlencoded";
+  return h;
+}
+function zx() {
+  return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+}
+// Listen の本文は「文字数\nJSON」。長さは UTF-8 のバイト数ではなく、文字数。
+function takeListenFrames(text, bag) {
+  while (text.length) {
+    const nl = text.indexOf("\n");
+    if (nl < 0 || nl > 20) return text;
+    const len = Number(text.slice(0, nl));
+    if (!Number.isFinite(len) || len < 0) { text = text.slice(nl + 1); continue; }
+    if (text.length < nl + 1 + len) return text;
+    const frame = text.slice(nl + 1, nl + 1 + len);
+    text = text.slice(nl + 1 + len);
     let j;
-    try { j = await r.json(); } catch { return { ok: false, docs: [] }; }
-    if (!j || j.error) return { ok: false, docs: [] };
-    for (const d of j.documents || []) out.push(d);
-    if (!j.nextPageToken) return { ok: true, docs: out };
-    token = String(j.nextPageToken);
+    try { j = JSON.parse(frame); } catch { bag.error = true; return text; }
+    absorbListen(j, bag);
   }
-  return { ok: true, docs: out };
+  return text;
+}
+function absorbListen(node, bag) {
+  if (!node || typeof node !== "object") return;
+  if (Array.isArray(node)) { for (const x of node) absorbListen(x, bag); return; }
+  if (node.__sm__) bag.error = true;
+  const ch = node.documentChange;
+  if (ch && ch.document && ch.document.name) bag.docs.set(ch.document.name, ch.document);
+  const del = node.documentDelete;
+  if (del && typeof del.document === "string") bag.docs.delete(del.document);
+  if (node.existenceFilter && typeof node.existenceFilter.count === "number") bag.filterCount = node.existenceFilter.count;
+  const tc = node.targetChange;
+  if (tc) {
+    if (tc.targetChangeType === "CURRENT") bag.current = true;
+    if (tc.targetChangeType === "REMOVE" && tc.cause) bag.error = true;
+  }
+}
+async function listenCollection(fetchImpl, collectionId, parent) {
+  const payload = {
+    database: DATABASE,
+    addTarget: {
+      targetId: 2,
+      query: {
+        parent: parent || DATABASE + "/documents",
+        structuredQuery: { from: [{ collectionId }] },
+      },
+    },
+  };
+  const openUrl = LISTEN + "?" + new URLSearchParams({
+    database: DATABASE, VER: "8", CVER: "22",
+    RID: String(100000 + Math.floor(Math.random() * 800000)),
+    zx: zx(), t: "1", "X-HTTP-Session-Id": "gsessionid",
+  });
+  const body = "count=1&ofs=0&req0___data__=" + encodeURIComponent(JSON.stringify(payload));
+  let opened;
+  try {
+    opened = await fetchImpl(openUrl, { method: "POST", headers: listenHeaders(true), body });
+  } catch {
+    return { ok: false, docs: [] };
+  }
+  if (!opened || !opened.ok) return { ok: false, status: opened && opened.status, docs: [] };
+  let openText = "";
+  try { openText = await opened.text(); } catch { return { ok: false, docs: [] }; }
+  const sid = (openText.match(/\["c","([^"]+)"/) || [])[1];
+  const gsession = opened.headers.get("x-http-session-id");
+  if (!sid || !gsession) return { ok: false, docs: [] };
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), LISTEN_MS);
+  const bag = { docs: new Map(), current: false, error: false, filterCount: null };
+  try {
+    const backUrl = LISTEN + "?" + new URLSearchParams({
+      database: DATABASE, VER: "8", RID: "rpc", SID: sid, AID: "0", CI: "0",
+      TYPE: "xmlhttp", zx: zx(), t: "1", gsessionid: gsession,
+    });
+    const back = await fetchImpl(backUrl, { headers: listenHeaders(false), signal: ac.signal });
+    if (!back || !back.ok || !back.body) return { ok: false, status: back && back.status, docs: [] };
+    const reader = back.body.getReader();
+    const dec = new TextDecoder();
+    let text = "";
+    while (!bag.current && !bag.error) {
+      const step = await reader.read();
+      if (step.done) break;
+      text += dec.decode(step.value, { stream: true });
+      text = takeListenFrames(text, bag);
+    }
+  } catch {
+    if (!bag.current) return { ok: false, docs: [] };
+  } finally {
+    clearTimeout(timer);
+    try { ac.abort(); } catch { /* 読み終えたあとの切断 */ }
+  }
+  if (bag.error || !bag.current) return { ok: false, docs: [] };
+  if (bag.filterCount != null && bag.filterCount !== bag.docs.size) return { ok: false, docs: [] };
+  return { ok: true, docs: [...bag.docs.values()] };
+}
+
+async function fetchCollection(fetchImpl, col) {
+  return listenCollection(fetchImpl, col, DATABASE + "/documents");
 }
 
 function catalogRequest(origin) {
@@ -174,8 +256,8 @@ export async function loadCatalog({ cache, fetchImpl, origin, now }) {
   const run = async () => {
     const fetchFn = fetchImpl || globalThis.fetch;
     const [spots, online] = await Promise.all([
-      fetchCollection(fetchFn, "spots", SPOT_FIELDS),
-      fetchCollection(fetchFn, "online", ONLINE_FIELDS),
+      fetchCollection(fetchFn, "spots"),
+      fetchCollection(fetchFn, "online"),
     ]);
     if (!spots.ok || !online.ok) {
       if (hit && hit.body && isStaleOk(hit.at, now)) {
@@ -206,14 +288,11 @@ export async function loadReviews(id, { cache, fetchImpl, origin, now }) {
   if (hit && Array.isArray(hit.body) && isFresh(hit.at, now)) return hit.body;
   try {
     const fetchFn = fetchImpl || globalThis.fetch;
-    const r = await fetchFn(`${FS}/spots/${encodeURIComponent(id)}/reviews?key=${API_KEY}&pageSize=50`, { method: "GET" });
-    if (r && r.ok) {
-      const j = await r.json();
-      if (j && !j.error) {
-        const reviews = (j.documents || []).map(d => d.fields || {});
-        await cachePutJson(cache, key, reviews, now);
-        return reviews;
-      }
+    const got = await listenCollection(fetchFn, "reviews", `${DATABASE}/documents/spots/${id}`);
+    if (got.ok) {
+      const reviews = got.docs.map(d => (d && d.fields) || {});
+      await cachePutJson(cache, key, reviews, now);
+      return reviews;
     }
   } catch { /* 口コミが取れなくても紹介ページ自体は出す */ }
   if (hit && Array.isArray(hit.body)) return hit.body;
