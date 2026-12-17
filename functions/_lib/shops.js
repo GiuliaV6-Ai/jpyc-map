@@ -4,6 +4,7 @@
 // 429 Quota exceeded になり、地図は出るのに /area と /sitemap.xml だけ 503 になる。
 // ここでは SDK と同じ Listen チャネルを1回開き、CURRENT まで揃った一覧だけを使う。
 // 失敗（429 を含む）や、CURRENT の前に切れた一覧は「0件」にせず、キャッシュも上書きしない。
+import { normCat } from "../../cat.js";
 const PROJECT = "jpyc-map";
 const APP_ID = "1:646375994562:web:788a65c8db02f91355b75b"; // config.js と同じ公開アプリID
 const DATABASE = `projects/${PROJECT}/databases/(default)`;
@@ -312,7 +313,7 @@ export function sitemapPaths(catalog, now) {
   const cats = new Set();
   for (const s of spots) {
     if (s.pref >= 1 && s.pref <= 47) prefs.add(s.pref);
-    const c = CATN[s.cat];
+    const c = CATN[normCat(s.cat)];
     if (c) cats.add(c);
   }
   for (let i = 0; i < SLUG.length; i++) if (prefs.has(i + 1)) paths.push("/area/" + SLUG[i]);

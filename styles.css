@@ -93,6 +93,9 @@ button{cursor:pointer}
 .pop .a{color:var(--mute);margin:2px 0 6px}
 .pop .meta{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
 .pop .meta span{background:var(--soft);border-radius:6px;padding:1px 7px;font-size:12px}
+.pop .catPill{display:inline-block;margin:2px 0 4px;background:#fff3a0;color:#000;border:1.5px solid #000;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:800}
+.pop .catBody .catWrap{display:inline-flex;align-items:center;background:var(--soft);border-radius:6px;padding:1px 7px}
+.pop .catBody .catWrap span{background:transparent;padding:0;border-radius:0}
 .pop .note{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .pop .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .pop .trust{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -1248,6 +1251,8 @@ html.dark .menuDot{border-color:#14161d;background:#ff4d6a}
 .appMenuH h2{margin:0;flex:1;font-size:20px;line-height:1.1}
 .appMenuH .btn{width:40px;height:40px;padding:0}
 .menuSec{margin:10px 14px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mute)}
+.menuNote,.opLine{margin:8px 14px 2px;font-size:12px;font-weight:700;color:var(--ink)}
+.opLine{margin:0 0 8px}
 .menuList{display:flex;flex-direction:column;gap:4px;padding:0 10px}
 .menuList>.btn,.menuList>.menuItem{width:100%;min-height:44px;height:auto;justify-content:flex-start;text-align:left;gap:8px;padding:8px 12px;white-space:normal}
 .menuItem{display:flex;align-items:center;box-sizing:border-box;border:2px solid #000;border-radius:3px;background:#fff;color:#000;font-weight:800;text-decoration:none;box-shadow:2px 2px 0 #000}

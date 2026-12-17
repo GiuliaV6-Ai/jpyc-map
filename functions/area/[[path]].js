@@ -2,11 +2,13 @@
 // 検索エンジンや人が直接読めるように、お店の情報をそのままHTMLに書き出す。
 // 一覧はエッジにキャッシュする。Firestore が失敗した 0件は保存せず、前回の成功分を出す。
 import { loadCatalog, visibleSpots, withEdgeCache, NO_STORE, PUBLIC_CACHE } from "../_lib/shops.js";
+import { normCat } from "../../cat.js";
 const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const SLUG = ["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
 const REGIONS = [["北海道・東北",0,7],["関東",7,14],["中部",14,23],["近畿",23,30],["中国",30,35],["四国",35,39],["九州・沖縄",39,47]];
 const CATS = [["飲食","food","🍴"],["カフェ・バー","cafe","☕"],["小売・ショップ","shop","🏬"],["サービス","svc","🤝"],["医療・ヘルスケア","med","🏥"],["治療院・ボディケア","care","💆"],["美容・サロン","beauty","💇"],["宿泊・観光","stay","🏨"],["神社・お寺","shrine","⛩️"],["その他","other","📍"]];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const catOf = s => normCat(s && s.cat);
 
 function page({ origin, path, title, desc, h1, lead, body, noindex, ld }) {
   const url = origin + path;
@@ -63,10 +65,10 @@ footer{max-width:760px;margin:24px auto 0;padding:16px;font-size:12px;color:#555
 function shopList(list, origin, { showPref } = {}) {
   if (!list.length) return `<p class="empty">まだ登録がありません。JPYCで払えるお店を知っていたら、地図に登録してみませんか？（無料）</p><a class="go" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>`;
   const items = list.map(s => {
-    const c = CATS.find(x => x[0] === s.cat);
+    const c = CATS.find(x => x[0] === catOf(s));
     const st = s.st === "移転" ? "移転しました" : s.st ? "臨時休業中" : "";
     return `<li><h3><a href="/s/${esc(s.id)}">${c ? c[2] + " " : ""}${esc(s.name)}</a></h3>
-<p class="meta">${showPref && PREFS[s.pref - 1] ? `<span class="tag">${esc(PREFS[s.pref - 1])}</span>` : ""}<span class="tag">${esc(s.cat || "その他")}</span>${s.mobile ? `<span class="tag">移動販売</span>` : ""}${s.tu ? `<span class="tag">実証実験・${new Date(s.tu + 9 * 3600000).toISOString().slice(5, 10).replace("-", "/").replace(/^0/, "")}まで</span>` : ""}${st ? `<span class="st">${st}</span>` : ""}</p>
+<p class="meta">${showPref && PREFS[s.pref - 1] ? `<span class="tag">${esc(PREFS[s.pref - 1])}</span>` : ""}<span class="tag">${esc(catOf(s))}</span>${s.mobile ? `<span class="tag">移動販売</span>` : ""}${s.tu ? `<span class="tag">実証実験・${new Date(s.tu + 9 * 3600000).toISOString().slice(5, 10).replace("-", "/").replace(/^0/, "")}まで</span>` : ""}${st ? `<span class="st">${st}</span>` : ""}</p>
 <p class="meta">${esc(s.addr)}</p>
 ${s.okAt ? `<p class="meta" style="color:#14532d;font-weight:700">✅ 最後に使えた：${new Date(s.okAt + 9 * 3600e3).toISOString().slice(0, 10).replace(/-0?/g, (m, i) => i === 4 ? "年" : "月").replace(/$/, "日")}</p>` : ""}
 ${s.hours ? `<p class="meta">営業時間：${esc(s.hours)}</p>` : ""}
@@ -195,7 +197,7 @@ ${tipSection()}
     if (i < 0) return redirectTo(origin, "/area");
     const pref = PREFS[i], list = spots.filter(s => s.pref === i + 1).sort(byName);
     if (!list.length && spots.length) return redirectTo(origin, "/area");
-    const cats = CATS.map(c => [c, list.filter(s => s.cat === c[0]).length]).filter(x => x[1]);
+    const cats = CATS.map(c => [c, list.filter(s => catOf(s) === c[0]).length]).filter(x => x[1]);
     const counts = PREFS.map((_, k) => spots.filter(s => s.pref === k + 1).length);
     const short = shortName(pref);
     const body = `<p class="crumb"><a href="/">JPYCツカエルMAP</a> ＞ <a href="/area">エリア</a> ＞ ${esc(pref)}</p>
@@ -218,7 +220,7 @@ ${list.length ? `<a class="go alt" href="/?guide=shop">＋ ${esc(pref)}のお店
   if (seg[0] === "cat" && seg[1]) {
     const c = CATS.find(x => x[1] === seg[1]);
     if (!c) return redirectTo(origin, "/area");
-    const list = spots.filter(s => s.cat === c[0]).sort((a, b) => a.pref - b.pref || byName(a, b));
+    const list = spots.filter(s => catOf(s) === c[0]).sort((a, b) => a.pref - b.pref || byName(a, b));
     const body = `<p class="crumb"><a href="/area">都道府県・カテゴリ</a> ＞ ${esc(c[0])}</p>${shopList(list, origin, { showPref: true })}${list.length ? `<a class="go" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>` : ""}`;
     return view(page({ origin, path: "/area/cat/" + c[1], title: c[1]==="shrine"?`JPYCで納められる神社・お寺（${list.length}件）｜JPYCツカエルMAP`:`JPYCが使える${c[0]}のお店（${list.length}件）｜JPYCツカエルMAP`, desc: c[1]==="shrine"?`お賽銭・御朱印・授与品などにJPYCが使える神社・お寺の一覧です。現在${list.length}件。`:`JPYCで支払える「${c[0]}」のお店の一覧です。現在${list.length}件。`, noindex: !list.length, h1: c[1]==="shrine"?`⛩️ JPYCで納められる神社・お寺（${list.length}件）`:`${c[2]} JPYCが使える「${c[0]}」（${list.length}件）`, lead: "", body }), list.length > 0);
   }
@@ -231,7 +233,7 @@ ${list.length ? `<a class="go alt" href="/?guide=shop">＋ ${esc(pref)}のお店
 <h2>エリアから探す</h2>
 ${REGIONS.map(([r, a, b]) => { const bits = PREFS.slice(a, b).map((p, k) => { const i = a + k; return cnt[i] ? `<li><a href="/area/${SLUG[i]}">${esc(shortName(p))}<b>${cnt[i]}</b></a></li>` : ""; }).join(""); return bits ? `<h3 style="font-size:15px;margin:12px 0 6px">${r}</h3><ul class="grid">${bits}</ul>` : ""; }).join("")}
 <h2>カテゴリから探す</h2>
-<ul class="grid">${CATS.map(c => { const n = spots.filter(s => s.cat === c[0]).length; return n ? `<li><a href="/area/cat/${c[1]}">${c[2]} ${esc(c[0])}<b>${n}</b></a></li>` : ""; }).join("")}<li><a href="/area/online">🛍️ ネットで使える</a></li></ul>
+<ul class="grid">${CATS.map(c => { const n = spots.filter(s => catOf(s) === c[0]).length; return n ? `<li><a href="/area/cat/${c[1]}">${c[2]} ${esc(c[0])}<b>${n}</b></a></li>` : ""; }).join("")}<li><a href="/area/online">🛍️ ネットで使える</a></li></ul>
 ${tipSection()}
 <a class="go alt" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>`;
   const areaItems = PREFS.map((p, i) => ({ p, n: cnt[i], slug: SLUG[i] })).filter(x => x.n);
