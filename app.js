@@ -298,9 +298,11 @@ const MOB_ADDR="移動販売（出店場所は日によって変わります）"
 // 出店の日は出店場所の「🚚 移動販売」、「今ここで営業中」のときは今の場所に出る
 const roaming=s=>!!(s&&s.mobile&&!isLive(s)&&(s.addr===MOB_ADDR||prefsIn(s.addr||"").length>1));
 // 看板を開く。隠れている移動販売の看板は、次の出店場所（なければ登録した位置）に一時的に出して開き、閉じたら片づける
+// 次の出店（今日の分は、もう終わっていたら飛ばす）
+function schedNext(s,needLL){const now=Date.now();return schedOf(s).find(x=>{if(needLL&&!x.lat)return false;const w=schedWin(x);return !w||w.to>now})}
 function revealMk(s,fn){const m=markers.get(s.id);if(!m)return;
   if(clusters.hasLayer(m)){clusters.zoomToShowLayer(m,()=>fn(m));return}
-  const nx=schedOf(s).find(x=>x.lat);m.setLatLng(nx?[nx.lat,nx.lng]:[s.lat,s.lng]);
+  const nx=schedNext(s,true);m.setLatLng(nx?[nx.lat,nx.lng]:[s.lat,s.lng]);
   if(!map.hasLayer(m)){m.addTo(map);m.once("popupclose",()=>{if(!clusters.hasLayer(m))map.removeLayer(m)})}
   fn(m)}
 function focusSpot(s){
@@ -507,7 +509,7 @@ function render(){
   $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   sumText();
-  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedOf(s)[0]))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}${freshMode==="new"&&s.at?`<span class="dist">追加 ${esc(md(ms(s.at)))}</span>`:""}</button></li>`).join(""):
+  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedNext(s)))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}${freshMode==="new"&&s.at?`<span class="dist">追加 ${esc(md(ms(s.at)))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${!spots.length?"まだ看板がありません":findState?.pending?"検索しています…":findState?"見つかりませんでした":freshMode==="new"?"この2週間に増えたお店はありません":freshMode==="used"?"まだ使えた報告があるお店はありません":($("fp").value&&!spots.some(s=>s.pref==$("fp").value))?"この都道府県には、まだお店がありません":"条件に合う場所はありません"}</strong>${!spots.length?"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。":findState?(findState.pending?"場所を探しています。":"検索を解除すると、すべてのお店に戻ります。"):freshMode?"ほかの条件を外すと見つかることがあります。":($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。")}</li>`;
   groupList(f);try{findStatus()}catch{}try{freshUI()}catch{}try{fillAreaNav()}catch{}
   if(netMode)try{renderNet()}catch{}
