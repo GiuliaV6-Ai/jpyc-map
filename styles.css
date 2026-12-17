@@ -664,6 +664,24 @@ html.dark .areaNav a{background:#232633;color:#f2f2ee;border-color:#cfd2da}
 .hintBar .hintX{flex:none;width:32px;height:32px;border:2px solid #000;background:#fff;border-radius:6px;font-weight:700}
 html.dark .hintBar{background:#232633;color:#f2f2ee;border-color:#cfd2da}
 html.dark .hintBar .hintX{background:#232633;color:#f2f2ee;border-color:#cfd2da}
+#fltT{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 14px;border-radius:999px;border:1.5px solid #111;background:#fff;color:#111;box-shadow:0 1px 0 rgba(0,0,0,.12);font-weight:800;letter-spacing:.01em;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease,transform .12s ease}
+#fltT .fltI,#fltT .car{flex:none;display:block}
+#fltT .car{transition:transform .2s ease}
+#fltT[aria-expanded="true"] .car,.fltOpen #fltT .car{transform:rotate(180deg)}
+#fltT:hover{background:#fff8d6}
+#fltT[aria-expanded="true"]{background:var(--sign);border-color:#111}
+#fltT:has(#fltN:not([hidden])){background:#fff8d6}
+#fltT:focus{outline:none}
+#fltT:focus-visible{outline:2px solid #111;outline-offset:3px}
+#fltT #fltN{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#e5173a;color:#fff;font-size:12px;font-weight:800;line-height:1;letter-spacing:0}
+html.dark #fltT{background:#1c2030;color:#f4f5f8;border-color:#3c445c;box-shadow:none}
+html.dark #fltT:hover{background:#262b3d;border-color:#5c657f}
+html.dark #fltT:has(#fltN:not([hidden])){background:#2c2814;border-color:#ffd60a;color:#ffe9a0}
+html.dark #fltT[aria-expanded="true"]{background:#ffd60a;color:#14161d;border-color:#ffd60a}
+html.dark #fltT:focus-visible{outline:2px solid #ffd60a;outline-offset:3px}
+html.dark #fltT #fltN{background:#ff4d6a;color:#14161d}
+html.dark #fltT[aria-expanded="true"] #fltN{background:#14161d;color:#ffd60a}
+@media (prefers-reduced-motion:reduce){#fltT,#fltT .car{transition:none}}
 .pop .sch{margin:6px 0;display:flex;flex-direction:column;gap:4px}.pop .sch b{font-size:13px}
 .pop .schI{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;border:2px solid #000;background:#fff;padding:4px 8px;border-radius:3px;font:inherit;cursor:pointer;color:#000}
 .pop .schI:disabled{cursor:default;opacity:1}.pop .schI.td{background:#ffe3c2;border-color:#ff8a00}
