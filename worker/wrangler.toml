@@ -1,4 +1,5 @@
 # Cloudflare の自動デプロイ（Workers Builds）用。秘密の値はここには書かず、ダッシュボードの Secret に入れます。
+# 任意: RESEND_API_KEY / NOTIFY_EMAIL / RESEND_FROM（記念SBTの申請メール。無いときは送らない）
 # main ブランチに push すると自動でデプロイされます（ルート: /worker）。
 name = "jpyc-x-login"
 main = "x-login.bundle.js"

@@ -11,10 +11,15 @@
 //   X_CLIENT_SECRET  X アプリの OAuth 2.0 Client Secret
 //   FB_SERVICE_ACCOUNT  Firebase の秘密鍵ファイル（JSON）の中身をまるごと
 //   NONCE_KEY        ウォレットログイン用の合言葉（ランダムな長い文字列）
+//
+// 任意（無いときは何もしない。記念SBTの新しい申請をメールで知らせる）
+//   RESEND_API_KEY   Resend の API キー
+//   NOTIFY_EMAIL     届き先のメールアドレス
+//   RESEND_FROM      差出人。未設定なら JPYCツカエルMAP <onboarding@resend.dev>
 
 import { secp256k1 } from "@noble/curves/secp256k1";
 import { keccak_256 } from "@noble/hashes/sha3";
-import { SBT_NEED, sbtDocId, sbtNormAddress, sbtPickTiers } from "./sbt.js";
+import { SBT_NEED, sbtClaimMail, sbtDocId, sbtMailFrom, sbtNormAddress, sbtPickTiers, sbtTestMail } from "./sbt.js";
 
 // ログインを受け付けるサイト（ここに無い場所からは使えません）
 const SITES = {
@@ -32,7 +37,7 @@ export default {
     ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message)));
     ctx.waitUntil(pushCleanup(env).catch((e) => console.log("push cleanup", e && e.message)));
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     try {
       // 今日のバックアップがまだなら取る（1日1回まで。中身は返さず件数だけ）
@@ -42,6 +47,13 @@ export default {
       if (url.pathname === "/status") return cors(json({ x: (await xPaused(env)) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       // Discord につながっているかの確認（試しの投稿を1回。10分に1回まで）
       if (url.pathname === "/discord/test") return json(await discordTest(env));
+      // 記念SBTのメール通知が設定されているか（宛先も鍵も返さない）
+      if (url.pathname === "/mail/status") return json({ configured: mailConfigured(env) });
+      // 試しのメールを1通（5分に1回まで）
+      if (url.pathname === "/mail/test") {
+        if (req.method !== "GET") return json({ ok: false, error: "method" }, 405);
+        return json(await mailTest(env));
+      }
       // Discord への送信がちゃんと回っているか（最後に動いた時刻と、どこまで見たかだけ。中身は出さない）
       if (url.pathname === "/discord/status") return json({ webhook: !!env.DISCORD_WEBHOOK, lastRun: +((await env.STATE.get("dc:lastrun")) || 0) || null, seen: Object.fromEntries(await Promise.all(DC_COLS.map(async ([c]) => [c, +((await env.STATE.get("dc:seen:" + c)) || 0) || null]))) });
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
@@ -56,7 +68,7 @@ export default {
         const origin = siteOf(req.headers.get("Origin") || "");
         if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
         if (req.method !== "POST" || !origin) return json({ error: "origin" }, 403);
-        return cors(await sbtClaim(req, env), origin);
+        return cors(await sbtClaim(req, env, ctx), origin);
       }
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
@@ -412,6 +424,41 @@ async function discordTest(env) {
   return { ok: await dcPost(env, "✅ JPYCツカエルMAP とつながりました。新しいお店の登録と、運営へのお知らせ（情報提供・オーナー申請・通報・お問い合わせ）が、ここに届きます。") };
 }
 
+// ---- 記念SBTの申請をメールで知らせる（Resend。鍵が無いときは送らない）----
+const mailConfigured = (env) => !!(env && String(env.RESEND_API_KEY || "").trim() && String(env.NOTIFY_EMAIL || "").trim());
+async function resendSend(env, mail) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: "Bearer " + String(env.RESEND_API_KEY).trim(), "content-type": "application/json" },
+    body: JSON.stringify({ from: sbtMailFrom(env.RESEND_FROM), to: [String(env.NOTIFY_EMAIL).trim()], subject: mail.subject, text: mail.text }),
+  });
+  try { await r.text(); } catch {}
+  if (!r.ok) console.log("resend", r.status);
+  return r.ok;
+}
+async function sendSbtClaimMail(env, info) {
+  try {
+    if (!mailConfigured(env)) return;
+    await resendSend(env, sbtClaimMail(info));
+  } catch (e) { console.log("sbt mail", e && e.message); }
+}
+function queueSbtMail(env, ctx, info) {
+  if (!mailConfigured(env)) return;
+  const job = sendSbtClaimMail(env, info);
+  try { if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(job); } catch (e) { console.log("sbt mail", e && e.message); }
+}
+async function mailTest(env) {
+  if (!mailConfigured(env)) return { ok: false, error: "RESEND_API_KEY と NOTIFY_EMAIL が入っていません" };
+  if (!env.STATE) return { ok: false, error: "いま試せません" };
+  try {
+    if (await env.STATE.get("mail:test")) return { ok: false, error: "試しのメールは5分に1回までです" };
+    await env.STATE.put("mail:test", "1", { expirationTtl: 300 });
+  } catch (e) { console.log("mail test", e && e.message); return { ok: false, error: "いま試せません" }; }
+  try {
+    return (await resendSend(env, sbtTestMail())) ? { ok: true } : { ok: false, error: "送信できませんでした" };
+  } catch (e) { console.log("mail test", e && e.message); return { ok: false, error: "送信できませんでした" }; }
+}
+
 // ---- ログインなしの「お店の情報提供」----
 // 店名と場所だけを受け取り、Firestore の tips に入れる（管理者だけが読める）。
 // 連投よけ：同じ回線から1時間に5件、全体で1日300件まで。IPそのものは保存しない。
@@ -518,7 +565,7 @@ async function tiersOwnedBy(tok, uid) {
   }
   return owned;
 }
-async function sbtClaim(req, env) {
+async function sbtClaim(req, env, ctx) {
   let b;
   try { const t = await req.text(); if (t.length > 4000) return json({ error: "too_long" }, 413); b = JSON.parse(t); } catch { return json({ error: "bad_request" }, 400); }
   if (b.hp) return json({ ok: true, saved: [], already: [], locked: [] });
@@ -544,6 +591,13 @@ async function sbtClaim(req, env) {
   try { tok = await googleToken(env); stamps = await countOkSpots(tok, uid); owned = await tiersOwnedBy(tok, uid); }
   catch (e) { console.log("sbt count", e && e.message); return json({ error: "save" }, 500); }
   const saved = [], already = [], locked = [];
+  const at = new Date().toISOString();
+  let mailed = false;
+  const notify = () => {
+    if (mailed || !saved.length) return;
+    mailed = true;
+    queueSbtMail(env, ctx, { tiers: saved, stamps, nick, xh, address, at });
+  };
   for (const tier of tiers) {
     if (stamps < SBT_NEED[tier]) { locked.push(tier); continue; }
     if (owned.has(tier)) { already.push(tier); continue; }
@@ -551,14 +605,15 @@ async function sbtClaim(req, env) {
     const fields = {
       tier: { stringValue: tier }, address: { stringValue: address }, quantity: { integerValue: "1" },
       stamps: { integerValue: String(stamps) }, nick: { stringValue: nick }, by: { stringValue: uid },
-      xh: { stringValue: xh }, sent: { booleanValue: false }, at: { timestampValue: new Date().toISOString() },
+      xh: { stringValue: xh }, sent: { booleanValue: false }, at: { timestampValue: at },
     };
     const r = await fetch(`${FS}/sbt?documentId=${encodeURIComponent(id)}`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ fields }) });
     if (r.status === 409) { already.push(tier); continue; }
-    if (!r.ok) { console.log("sbt", tier, r.status); return json({ error: "save", saved, already, locked }, 500); }
+    if (!r.ok) { console.log("sbt", tier, r.status); notify(); return json({ error: "save", saved, already, locked }, 500); }
     saved.push(tier); owned.add(tier);
   }
   if (saved.length) {
+    notify();
     await env.STATE.put(kIp, String(nIp + 1), { expirationTtl: 3600 });
     await env.STATE.put(kUid, String(nUid + 1), { expirationTtl: 86400 });
   }

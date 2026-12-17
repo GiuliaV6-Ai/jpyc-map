@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sbtNormAddress, sbtPickTiers, sbtDocId, sbtCsv, sbtUnlocked, SBT_NEED } from "./sbt.js";
+import { sbtNormAddress, sbtPickTiers, sbtDocId, sbtCsv, sbtUnlocked, SBT_NEED, sbtTierLabel, sbtShortAddress, sbtMailFrom, sbtJstStamp, sbtClaimMail, sbtTestMail, SBT_MAIL_FROM } from "./sbt.js";
 
 const A = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const B = "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -50,4 +50,65 @@ test("thirdweb csv is address,quantity and deduped", () => {
   assert.equal(csv, "address,quantity\n" + A + ",1\n" + B + ",1\n");
   assert.equal(sbtCsv([]), "address,quantity\n");
   assert.equal(sbtCsv([{ address: A, tier: "nope" }]), "address,quantity\n");
+});
+
+test("tier labels are Japanese and unknown tiers are blank", () => {
+  assert.equal(sbtTierLabel("bronze"), "ブロンズ");
+  assert.equal(sbtTierLabel("SILVER"), "シルバー");
+  assert.equal(sbtTierLabel("gold"), "ゴールド");
+  assert.equal(sbtTierLabel("platinum"), "");
+  assert.equal(sbtTierLabel(""), "");
+});
+
+test("wallet is shortened and the full address stays out of the mail", () => {
+  const full = "0x1234567890abcdef1234567890abcdef1234abcd";
+  assert.equal(sbtShortAddress(full.toUpperCase()), "0x1234…abcd");
+  assert.equal(sbtShortAddress("0x1234"), "");
+  assert.equal(sbtShortAddress(A), "0xaaaa…aaaa");
+});
+
+test("claim mail names the tiers, stamps, and optional nickname", () => {
+  const full = "0x1234567890abcdef1234567890abcdef1234abcd";
+  const at = Date.parse("2026-12-17T03:04:05Z");
+  assert.equal(sbtJstStamp(at), "2026-12-17 12:04:05");
+  const mail = sbtClaimMail({ tiers: ["gold", "bronze", "nope"], stamps: 5, nick: "テスト", xh: "fan123", address: full, at });
+  assert.equal(mail.subject, "【JPYCツカエルMAP】記念SBTの申請が届きました（ブロンズ・ゴールド）");
+  assert.match(mail.text, /申請された階級：ブロンズ、ゴールド/);
+  assert.match(mail.text, /ツカエタ数：5/);
+  assert.match(mail.text, /ニックネーム：テスト/);
+  assert.match(mail.text, /X：@fan123/);
+  assert.match(mail.text, /ウォレット：0x1234…abcd/);
+  assert.equal(mail.text.includes(full), false);
+  assert.match(mail.text, /全アドレスは、管理画面にあります/);
+  assert.match(mail.text, /申請日時：2026-12-17 12:04:05（日本時間）/);
+  assert.match(mail.text, /https:\/\/jpyc-map\.pages\.dev\//);
+  assert.match(mail.text, /「管理」タブを開き、Thirdweb用のCSVをダウンロードしてください。/);
+  assert.equal(mail.text.includes("bronze"), false);
+  assert.equal(mail.text.includes("gold"), false);
+});
+
+test("claim mail omits nickname and X when they are blank", () => {
+  const mail = sbtClaimMail({ tiers: ["silver"], stamps: 3, nick: "  ", xh: "", address: A, at: "2026-12-17T00:00:00Z" });
+  assert.equal(mail.subject, "【JPYCツカエルMAP】記念SBTの申請が届きました（シルバー）");
+  assert.equal(mail.text.includes("ニックネーム"), false);
+  assert.equal(mail.text.includes("X："), false);
+  assert.match(mail.text, /ツカエタ数：3/);
+  assert.match(mail.text, /申請日時：2026-12-17 09:00:00（日本時間）/);
+});
+
+test("from address falls back to Resend's shared sender", () => {
+  assert.equal(SBT_MAIL_FROM, "JPYCツカエルMAP <onboarding@resend.dev>");
+  assert.equal(sbtMailFrom(""), SBT_MAIL_FROM);
+  assert.equal(sbtMailFrom("   "), SBT_MAIL_FROM);
+  assert.equal(sbtMailFrom(undefined), SBT_MAIL_FROM);
+  assert.equal(sbtMailFrom("JPYCツカエルMAP <notify@example.com>"), "JPYCツカエルMAP <notify@example.com>");
+});
+
+test("test mail is a short Japanese note and has no secrets", () => {
+  const mail = sbtTestMail();
+  assert.equal(mail.subject, "【JPYCツカエルMAP】記念SBTのメール通知テスト");
+  assert.match(mail.text, /JPYCツカエルMAP の記念SBTのメール通知がつながりました/);
+  assert.equal(mail.text.includes("RESEND"), false);
+  assert.equal(mail.text.includes("@"), false);
+  assert.equal(JSON.stringify(mail).includes("re_"), false);
 });
