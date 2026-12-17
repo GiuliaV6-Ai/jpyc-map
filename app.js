@@ -9,6 +9,7 @@ const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","�
 const catSt=c=>CAT_STYLE[c]||CAT_STYLE["その他"];
 const HOWS=["店頭でQR・アドレス提示","Rejiレジ（金額入りQR）","請求書・送金","ECサイト決済","その他"];
 const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+const AREA_SLUG=["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s||"").normalize("NFKC").replace(/\s+/g,"");
@@ -449,7 +450,7 @@ setInterval(()=>{try{renderSched(filtered())}catch{}},60000);
 let initFit=false,userMoved=false;
 ["mousedown","touchstart","wheel"].forEach(ev=>$("map").addEventListener(ev,()=>{userMoved=true},{passive:true,once:true}));
 function fitShopsOnce(){if(initFit||!spots.length)return;initFit=true;
-  if(userMoved||/^#(spot|pref|net|claim|nclaim)-/.test(location.hash)||/[?&](s|near|q)=/.test(location.search))return;
+  if(userMoved||/^#(spot|pref|net|claim|nclaim)-/.test(location.hash)||/[?&](s|near|q|area)=/.test(location.search))return;
   const pts=spots.filter(x=>x.lat&&x.lng&&!stOn(x)).map(x=>[x.lat,x.lng]);if(!pts.length)return;
   const mob=innerWidth<=600;
   try{map.fitBounds(L.latLngBounds(pts),{maxZoom:pts.length===1?14:12,paddingTopLeft:[mob?60:80,mob?130:90],paddingBottomRight:[mob?60:80,mob?120:60]})}catch{}}
@@ -477,7 +478,7 @@ function render(){
   sumText();
   $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedOf(s)[0]))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}${freshMode==="new"&&s.at?`<span class="dist">追加 ${esc(md(ms(s.at)))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${!spots.length?"まだ看板がありません":findState?.pending?"検索しています…":findState?"見つかりませんでした":freshMode==="new"?"この2週間に増えたお店はありません":freshMode==="used"?"まだ使えた報告があるお店はありません":($("fp").value&&!spots.some(s=>s.pref==$("fp").value))?"この都道府県には、まだお店がありません":"条件に合う場所はありません"}</strong>${!spots.length?"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。":findState?(findState.pending?"場所を探しています。":"検索を解除すると、すべてのお店に戻ります。"):freshMode?"ほかの条件を外すと見つかることがあります。":($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。")}</li>`;
-  groupList(f);try{findStatus()}catch{}try{freshUI()}catch{}
+  groupList(f);try{findStatus()}catch{}try{freshUI()}catch{}try{fillAreaNav()}catch{}
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const s=spots.find(x=>x.id===b.dataset.go);if(s)revealMk(s,m=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
@@ -639,7 +640,7 @@ $("fdS").addEventListener("click",async e=>{if(e.target.id==="fdS"){closeFeed();
 let dnUrl="";
 function openDone(o){
   const pref=o.pref?(PREFS[o.pref-1]||""):"";
-  dnUrl=o.kind==="net"?SITE_URL+"area/net":(o.id&&!String(o.id).startsWith("l")?SITE_URL+"s/"+encodeURIComponent(o.id):SITE_URL);
+  dnUrl=o.kind==="net"?SITE_URL+"area/online":(o.id&&!String(o.id).startsWith("l")?SITE_URL+"s/"+encodeURIComponent(o.id):SITE_URL);
   $("dnP").textContent=o.kind==="net"?`「${o.name}」をネットのお店に登録しました。`:`「${o.name}」${pref?"（"+pref+"）":""}を地図に登録しました。`;
   const t=o.kind==="net"?`JPYCで払えるネットショップを登録しました！\n「${o.name}」\n#JPYC #JPYCツカエルMAP`:`JPYCで払えるお店を地図に登録しました！\n「${o.name}」${pref?"（"+pref+"）":""}\n#JPYC #JPYCツカエルMAP`;
   $("dnX").href="https://x.com/intent/post?text="+encodeURIComponent(t)+"&url="+encodeURIComponent(dnUrl);
@@ -651,22 +652,25 @@ $("dnClose").onclick=closeDone;$("dnX").addEventListener("click",()=>setTimeout(
 $("dnS").addEventListener("click",e=>{if(e.target.id==="dnS")closeDone()});
 $("dnC").onclick=async()=>{try{await navigator.clipboard.writeText(dnUrl);say("リンクをコピーしました")}catch{say(dnUrl,6000)}};
 // ---- ログインなしの「お店の情報提供」（中継サーバー経由で運営に届く）
-function openTip(){$("lm").classList.remove("open");$("tpE").textContent="";["tpN","tpP","tpM","tpU","tpHp"].forEach(i=>$(i).value="");$("tpS").classList.add("open");setTimeout(()=>$("tpU").focus(),50)}
+function openTip(){$("lm").classList.remove("open");$("tpE").textContent="";["tpN","tpP","tpM","tpU","tpHp"].forEach(i=>$(i).value="");$("tpF").hidden=false;$("tpDone").hidden=true;$("tpS").classList.add("open");setTimeout(()=>$("tpN").focus(),50)}
 const closeTip=()=>$("tpS").classList.remove("open");
 document.addEventListener("click",e=>{if(e.target.closest("[data-tip]"))openTip()});
 $("tpX").onclick=closeTip;$("tpS").addEventListener("click",e=>{if(e.target.id==="tpS")closeTip()});
 $("tpF").addEventListener("submit",async e=>{e.preventDefault();
-  const name=$("tpN").value.trim(),place=$("tpP").value.trim(),url=$("tpU").value.trim();
+  const name=$("tpN").value.trim(),place=$("tpP").value.trim(),url=$("tpU").value.trim(),note=$("tpM").value.trim();
+  if(!name){$("tpE").textContent="店名を入れてください";return}
+  if(!place&&!url){$("tpE").textContent="エリア・住所か、お店のURLのどちらかを入れてください";return}
   if(url&&!/^https:\/\/[^\s<>"]+\.[^\s<>"]+$/.test(url)){$("tpE").textContent="URLは https:// から入れてください";return}
-  if(!url&&(!name||!place)){$("tpE").textContent="URLを貼るか、お店の名前と場所を入れてください";return}
-  if(DEMO){closeTip();say("お試し表示なので送信はしていません。本番ではこのまま運営に届きます",5000);return}
+  if($("tpHp").value){$("tpF").hidden=true;$("tpDone").hidden=false;return}
+  if(DEMO){$("tpF").hidden=true;$("tpDone").hidden=false;return}
   const btn=$("tpG");btn.disabled=true;$("tpE").textContent="";
   try{let idt="";try{if(curUser)idt=await curUser.getIdToken()}catch{}
-    const r=await fetch(window.X_LOGIN_URL.replace(/\/$/,"")+"/tip",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name,place,note:$("tpM").value.trim(),url,hp:$("tpHp").value,idt})});
+    const r=await fetch(window.X_LOGIN_URL.replace(/\/$/,"")+"/tip",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:name.slice(0,60),place:(place||"URLを参照").slice(0,120),note:("[お店見つけた] "+note).trim().slice(0,300),url:url.slice(0,200),hp:$("tpHp").value,kind:"found",idt})});
     if(r.status===429){$("tpE").textContent="続けて送られています。しばらくしてからもう一度お試しください";return}
-    if(!r.ok)throw 0;closeTip();say("ありがとうございます！運営が確かめてから地図に載せます",5000)}
+    if(!r.ok)throw 0;$("tpF").hidden=true;$("tpDone").hidden=false}
   catch{$("tpE").textContent="送れませんでした。電波の良いところでもう一度お試しください"}
   finally{btn.disabled=false}});
+$("tpMore").onclick=()=>openTip();$("tpBack").onclick=closeTip;
 document.addEventListener("click",e=>{if(e.target.closest("[data-reg]")){if(netMode){openNetForm();return}if(document.body.classList.contains("listOpen"))$("sideT").click();$("addB").onclick()}});
 $("addB").onclick=()=>{if(netMode&&!tmp){openNetForm();return}if(!needLogin())return;if(tmp&&!$("sheet").classList.contains("open")){$("sheet").classList.add("open");return}openForm(null)};
 map.on("click",e=>{if($("sheet").classList.contains("open"))return;if(tmp){tmp.setLatLng(e.latlng);return}
@@ -1074,7 +1078,7 @@ const demoStore=()=>{
   // お試しモードでも「ツカエタ」は画面の上では反映する（保存はしない）。スタンプ帳とミッションの表示を合わせるため
   return{add:async()=>{},update:async()=>{},vote:async(id,ok,ng,stamp)=>{const s=spots.find(x=>x.id===id);if(s){s.ok=ok;s.ng=ng;if(stamp)s.okAt=Date.now();render()}},del:async()=>{}};
 };
-if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"u7",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();netHash();store=demoStore();setTimeout(watchFeedLast,0);window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
+if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"u7",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();netHash();store=demoStore();setTimeout(watchFeedLast,0);try{openFromHash()}catch{}window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
 else if(window.FIREBASE_CONFIG){
   // 前回のデータを先に出す（地下・電波が弱いときでも見られる）
   setTimeout(()=>{const c=loadCache();if(c&&!spots.length&&Array.isArray(c.spots)&&c.spots.length){cacheT=c.t||1;spotsLoaded=true;spots=c.spots;render();openFromHash();modeText()}},0);
@@ -2047,7 +2051,30 @@ $("emo").addEventListener("click",e=>{
 
 // ---- 看板のリンク（#spot-ID）
 let hashDone=false;
+let areaDone=false,tipOpened=false;
+function fillAreaNav(){
+  const nav=$("areaNav");if(!nav||!spots.length)return;
+  const parts=[];
+  PREFS.forEach((p,i)=>{if(spots.some(s=>+s.pref===i+1))parts.push(`<a href="/area/${AREA_SLUG[i]}">${esc(p==="北海道"?p:p.replace(/[都府県]$/,""))}</a>`)});
+  parts.push(`<a href="/area/online">ネット</a>`);
+  nav.innerHTML=`<b>エリアから探す</b>${parts.join("")}`;
+}
+function applyAreaQuery(){
+  const q=new URLSearchParams(location.search);
+  if(q.get("tip")==="1"&&!tipOpened){tipOpened=true;setTimeout(openTip,400)}
+  const slug=(q.get("area")||"").toLowerCase();
+  if(!slug||areaDone||!spotsLoaded)return;
+  if(slug==="online"||slug==="net"){areaDone=true;setNetMode(true);openList();say("ネットのお店を表示しています");return}
+  const i=AREA_SLUG.indexOf(slug);if(i<0){areaDone=true;return}
+  areaDone=true;if(netMode)setNetMode(false);
+  $("fp").value=String(i+1);render();openList();try{fltCount()}catch{}
+  const ps=spots.filter(x=>+x.pref===i+1&&x.lat&&x.lng&&!stOn(x));
+  if(ps.length){try{map.fitBounds(L.latLngBounds(ps.map(x=>[x.lat,x.lng])).pad(.25),{maxZoom:12})}catch{}}
+  else geocode(PREFS[i]).then(g=>{if(g)map.flyTo([g.lat,g.lng],9,{duration:.6})});
+  say(`${PREFS[i]}のお店を表示しています`);
+}
 function openFromHash(){
+  try{applyAreaQuery()}catch{}
   if(hashDone)return;const pm=location.hash.match(/^#pref-(\d{1,2})$/);
   if(pm){const n=+pm[1];if(n<1||n>47){hashDone=true;return}if(!spots.length)return;hashDone=true;const ps=spots.filter(x=>+x.pref===n);
     if(ps.length)map.fitBounds(L.latLngBounds(ps.map(x=>[x.lat,x.lng])).pad(.3),{maxZoom:14});else geocode(PREFS[n-1]).then(g=>{if(g)map.flyTo([g.lat,g.lng],9,{duration:.8})});

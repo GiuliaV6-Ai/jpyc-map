@@ -637,6 +637,12 @@ html.dark .chRow button.on{background:var(--sign);color:#000}
 @media(max-width:600px){.side:not(.open) .chRow{display:none}}
 .netMode .chRow{display:none!important}
 .side>.chRow{order:4}
+.areaNav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.areaNav b{flex:none;font-size:12px}
+.areaNav a{display:inline-block;border:2px solid #000;border-radius:999px;padding:2px 8px;background:#fff;color:#000;text-decoration:none;font-weight:800;font-size:12px}
+html.dark .areaNav a{background:#232633;color:#f2f2ee;border-color:#cfd2da}
+#tpDone[hidden]{display:none}
+#tpDone h2{margin:8px 0}
 #okShare{display:flex;align-items:center;justify-content:center;width:100%;margin:8px 0;text-decoration:none;background:#000;color:#fff}
 .play{border-top:2px solid #000;background:var(--soft)}
 .play>summary{cursor:pointer;font-weight:800;padding:12px 16px;list-style:none;display:flex;align-items:center;gap:8px}

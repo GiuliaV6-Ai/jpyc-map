@@ -58,11 +58,11 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="styles.css?v=285">
+<link rel="stylesheet" href="styles.css?v=286">
 
 </head>
 <body>
-<noscript><p>JPYCツカエルMAPは、JPYC（日本円ステーブルコイン）で払えるお店の地図です。地図を見るにはJavaScriptを有効にしてください。<a href="/area">都道府県・カテゴリからお店を探す</a> ／ <a href="/area/net">ネットのお店</a> ／ <a href="/guide">JPYCはじめてガイド</a></p></noscript>
+<noscript><p>JPYCツカエルMAPは、JPYC（日本円ステーブルコイン）で払えるお店の地図です。地図を見るにはJavaScriptを有効にしてください。<a href="/area">都道府県・カテゴリからお店を探す</a> ／ <a href="/area/online">ネットのお店</a> ／ <a href="/guide">JPYCはじめてガイド</a></p></noscript>
 <div class="app">
 <header class="top">
   <h1 class="logo dela"><a href="./" id="homeL" title="最初の画面に戻る" aria-label="JPYCツカエルMAP（最初の画面に戻る）"><img class="logoPin" src="logo-pin.webp" alt="" width="35" height="48" decoding="async"><b>ここ！</b>JPYCツカエルMAP</a></h1>
@@ -91,7 +91,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
     <div class="hub" id="hub">
       <button type="button" class="fdStrip" id="fdStrip"><b>📣 使えた報告</b><span id="fdLast">読み込み中…</span><i>もっと見る ›</i></button>
       <button type="button" class="fdStrip nwStrip" id="nwStrip" hidden><b>🆕 新着</b><span id="nwLast"></span><i>もっと見る ›</i></button>
-      <p class="tipL"><button type="button" class="tipB" data-tip><b>🔗 お店を教える</b><small>ログイン不要・URLを貼るだけでもOK</small></button></p>
+      <p class="tipL"><button type="button" class="tipB" data-tip><b>💡 お店見つけた！</b><small>ログイン不要</small></button></p>
       <a class="btn alt guideB" href="/guide" target="_blank" rel="noopener"><b>📘 はじめてガイド</b><small>JPYCの手に入れ方・お店での払い方</small></a>
     </div>
     <div class="flt">
@@ -111,6 +111,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
     <p class="instRow"><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></p>
     <div class="foot" id="mode">読み込み中…</div>
     <div class="foot legal"><p class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
+      <nav class="areaNav" id="areaNav" aria-label="エリアから探す"></nav>
       <p><a class="lnk" href="/guide">JPYCはじめてガイド</a> ／ <a class="lnk" href="/for-shops">お店の方へ</a> ／ <a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="/terms" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button> <button type="button" class="lnk" id="imB" hidden>📥 まとめて登録（運営）</button></p></div>
   </aside>
 </div>
@@ -283,19 +284,25 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
   </div>
 </div>
 <div class="sheet" id="tpS" role="dialog" aria-modal="true" aria-labelledby="tpH">
-  <form class="card" id="tpF" novalidate>
-    <h2 class="dela" id="tpH">💡 お店の情報を送る</h2>
-    <p class="hint">ログインなしで送れます。運営が確かめてから載せます。</p>
-    <label class="fld tpUrl"><span>🔗 URLを貼るだけでもOK</span><input id="tpU" type="url" maxlength="200" inputmode="url" placeholder="https://x.com/…"><small>「JPYC使えます」と書かれたXの投稿や記事のURLだけで送れます。</small></label>
-    <p class="tpOr">URLがないときは、名前と場所を入れてください</p>
-    <label class="fld"><span>お店の名前</span><input id="tpN" maxlength="60" placeholder="例：カフェ○○ 本店"></label>
-    <label class="fld"><span>場所（住所・駅名など。ネットのお店なら「ネット」）</span><input id="tpP" maxlength="120" placeholder="例：渋谷駅の近く／東京都渋谷区神南1-1-1"></label>
-    <label class="fld"><span>ひとこと（どうやって払えたか、など）</span><textarea id="tpM" maxlength="300" rows="2" placeholder="例：レジでQRを見せてHashPort Walletで払えました"></textarea></label>
+  <div class="card">
+  <form id="tpF" novalidate>
+    <h2 class="dela" id="tpH">お店見つけた！</h2>
+    <p class="hint">ログインなしで、30秒ほどで送れます。運営が確かめてから地図に載せます。</p>
+    <label class="fld"><span>店名（必須）</span><input id="tpN" maxlength="60" required placeholder="例：カフェ○○"></label>
+    <label class="fld"><span>エリア・住所</span><input id="tpP" maxlength="120" placeholder="例：東京都渋谷区、または駅名"></label>
+    <label class="fld"><span>お店のURL / Xの投稿URL</span><input id="tpU" type="url" maxlength="200" inputmode="url" placeholder="https://"><small>エリア・住所か、URLのどちらかは必要です。</small></label>
+    <label class="fld"><span>ひとことメモ（任意）</span><textarea id="tpM" maxlength="200" rows="2" placeholder="対応チェーンや、使った感想"></textarea></label>
     <input id="tpHp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <p class="hint small">送った内容は運営だけが読みます。ログインしているときは、表示名とXのアカウントも運営にだけ伝わります（公開はされません）。</p>
+    <p class="hint small">送った内容は運営だけが読みます。公開はされません。</p>
     <p class="err" id="tpE" role="alert"></p>
-    <div class="acts"><button type="button" class="btn alt" id="tpX">やめる</button><button type="submit" class="btn hot" id="tpG">送る</button></div>
+    <div class="acts"><button type="button" class="btn alt" id="tpX">やめる</button><button type="submit" class="btn hot" id="tpG">このお店を教える</button></div>
   </form>
+  <div id="tpDone" hidden>
+    <h2 class="dela">教えてくれてありがとう</h2>
+    <p>運営が内容を確かめてから、地図に載せます。</p>
+    <div class="acts"><button type="button" class="btn hot" id="tpBack">地図に戻る</button><button type="button" class="btn alt" id="tpMore">もう1件教える</button></div>
+  </div>
+  </div>
 </div>
 <div class="sheet" id="cqS" role="dialog" aria-modal="true" aria-labelledby="cqH">
   <form class="card" id="cqF">
@@ -605,7 +612,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
-<script type="module" src="app.js?v=285"></script>
+<script type="module" src="app.js?v=286"></script>
 <!-- Cloudflare Web Analytics（Cookieを使わないアクセス数の集計） --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "70cec470b04446c6943365e98f567f1c"}'></script>
 </body>
 </html>
