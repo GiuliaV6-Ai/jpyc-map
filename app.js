@@ -333,7 +333,7 @@ $("findF").addEventListener("submit",async e=>{e.preventDefault();
   const nameHit=k.length>=1?spots.filter(s=>norm(s.name).includes(k)):[];
   const hit=k.length>=1?spots.filter(s=>shopBlob(s).includes(k)):[];
   if(!hit.length&&k.length>=2){const nh=onlineList.filter(o=>norm((o.name||"")+(typeof hostOf==="function"?hostOf(o.url):"")).includes(k));
-    if(nh.length){openList();setNetMode(true);$("nq").value=q;renderNet();say(`ネットのお店に ${nh.length} 件あります`);return}}
+    if(nh.length){openList();setNetMode(true);$("nq").value=q;renderNet();say(`オンラインに ${nh.length} 件あります`);return}}
   findState={q,pending:!hit.length};render();openList();
   const afterMove=()=>{if(!findState||norm(findState.q)!==k)return;findState.pending=false;try{findState.bounds=map.getBounds()}catch{}render();
     const n=listed().length;say(n?`「${q}」で ${n} 件を表示中`:`「${q}」の近くには、まだお店がありません`,4000)};
@@ -1265,9 +1265,19 @@ else if(window.FIREBASE_CONFIG){
     if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
 
-function sumText(){try{nwStrip()}catch{}try{const d=new Date(Date.now()+9*36e5),m0=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-9*36e5;let on=[];try{on=onlineList}catch{}const n=[...spots,...on].filter(x=>x.at&&ms(x.at)>=m0).length;$("sumM").hidden=!n;$("sumM").textContent=n?`今月 +${n}店`:""}catch{}try{$("mapN").textContent=""}catch{}const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;let nn=0;try{nn=onlineList.length}catch{}$("sumP").textContent=spots.length?(nn?`${np}都道府県＋ネット${nn}店でJPYCがツカエル！`:`${np}都道府県でJPYCがツカエル！`):(nn?`ネット${nn}店でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。")}
 // ---- ネットで使える（地図とは別の一覧）
 let onlineList=[],netMode=false,onEditing=null;
+function countPool(){try{if(netMode)return onlineList||[]}catch{}return spots}
+function paintCount(){
+  const pool=countPool(),mapView=!netMode;
+  if(spotsLoaded&&$("cnt"))$("cnt").innerHTML=`${pool.length}<small>${mapView?"か所":"件"}</small>`;
+  const el=$("sumM");if(!el)return;
+  const d=new Date(Date.now()+9*36e5),m0=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-9*36e5;
+  const n=pool.filter(x=>x&&x.at&&ms(x.at)>=m0).length;
+  const show=n>0&&n<pool.length;
+  el.hidden=!show;el.textContent=show?`今月 +${n}店`:"";
+}
+function sumText(){try{nwStrip()}catch{}try{paintCount()}catch{}try{$("mapN").textContent=""}catch{}const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;let nn=0;try{nn=onlineList.length}catch{}$("sumP").textContent=spots.length?(nn?`${np}都道府県＋ネット${nn}店でJPYCがツカエル！`:`${np}都道府県でJPYCがツカエル！`):(nn?`ネット${nn}店でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。")}
 GENRES.forEach(g=>{$("ng").add(new Option(g,g));$("oG").add(new Option(g,g))});
 function setNetMode(on){
   const was=netMode;
@@ -1275,11 +1285,10 @@ function setNetMode(on){
   const rb=document.querySelector("[data-reg]");if(rb)rb.textContent=netMode?"＋ ネットショップを登録する（無料）":"＋ お店を地図に登録する（無料）";
   $("tabMap").classList.toggle("on",!netMode);$("tabNet").classList.toggle("on",netMode);$("tabMap").setAttribute("aria-selected",String(!netMode));$("tabNet").setAttribute("aria-selected",String(netMode));
   if(netMode){renderNet();if(matchMedia("(max-width:600px)").matches)openList()}
-  else if(was){try{map.invalidateSize()}catch{};try{freshUI()}catch{}}
+  else if(was){try{map.invalidateSize()}catch{};try{freshUI()}catch{};try{paintCount()}catch{}}
 }
-$("tabMap").onclick=()=>setNetMode(false);$("tabNet").onclick=()=>setNetMode(true);
-$("sumNet").onclick=()=>$("netSign").onclick();$("sumAdd").onclick=()=>{if(netMode)setNetMode(false);$("addB").onclick()};
-$("netSign").onclick=()=>{setNetMode(true);if(innerWidth<=600&&!document.body.classList.contains("listOpen"))$("sideT").click()};
+$("tabMap").onclick=()=>{setNetMode(false);try{paintCount()}catch{}};$("tabNet").onclick=()=>setNetMode(true);
+$("sumAdd").onclick=()=>{if(netMode)setNetMode(false);$("addB").onclick()};
 $("netPane").addEventListener("click",e=>{
   if(e.target.closest("[data-npmap]")){setNetMode(false);setTimeout(()=>map.invalidateSize(),50);return}
   const g=e.target.closest("[data-npg]");if(g){$("ng").value=g.dataset.npg;renderNet();return}
@@ -1405,7 +1414,7 @@ const UPDATES=[
     ["✅","店主確認済みバッジ","店主さんが管理しているお店には「✓ 店主確認済み」、登録した人がお店に確認したお店には「☑ お店に掲載確認済み」が付きます。"],
     ["📄","お店ごとの紹介ページ","シェアしたお店のリンクを開くと、住所・払い方・口コミがまとまった紹介ページが出ます。"],
     ["✨","使い方をシンプルに","使い方は3ステップの要点と、開いて読む項目に分けました。説明文も短くしています。"],
-    ["🛍️","ネットのお店の看板","地図の右下に「🛍️ ネットのお店」の看板を置きました。押すとネットのお店の一覧が開きます。"],
+    ["🛍️","オンライン","一覧の上の「オンライン」タブから、ネットで使えるお店を開けます。"],
     ["🔗","URLだけで情報提供","「JPYC使えます」と書かれたXの投稿や記事のURLを貼るだけで、お店の情報を運営に送れます。"],
     ["🏪","店主へのお知らせ","自分のお店に口コミや「ツカエタ」「ツカエナカッタ」が届くと、アプリを開いたときにお知らせします。そこから口コミに返信できます。"],
     ["🖨️","店頭POP","お店の人は、自分のお店のピンから「JPYC使えます」のPOPを作って印刷できます。QRを読むと地図でそのお店が開きます。"],
@@ -1541,7 +1550,6 @@ for(const ev of ["pointerenter","touchstart","focusin"])document.addEventListene
 function renderNet(){
   const nn=onlineList.length;
   $("netN").textContent=nn?` (${nn})`:"";sumText();nwStrip();try{freshUI()}catch{}
-  $("netSign").hidden=!nn;$("netSignN").textContent=nn;$("sumNet").hidden=!nn;$("sumNetN").textContent=nn;
   if(!netMode)return;
   const q=norm($("nq").value),g=$("ng").value,ch=$("fn")?$("fn").value:"";
   const L2=onlineList.filter(o=>(!g||o.genre===g)&&(!ch||(o.payNet||[]).includes(ch))&&(!q||norm((o.name||"")+(o.note||"")+(o.genre||"")+hostOf(o.url)).includes(q))&&(freshMode!=="new"||isNew(o))&&(freshMode!=="used"||okTime(o)>0))
@@ -1565,7 +1573,7 @@ function renderNet(){
         <div class="row sm"><button type="button" class="lnk" data-nshare="${esc(o.id)}">Xでシェア</button><button type="button" class="lnk" data-nrp="${esc(o.id)}">通報</button>${mine?`<button type="button" class="lnk" data-ned="${esc(o.id)}">編集</button><button type="button" class="lnk" data-ndel="${esc(o.id)}">削除</button>`:""}${(fb||DEMO)&&!o.ov?(me&&o.by===me?`<div class="clmL"><span><b>📨 お店に知らせる</b><small>オーナー申請の案内文をコピーします</small></span><button type="button" data-nclinv="${esc(o.id)}">案内をコピー</button></div>`:`<div class="clmL"><span><b>🏪 お店の方へ</b><small>この掲載を無料で管理できます</small></span><button type="button" data-nclaim="${esc(o.id)}">オーナー申請 ›</button></div>`):""}</div>
         <small class="mute">登録 ${esc(ymd(o.at).replace(/-/g,"/"))}${xLink(o)}</small></div>`:""}</li>`}).join("")
       +(L2.length>shown.length?`<li class="more"><button type="button" class="btn alt" id="netMore">もっと見る（残り ${L2.length-shown.length} 件）</button></li>`:"")
-    :`<li class="empty"><strong>${onlineList.length?"条件に合うショップはありません":"まだ登録がありません"}</strong>JPYCで払えるネットショップを知っていたら、最初の1件を登録してください。</li>`;
+    :`<li class="empty"><strong>${onlineList.length?"オンラインでは見つかりませんでした":"まだ登録がありません"}</strong>JPYCで払えるオンラインのお店を知っていたら、最初の1件を登録してください。</li>`;
 }
 $("netList").addEventListener("click",async e=>{
   if(e.target.closest("#netMore")){netShow+=NET_PAGE;renderNet();return}
@@ -2305,7 +2313,7 @@ function applyAreaQuery(){
   if(q.get("tip")==="1"&&!tipOpened){tipOpened=true;setTimeout(openTip,400)}
   const slug=(q.get("area")||"").toLowerCase();
   if(!slug||areaDone||!spotsLoaded)return;
-  if(slug==="online"||slug==="net"){areaDone=true;setNetMode(true);openList();say("ネットのお店を表示しています");return}
+  if(slug==="online"||slug==="net"){areaDone=true;setNetMode(true);openList();say("オンラインのお店を表示しています");return}
   const i=AREA_SLUG.indexOf(slug);if(i<0){areaDone=true;return}
   areaDone=true;if(netMode)setNetMode(false);
   $("fp").value=String(i+1);render();openList();try{fltCount()}catch{}
@@ -2524,10 +2532,14 @@ async function runLinkCheck(){
         linkResults.push(DEMO_LINK_ROWS[i]);linkDone=i+1;
       }
     }else{
+      let token="";
+      try{if(curUser)token=await curUser.getIdToken()}catch{}
+      if(!token)throw new Error("auth");
       let offset=0;
       for(let page=0;page<20;page++){
-        const res=await fetch("/api/check-links?offset="+offset+"&limit=20");
+        const res=await fetch("/api/check-links?offset="+offset+"&limit=20",{headers:{authorization:"Bearer "+token}});
         const j=await res.json().catch(()=>null);
+        if(res.status===401||res.status===403)throw new Error("auth");
         if(!res.ok||!j||!j.ok)throw new Error("check");
         linkTotal=j.total|0;
         linkResults.push(...(j.results||[]));
@@ -2537,7 +2549,7 @@ async function runLinkCheck(){
         offset=j.next;
       }
     }
-  }catch{linkErr="リンクを確認できませんでした。時間をおいてもう一度お試しください。"}
+  }catch(e){linkErr=e&&e.message==="auth"?"運営のアカウントでログインしてから、もう一度お試しください。":"リンクを確認できませんでした。時間をおいてもう一度お試しください。"}
   linkRun=false;renderReports();
 }
 function renderReports(){setTimeout(fillRvAdm,0);
