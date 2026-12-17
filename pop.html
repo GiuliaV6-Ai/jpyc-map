@@ -98,8 +98,8 @@ const PAGE={a4:"A4 portrait",a5:"A5 portrait",card:"100mm 148mm",stk:"80mm 80mm"
 const W={a4:210,a5:148,card:100,stk:80};
 const q=new URLSearchParams(location.search);
 const id=(q.get("id")||"").match(/^[A-Za-z0-9_-]{1,64}$/)?.[0]||"";
-const target=location.origin+(id?"/s/"+id:"/");
-$("url").textContent=location.host;
+const target=id?"https://jpyc-map.pages.dev/s/"+id:"https://jpyc-map.pages.dev/";
+$("url").textContent=target.replace(/^https:\/\//,"");
 let size=["a4","a5","card","stk"].includes(q.get("size"))?q.get("size"):"a4";
 function fit(){const vw=Math.min(innerWidth,820)-16;const px=W[size]*3.78;$("stage").style.setProperty("--z",Math.min(1,vw/px).toFixed(3))}
 function setSize(s){size=s;$("pop").className="pop "+s;$("pageSize").textContent=`@page{size:${PAGE[s]};margin:0}`;
@@ -109,11 +109,7 @@ $("nm").addEventListener("input",()=>{const v=$("nm").value.trim();$("pShop").te
 $("bo").addEventListener("change",()=>{$("boImg").hidden=!$("bo").checked});
 $("pr").onclick=()=>window.print();
 addEventListener("resize",fit);setSize(size);
-// QR（地図アプリと同じライブラリ）
-const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
-sc.onload=()=>{const qr=qrcode(0,"M");qr.addData(target);qr.make();$("qr").innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true})};
-sc.onerror=()=>{$("qr").textContent="QRを作れませんでした。通信を確かめて開き直してください";$("st").textContent="QRを作れませんでした。通信を確かめて開き直してください"};
-document.head.appendChild(sc);
+// QRは同梱の qr.js（外部の画像APIは使わない）
 // お店の情報（登録済みのお店から作るとき）
 if(id){(async()=>{try{
   const mask=["name","payNet","how","st"].map(f=>"mask.fieldPaths="+f).join("&");
@@ -125,6 +121,12 @@ if(id){(async()=>{try{
   if(meta){$("pMeta").textContent=meta;$("pMeta").hidden=false}
   $("st").textContent="登録されているお店の情報を入れました。名前は書き換えられます。";
 }catch{$("st").textContent="お店の情報を読み込めませんでした。名前を入れて作れます。"}})()}
+</script>
+<script type="module">
+import { makeQr, qrSvg } from "./qr.js";
+const id=(new URLSearchParams(location.search).get("id")||"").match(/^[A-Za-z0-9_-]{1,64}$/)?.[0]||"";
+const target=id?"https://jpyc-map.pages.dev/s/"+id:"https://jpyc-map.pages.dev/";
+document.getElementById("qr").innerHTML=qrSvg(makeQr(target));
 </script>
 </body>
 </html>

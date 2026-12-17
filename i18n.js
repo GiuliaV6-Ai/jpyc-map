@@ -420,6 +420,37 @@ Object.assign(D,{
 "送信する":"Send",
 "「🏪 このお店の方へ（管理する）」を押す":"Tap “🏪 For the shop (manage)”"
 });
+Object.assign(D,{
+"店頭POPを作る":"Make a counter sign",
+"レジや入口に置くA5です。家のプリンタや、コンビニのネットプリントで刷れます。":"An A5 sign for the counter. Print it at home or at a convenience-store print service.",
+"🖼️ 画像で保存（PNG）":"🖼️ Save as PNG",
+"🖨️ そのまま印刷":"🖨️ Print",
+"店頭POPの見本":"Counter sign preview",
+"画像を保存しました":"Image saved",
+"画像を保存できませんでした":"Couldn't save the image",
+"印刷画面を開けませんでした":"Couldn't open the print view",
+"このお店のPOPは作れません":"Can't make a sign for this shop",
+"POPを描けませんでした":"Couldn't draw the sign",
+"🔍 鮮度・リンク切れチェック（要確認リスト）":"🔍 Freshness and broken links",
+"お店のサイトとSNSを、掲載中のURLだけまとめて確かめます。403やタイムアウトは、切れたとはみなしません。":"Checks only the websites and social links already on the map. A 403 or a timeout is not treated as a dead link.",
+"URLリンク切れを一括チェック":"Check all shop links",
+"チェック中…":"Checking…",
+"要確認の店はありません。":"Nothing needs a look.",
+"リンクを確認できませんでした。時間をおいてもう一度お試しください。":"Couldn't check the links. Please try again in a moment.",
+"見本の結果です（保存はされません）。":"Sample results (nothing is saved).",
+"この店を開く":"Open this shop",
+"60日以上、確認も更新もありません":"No confirmation or update for over 60 days",
+"要目視確認（アクセス制限・タイムアウト）":"Check by eye (blocked or timed out)",
+"リンク切れ（届かない）":"Broken link (unreachable)",
+"リンク切れ（404）":"Broken link (404)",
+"リンク切れ（410）":"Broken link (410)",
+"サイト":"Website"
+});
+R.unshift(
+[/^チェック中… (\d+) \/ (\d+)$/,"Checking… $1 / $2"],
+[/^正常 (\d+)件 \/ リンク切れ (\d+)件 \/ 要目視確認 (\d+)件$/,"OK $1 / broken $2 / check by eye $3"],
+[/^リンク切れ（(\d+)）$/,"Broken link ($1)"]
+);
 R.unshift(
 [/^✅ 最終利用 (今日|昨日|\d+日前)$/,(m,a)=>"✅ Last used "+ago(a)],
 [/^🗓 確認 (\d+\/\d+)$/,"🗓 Checked $1"],
@@ -490,7 +521,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=300";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=301";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
