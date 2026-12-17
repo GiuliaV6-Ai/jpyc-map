@@ -58,7 +58,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="styles.css?v=293">
+<link rel="stylesheet" href="styles.css?v=294">
 
 </head>
 <body>
@@ -72,6 +72,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
   </form>
   <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">？</button>
   <button type="button" class="btn alt chatB" id="chatB" aria-label="チャット"><svg class="chatI" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 6.5h14v9.2H9.2L5 19.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 10.2h7M8.5 13.2h4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="chatL">チャット</span><i id="badge"></i></button>
+  <button type="button" class="btn alt stpGo stpTop" id="stpTop" aria-label="スタンプ帳"><span class="stpE" aria-hidden="true">🐸</span><span class="stpL">スタンプ帳</span><b class="stpC" hidden translate="no"></b><span class="stpTag">SBT</span><i class="stpDot" hidden></i></button>
   <button class="btn alt langB" id="langB" type="button" translate="no">🌐 JA</button>
   <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
   <button class="btn hot" id="addB" type="button">＋ お店を登録</button>
@@ -82,7 +83,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
   <button type="button" class="hintX" id="hintX" aria-label="閉じる">×</button>
 </div>
 <div class="main">
-  <div class="wrap"><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛍️</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
+  <div class="wrap"><button type="button" class="btn alt stpGo stpFab" id="stpFab" aria-label="スタンプ帳"><span class="stpE" aria-hidden="true">🐸</span><span class="stpL">スタンプ帳</span><b class="stpC" hidden translate="no"></b><span class="stpTag">SBT</span><i class="stpDot" hidden></i></button><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛍️</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
   <aside class="side" aria-label="お店の一覧">
     <div class="sum"><div class="n dela" id="cnt"><span class="cntWait">読み込み中…</span></div><span class="sumM" id="sumM" hidden></span><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sumB" id="sumNet" hidden>🛍️<b id="sumNetN" translate="no"></b></button><button type="button" class="sumB sumAdd" id="sumAdd" aria-label="お店を登録">＋登録</button><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
     <div class="tabs2" role="tablist" aria-label="実店舗とオンライン"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">実店舗（地図）<span id="mapN" translate="no"></span></button><button type="button" role="tab" id="tabNet" aria-selected="false">オンライン<span id="netN" translate="no"></span></button></div>
@@ -110,7 +111,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
     <details class="play" id="play">
       <summary>あそぶ・その他<i id="playN" hidden></i></summary>
-      <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳</button><button type="button" class="btn alt" id="omB">おみくじ</button><a class="btn alt" href="/for-shops">🏪 お店の方へ</a><a class="btn alt" href="/warikan" title="JPYCわりかん（集金）" aria-label="JPYCわりかん（集金）">💴 JPYCわりかん</a><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">新着のお知らせ</button><button type="button" class="btn alt" id="themeB">画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
+      <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳<i class="stpDot" id="stpMenuDot" hidden></i></button><button type="button" class="btn alt" id="omB">おみくじ</button><a class="btn alt" href="/for-shops">🏪 お店の方へ</a><a class="btn alt" href="/warikan" title="JPYCわりかん（集金）" aria-label="JPYCわりかん（集金）">💴 JPYCわりかん</a><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">新着のお知らせ</button><button type="button" class="btn alt" id="themeB">画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
     </details>
     <div class="fresh" id="fresh" role="group" aria-label="新しいお店と最近使われたお店"><button type="button" id="frNew" data-fr="new" aria-pressed="false">🆕 新着</button><button type="button" id="frUsed" data-fr="used" aria-pressed="false">✅ 最近使われた</button></div>
     <ul class="list" id="list"></ul>
@@ -367,6 +368,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
       <ul class="sbts" id="stSbtL"></ul>
       <p class="sbtProg" id="stSbtP"></p>
       <button type="button" class="btn hot" id="stSbtB" hidden>🎁 記念SBTを申請する</button>
+      <button type="button" class="btn" id="stLoginB" hidden>ログインしてはじめる</button>
     </section>
     <ul class="stamps" id="stL"></ul>
     <details class="sei ttl" id="stTtD" open><summary>🏅 称号 <span translate="no">(<span id="stTtN">0</span>/<span id="stTtM">0</span>)</span></summary><ul class="ttls" id="stTt"></ul><p class="hint small">登録・ツカエタ・使った都道府県・使えた報告の数でもらえます。</p></details>
@@ -499,7 +501,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
     <details class="hpD"><summary>🔍 お店を探す</summary>
     <ul><li>地図の黄色い看板「<b>ここ！</b>」が、JPYCを使える場所です。押すとくわしく見られます。</li>
     <li>上の検索欄に店名・住所・地名を入れると、その場所へ移動し、一覧もその結果だけになります。</li>
-    <li>チャットは画面上の「チャット」から開けます。スタンプ帳・おみくじ・わりかんは、一覧の下の「<b>あそぶ・その他</b>」にあります。</li>
+    <li>チャットは画面上の「チャット」から開けます。スタンプ帳は「<b>🐸 スタンプ帳</b>」からすぐ開けます（広い画面では一番上、それ以外は地図の左上）。おみくじ・わりかんは、一覧の下の「<b>あそぶ・その他</b>」にあります。スタンプ帳はそこからも開けます。</li>
     <li>地図の左上の「<b>🔍 絞る</b>」から「今営業中」「キャンペーン」「出店予定」「お気に入り」「新着」を選ぶと、合う看板だけが地図に残ります。もう一度押すと元に戻ります。</li>
     <li>地図を広く見ているときは、看板が小さな黄色い印になります。近づくといつもの看板に戻ります。</li>
     <li>「<b>一覧を開く</b>」→「<b>🔍 絞り込み</b>」で、都道府県・カテゴリ・払えるチェーン（Polygonなど）でも絞り込めます。</li>
@@ -628,12 +630,12 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=117"><\/script>')})()</script>
-<script src="i18n.js?v=186"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=118"><\/script>')})()</script>
+<script src="i18n.js?v=187"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
-<script type="module" src="app.js?v=294"></script>
+<script type="module" src="app.js?v=295"></script>
 <!-- Cloudflare Web Analytics（Cookieを使わないアクセス数の集計） --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "70cec470b04446c6943365e98f567f1c"}'></script>
 </body>
 </html>
