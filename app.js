@@ -791,7 +791,9 @@ function openStamps(){
   const ms=missionNow();
   $("stMs").innerHTML=me?`<b>${ms.m}月のミッション</b><span>${esc(ms.M.t)}</span><span class="${ms.ok?"done":"todo"}">${ms.ok?"達成！":"挑戦中"}</span>${ms.cnt?`<small>これまでの達成：${ms.cnt}回</small>`:""}`:`<b>${ms.m}月のミッション</b><span>${esc(ms.M.t)}</span><small>ログインすると挑戦できます</small>`;
   drawTiles(new Set(a.map(x=>x.pref)));
+  renderSbt();
   $("stS").classList.add("open");
+  loadMySbt().then(()=>{if($("stS").classList.contains("open"))renderSbt()});
 }
 const closeStamps=()=>$("stS").classList.remove("open");
 // --- 端末に残す記録（ミッションの判定に使う）
@@ -821,6 +823,75 @@ function drawTiles(prefs){
   $("stMapN").textContent=prefs.size;
   $("stMap").innerHTML=PREFS.map((n,i)=>{const t=TILE[n];if(!t)return"";const on=prefs.has(i+1);return`<i class="${on?"on":""}" translate="no" style="grid-column:${t[0]+1};grid-row:${t[1]+1}" title="${esc(n)}${on?"（制覇）":""}">${esc(n.replace(/[都府県]$/,"").slice(0,2))}</i>`}).join("");
 }
+// ---- Frog BO 記念SBT（Polygon・譲渡不可）。1店舗でブロンズ、3店舗でシルバー、5店舗でゴールド
+const SBT_TIERS=[["bronze","ブロンズ","初ツカエタ",1],["silver","シルバー","旅人",3],["gold","ゴールド","開拓マスター",5]];
+const SBT_ADDR=/^0x[0-9a-fA-F]{40}$/i;
+const sbtNorm=v=>{const s=String(v??"").replace(/\s+/g,"");return SBT_ADDR.test(s)?"0x"+s.slice(2).toLowerCase():""};
+let sbtMine=new Set(),sbtSent=new Set(),sbtLoadedFor="";
+function sbtBag(){const a=lsGet("jpyc-sbt",{});return a&&typeof a==="object"&&!Array.isArray(a)?a:{}}
+function sbtReadLocal(){if(!me)return{tiers:[],sent:[]};const v=sbtBag()[me];if(Array.isArray(v))return{tiers:v,sent:[]};return{tiers:Array.isArray(v&&v.tiers)?v.tiers:[],sent:Array.isArray(v&&v.sent)?v.sent:[]}}
+function sbtWriteLocal(){if(!me)return;const a=sbtBag();a[me]={tiers:[...sbtMine],sent:[...sbtSent]};lsSet("jpyc-sbt",a)}
+async function loadMySbt(){
+  if(!me){sbtMine=new Set();sbtSent=new Set();return}
+  const loc=sbtReadLocal();sbtMine=new Set(loc.tiers);sbtSent=new Set(loc.sent);
+  if(DEMO||!F||!DB||sbtLoadedFor===me)return;
+  try{const q=await F.getDocs(F.query(F.collection(DB,"sbt"),F.where("by","==",me)));
+    q.forEach(d=>{const x=d.data();if(x.tier){sbtMine.add(x.tier);if(x.sent)sbtSent.add(x.tier)}});
+    sbtWriteLocal();sbtLoadedFor=me}catch(e){console.error(e)}
+}
+function sbtProgress(n){
+  const next=SBT_TIERS.find(t=>n<t[3]);
+  if(!next)return{text:"ゴールド（開拓マスター）まで到達しました",pct:100};
+  const prev=[...SBT_TIERS].reverse().find(t=>n>=t[3]);
+  const from=prev?prev[3]:0,pct=Math.max(0,Math.min(100,Math.round(100*(n-from)/(next[3]-from))));
+  return{text:prev?`${prev[1]}達成。あと${next[3]-n}店舗で${next[1]}（${next[2]}）`:`あと${next[3]-n}店舗で${next[1]}（${next[2]}）`,pct};
+}
+function renderSbt(){
+  const n=stampSpots().length,{text,pct}=sbtProgress(n),box=$("stSbtL");if(!box)return;
+  box.innerHTML=SBT_TIERS.map(([id,name,title,need])=>{
+    const got=sbtMine.has(id),open=n>=need&&!got,sent=sbtSent.has(id);
+    const st=got?(sent?"配布済み":"申請済み"):open?"申請できる":"未達成";
+    return `<li class="${id} ${got?"got":open?"open":"lock"}"><picture><source srcset="sbt/${id}.webp" type="image/webp"><img src="sbt/${id}.png" alt="${esc(name)}のFrog BO記念バッジ" width="96" height="96" loading="lazy"></picture><b>${esc(name)}</b><small>${esc(title)}・${need}店舗</small><span class="stt">${st}</span></li>`}).join("");
+  $("stSbtP").innerHTML=`<span>${esc(text)}</span><i class="bar" aria-hidden="true"><i style="width:${pct}%"></i></i>`;
+  $("stSbtB").hidden=!SBT_TIERS.some(([id,,,need])=>n>=need&&!sbtMine.has(id));
+}
+function openSbtForm(){
+  const n=stampSpots().length,open=SBT_TIERS.filter(([id,,,need])=>n>=need&&!sbtMine.has(id));
+  if(!open.length){say("申請できる階級はありません");return}
+  $("sbE").textContent="";$("sbDone").hidden=true;$("sbDone").textContent="";$("sbGo").hidden=false;$("sbGo").disabled=false;
+  $("sbTierL").innerHTML=open.map(([id,name,title,need])=>`<label><input type="checkbox" name="tier" value="${id}" checked> ${esc(name)}（${esc(title)}・${need}店舗）</label>`).join("");
+  if(!$("sbW").value&&sbtNorm(profile.wa))$("sbW").value=sbtNorm(profile.wa);
+  if(!$("sbN").value)$("sbN").value=profile.xh?"@"+profile.xh:(profile.name||"");
+  $("sbS").classList.add("open");setTimeout(()=>$("sbW").focus(),50);
+}
+const SBT_ERR={bad_wallet:"ウォレットアドレスは 0x ではじまる42文字（0xと16進数40桁）で入れてください",bad_tier:"申請する階級を選んでください",auth:"ログインしてから申請してください",locked:"ツカエタの数がまだ足りないようです。少し待ってからもう一度お試しください",busy:"しばらくしてからもう一度お試しください",save:"申請を送れませんでした。時間をおいてもう一度お試しください",origin:"今は申請を受け付けていません"};
+const sbtNoteSaved=(saved,already)=>saved.length?"申請を受け付けました。月1〜2回のまとめて配布で、このウォレットに届きます。":already.length?"この階級は、このアカウントかこのアドレスですでに申請済みです。":SBT_ERR.locked;
+$("stSbtB").onclick=openSbtForm;
+$("sbX").onclick=()=>$("sbS").classList.remove("open");
+$("sbS").addEventListener("click",e=>{if(e.target.id==="sbS")$("sbS").classList.remove("open")});
+$("sbW").addEventListener("input",()=>{const v=$("sbW").value.trim();if(!v||sbtNorm(v)){if($("sbE").textContent===SBT_ERR.bad_wallet)$("sbE").textContent="";return}if(v.length>=42||(v.length>1&&!/^0x/i.test(v.replace(/\s+/g,""))))$("sbE").textContent=SBT_ERR.bad_wallet});
+$("sbF").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const tiers=[...$("sbTierL").querySelectorAll("input:checked")].map(x=>x.value),address=sbtNorm($("sbW").value);
+  if(!tiers.length){$("sbE").textContent=SBT_ERR.bad_tier;return}
+  if(!address){$("sbE").textContent=SBT_ERR.bad_wallet;return}
+  const nick=[...$("sbN").value.trim()].slice(0,40).join("");
+  if(DEMO){tiers.forEach(t=>sbtMine.add(t));sbtWriteLocal();renderSbt();$("sbE").textContent="";$("sbDone").hidden=false;$("sbDone").textContent="見本なので送信はしていません。本番ではこのまま申請が届きます。";$("sbGo").hidden=true;return}
+  if(!me){$("sbE").textContent=SBT_ERR.auth;return}
+  if(!window.X_LOGIN_URL){$("sbE").textContent=SBT_ERR.origin;return}
+  let idt="";try{if(curUser)idt=await curUser.getIdToken()}catch{}
+  if(!idt){$("sbE").textContent=SBT_ERR.auth;return}
+  $("sbGo").disabled=true;$("sbE").textContent="";
+  try{const r=await fetch(window.X_LOGIN_URL.replace(/\/$/,"")+"/sbt",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({tiers,address,nick,hp:$("sbHp").value,idt})});
+    const j=await r.json().catch(()=>({}));
+    const saved=Array.isArray(j.saved)?j.saved:[],already=Array.isArray(j.already)?j.already:[];
+    saved.forEach(t=>sbtMine.add(t));already.forEach(t=>sbtMine.add(t));
+    if(saved.length||already.length)sbtWriteLocal();renderSbt();
+    if(!r.ok&&!saved.length&&!already.length){$("sbE").textContent=SBT_ERR[j.error]||SBT_ERR.save;return}
+    $("sbDone").hidden=false;$("sbDone").textContent=sbtNoteSaved(saved,already);if(saved.length)$("sbGo").hidden=true}
+  catch{$("sbE").textContent=SBT_ERR.save}
+  finally{$("sbGo").disabled=false}
+});
 // --- おみくじ（1日1回）
 const FORTUNE=[["大吉",15,"今日はなにをやってもうまくいく日。"],["中吉",25,"いい出会いがありそうな日。"],["小吉",25,"小さな幸せが待っている日。"],["吉",25,"おだやかで、ほっとできる日。"],["末吉",10,"あとからじわじわ良くなる日。"]];
 // BOくんのありがたいひとこと（禅の言葉）
@@ -1079,11 +1150,14 @@ const demoStore=()=>{
   ];
   me="demo";spotsLoaded=true;
   // 画面の確認用：?demo&owner で「ログインした店主」、?demo&owner&admin で管理者としてお試し表示（保存はされません）
+  // ?demo&stamps=5 で、見本の人が先頭からその軒数「ツカエタ」済み（記念SBTの表示確認用）
   const qp=new URLSearchParams(location.search);
+  const sn=Math.min(spots.length,Math.max(0,parseInt(qp.get("stamps"),10)||0));
+  if(sn)for(const s of spots.slice(0,sn))if(!(s.ok||[]).includes("demo"))s.ok=[...(s.ok||[]),"demo"];
   if(qp.has("owner")){
     Object.assign(spots[0],{by:"demo",pay:A,payNet:["Polygon","Ethereum"],hours:"10:00-19:00",promo:"JPYC払いでドリンク1杯サービス",promoUntil:t+7*864e5});
     profile={name:"お試し店主",shopId:"d1",shop:"サンプル珈琲店",xh:"",xid:"",wa:A};owners.set("demo","d1");
-    if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;reports=[{id:"d1__u5__r__u2",spot:"d1",spotName:"サンプル珈琲店",review:"u2",reason:"review",note:"失礼・攻撃的な内容：テスト",byName:"見本ユーザー",at:Date.now()}];claims=[{id:"o1_u8",kind:"online",via:"dm",spot:"o1",spotName:"見本セレクトショップ（架空）",by:"u8",name:"ショップの人",code:"JPYC-MAP-ABC123",proof:"https://example.com/news",at:Date.now()},{id:"d2_u9",spot:"d2",spotName:"サンプル居酒屋",by:"u9",name:"居酒屋の店主",code:"JPYC-MAP-7Q3K2D",proof:"https://x.com/example/status/2",at:Date.now()}];tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},{id:"t3",name:"見本記事サイト（架空）",place:"ネット",note:"有料記事をJPYCで買えます",url:"https://example.com/articles/",at:Date.now()},{id:"t4",name:"",place:"",note:"",url:"https://x.com/example/status/1",fetched:"[X] 見本カフェ（架空）：本日からJPYC使えます！ 渋谷店にて #JPYC",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
+    if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;reports=[{id:"d1__u5__r__u2",spot:"d1",spotName:"サンプル珈琲店",review:"u2",reason:"review",note:"失礼・攻撃的な内容：テスト",byName:"見本ユーザー",at:Date.now()}];claims=[{id:"o1_u8",kind:"online",via:"dm",spot:"o1",spotName:"見本セレクトショップ（架空）",by:"u8",name:"ショップの人",code:"JPYC-MAP-ABC123",proof:"https://example.com/news",at:Date.now()},{id:"d2_u9",spot:"d2",spotName:"サンプル居酒屋",by:"u9",name:"居酒屋の店主",code:"JPYC-MAP-7Q3K2D",proof:"https://x.com/example/status/2",at:Date.now()}];tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];sbtClaims=[{id:"bronze_0x1111111111111111111111111111111111111111",tier:"bronze",address:"0x1111111111111111111111111111111111111111",stamps:2,nick:"見本の申請者",xh:"",by:"u1",at:Date.now()-864e5,sent:false,quantity:1},{id:"silver_0x2222222222222222222222222222222222222222",tier:"silver",address:"0x2222222222222222222222222222222222222222",stamps:4,nick:"",xh:"sample",by:"u2",at:Date.now()-36e5,sent:false,quantity:1},{id:"gold_0x3333333333333333333333333333333333333333",tier:"gold",address:"0x3333333333333333333333333333333333333333",stamps:6,nick:"見本の旅人",xh:"",by:"u3",at:Date.now()-72e5,sent:false,quantity:1},{id:"bronze_0x4444444444444444444444444444444444444444",tier:"bronze",address:"0x4444444444444444444444444444444444444444",stamps:1,nick:"",xh:"",by:"u4",at:Date.now()-2*864e5,sent:true,quantity:1}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},{id:"t3",name:"見本記事サイト（架空）",place:"ネット",note:"有料記事をJPYCで買えます",url:"https://example.com/articles/",at:Date.now()},{id:"t4",name:"",place:"",note:"",url:"https://x.com/example/status/1",fetched:"[X] 見本カフェ（架空）：本日からJPYC使えます！ 渋谷店にて #JPYC",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
     setTimeout(()=>{try{showProfile();authUI();render()}catch(e){console.error(e)}},0);
   }else $("addB").style.display="none";
   render();
@@ -2171,20 +2245,20 @@ $("rpF").addEventListener("submit",async e=>{
 // 管理者：通報一覧
 let reports=[],unsubRep=null;
 const RR={closed:"閉店・使えない",wrong:"情報がまちがい",abuse:"いたずら・不適切",other:"その他",review:"💬 口コミの通報"};
-let contacts=[],unsubCq=null,tips=[],unsubTp=null,claims=[],unsubCl=null;
+let contacts=[],unsubCq=null,tips=[],unsubTp=null,claims=[],unsubCl=null,sbtClaims=[],unsubSbt=null;
 const CQK={fix:"訂正",delete:"削除の依頼",bug:"不具合",other:"そのほか"};
-function repBadge(){setTimeout(()=>{try{owShow()}catch{}},0);const n=reports.length+contacts.length+tips.length+claims.length;$("rBadge").textContent=n?" "+n:"";
+function repBadge(){setTimeout(()=>{try{owShow()}catch{}},0);const sbtN=sbtClaims.filter(c=>!c.sent).length;const n=reports.length+contacts.length+tips.length+claims.length+sbtN;$("rBadge").textContent=n?" "+n:"";
   const el=$("adAlert");if(!admin||!n){el.hidden=true;return}
-  const parts=[claims.length?`🏪オーナー申請 ${claims.length}件`:"",tips.length?`💡情報提供 ${tips.length}件`:"",contacts.length?`✉️お問い合わせ ${contacts.length}件`:"",reports.length?`🚩通報 ${reports.length}件`:""].filter(Boolean);
+  const parts=[claims.length?`🏪オーナー申請 ${claims.length}件`:"",tips.length?`💡情報提供 ${tips.length}件`:"",sbtN?`🐸記念SBT ${sbtN}件`:"",contacts.length?`✉️お問い合わせ ${contacts.length}件`:"",reports.length?`🚩通報 ${reports.length}件`:""].filter(Boolean);
   el.innerHTML=`<b>運営へ</b><span>${parts.join("・")}</span><i>確認する ›</i>`;el.hidden=false}
 let adSeen=null;// 起動後に新しく届いたものだけ知らせる
 function adNotify(kind,docs){if(adSeen===null)return;const fresh=docs.filter(d=>!adSeen.has(kind+d.id));fresh.forEach(d=>adSeen.add(kind+d.id));
   if(!fresh.length)return;const d=fresh[0];
-  say(kind==="cl"?`🏪 オーナー申請が届きました：${d.spotName||""}`:kind==="tip"?`💡 情報提供が届きました：${d.name||""}`:kind==="cq"?"✉️ お問い合わせが届きました":"🚩 通報が届きました",6000);
+  say(kind==="cl"?`🏪 オーナー申請が届きました：${d.spotName||""}`:kind==="tip"?`💡 情報提供が届きました：${d.name||""}`:kind==="sbt"?"🐸 記念SBTの申請が届きました":kind==="cq"?"✉️ お問い合わせが届きました":"🚩 通報が届きました",6000);
   const el=$("adAlert");el.classList.remove("pulse");void el.offsetWidth;el.classList.add("pulse")}
-function adInit(){if(adSeen!==null)return;setTimeout(()=>{adSeen=new Set([...claims.map(d=>"cl"+d.id),...tips.map(d=>"tip"+d.id),...contacts.map(d=>"cq"+d.id),...reports.map(d=>"rep"+d.id)])},4000)}
+function adInit(){if(adSeen!==null)return;setTimeout(()=>{adSeen=new Set([...claims.map(d=>"cl"+d.id),...tips.map(d=>"tip"+d.id),...contacts.map(d=>"cq"+d.id),...reports.map(d=>"rep"+d.id),...sbtClaims.filter(c=>!c.sent).map(d=>"sbt"+d.id)])},4000)}
 function watchReports(){
-  if(unsubRep){unsubRep();unsubRep=null}if(unsubCq){unsubCq();unsubCq=null}if(unsubTp){unsubTp();unsubTp=null}if(unsubCl){unsubCl();unsubCl=null}reports=[];contacts=[];tips=[];claims=[];$("tRep").hidden=!admin;$("rBadge").textContent="";
+  if(unsubRep){unsubRep();unsubRep=null}if(unsubCq){unsubCq();unsubCq=null}if(unsubTp){unsubTp();unsubTp=null}if(unsubCl){unsubCl();unsubCl=null}if(unsubSbt){unsubSbt();unsubSbt=null}reports=[];contacts=[];tips=[];claims=[];sbtClaims=[];$("tRep").hidden=!admin;$("rBadge").textContent="";
   if(!admin){$("adAlert").hidden=true;return}adSeen=null;adInit();
   unsubRep=F.onSnapshot(F.query(F.collection(DB,"reports"),F.orderBy("at","desc"),F.limit(200)),snap=>{
     reports=snap.docs.map(d=>({id:d.id,ref:d.ref,...d.data({serverTimestamps:"estimate"})}));repBadge();adNotify("rep",reports);
@@ -2200,6 +2274,11 @@ function watchReports(){
   },e=>console.error(e));
   unsubCq=F.onSnapshot(F.query(F.collection(DB,"contact"),F.orderBy("at","desc"),F.limit(200)),snap=>{
     contacts=snap.docs.map(d=>({id:d.id,ref:d.ref,...d.data({serverTimestamps:"estimate"})}));repBadge();adNotify("cq",contacts);
+    if(view.type==="reports")renderReports();
+  },e=>console.error(e));
+  unsubSbt=F.onSnapshot(F.query(F.collection(DB,"sbt"),F.orderBy("at","desc"),F.limit(300)),snap=>{
+    sbtClaims=snap.docs.map(d=>{const x=d.data({serverTimestamps:"estimate"});return{id:d.id,ref:d.ref,tier:x.tier||"",address:x.address||"",stamps:+x.stamps||0,nick:x.nick||"",xh:x.xh||"",by:x.by||"",at:x.at,sent:x.sent===true,quantity:+x.quantity||1}});
+    repBadge();adNotify("sbt",sbtClaims.filter(c=>!c.sent));
     if(view.type==="reports")renderReports();
   },e=>console.error(e));
 }
@@ -2225,6 +2304,36 @@ function adminSummary(){
 async function fillRvAdm(){for(const el of document.querySelectorAll("[data-rvq]")){if(el.dataset.done)continue;el.dataset.done="1";const [sp,rv]=el.dataset.rvq.split("|");
   try{const d=DEMO?null:await F.getDoc(F.doc(DB,"spots",sp,"reviews",rv));const r=d&&d.exists()?d.data():(rvCache.get(sp)||[]).find(x=>x.id===rv);
     el.innerHTML=r?`<b translate="no">${esc(r.name||"")}</b>：${(r.tags||[]).filter(k=>RV[k]).map(k=>esc(RV[k][1]+" "+RV[k][2])).join("・")}${r.text?`<br><span translate="no">「${esc(r.text)}」</span>`:""}`:"（口コミはもう削除されています）"}catch{el.textContent="（口コミを読み込めませんでした）"}}}
+function sbtCsvText(rows){
+  const lines=["address,quantity"],seen=new Set();
+  for(const r of rows){const a=sbtNorm(r.address);if(!a||seen.has(a))continue;seen.add(a);const q=Math.floor(+r.quantity);lines.push(a+","+(q>=1&&q<=100?q:1))}
+  return lines.join("\n")+"\n";
+}
+function sbtDownload(tier){
+  const rows=sbtClaims.filter(c=>c.tier===tier&&!c.sent);
+  if(!rows.length){say("未配布の申請はありません");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([sbtCsvText(rows)],{type:"text/csv"}));a.download=`jpyc-sbt-${tier}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+async function sbtMarkSent(tier){
+  const rows=sbtClaims.filter(c=>c.tier===tier&&!c.sent),name=(SBT_TIERS.find(t=>t[0]===tier)||[])[1]||tier;
+  if(!rows.length){say("未配布の申請はありません");return}
+  if(!confirm(`${name}の未配布 ${rows.length}件を配布済みにします。Thirdwebで送り終えてから押してください。`))return;
+  if(DEMO||!F){rows.forEach(r=>{r.sent=true;r.sentAt=Date.now()});renderReports();repBadge();say("配布済みにしました（見本）");return}
+  try{for(let i=0;i<rows.length;i+=400){const batch=F.writeBatch(DB);rows.slice(i,i+400).forEach(r=>batch.update(r.ref,{sent:true,sentAt:F.serverTimestamp()}));await batch.commit()}say("配布済みにしました")}
+  catch(err){console.error(err);say("配布済みにできませんでした")}
+}
+async function sbtDrop(id){
+  const c=sbtClaims.find(x=>x.id===id);if(!c||!confirm("この申請を取り消しますか？（まだ配布していないものだけ消してください）"))return;
+  if(DEMO||!F||!c.ref){sbtClaims=sbtClaims.filter(x=>x.id!==id);renderReports();repBadge();say("取り消しました（見本）");return}
+  try{await F.deleteDoc(c.ref);say("取り消しました")}catch{say("取り消せませんでした")}
+}
+function sbtAdminHtml(){
+  const short=a=>a&&a.length>12?a.slice(0,6)+"…"+a.slice(-4):(a||"");
+  const pending=sbtClaims.filter(c=>!c.sent),sentN=sbtClaims.length-pending.length;
+  const rows=SBT_TIERS.map(([id,name])=>{const n=pending.filter(c=>c.tier===id).length;return `<div class="sbtRow"><b>${esc(name)}</b><span>未配布 ${n}</span><button type="button" data-sbtcsv="${id}">CSV</button><button type="button" data-sbtsent="${id}">配布済みにする</button></div>`}).join("");
+  const list=pending.slice(0,30).map(c=>{const name=(SBT_TIERS.find(t=>t[0]===c.tier)||[])[1]||c.tier;return `<li><b>${esc(name)}</b> <code translate="no" title="${esc(c.address)}">${esc(short(c.address))}</code>${c.nick?` <span translate="no">${esc(c.nick)}</span>`:""}${c.xh?` <a href="https://x.com/${encodeURIComponent(c.xh)}" target="_blank" rel="noopener">@${esc(c.xh)}</a>`:""} <small>ツカエタ ${+c.stamps||0}・${esc(fmt(c.at))}</small> <button type="button" data-sbtdel="${esc(c.id)}">取り消す</button></li>`}).join("");
+  return `<li class="sbtAd"><b>🐸 記念SBTの申請</b><p class="small">Thirdwebの一括配布に、このCSVをそのまま渡せます（1行目は address,quantity）。未配布のアドレスだけが入っています。送り終えてから「配布済みにする」を押してください。</p>${rows}${list?`<ul class="sbtPending">${list}</ul>`:`<p class="small">未配布の申請はありません。</p>`}${pending.length>30?`<p class="small">ほか${pending.length-30}件はCSVに入っています。</p>`:""}<p class="small">配布済み ${sentN}件</p></li>`;
+}
 function renderReports(){setTimeout(fillRvAdm,0);
   loadBackupInfo();
   const cq=contacts.map((c,i)=>`<li><b>📩 お問い合わせ（${esc(CQK[c.kind]||c.kind)}）</b><span translate="no">${esc(c.text)}</span>${c.reply?`<br>返信先：<span translate="no">${esc(c.reply)}</span>`:""}<br><small>${esc(c.byName||"")} ・ ${esc(fmt(c.at))}</small>
@@ -2237,11 +2346,15 @@ function renderReports(){setTimeout(fillRvAdm,0);
     <br>確認の言葉：<code translate="no">${esc(c.code||"")}</code><br><a href="${esc(c.proof||"")}" target="_blank" rel="noopener nofollow" translate="no">${esc(c.proof||"")}</a><br><small>${esc(fmt(c.at))}</small>
     ${c.via==="dm"?`<p class="small"><b>💬 運営とDM済みの申請</b>：上のXアカウントが、運営がDMでやり取りしたお店のアカウントと同じか確かめてから承認してください（確認ポストはありません）。</p>`:`<p class="small">${c.via==="post"?"📮 お店のXで確認ポストした申請です。":""}リンク先がお店の公式のアカウント・サイトで、上の確認の言葉が書かれているか確かめてから承認してください。</p>`}
     <div class="row">${s?`<button data-clok="${i}">✅ 承認して引き継ぐ</button>`:""}<button data-clng="${i}">却下する</button></div></li>`}).join("");
-  $("cm").innerHTML=adminSummary()+cl+tp+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
+  $("cm").innerHTML=adminSummary()+sbtAdminHtml()+cl+tp+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
     ${r.review?`<div class="rvAdm" data-rvq="${esc(r.spot)}|${esc(r.review)}">口コミを読み込み中…</div>`:""}
     <div class="row"><button data-rv="${i}">看板を見る</button>${r.review?`<button data-rvdel="${i}">口コミを削除</button>`:`<button data-rdel="${i}">看板を削除</button>`}<button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq||tp?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
 }
 $("cm").addEventListener("click",async e=>{
+  const csvB=e.target.closest("[data-sbtcsv]"),sentB=e.target.closest("[data-sbtsent]"),delB=e.target.closest("[data-sbtdel]");
+  if(csvB){sbtDownload(csvB.dataset.sbtcsv);return}
+  if(sentB){sbtMarkSent(sentB.dataset.sbtsent);return}
+  if(delB){sbtDrop(delB.dataset.sbtdel);return}
   const av=e.target.closest("[data-av]"),an=e.target.closest("[data-an]");
   if(av){const s=spots.find(x=>x.id===av.dataset.av);if(s){$("chat").classList.remove("open");focusSpot(s)}return}
   if(an){const o=onlineList.find(x=>x.id===an.dataset.an);if(o){$("chat").classList.remove("open");if(!document.querySelector(".side").classList.contains("open")&&matchMedia("(max-width:600px)").matches)$("sideT").click();setNetMode(true);$("nq").value=o.name;renderNet()}return}

@@ -561,6 +561,19 @@ service cloud.firestore {
       allow read, delete: if isAdmin();
     }
 
+    // ---------- 記念SBTの申請（Frog BO・Polygon・譲渡不可）----------
+    // 書き込みは中継サーバーだけ。本人は自分の申請を読め、運営は一覧・配布済みの印・取り消しができる。
+    // 同じウォレット＋階級の二重申請は、文書ID（階級_アドレス）で中継サーバーが止める。
+    match /sbt/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.by == me());
+      allow update: if isAdmin()
+        && resource.data.sent != true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sent','sentAt'])
+        && request.resource.data.sent == true
+        && request.resource.data.sentAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     // ---------- 管理者 ----------
     match /admins/{u} {
       allow read: if signedIn() && me() == u;

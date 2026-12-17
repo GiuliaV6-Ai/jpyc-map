@@ -2522,6 +2522,78 @@ var Keccak = class _Keccak extends Hash {
 var gen = (suffix, blockLen, outputLen) => createHasher(() => new Keccak(blockLen, suffix, outputLen));
 var keccak_256 = /* @__PURE__ */ (() => gen(1, 136, 256 / 8))();
 
+// sbt.js
+var SBT_NEED = Object.freeze({ bronze: 1, silver: 3, gold: 5 });
+var SBT_ORDER = Object.freeze(["bronze", "silver", "gold"]);
+var ADDR = /^0x[0-9a-fA-F]{40}$/i;
+function sbtNormAddress(v) {
+  const s = String(v ?? "").replace(/\s+/g, "");
+  return ADDR.test(s) ? "0x" + s.slice(2).toLowerCase() : "";
+}
+function sbtPickTiers(raw) {
+  const src = Array.isArray(raw) ? raw : raw == null || raw === "" ? [] : [raw];
+  const want = /* @__PURE__ */ new Set();
+  for (const t of src) {
+    const k = String(t || "").trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(SBT_NEED, k)) want.add(k);
+  }
+  return SBT_ORDER.filter((k) => want.has(k));
+}
+function sbtDocId(tier, address) {
+  const a = sbtNormAddress(address);
+  if (!SBT_NEED[tier] || !a) return "";
+  return tier + "_" + a;
+}
+var SBT_TIER_JA = Object.freeze({ bronze: "\u30D6\u30ED\u30F3\u30BA", silver: "\u30B7\u30EB\u30D0\u30FC", gold: "\u30B4\u30FC\u30EB\u30C9" });
+var SBT_MAIL_FROM = "JPYC\u30C4\u30AB\u30A8\u30EBMAP <onboarding@resend.dev>";
+function sbtShortAddress(address) {
+  const a = sbtNormAddress(address);
+  if (!a) return "";
+  return a.slice(0, 6) + "\u2026" + a.slice(-4);
+}
+function sbtMailFrom(from) {
+  const v = typeof from === "string" ? from.trim() : "";
+  return v || SBT_MAIL_FROM;
+}
+function sbtJstStamp(at = Date.now()) {
+  const ms = typeof at === "number" ? at : Date.parse(at);
+  if (!Number.isFinite(ms)) return "";
+  const d = new Date(ms + 9 * 36e5);
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}:${p(d.getUTCSeconds())}`;
+}
+var mailLine = (v, n) => [...String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].slice(0, n).join("");
+function sbtClaimMail({ tiers, stamps, nick, xh, address, at } = {}) {
+  const labels = sbtPickTiers(tiers).map((t) => SBT_TIER_JA[t]);
+  const names = labels.join("\u30FB");
+  const subject = names ? `\u3010JPYC\u30C4\u30AB\u30A8\u30EBMAP\u3011\u8A18\u5FF5SBT\u306E\u7533\u8ACB\u304C\u5C4A\u304D\u307E\u3057\u305F\uFF08${names}\uFF09` : "\u3010JPYC\u30C4\u30AB\u30A8\u30EBMAP\u3011\u8A18\u5FF5SBT\u306E\u7533\u8ACB\u304C\u5C4A\u304D\u307E\u3057\u305F";
+  const lines = [
+    "JPYC\u30C4\u30AB\u30A8\u30EBMAP \u306B\u3001\u8A18\u5FF5SBT\u306E\u7533\u8ACB\u304C\u5C4A\u304D\u307E\u3057\u305F\u3002",
+    "",
+    `\u7533\u8ACB\u3055\u308C\u305F\u968E\u7D1A\uFF1A${labels.join("\u3001")}`,
+    `\u30C4\u30AB\u30A8\u30BF\u6570\uFF1A${stamps | 0}`
+  ];
+  const name = mailLine(nick, 40);
+  const handle = mailLine(String(xh ?? "").replace(/^@+/, ""), 15);
+  if (name) lines.push(`\u30CB\u30C3\u30AF\u30CD\u30FC\u30E0\uFF1A${name}`);
+  if (handle) lines.push(`X\uFF1A@${handle}`);
+  const short = sbtShortAddress(address);
+  if (short) lines.push(`\u30A6\u30A9\u30EC\u30C3\u30C8\uFF1A${short}`);
+  lines.push("\u30A6\u30A9\u30EC\u30C3\u30C8\u306E\u5168\u30A2\u30C9\u30EC\u30B9\u306F\u3001\u7BA1\u7406\u753B\u9762\u306B\u3042\u308A\u307E\u3059\u3002");
+  lines.push("");
+  lines.push(`\u7533\u8ACB\u65E5\u6642\uFF1A${sbtJstStamp(at)}\uFF08\u65E5\u672C\u6642\u9593\uFF09`);
+  lines.push("");
+  lines.push("https://jpyc-map.pages.dev/");
+  lines.push("\u300C\u7BA1\u7406\u300D\u30BF\u30D6\u3092\u958B\u304D\u3001Thirdweb\u7528\u306ECSV\u3092\u30C0\u30A6\u30F3\u30ED\u30FC\u30C9\u3057\u3066\u304F\u3060\u3055\u3044\u3002");
+  return { subject, text: lines.join("\n") };
+}
+function sbtTestMail() {
+  return {
+    subject: "\u3010JPYC\u30C4\u30AB\u30A8\u30EBMAP\u3011\u8A18\u5FF5SBT\u306E\u30E1\u30FC\u30EB\u901A\u77E5\u30C6\u30B9\u30C8",
+    text: "JPYC\u30C4\u30AB\u30A8\u30EBMAP \u306E\u8A18\u5FF5SBT\u306E\u30E1\u30FC\u30EB\u901A\u77E5\u304C\u3064\u306A\u304C\u308A\u307E\u3057\u305F\u3002\n\u65B0\u3057\u3044\u7533\u8ACB\u304C\u5C4A\u304F\u3068\u3001\u3053\u306E\u5B9B\u5148\u306B\u304A\u77E5\u3089\u305B\u3057\u307E\u3059\u3002"
+  };
+}
+
 // x-login.js
 var SITES = {
   "https://giuliav6-ai.github.io": "https://giuliav6-ai.github.io/jpyc-map/",
@@ -2540,13 +2612,18 @@ var x_login_default = {
     ctx.waitUntil(backup(env).catch((e) => console.log("backup", e && e.message)));
     ctx.waitUntil(pushCleanup(env).catch((e) => console.log("push cleanup", e && e.message)));
   },
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     try {
       if (url.pathname === "/backup/run") return json(await backupOnce(env));
       if (url.pathname === "/backup/last") return cors(json(JSON.parse(await env.STATE.get("backup:last") || "{}")), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/status") return cors(json({ x: await xPaused(env) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/discord/test") return json(await discordTest(env));
+      if (url.pathname === "/mail/status") return json({ configured: mailConfigured(env) });
+      if (url.pathname === "/mail/test") {
+        if (req.method !== "GET") return json({ ok: false, error: "method" }, 405);
+        return json(await mailTest(env));
+      }
       if (url.pathname === "/discord/status") return json({ webhook: !!env.DISCORD_WEBHOOK, lastRun: +(await env.STATE.get("dc:lastrun") || 0) || null, seen: Object.fromEntries(await Promise.all(DC_COLS.map(async ([c]) => [c, +(await env.STATE.get("dc:seen:" + c) || 0) || null]))) });
       if (url.pathname === "/news") return cors(await news(env), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/tip") {
@@ -2554,6 +2631,12 @@ var x_login_default = {
         if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
         if (req.method !== "POST" || !origin) return json({ error: "origin" }, 403);
         return cors(await tip(req, env), origin);
+      }
+      if (url.pathname === "/sbt") {
+        const origin = siteOf(req.headers.get("Origin") || "");
+        if (req.method === "OPTIONS") return cors(new Response(null, { status: 204 }), origin);
+        if (req.method !== "POST" || !origin) return json({ error: "origin" }, 403);
+        return cors(await sbtClaim(req, env, ctx), origin);
       }
       if (url.pathname === "/login") return await login(url, env);
       if (url.pathname === "/callback") return await callback(req, url, env);
@@ -2809,7 +2892,7 @@ function readServiceAccount(raw) {
 }
 var PROJECT = "jpyc-map";
 var FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
-var BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact", "tips", "claims"];
+var BACKUP_COLS = ["spots", "online", "chat", "users", "admins", "reports", "contact", "tips", "claims", "sbt"];
 var BACKUP_DAYS = 30;
 async function signJwt(env, payload) {
   const sa = readServiceAccount(env.FB_SERVICE_ACCOUNT);
@@ -2918,7 +3001,8 @@ var DC_COLS = [
   ["tips", (f) => ({ title: "\u{1F4A1} \u304A\u5E97\u306E\u60C5\u5831\u63D0\u4F9B", lines: [f.name && `\u5E97\u540D\uFF1A${f.name}`, f.place && `\u5834\u6240\uFF1A${f.place}`, f.fetched && `\u{1F4C4} ${f.fetched}`, f.note && `\u3072\u3068\u3053\u3068\uFF1A${f.note}`, f.url && f.url, f.byUid ? `\u{1F464} \u63D0\u4F9B\uFF1A${f.byName || "\uFF08\u8868\u793A\u540D\u306A\u3057\uFF09"}${f.byXh ? ` @${f.byXh}` : ""}` : "\u{1F464} \u63D0\u4F9B\uFF1A\u30ED\u30B0\u30A4\u30F3\u306A\u3057"] })],
   ["claims", (f) => ({ title: f.kind === "online" ? "\u{1F3EA} \u30AA\u30FC\u30CA\u30FC\u7533\u8ACB\uFF08\u30CD\u30C3\u30C8\u306E\u304A\u5E97\uFF09" : "\u{1F3EA} \u30AA\u30FC\u30CA\u30FC\u7533\u8ACB", lines: [`\u304A\u5E97\uFF1A${f.spotName || ""}`, `\u7533\u8ACB\u3057\u305F\u4EBA\uFF1A${f.name || ""}`, f.via === "dm" ? "\u{1F4AC} \u904B\u55B6\u3068DM\u6E08\u307F\uFF08DM\u306E\u76F8\u624B\u3068\u540C\u3058\u30A2\u30AB\u30A6\u30F3\u30C8\u304B\u78BA\u8A8D\uFF09" : `\u78BA\u8A8D\u306E\u8A00\u8449\uFF1A${f.code || ""}`, f.proof] })],
   ["reports", (f) => ({ title: f.reason === "review" ? "\u{1F6A9} \u53E3\u30B3\u30DF\u306E\u901A\u5831" : "\u{1F6A9} \u770B\u677F\u306E\u901A\u5831", lines: [`\u304A\u5E97\uFF1A${f.spotName || ""}`, f.note && `\u5185\u5BB9\uFF1A${f.note}`] })],
-  ["contact", () => ({ title: "\u2709\uFE0F \u304A\u554F\u3044\u5408\u308F\u305B", lines: ["\u5185\u5BB9\u306F\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044"] })]
+  ["contact", () => ({ title: "\u2709\uFE0F \u304A\u554F\u3044\u5408\u308F\u305B", lines: ["\u5185\u5BB9\u306F\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044"] })],
+  ["sbt", (f) => ({ title: "\u{1F438} \u8A18\u5FF5SBT\u306E\u7533\u8ACB", lines: [`\u968E\u7D1A\uFF1A${f.tier || ""}`, f.nick && `\u30CB\u30C3\u30AF\u30CD\u30FC\u30E0\uFF1A${f.nick}`, "\u30A6\u30A9\u30EC\u30C3\u30C8\u30A2\u30C9\u30EC\u30B9\u306F\u7BA1\u7406\u753B\u9762\u3067\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044"] })]
 ];
 var fsVal = (v) => v == null ? "" : v.stringValue ?? v.timestampValue ?? v.integerValue ?? v.doubleValue ?? "";
 var fsAt = (v) => v == null ? 0 : v.timestampValue ? Date.parse(v.timestampValue) || 0 : +(v.integerValue ?? v.doubleValue ?? 0) || 0;
@@ -2967,6 +3051,54 @@ async function discordTest(env) {
   await env.STATE.put("dc:test", "1", { expirationTtl: 600 });
   return { ok: await dcPost(env, "\u2705 JPYC\u30C4\u30AB\u30A8\u30EBMAP \u3068\u3064\u306A\u304C\u308A\u307E\u3057\u305F\u3002\u65B0\u3057\u3044\u304A\u5E97\u306E\u767B\u9332\u3068\u3001\u904B\u55B6\u3078\u306E\u304A\u77E5\u3089\u305B\uFF08\u60C5\u5831\u63D0\u4F9B\u30FB\u30AA\u30FC\u30CA\u30FC\u7533\u8ACB\u30FB\u901A\u5831\u30FB\u304A\u554F\u3044\u5408\u308F\u305B\uFF09\u304C\u3001\u3053\u3053\u306B\u5C4A\u304D\u307E\u3059\u3002") };
 }
+var mailConfigured = (env) => !!(env && String(env.RESEND_API_KEY || "").trim() && String(env.NOTIFY_EMAIL || "").trim());
+async function resendSend(env, mail) {
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: "Bearer " + String(env.RESEND_API_KEY).trim(), "content-type": "application/json" },
+    body: JSON.stringify({ from: sbtMailFrom(env.RESEND_FROM), to: [String(env.NOTIFY_EMAIL).trim()], subject: mail.subject, text: mail.text })
+  });
+  try {
+    await r.text();
+  } catch {
+  }
+  if (!r.ok) console.log("resend", r.status);
+  return r.ok;
+}
+async function sendSbtClaimMail(env, info) {
+  try {
+    if (!mailConfigured(env)) return;
+    await resendSend(env, sbtClaimMail(info));
+  } catch (e) {
+    console.log("sbt mail", e && e.message);
+  }
+}
+function queueSbtMail(env, ctx, info) {
+  if (!mailConfigured(env)) return;
+  const job = sendSbtClaimMail(env, info);
+  try {
+    if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(job);
+  } catch (e) {
+    console.log("sbt mail", e && e.message);
+  }
+}
+async function mailTest(env) {
+  if (!mailConfigured(env)) return { ok: false, error: "RESEND_API_KEY \u3068 NOTIFY_EMAIL \u304C\u5165\u3063\u3066\u3044\u307E\u305B\u3093" };
+  if (!env.STATE) return { ok: false, error: "\u3044\u307E\u8A66\u305B\u307E\u305B\u3093" };
+  try {
+    if (await env.STATE.get("mail:test")) return { ok: false, error: "\u8A66\u3057\u306E\u30E1\u30FC\u30EB\u306F5\u5206\u306B1\u56DE\u307E\u3067\u3067\u3059" };
+    await env.STATE.put("mail:test", "1", { expirationTtl: 300 });
+  } catch (e) {
+    console.log("mail test", e && e.message);
+    return { ok: false, error: "\u3044\u307E\u8A66\u305B\u307E\u305B\u3093" };
+  }
+  try {
+    return await resendSend(env, sbtTestMail()) ? { ok: true } : { ok: false, error: "\u9001\u4FE1\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F" };
+  } catch (e) {
+    console.log("mail test", e && e.message);
+    return { ok: false, error: "\u9001\u4FE1\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F" };
+  }
+}
 var clip = (v, n) => [...String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim()].slice(0, n).join("");
 var stripTags = (h) => h.replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&mdash;/g, "\u2014").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 async function peek(link) {
@@ -3006,7 +3138,7 @@ async function peek(link) {
   }
 }
 var b64dec = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
-async function verifyIdToken(tok) {
+async function idTokenPayload(tok) {
   try {
     const [h, p, sig] = String(tok || "").split(".");
     if (!h || !p || !sig) return null;
@@ -3018,10 +3150,14 @@ async function verifyIdToken(tok) {
     if (!jwk) return null;
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
     const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64dec(sig), enc.encode(h + "." + p));
-    return ok ? String(pl.sub) : null;
+    return ok ? pl : null;
   } catch {
     return null;
   }
+}
+async function verifyIdToken(tok) {
+  const pl = await idTokenPayload(tok);
+  return pl ? String(pl.sub) : null;
 }
 async function tip(req, env) {
   let b;
@@ -3067,6 +3203,119 @@ async function tip(req, env) {
     return json({ error: "save" }, 500);
   }
   return json({ ok: true });
+}
+async function countOkSpots(tok, uid) {
+  const r = await fetch(`${FS}:runAggregationQuery`, {
+    method: "POST",
+    headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
+    body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: "spots" }], where: { fieldFilter: { field: { fieldPath: "ok" }, op: "ARRAY_CONTAINS", value: { stringValue: uid } } } }, aggregations: [{ alias: "n", count: {} }] } })
+  });
+  if (!r.ok) throw new Error("count " + r.status);
+  const j = await r.json();
+  return +((((j[0] || {}).result || {}).aggregateFields || {}).n || {}).integerValue || 0;
+}
+async function tiersOwnedBy(tok, uid) {
+  const r = await fetch(`${FS}:runQuery`, {
+    method: "POST",
+    headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "sbt" }], where: { fieldFilter: { field: { fieldPath: "by" }, op: "EQUAL", value: { stringValue: uid } } }, select: { fields: [{ fieldPath: "tier" }] } } })
+  });
+  if (!r.ok) throw new Error("mine " + r.status);
+  const owned = /* @__PURE__ */ new Set();
+  for (const row of await r.json()) {
+    const t = row.document && row.document.fields && row.document.fields.tier && row.document.fields.tier.stringValue;
+    if (t) owned.add(t);
+  }
+  return owned;
+}
+async function sbtClaim(req, env, ctx) {
+  let b;
+  try {
+    const t = await req.text();
+    if (t.length > 4e3) return json({ error: "too_long" }, 413);
+    b = JSON.parse(t);
+  } catch {
+    return json({ error: "bad_request" }, 400);
+  }
+  if (b.hp) return json({ ok: true, saved: [], already: [], locked: [] });
+  const address = sbtNormAddress(b.address);
+  const tiers = sbtPickTiers(b.tiers != null ? b.tiers : b.tier);
+  if (!address) return json({ error: "bad_wallet" }, 400);
+  if (!tiers.length) return json({ error: "bad_tier" }, 400);
+  const pl = await idTokenPayload(b.idt);
+  const uid = pl && /^[A-Za-z0-9_:-]{1,128}$/.test(String(pl.sub || "")) ? String(pl.sub) : "";
+  if (!uid) return json({ error: "auth" }, 401);
+  const xh = /^[A-Za-z0-9_]{1,15}$/.test(String(pl.xh || "")) ? String(pl.xh) : "";
+  const nick = clip(b.nick, 40);
+  if (!env.STATE || !env.FB_SERVICE_ACCOUNT) return json({ error: "save" }, 500);
+  let ih, uh;
+  try {
+    ih = (await hmac2(env, "sbt:" + (req.headers.get("CF-Connecting-IP") || "0"))).slice(0, 16);
+    uh = (await hmac2(env, "sbtu:" + uid)).slice(0, 16);
+  } catch {
+    return json({ error: "save" }, 500);
+  }
+  const kIp = "sbt:ip:" + ih, kUid = "sbt:uid:" + uh;
+  const nIp = +(await env.STATE.get(kIp) || 0), nUid = +(await env.STATE.get(kUid) || 0);
+  if (nIp >= 12 || nUid >= 8) return json({ error: "busy" }, 429);
+  let tok, stamps, owned;
+  try {
+    tok = await googleToken(env);
+    stamps = await countOkSpots(tok, uid);
+    owned = await tiersOwnedBy(tok, uid);
+  } catch (e) {
+    console.log("sbt count", e && e.message);
+    return json({ error: "save" }, 500);
+  }
+  const saved = [], already = [], locked = [];
+  const at = (/* @__PURE__ */ new Date()).toISOString();
+  let mailed = false;
+  const notify = () => {
+    if (mailed || !saved.length) return;
+    mailed = true;
+    queueSbtMail(env, ctx, { tiers: saved, stamps, nick, xh, address, at });
+  };
+  for (const tier of tiers) {
+    if (stamps < SBT_NEED[tier]) {
+      locked.push(tier);
+      continue;
+    }
+    if (owned.has(tier)) {
+      already.push(tier);
+      continue;
+    }
+    const id = sbtDocId(tier, address);
+    const fields = {
+      tier: { stringValue: tier },
+      address: { stringValue: address },
+      quantity: { integerValue: "1" },
+      stamps: { integerValue: String(stamps) },
+      nick: { stringValue: nick },
+      by: { stringValue: uid },
+      xh: { stringValue: xh },
+      sent: { booleanValue: false },
+      at: { timestampValue: at }
+    };
+    const r = await fetch(`${FS}/sbt?documentId=${encodeURIComponent(id)}`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ fields }) });
+    if (r.status === 409) {
+      already.push(tier);
+      continue;
+    }
+    if (!r.ok) {
+      console.log("sbt", tier, r.status);
+      notify();
+      return json({ error: "save", saved, already, locked }, 500);
+    }
+    saved.push(tier);
+    owned.add(tier);
+  }
+  if (saved.length) {
+    notify();
+    await env.STATE.put(kIp, String(nIp + 1), { expirationTtl: 3600 });
+    await env.STATE.put(kUid, String(nUid + 1), { expirationTtl: 86400 });
+  }
+  if (!saved.length && !already.length) return json({ error: "locked", saved, already, locked, stamps }, 403);
+  return json({ ok: true, saved, already, locked, stamps });
 }
 export {
   x_login_default as default,

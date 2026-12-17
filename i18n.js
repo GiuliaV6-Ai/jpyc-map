@@ -353,6 +353,43 @@ Object.assign(D,{"🚚 今日は出店日（時間はお店のアプリで）": 
 Object.assign(D,{});
 R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
 Object.assign(D,{"2026年12月17日":"Dec 17, 2026","カエルBOの記念SBT":"Frog BO's commemorative SBT","🏅 カエルBOの記念SBT":"🏅 Frog BO's commemorative SBT","「スタンプ帳」から、カエルBOの記念SBT（ブロンズ：1店舗／シルバー：3店舗／ゴールド：5店舗）を申請できるようになりました。Polygon上の譲渡できない記念トークンで、申請すると運営から順にお届けします。":"You can now apply from the stamp book for Frog BO's commemorative SBT — Bronze for 1 shop, Silver for 3, and Gold for 5. It's a non-transferable keepsake token on Polygon. After you apply, the team sends them out in turn."});
+Object.assign(D,{
+"🐸 Frog BO 記念SBT":"🐸 Frog BO commemorative SBT",
+"お店でツカエタした数に応じて、Polygonの記念SBT（譲渡できないバッジ）を申請できます。届くのは無料で、月1〜2回のまとめて配布です。":"Claim a non-transferable commemorative badge (SBT) on Polygon based on how many shops you've paid at. Airdrops are free and sent in batches once or twice a month.",
+"ブロンズ":"Bronze","シルバー":"Silver","ゴールド":"Gold",
+"初ツカエタ・1店舗":"First payment · 1 shop","旅人・3店舗":"Traveler · 3 shops","開拓マスター・5店舗":"Trailblazer · 5 shops",
+"未達成":"Locked","申請できる":"Ready to claim","申請済み":"Claimed","配布済み":"Sent",
+"あと1店舗でブロンズ（初ツカエタ）":"1 more shop for Bronze (first payment)",
+"ブロンズ達成。あと2店舗でシルバー（旅人）":"Bronze unlocked. 2 more shops for Silver (traveler)",
+"ブロンズ達成。あと1店舗でシルバー（旅人）":"Bronze unlocked. 1 more shop for Silver (traveler)",
+"シルバー達成。あと2店舗でゴールド（開拓マスター）":"Silver unlocked. 2 more shops for Gold (trailblazer)",
+"シルバー達成。あと1店舗でゴールド（開拓マスター）":"Silver unlocked. 1 more shop for Gold (trailblazer)",
+"ゴールド（開拓マスター）まで到達しました":"You've reached Gold (trailblazer)",
+"🎁 記念SBTを申請する":"🎁 Claim commemorative SBT",
+"記念SBTを申請":"Claim commemorative SBT",
+"届いた階級を選んで、受け取るPolygonのウォレットを入れてください。新しく届いた階級は、まとめて申請できます。":"Pick the tiers you've unlocked and enter the Polygon wallet that should receive them. Newly unlocked tiers can be claimed together.",
+"申請する階級":"Tiers to claim",
+"ブロンズ（初ツカエタ・1店舗）":"Bronze (first payment · 1 shop)",
+"シルバー（旅人・3店舗）":"Silver (traveler · 3 shops)",
+"ゴールド（開拓マスター・5店舗）":"Gold (trailblazer · 5 shops)",
+"Polygonのウォレットアドレス *":"Polygon wallet address *",
+"0x ではじまる42文字":"42 characters starting with 0x",
+"ニックネーム / X（任意）":"Nickname / X (optional)",
+"例：@handle":"e.g. @handle",
+"このSBTは譲渡できません（ソウルバウンド）。ふだん使っている、Polygonに対応したウォレットアドレスを入れてください。別の人に送ることはできません。配布は無料で、月1〜2回まとめて行います。":"This SBT cannot be transferred (it is soulbound). Enter the Polygon-compatible wallet you usually use. It cannot be sent to someone else. Airdrops are free and sent together once or twice a month.",
+"ウォレットアドレスは 0x ではじまる42文字（0xと16進数40桁）で入れてください":"Enter a wallet address of 42 characters: 0x followed by 40 hex digits",
+"申請する階級を選んでください":"Choose a tier to claim",
+"ログインしてから申請してください":"Log in before claiming",
+"ツカエタの数がまだ足りないようです。少し待ってからもう一度お試しください":"It looks like you don't have enough stamps yet. Wait a moment and try again",
+"しばらくしてからもう一度お試しください":"Please try again in a little while",
+"申請を送れませんでした。時間をおいてもう一度お試しください":"Couldn't send the claim. Please try again later",
+"今は申請を受け付けていません":"Claims aren't open right now",
+"申請を受け付けました。月1〜2回のまとめて配布で、このウォレットに届きます。":"Claim received. It will arrive at this wallet in a free batch, once or twice a month.",
+"この階級は、このアカウントかこのアドレスですでに申請済みです。":"This tier was already claimed for this account or address.",
+"見本なので送信はしていません。本番ではこのまま申請が届きます。":"This is a sample, so nothing was sent. On the live site the claim would be received.",
+"申請できる階級はありません":"No tier is ready to claim",
+"ログインして、お店で「ツカエタ」を押すと、ここにスタンプがたまるよ。いっしょに回ろう！":"Log in and tap “Paid OK” at a shop to collect stamps here. Let's go together!"
+});
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
   const KO=lang==="ko"&&window.I18N_KO,DD=KO?KO.D:D,RR=KO?KO.R:R;
@@ -416,7 +453,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=116";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=117";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
