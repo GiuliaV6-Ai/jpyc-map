@@ -58,25 +58,51 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="styles.css?v=297">
+<link rel="stylesheet" href="styles.css?v=300">
 
 </head>
 <body>
 <noscript><p>JPYCツカエルMAPは、JPYC（日本円ステーブルコイン）で払えるお店の地図です。地図を見るにはJavaScriptを有効にしてください。<a href="/area">都道府県・カテゴリからお店を探す</a> ／ <a href="/area/online">ネットのお店</a> ／ <a href="/guide">JPYCはじめてガイド</a></p></noscript>
 <div class="app">
 <header class="top">
-  <h1 class="logo dela"><a href="./" id="homeL" title="最初の画面に戻る" aria-label="JPYCツカエルMAP（最初の画面に戻る）"><img class="logoPin" src="logo-pin.webp" alt="" width="35" height="48" decoding="async"><b>ここ！</b>JPYCツカエルMAP</a></h1>
-  <form class="find" id="findF" autocomplete="off">
-    <input id="q" type="search" placeholder="店名・駅名・料理名・地名で探す" aria-label="店名・住所・地名で探す">
-    <button class="btn alt" type="submit">探す</button>
-  </form>
-  <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">？</button>
-  <button type="button" class="btn alt chatB" id="chatB" aria-label="チャット"><svg class="chatI" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 6.5h14v9.2H9.2L5 19.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 10.2h7M8.5 13.2h4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="chatL">チャット</span><i id="badge"></i></button>
-  <button type="button" class="btn alt stpGo stpTop" id="stpTop" aria-label="スタンプ帳"><span class="stpE" aria-hidden="true">🐸</span><span class="stpL">スタンプ帳</span><b class="stpC" hidden translate="no"></b><span class="stpTag">SBT</span><i class="stpDot" hidden></i></button>
-  <button class="btn alt langB" id="langB" type="button" translate="no">🌐 JA</button>
-  <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
-  <button class="btn hot" id="addB" type="button">＋ お店を登録</button>
+  <h1 class="logo dela"><a href="./" id="homeL" title="最初の画面に戻る" aria-label="JPYCツカエルMAP（最初の画面に戻る）"><img class="logoPin" src="logo-pin.webp" alt="" width="35" height="48" decoding="async"><span class="logoTx"><b>ここ！</b>JPYCツカエルMAP</span></a></h1>
+  <div class="topActs">
+    <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
+    <button type="button" class="btn alt menuB" id="menuB" aria-expanded="false" aria-controls="appMenu" aria-haspopup="dialog" aria-label="メニュー"><span class="menuMark" aria-hidden="true">≡</span><span class="menuL">メニュー</span><i class="menuDot" id="menuDot" hidden></i></button>
+  </div>
 </header>
+<div class="appMenu" id="appMenu" hidden role="dialog" aria-modal="true" aria-labelledby="appMenuT">
+  <div class="appMenuBg" id="menuBg"></div>
+  <div class="appMenuCard">
+    <div class="appMenuH">
+      <h2 class="dela" id="appMenuT">メニュー</h2>
+      <button type="button" class="btn alt" id="menuX" aria-label="閉じる">×</button>
+    </div>
+    <div class="appMenuBody">
+      <p class="menuSec">楽しむ・コミュニティ</p>
+      <div class="menuList">
+        <button type="button" class="btn alt stpGo stpTop" id="stpTop" aria-label="スタンプ帳（記念SBT）"><span class="stpE" aria-hidden="true">🐸</span><span class="stpL">スタンプ帳（記念SBT）</span><b class="stpC" hidden translate="no"></b><i class="stpDot" hidden></i></button>
+        <button type="button" class="btn alt chatB" id="chatB" aria-label="チャット"><svg class="chatI" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 6.5h14v9.2H9.2L5 19.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 10.2h7M8.5 13.2h4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="chatL">チャット</span><i id="badge"></i></button>
+        <button type="button" class="btn alt" id="wtB">新着のお知らせ</button>
+      </div>
+      <p class="menuSec">表示・設定</p>
+      <div class="menuList">
+        <button class="btn alt langB" id="langB" type="button" translate="no">🌐 JA</button>
+        <button type="button" class="btn alt" id="themeB">画面：自動</button>
+        <button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button>
+      </div>
+      <p class="menuSec">このサイトについて</p>
+      <div class="menuList">
+        <button class="btn alt helpB" id="helpB" type="button" aria-label="使い方" title="使い方">使い方</button>
+        <a class="menuItem" href="/guide" target="_blank" rel="noopener">📘 はじめてガイド</a>
+        <a class="menuItem" href="/for-shops">🏪 お店の方へ</a>
+        <button type="button" class="btn alt" id="menuUp">📢 アップデート情報<span class="upN" id="menuUpN" hidden>NEW</span></button>
+        <button class="btn hot" id="addB" type="button">＋ お店を登録</button>
+        <button type="button" class="btn alt" id="imB" hidden>管理</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="hintBar" id="hintBar" hidden role="status">
   <p>はじめての方へ。黄色い看板「ここ！」が、JPYCを使える場所です。</p>
   <button type="button" class="btn hot" id="hintHelp">使い方</button>
@@ -85,6 +111,10 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <div class="main">
   <div class="wrap"><button type="button" class="btn alt stpGo stpFab" id="stpFab" aria-label="スタンプ帳"><span class="stpE" aria-hidden="true">🐸</span><span class="stpL">スタンプ帳</span><b class="stpC" hidden translate="no"></b><span class="stpTag">SBT</span><i class="stpDot" hidden></i></button><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛍️</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
   <aside class="side" aria-label="お店の一覧">
+    <form class="find" id="findF" autocomplete="off">
+      <input id="q" type="search" placeholder="店名・エリアで探す" aria-label="店名・エリアで探す">
+      <button class="btn alt" type="submit">探す</button>
+    </form>
     <div class="sum"><div class="n dela" id="cnt"><span class="cntWait">読み込み中…</span></div><span class="sumM" id="sumM" hidden></span><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sumB" id="sumNet" hidden>🛍️<b id="sumNetN" translate="no"></b></button><button type="button" class="sumB sumAdd" id="sumAdd" aria-label="お店を登録">＋登録</button><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
     <div class="tabs2" role="tablist" aria-label="実店舗とオンライン"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">実店舗（地図）<span id="mapN" translate="no"></span></button><button type="button" role="tab" id="tabNet" aria-selected="false">オンライン<span id="netN" translate="no"></span></button></div>
     <div class="netBox" id="netBox" hidden>
@@ -92,16 +122,19 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
       <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" hidden aria-label="ネットショップを登録">＋ 登録</button></div>
       <ul class="netList" id="netList"></ul>
     </div>
-    <div class="qrow"><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox"><svg class="fltI" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>絞り込み</span><b id="fltN" hidden></b><svg class="car" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="btn alt" id="nearQ">📍 現在地から近い順</button><p class="nearBar" id="nearBar" hidden><button type="button" class="btn alt" id="nearRec">現在地に戻す</button><button type="button" class="btn alt" id="nearClr">近い順を解除</button></p><p class="fltOn" id="fltOn" hidden></p><p class="findSt" id="findSt" hidden></p></div>
+    <div class="qrow"><button type="button" class="btn alt" id="nearQ">📍 現在地から近い順</button><button type="button" class="btn alt" id="fltT" aria-expanded="false" aria-controls="fltBox"><svg class="fltI" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>絞り込み</span><b id="fltN" hidden></b><svg class="car" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="nearBar" id="nearBar" hidden><button type="button" class="btn alt" id="nearRec">現在地に戻す</button><button type="button" class="btn alt" id="nearClr">近い順を解除</button></p><p class="fltOn" id="fltOn" hidden></p><p class="findSt" id="findSt" hidden></p></div>
     <div class="chRow" id="chRow" role="group" aria-label="対応チェーン"><button type="button" data-ch="" aria-pressed="true">すべて</button><button type="button" data-ch="Polygon" aria-pressed="false">Polygon<i translate="no"></i></button><button type="button" data-ch="Ethereum" aria-pressed="false">Ethereum<i translate="no"></i></button><button type="button" data-ch="Avalanche" aria-pressed="false">Avalanche<i translate="no"></i></button><button type="button" data-ch="Kaia" aria-pressed="false">Kaia<i translate="no"></i></button></div>
-    <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
+    <details class="tuck" id="tuckMore">
+      <summary>コミュニティ</summary>
+      <button type="button" class="btn hot regB" data-reg>＋ お店を地図に登録する（無料）</button>
     <div class="hub" id="hub">
       <button type="button" class="fdStrip" id="fdStrip"><b>📣 使えた報告</b><span id="fdLast">読み込み中…</span><i>もっと見る ›</i></button>
       <button type="button" class="fdStrip nwStrip" id="nwStrip" hidden><b>🆕 新着</b><span id="nwLast"></span><i>もっと見る ›</i></button>
       <p class="tipL"><button type="button" class="tipB" data-tip><b>💡 お店見つけた！</b><small>ログイン不要</small></button></p>
       <a class="btn alt guideB" href="/guide" target="_blank" rel="noopener"><b>📘 はじめてガイド</b><small>JPYCの手に入れ方・お店での払い方</small></a>
     </div>
-    <div class="flt">
+    </details>
+    <div class="flt" id="fltBox">
       <input id="fq" type="search" placeholder="名前・駅名・料理名" aria-label="お店の名前・住所・駅名・料理名で絞り込む">
       <select id="fp" aria-label="都道府県"><option value="">全国</option></select>
       <select id="fc" aria-label="カテゴリ"><option value="">全カテゴリ</option></select>
@@ -111,15 +144,17 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
     <div class="cats" id="cats" aria-label="カテゴリの色分け（押すと絞り込み）"></div>
     <details class="play" id="play">
       <summary>あそぶ・その他<i id="playN" hidden></i></summary>
-      <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳<i class="stpDot" id="stpMenuDot" hidden></i></button><button type="button" class="btn alt" id="omB">おみくじ</button><a class="btn alt" href="/for-shops">🏪 お店の方へ</a><a class="btn alt" href="/warikan" title="JPYCわりかん（集金）" aria-label="JPYCわりかん（集金）">💴 JPYCわりかん</a><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn alt" id="wtB">新着のお知らせ</button><button type="button" class="btn alt" id="themeB">画面：自動</button><button type="button" class="btn alt" id="fontB" title="文字の大きさを切り替え">文字：標準</button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
+      <div class="near"><button type="button" class="btn alt" id="nearB">近くのお店（現在地）</button><button type="button" class="btn alt stpB" id="stpB">スタンプ帳<i class="stpDot" id="stpMenuDot" hidden></i></button><button type="button" class="btn alt" id="omB">おみくじ</button><a class="btn alt" href="/for-shops">🏪 お店の方へ</a><a class="btn alt" href="/warikan" title="JPYCわりかん（集金）" aria-label="JPYCわりかん（集金）">💴 JPYCわりかん</a><button type="button" class="btn hot shareB" data-share>📣 このサイトをみんなに知らせる</button><button type="button" class="btn alt newsB" id="newsB">📰 JPYCニュース<i id="newsDot" hidden></i></button><button type="button" class="btn instBtn" id="instB">📲 ホーム画面に追加（アプリのように使う）</button></div>
     </details>
     <div class="fresh" id="fresh" role="group" aria-label="新しいお店と最近使われたお店"><button type="button" id="frNew" data-fr="new" aria-pressed="false">🆕 新着</button><button type="button" id="frUsed" data-fr="used" aria-pressed="false">✅ 最近使われた</button></div>
     <ul class="list" id="list"></ul>
     <p class="instRow"><button type="button" class="btn instBtn" id="instQ" data-install>📲 ホーム画面に追加（アプリのように使う）</button></p>
     <div class="foot" id="mode">読み込み中…</div>
+    <details class="tuck legalTuck"><summary>サイト情報</summary>
     <div class="foot legal"><p class="disc">※ 本サービス（コンテンツ・作品等）はJPYC株式会社による公式コンテンツではありません。<br>※ 「JPYC」はJPYC株式会社の提供するステーブルコインです。<br>※ JPYC及びJPYCロゴは、JPYC株式会社の登録商標です。</p>
       <nav class="areaNav" id="areaNav" aria-label="エリアから探す"></nav>
-      <p><a class="lnk" href="/guide">JPYCはじめてガイド</a> ／ <a class="lnk" href="/for-shops">お店の方へ</a> ／ <a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="/terms" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button> <button type="button" class="lnk" id="imB" hidden>📥 まとめて登録（運営）</button></p></div>
+      <p><a class="lnk" href="/guide">JPYCはじめてガイド</a> ／ <a class="lnk" href="/for-shops">お店の方へ</a> ／ <a class="lnk" href="/area">都道府県・カテゴリから探す</a> ／ <button type="button" class="lnk" data-guide>店主の方へ（かんたん登録）</button> ／ <button type="button" class="lnk" data-invite>お店にJPYCをおすすめ</button> ／ <button type="button" class="lnk" data-share>このサイトを知らせる</button> ／ <button type="button" class="lnk" data-install>ホーム画面に追加</button> ／ <a href="/terms" target="_blank" rel="noopener">利用規約・プライバシー</a> ／ <button type="button" class="lnk" data-contact>お問い合わせ</button> ／ <button type="button" class="lnk" id="helpL">使い方</button></p></div>
+    </details>
   </aside>
 </div>
 </div>
@@ -501,14 +536,14 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
     <details class="hpD"><summary>🔍 お店を探す</summary>
     <ul><li>地図の黄色い看板「<b>ここ！</b>」が、JPYCを使える場所です。押すとくわしく見られます。</li>
     <li>上の検索欄に店名・住所・地名を入れると、その場所へ移動し、一覧もその結果だけになります。</li>
-    <li>チャットは画面上の「チャット」から開けます。スタンプ帳は「<b>🐸 スタンプ帳</b>」からすぐ開けます（広い画面では一番上、それ以外は地図の左上）。おみくじ・わりかんは、一覧の下の「<b>あそぶ・その他</b>」にあります。スタンプ帳はそこからも開けます。</li>
+    <li>チャット・スタンプ帳・新着のお知らせは、右上の「<b>≡ メニュー</b>」の「楽しむ・コミュニティ」から開けます。「ツカエタ」を押したあとの画面からも、スタンプ帳を開けます。おみくじ・わりかんは、一覧の下の「<b>あそぶ・その他</b>」にあります。</li>
     <li>地図の左上の「<b>🔍 絞る</b>」から「今営業中」「キャンペーン」「出店予定」「お気に入り」「新着」を選ぶと、合う看板だけが地図に残ります。もう一度押すと元に戻ります。</li>
     <li>地図を広く見ているときは、看板が小さな黄色い印になります。近づくといつもの看板に戻ります。</li>
     <li>「<b>一覧を開く</b>」→「<b>🔍 絞り込み</b>」で、都道府県・カテゴリ・払えるチェーン（Polygonなど）でも絞り込めます。</li>
     <li>「<b>📍 近くのお店</b>」を押すと、今いる場所から近い順に並びます。</li>
     <li>看板を押すと、まず大事なこと（払い方・ツカエタ・経路）だけが出ます。掲示板・Googleマップ・シェアなどは「<b>＋くわしく</b>」を押すと出ます。</li>
     <li>看板の☆を押すと<b>お気に入り</b>に入ります（この端末に保存されます）。</li>
-    <li>一覧の下の「<b>🔔 新着のお知らせ</b>」で都道府県を選ぶと、そこに新しいお店ができたとき、次に開いたときBOくんが教えてくれます。</li>
+    <li>「<b>≡ メニュー</b>」の「<b>🔔 新着のお知らせ</b>」で都道府県を選ぶと、そこに新しいお店ができたとき、次に開いたときBOくんが教えてくれます。</li>
     <li>左上の「<b>ここ！JPYCツカエルMAP</b>」を押すと、いつでも最初の画面に戻れます。</li></ul>
     </details>
     <details class="hpD"><summary>💴 払う・行く</summary>
@@ -549,7 +584,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
     <details class="hpD"><summary>✨ そのほか</summary>
     <ul><li>「<b>📲 ホーム画面に追加</b>」で、アプリのように1タップで開けます。電波が弱いときは、前回見た情報を表示します。</li>
     <li>「<b>📣 このサイトをみんなに知らせる</b>」で、X・LINE・Facebook・Instagram・QRコードで広められます。</li>
-    <li>右上の「<b>🌐</b>」で、English（英語）・한국어（韓国語）に切り替えられます。「<b>文字：標準</b>」を押すと文字が大きくなります。</li>
+    <li>右上の「<b>≡ メニュー</b>」→「表示・設定」で、English（英語）・한국어（韓国語）、暗い画面、文字の大きさに切り替えられます。</li>
     <li>「<b>🌙 画面</b>」で、暗い画面に切り替えられます（自動にすると端末の設定に合わせます）。</li>
     <li>JPYCで仲間の新しい挑戦を応援したいときは、BushiDAOの「<a href="https://gpro8.github.io/sukedachi-site/" target="_blank" rel="noopener">助太刀</a>」もどうぞ（別のサイトです）。</li>
     <li>情報が古いときは、看板の「<b>✏️ 情報が古い？修正を教える</b>」から知らせてください。いたずらは「<b>＋くわしく</b>」→「<b>通報</b>」です。</li>
@@ -630,12 +665,12 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=121"><\/script>')})()</script>
-<script src="i18n.js?v=190"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=300"><\/script>')})()</script>
+<script src="i18n.js?v=300"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
-<script type="module" src="app.js?v=299"></script>
+<script type="module" src="app.js?v=300"></script>
 <!-- Cloudflare Web Analytics（Cookieを使わないアクセス数の集計） --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "70cec470b04446c6943365e98f567f1c"}'></script>
 </body>
 </html>
