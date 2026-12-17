@@ -25,7 +25,7 @@ button{cursor:pointer}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 360px;flex:1;min-height:0}
 .wrap{position:relative;min-height:0;display:grid}
 #map{min-height:0;background:#cfe3f5}
-.leaflet-container{font-family:inherit;overflow-anchor:none}
+.leaflet-container{font-family:inherit;overflow-anchor:none;touch-action:none}
 .msg{position:fixed;z-index:5000;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;font-weight:700;line-height:1.6;width:max-content;max-width:min(86vw,420px)!important;padding:12px 18px!important;font-size:15px!important;background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:999px;box-shadow:0 4px 18px #0004;font-size:14px;display:none;max-width:92%;text-align:center}
 .side{border-left:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-height:0}
 .sum{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
@@ -98,6 +98,13 @@ button{cursor:pointer}
 .pop .meta span{background:var(--soft);border-radius:6px;padding:1px 7px;font-size:12px}
 .pop .note{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .pop .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pop .trust{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.pop .trustB{width:100%;min-height:34px;height:auto;padding:6px 8px;border:1.5px dashed currentColor;border-radius:3px;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;line-height:1.3;text-align:center;cursor:pointer}
+.pop .trust .vb{align-self:flex-start}
+html.dark .pop .trustB{color:#f2f2ee}
+.pop .row.vote.askHi{border-radius:6px;animation:askPulse 1s ease 2}
+.pop .row.vote.askHi [data-v="ok"]{background:var(--sign);color:#000;border-color:#000}
+@keyframes askPulse{50%{box-shadow:0 0 0 3px #ffd60a}}
 .pop .row button,.pop .row a{height:36px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:13px;font-weight:700;display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
 .pop .row button.on{background:var(--sign);color:#000;border-color:#000}
 .pop small{color:var(--mute);font-size:12px}
@@ -498,7 +505,7 @@ html.dark .boGuide .say{background:#2b2e3a;color:#f2f2ee;border-color:#cfd2da}
 }
 /* スマホ・タブレット：一覧の部分全体を1つのスクロールにする（中の一覧だけが縮んで動かなくなるのを防ぐ） */
 @media all{
-  .side{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+  .side{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:manipulation}
   .side>*{flex-shrink:0}
   .side .list,.side .netList{flex:none;overflow:visible}
   .side .netBox:not([hidden]){flex:none;min-height:auto}
@@ -824,7 +831,15 @@ html.dark .pop .chk2.f-new{background:#1d3a26;color:#bff0cd}html.dark .pop .chk2
 html.dark .used{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}
 html.dark .used.empty{background:#232633}
 html.dark .t2.fr-new,html.dark .t2.used{background:#1d3a26;color:#bff0cd}html.dark .t2.fr-none,html.dark .t2.fr-old{background:#2b2e3a;color:#9a9da8}
-.list .tags2{grid-column:2;display:flex;gap:4px;flex-wrap:wrap}
+.list .tags2{grid-column:2;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.list .frRow{display:inline-flex;align-items:center;gap:4px;max-width:100%;min-width:0}
+.list .frRow .t2{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list .ask{flex:none;font-size:11px;font-weight:700;line-height:1.45;color:#5a3b00;background:#fff8d6;border:1px dashed #c9a24a;border-radius:2px;padding:0 6px;white-space:nowrap}
+.t2.chk{background:#eef4ff;color:#1e3a8a;border:1px solid #93c5fd}
+.t2.reg{background:#f4f4f5;color:#555;border:1px solid #ddd}
+html.dark .list .ask{color:#f2e7b8;background:#3a3520;border-color:#c9a24a}
+html.dark .t2.chk{background:#1b2a40;color:#c5d8ff;border-color:#35557d}
+html.dark .t2.reg{background:#2b2e3a;color:#c8cbd6;border-color:#555}
 .t2{font-size:11px;font-weight:700;border-radius:5px;padding:0 5px}
 .t2.new{background:#2563eb;color:#fff}.t2.pro{background:var(--hot);color:#fff}.t2.fav{background:#f5b700;color:#000}
 .more{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:0 0 12px}
