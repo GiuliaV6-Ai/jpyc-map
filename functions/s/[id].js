@@ -1,8 +1,7 @@
 // お店ごとの紹介ページ（/s/お店のID）
 // 検索エンジンや人が直接読めるように、お店の情報・口コミをそのままHTMLに書き出す。
-// XやLINEにリンクを貼ったときは、お店の名前と画像がカードで出る。地図で見たい人は「地図で見る」から。
-const PROJECT = "jpyc-map";
-const API_KEY = "AIzaSyDOamphq-_lkGh9LNguNAokmlKSW3XbGoY"; // 公開して問題ない値（config.js と同じ）
+// 一覧はエッジにキャッシュし、Firestore が一時的に失敗したときは 404 にせず地図へ戻す。
+import { loadCatalog, loadReviews, findSpot, withEdgeCache, NO_STORE, PUBLIC_CACHE } from "../_lib/shops.js";
 const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const SLUG = ["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
 const CATS = { "飲食": ["food", "🍴", "Restaurant"], "カフェ・バー": ["cafe", "☕", "CafeOrCoffeeShop"], "小売・ショップ": ["shop", "🏬", "Store"], "サービス": ["svc", "🤝", "LocalBusiness"], "医療・ヘルスケア": ["other", "🏥", "MedicalBusiness"], "治療院・ボディケア": ["other", "💆", "HealthAndBeautyBusiness"], "美容・サロン": ["other", "💇", "BeautySalon"], "宿泊・観光": ["stay", "🏨", "LodgingBusiness"], "神社・お寺": ["shrine", "⛩️", "PlaceOfWorship"], "その他": ["other", "📍", "LocalBusiness"] };
@@ -12,35 +11,45 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const val = f => f ? (f.stringValue ?? f.integerValue ?? f.doubleValue ?? f.booleanValue ?? (f.timestampValue ? Date.parse(f.timestampValue) : "")) : "";
 const arr = f => (f && f.arrayValue && f.arrayValue.values || []).map(val);
 const ymd = t => { const d = new Date(+t + 9 * 3600e3); return `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
-const FS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
+
+function mapRedirect(origin, id) {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      location: origin + "/#spot-" + encodeURIComponent(id),
+      "cache-control": NO_STORE,
+      "cdn-cache-control": "no-store",
+    },
+  });
+}
 
 export async function onRequestGet({ params, request }) {
   const id = String(params.id || "");
   const origin = new URL(request.url).origin;
   if (!/^[A-Za-z0-9_-]{1,64}$/.test(id)) return Response.redirect(origin + "/", 302);
+  const cache = globalThis.caches && globalThis.caches.default;
+  const now = Date.now();
+  const url = new URL(request.url);
+  url.search = "";
+  url.hash = "";
+  return withEdgeCache(cache, url.origin + url.pathname, now, () => renderShop({ id, origin, cache, now }));
+}
+
+async function renderShop({ id, origin, cache, now }) {
   const mapUrl = origin + "/#spot-" + encodeURIComponent(id);
-
-  let f = null, reviews = [];
-  try {
-    const [r, rr] = await Promise.all([
-      fetch(`${FS}/spots/${id}?key=${API_KEY}`, { cf: { cacheTtl: 300, cacheEverything: true } }),
-      fetch(`${FS}/spots/${id}/reviews?key=${API_KEY}&pageSize=50`, { cf: { cacheTtl: 300, cacheEverything: true } })
-    ]);
-    if (r.ok) f = (await r.json()).fields || null;
-    if (rr.ok) reviews = ((await rr.json()).documents || []).map(d => d.fields || {});
-  } catch {}
-
-  if (!f || !val(f.name)) {
-    return html(page({ origin, path: "/s/" + id, title: "見つかりませんでした｜JPYCツカエルMAP", desc: "このお店は見つかりませんでした。", noindex: true,
-      body: `<h1>お店が見つかりませんでした</h1><p>削除されたか、リンクが間違っている可能性があります。</p><a class="go" href="/">地図でお店を探す</a>` }), 404);
+  const loaded = await loadCatalog({ cache, fetchImpl: globalThis.fetch, origin, now });
+  if (!loaded.ok) return { cacheable: false, failed: true, response: mapRedirect(origin, id) };
+  const spot = findSpot(loaded.catalog, id);
+  if (!spot) {
+    return { cacheable: false, failed: false, response: html(page({ origin, path: "/s/" + id, title: "見つかりませんでした｜JPYCツカエルMAP", desc: "このお店は見つかりませんでした。", noindex: true,
+      body: `<h1>お店が見つかりませんでした</h1><p>削除されたか、リンクが間違っている可能性があります。</p><a class="go" href="/">地図でお店を探す</a>` }), 404, NO_STORE) };
   }
-
+  const reviews = await loadReviews(id, { cache, fetchImpl: globalThis.fetch, origin, now });
   const s = {
-    name: val(f.name).slice(0, 60), addr: val(f.addr), cat: val(f.cat) || "その他", how: val(f.how), note: val(f.note), url: val(f.url),
-    pref: +val(f.pref) || 0, hours: val(f.hoursNote), open: val(f.open), close: val(f.close), closed: arr(f.closed).map(Number),
-    st: val(f.st), stNote: val(f.stNote), mobile: val(f.mobile) === true, nets: arr(f.payNet), wallets: arr(f.wallets),
-    ok: arr(f.ok).length, ng: arr(f.ng).length, okAt: val(f.okAt), ck: +val(f.ck) || 0, tu: +val(f.trialUntil) || 0, at: +val(f.at) || 0, lat: +val(f.lat), lng: +val(f.lng),
-    ov: val(f.ov) === true, oc: val(f.oc) === true, promo: val(f.promo), promoUntil: +val(f.promoUntil) || 0, ig: /^[A-Za-z0-9._]{1,30}$/.test(val(f.ig)) ? val(f.ig) : "", xa: /^[A-Za-z0-9_]{1,15}$/.test(val(f.xa)) ? val(f.xa) : ""
+    ...spot,
+    cat: spot.cat || "その他",
+    ig: /^[A-Za-z0-9._]{1,30}$/.test(spot.ig) ? spot.ig : "",
+    xa: /^[A-Za-z0-9_]{1,15}$/.test(spot.xa) ? spot.xa : "",
   };
   const pref = PREFS[s.pref - 1] || "", c = CATS[s.cat] || CATS["その他"];
   const trEnd = s.tu > 0 && s.tu < Date.now();
@@ -102,11 +111,12 @@ ${pref ? `<h2>${esc(pref)}のJPYCが使えるお店</h2><p><a href="/area/${SLUG
     ...(pref ? [{ "@type": "ListItem", position: 2, name: pref, item: origin + "/area/" + SLUG[s.pref - 1] }] : []),
     { "@type": "ListItem", position: pref ? 3 : 2, name: s.name, item: origin + "/s/" + id }] };
 
-  return html(page({ origin, path: "/s/" + id, title, desc, image: `${origin}/og/${c[0] === "shrine" ? "other" : c[0]}.jpg`, body,
-    ld: [ld, crumbs], noindex: s.st === "移転" || trEnd }));
+  const noindex = s.st === "移転" || trEnd;
+  return { cacheable: true, failed: false, response: html(page({ origin, path: "/s/" + id, title, desc, image: `${origin}/og/${c[0] === "shrine" ? "other" : c[0]}.jpg`, body,
+    ld: [ld, crumbs], noindex }), 200, noindex ? "public, max-age=60" : PUBLIC_CACHE) };
 }
 
-const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+const html = (s, status = 200, cacheControl = PUBLIC_CACHE) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": cacheControl, "cdn-cache-control": cacheControl === NO_STORE ? "no-store" : "public, s-maxage=600, stale-while-revalidate=86400" } });
 
 function page({ origin, path, title, desc, image, body, ld = [], noindex }) {
   const url = origin + path, img = image || origin + "/og/all.jpg";
@@ -114,7 +124,8 @@ function page({ origin, path, title, desc, image, body, ld = [], noindex }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(url)}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ""}
+<link rel="canonical" href="${esc(url)}">
+<meta name="robots" content="${noindex ? "noindex,follow" : "index,follow"}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">

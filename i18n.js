@@ -390,7 +390,13 @@ Object.assign(D,{
 "申請できる階級はありません":"No tier is ready to claim",
 "ログインして、お店で「ツカエタ」を押すと、ここにスタンプがたまるよ。いっしょに回ろう！":"Log in and tap “Paid OK” at a shop to collect stamps here. Let's go together!",
 "ログインしてはじめる":"Log in to start",
-"申請できる記念SBTがあります":"A commemorative SBT is ready to claim"
+"申請できる記念SBTがあります":"A commemorative SBT is ready to claim",
+"あと1軒でブロンズSBT🐸":"1 shop to Bronze SBT🐸",
+"ブロンズSBT達成🐸 あと2軒でシルバーSBT":"Bronze SBT unlocked🐸 — 2 shops to Silver",
+"あと1軒でシルバーSBT🐸":"1 shop to Silver SBT🐸",
+"シルバーSBT達成🐸！あと2軒でゴールド":"Silver SBT unlocked🐸! 2 shops to Gold",
+"あと1軒でゴールドSBT🐸":"1 shop to Gold SBT🐸",
+"ゴールドSBT達成🐸（全3種コンプリート！）":"Gold SBT unlocked🐸 (all 3 complete!)"
 });
 Object.assign(D,{
 "まだ使えますか？":"Still work here?",
@@ -470,7 +476,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=119";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=120";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
