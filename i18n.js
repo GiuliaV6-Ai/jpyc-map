@@ -352,6 +352,7 @@ Object.assign(D,{"📲 お店のアプリ（App Store）":"📲 Shop app (App St
 Object.assign(D,{"🚚 今日は出店日（時間はお店のアプリで）": "🚚 Out today (see the shop's app for hours)", "今日は出店日": "Out today", "お休み": "Off today"});
 Object.assign(D,{});
 R.unshift([/^🗓 最終確認：(\d+\/\d+)（(.+)・(ツカエタ|情報の更新|登録)）$/,(m,d,a,k)=>`🗓 Last checked: ${d} (${ago(a)}, ${k==="ツカエタ"?"paid with JPYC":k==="情報の更新"?"info updated":"listed"})`],[/^🗓 (今日|昨日|\d+日前)に確認$/,(m,a)=>"🗓 Checked "+ago(a)],[/^今月 \+(\d+)店$/,"+$1 this month"]);
+Object.assign(D,{"2026年12月17日":"Dec 17, 2026","カエルBOの記念SBT":"Frog BO's commemorative SBT","🏅 カエルBOの記念SBT":"🏅 Frog BO's commemorative SBT","「スタンプ帳」から、カエルBOの記念SBT（ブロンズ：1店舗／シルバー：3店舗／ゴールド：5店舗）を申請できるようになりました。Polygon上の譲渡できない記念トークンで、申請すると運営から順にお届けします。":"You can now apply from the stamp book for Frog BO's commemorative SBT — Bronze for 1 shop, Silver for 3, and Gold for 5. It's a non-transferable keepsake token on Polygon. After you apply, the team sends them out in turn."});
 function tr(s){
   const k=String(s).trim();if(!k||!/[\u3000-\u9fff\uff00-\uffef]/.test(k))return null;
   const KO=lang==="ko"&&window.I18N_KO,DD=KO?KO.D:D,RR=KO?KO.R:R;
@@ -415,7 +416,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=19";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=116";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
