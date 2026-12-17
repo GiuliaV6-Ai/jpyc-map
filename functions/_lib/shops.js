@@ -102,6 +102,8 @@ export function parseOnline(doc) {
     genre: String(fsVal(f.genre) || ""),
     note: String(fsVal(f.note) || ""),
     nets: fsArr(f.payNet).map(v => String(v)),
+    ig: String(fsVal(f.ig) || ""),
+    xa: String(fsVal(f.xa) || ""),
   };
 }
 export function trialEnded(s, now) {

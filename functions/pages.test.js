@@ -4,6 +4,8 @@ import { onRequestGet as shopGet } from "./s/[id].js";
 import { onRequestGet as areaGet } from "./area/[[path]].js";
 import { onRequestGet as sitemapGet } from "./sitemap.xml.js";
 import { CATALOG_PATH, FRESH_MS, sitemapPaths, visibleSpots } from "./_lib/shops.js";
+import { onRequestGet as checkLinks } from "./api/check-links.js";
+import { isPublicHttpUrl, classifyStatus, checkOne, collectTargets, parsePage } from "./_lib/links.js";
 
 const ORIGIN = "https://map.test";
 
@@ -365,4 +367,134 @@ serial("sitemap omits moved shops, ended trials, and empty prefectures", () => {
   assert.equal(paths.includes("/area/online"), false);
   assert.equal(visibleSpots(catalog, now).some(s => s.id === "endedTrial"), false);
   assert.equal(visibleSpots(catalog, now).some(s => s.id === "movedShop"), true);
+});
+
+test("link classification and SSRF guards", () => {
+  assert.equal(classifyStatus(200), "ok");
+  assert.equal(classifyStatus(204), "ok");
+  assert.equal(classifyStatus(302), "ok");
+  assert.equal(classifyStatus(404), "broken");
+  assert.equal(classifyStatus(410), "broken");
+  assert.equal(classifyStatus(403), "warn");
+  assert.equal(classifyStatus(429), "warn");
+  assert.equal(classifyStatus(500), "warn");
+  assert.equal(classifyStatus(503), "warn");
+  for (const bad of [
+    "http://127.0.0.1/secret",
+    "http://127.0.0.1:80/",
+    "http://10.1.2.3/",
+    "http://192.168.0.5/",
+    "http://172.16.0.1/",
+    "http://169.254.169.254/latest/meta-data",
+    "http://2130706433/",
+    "http://0x7f000001/",
+    "http://0177.0.0.1/",
+    "http://[::1]/",
+    "http://[::ffff:127.0.0.1]/",
+    "http://localhost/admin",
+    "http://metadata.google.internal/",
+    "http://user:pass@example.com/",
+    "file:///etc/passwd",
+    "javascript:alert(1)",
+    "http://example.local/",
+  ]) assert.equal(isPublicHttpUrl(bad), false, bad);
+  assert.equal(isPublicHttpUrl("https://example.com/cafe"), true);
+  assert.equal(isPublicHttpUrl("http://8.8.8.8/"), true);
+  const targets = collectTargets({
+    spots: [
+      { id: "sampleCafe", name: "サンプル喫茶", url: "https://example.com/cafe", xa: "samplecafe", ig: "not a handle", tu: 0 },
+      { id: "endedTrial", name: "終了サンプル店", url: "https://example.com/gone", tu: 1 },
+      { id: "badShop", name: "見本商店", url: "http://127.0.0.1/secret", xa: "bad handle", tu: 0 },
+    ],
+    online: [{ id: "demoNet", name: "デモネット店", url: "https://example.org/shop", ig: "demo.shop" }],
+  }, 10);
+  assert.deepEqual(targets.map(t => t.url), [
+    "https://example.com/cafe",
+    "https://x.com/samplecafe",
+    "http://127.0.0.1/secret",
+    "https://example.org/shop",
+    "https://www.instagram.com/demo.shop/",
+  ]);
+  assert.equal(parsePage(new URLSearchParams("limit=99&offset=-4")).limit, 20);
+  assert.equal(parsePage(new URLSearchParams("limit=99&offset=-4")).offset, 0);
+  assert.equal(parsePage(new URLSearchParams("limit=5&offset=3")).limit, 5);
+});
+
+test("link check classifies status, falls back from HEAD, and does not fetch private hosts", async () => {
+  const seen = [];
+  const fetchImpl = async (url, init) => {
+    seen.push(init.method + " " + url);
+    const host = new URL(url).hostname;
+    if (host === "127.0.0.1" || host === "169.254.169.254") throw new Error("must not fetch " + url);
+    if (host === "example.com") return new Response("SECRET-BODY", { status: 200 });
+    if (host === "example.org") return new Response("", { status: 404 });
+    if (host === "x.com") return new Response("", { status: 403 });
+    if (host === "slow.example") throw new DOMException("timeout", "TimeoutError");
+    if (host === "down.example") throw new TypeError("getaddrinfo failed");
+    if (host === "old.example" && init.method === "HEAD") return new Response("", { status: 405 });
+    if (host === "old.example") return new Response("", { status: 200 });
+    if (host === "go.example") return new Response("", { status: 302, headers: { location: "https://example.com/landed" } });
+    if (host === "trap.example") return new Response("", { status: 302, headers: { location: "http://127.0.0.1/latest" } });
+    return new Response("", { status: 500 });
+  };
+  assert.deepEqual(await checkOne("https://example.com/cafe", fetchImpl), { status: "ok", code: 200 });
+  assert.equal(JSON.stringify(await checkOne("https://example.com/cafe", fetchImpl)).includes("SECRET-BODY"), false);
+  assert.equal((await checkOne("https://example.org/missing", fetchImpl)).status, "broken");
+  assert.equal((await checkOne("https://x.com/samplecafe", fetchImpl)).status, "warn");
+  assert.equal((await checkOne("https://slow.example/", fetchImpl)).status, "warn");
+  assert.equal((await checkOne("https://down.example/", fetchImpl)).status, "broken");
+  assert.deepEqual(await checkOne("https://old.example/shop", fetchImpl), { status: "ok", code: 200 });
+  assert.ok(seen.some(s => s.startsWith("HEAD https://old.example/")));
+  assert.ok(seen.some(s => s.startsWith("GET https://old.example/")));
+  assert.equal((await checkOne("https://go.example/hop", fetchImpl)).status, "ok");
+  const blocked = await checkOne("https://trap.example/hop", fetchImpl);
+  assert.equal(blocked.status, "broken");
+  assert.equal(seen.some(s => s.includes("127.0.0.1")), false);
+  assert.equal((await checkOne("http://169.254.169.254/latest", fetchImpl)).status, "broken");
+  assert.equal(seen.some(s => s.includes("169.254.169.254")), false);
+});
+
+serial("check-links pages catalog URLs and ignores caller-supplied URLs", async () => {
+  await env(async ({ cache, clock }) => {
+    const catalog = {
+      fetchedAt: clock.t,
+      spots: [
+        { id: "sampleCafe", name: "サンプル喫茶", url: "https://example.com/cafe", xa: "samplecafe", ig: "", tu: 0 },
+        { id: "badShop", name: "見本商店", url: "http://127.0.0.1/secret", xa: "", ig: "", tu: 0 },
+      ],
+      online: [{ id: "demoNet", name: "デモネット店", url: "https://example.org/shop" }],
+    };
+    await cache.put(new Request(ORIGIN + CATALOG_PATH), new Response(JSON.stringify(catalog), {
+      headers: { "x-fetched-at": String(clock.t), "content-type": "application/json" },
+    }));
+    const seen = [];
+    globalThis.fetch = async (url, init) => {
+      seen.push(String(url));
+      assert.equal(new URL(url).hostname === "firestore.googleapis.com", false);
+      const host = new URL(url).hostname;
+      if (host === "127.0.0.1") throw new Error("private fetch");
+      if (host === "example.org") return new Response("SECRET-BODY", { status: 404 });
+      if (host === "x.com") return new Response("", { status: 403, headers: { "x-secret": "nope" } });
+      return new Response("SECRET-BODY", { status: init && init.method === "HEAD" ? 200 : 200 });
+    };
+    const first = await checkLinks({ request: new Request(ORIGIN + "/api/check-links?limit=2&url=http://169.254.169.254/latest") });
+    assert.equal(first.status, 200);
+    const body = await first.json();
+    assert.equal(body.total, 4);
+    assert.equal(body.results.length, 2);
+    assert.equal(body.next, 2);
+    assert.equal(body.results[0].status, "ok");
+    assert.equal(body.results[1].status, "warn");
+    assert.equal(JSON.stringify(body).includes("SECRET-BODY"), false);
+    assert.equal(JSON.stringify(body).includes("169.254.169.254"), false);
+    const second = await checkLinks({ request: new Request(ORIGIN + "/api/check-links?offset=2&limit=20") });
+    const rest = await second.json();
+    assert.equal(rest.next, null);
+    assert.equal(rest.results[0].status, "broken");
+    assert.equal(rest.results[0].url, "http://127.0.0.1/secret");
+    assert.equal(rest.results[1].status, "broken");
+    assert.equal(rest.summary.broken, 2);
+    assert.equal(seen.some(u => u.includes("127.0.0.1") || u.includes("169.254.169.254")), false);
+    assert.equal(seen.some(u => u.startsWith("https://example.com/")), true);
+  });
 });

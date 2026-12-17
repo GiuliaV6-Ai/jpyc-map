@@ -1,4 +1,5 @@
 import { tsukaetaShareText, stampBookShareText, xPostUrl } from "./share-sbt.js?v=1";
+import { paintPop, popPageUrl, popChains } from "./pop-card.js?v=1";
 const ICON={"bell": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/><path d=\"M9.8 20.3a2.3 2.3 0 0 0 4.4 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>", "moon": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/></svg>", "sun": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\"/><path d=\"M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>"};
 const FB_VER="10.12.2";
 const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","医療・ヘルスケア","治療院・ボディケア","美容・サロン","宿泊・観光","神社・お寺","その他"];
@@ -395,7 +396,8 @@ function trustHtml(s){
   const mine=me&&s.by===me,can=fb||DEMO;
   const own=!s.ov&&can?(mine?`<button type="button" class="trustB" data-clinv="${esc(s.id)}">🏪 このお店の方へ（管理する）</button>`:`<button type="button" class="trustB" data-claim="${esc(s.id)}">🏪 このお店の方へ（管理する）</button>`):"";
   const fix=can&&!mine?`<button type="button" class="trustB" data-fix="${esc(s.id)}">✏️ 情報が古い？修正を教える</button>`:"";
-  return own||fix?`<div class="trust">${own}${fix}</div>`:"";
+  const pop=`<button type="button" class="trustB" data-pop="${esc(s.id)}">🖨️ 店頭POPを作る</button>`;
+  return `<div class="trust">${own}${fix}${pop}</div>`;
 }
 function popHtml(s){
   const ok=s.ok||[],ng=s.ng||[],mine=me&&s.by===me,u=typeof s.url==="string"&&/^https:\/\//.test(s.url)?s.url:"";
@@ -418,7 +420,6 @@ function popHtml(s){
   ${trustHtml(s)}
   ${!s.feed&&(mine||admin)&&s.mobile?`<div class="row"><button class="schEB" data-sche="${esc(s.id)}">📅 出店予定を編集</button></div>`:""}
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
-  ${mine?`<div class="row"><a class="go popB" href="/pop?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🖨️ 店頭POPを作る</a></div>`:""}
   <details class="more"><summary>くわしく（口コミ・お店の情報）</summary>
   <div class="chk2 f-${freshLv(s)}">${checkText(s)}</div>
   ${(fb||DEMO)&&!rvOff?`<div class="rvl" data-rvl="${esc(s.id)}">${rvLine(s.id)}</div>`:""}
@@ -546,6 +547,7 @@ map.on("popupopen",e=>{
   if(cp){const s=spots.find(x=>x.id===cp.dataset.cp);if(s){navigator.clipboard.writeText(spotUrl(s)).then(()=>say("リンクをコピーしました")).catch(()=>say(spotUrl(s),8000))}}
   if(rpb){const s=spots.find(x=>x.id===rpb.dataset.rp);if(s)openReport(s)}
   if(fx){const s=spots.find(x=>x.id===fx.dataset.fix);if(s)openReport(s,"fix")}
+  const popb=ev.target.closest("[data-pop]");if(popb){const s=spots.find(x=>x.id===popb.dataset.pop);if(s)openPopSign(s)}
   const own=ev.target.closest("[data-claim]"),inv=ev.target.closest("[data-clinv]");
   if(own){const s=spots.find(x=>x.id===own.dataset.claim);if(s)openClaim(s)}
   if(inv){const s=spots.find(x=>x.id===inv.dataset.clinv);if(s)copyClaimInvite(s,false)}
@@ -557,6 +559,47 @@ map.on("popupopen",e=>{
   const se=ev.target.closest("[data-sche]");if(se){map.closePopup();openSchEd(spots.find(s=>s.id===se.dataset.sche))}
   if(dl){if(dl.dataset.sure){remove(dl.dataset.d);map.closePopup()}else{dl.dataset.sure="1";dl.textContent="本当に削除"}}
 }});
+
+// ---- 店頭POP（A5）。QRはこのサイト内の qr.js だけで作る
+let popShop=null;
+function popShopModel(s){
+  return {id:s.id,name:s.name||"",cat:s.cat||"",area:PREFS[(+s.pref||0)-1]||"",chains:popChains(s.payNet),url:popPageUrl(s.id)};
+}
+async function openPopSign(s){
+  if(!s||!popPageUrl(s.id)){say("このお店のPOPは作れません");return}
+  popShop=s;
+  const model=popShopModel(s);
+  $("popNm").textContent=model.name;
+  $("popMeta").textContent=[model.cat,model.area].filter(Boolean).join(" · ");
+  $("popS").classList.add("open");
+  try{map.closePopup()}catch{}
+  try{await paintPop($("popCv"),model,(window.I18N&&I18N.lang)||"ja")}catch(err){console.error(err);say("POPを描けませんでした")}
+}
+function closePopSign(){$("popS").classList.remove("open")}
+$("popX").onclick=closePopSign;
+$("popS").addEventListener("click",e=>{if(e.target.id==="popS")closePopSign()});
+$("popPng").onclick=()=>{
+  const id=popShop&&popShop.id||"shop";
+  $("popCv").toBlob(blob=>{
+    if(!blob){say("画像を保存できませんでした");return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="jpyc-pop-"+id+".png";
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+    say("画像を保存しました");
+  },"image/png");
+};
+$("popPr").onclick=()=>{
+  const w=window.open("","jpyc-pop");
+  if(!w){say("印刷画面を開けませんでした");return}
+  w.document.write('<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>店頭POP</title><style>@page{size:A5 portrait;margin:8mm}html,body{margin:0;background:#fff}img{width:148mm;height:auto;display:block;margin:0 auto}</style></head><body><img id="p" alt=""></body></html>');
+  w.document.close();
+  const img=w.document.getElementById("p");
+  img.onload=()=>{try{w.focus();w.print()}catch{}};
+  img.src=$("popCv").toDataURL("image/png");
+};
+$("fPop").onclick=()=>{if(editing)openPopSign(editing)};
+window.addEventListener("langchange",()=>{if(popShop&&$("popS").classList.contains("open"))openPopSign(popShop)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("popS").classList.contains("open"))closePopSign()});
 
 // ---- 登録フォーム
 // pinSet：看板の位置を誰かが決めたか（地図をタップ・住所から探す・今いる場所・ドラッグ）。決まっていないまま地図の真ん中で登録されるのを防ぐ
@@ -593,7 +636,7 @@ async function readSched(box){const out=[];
   return{sched:out.sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s)).slice(0,30)}}
 async function openForm(s,ll){
   editing=s||null;tipRef=null;$("fE").textContent="";
-  $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>お店を地図に登録</b>";$("regSteps").hidden=$("regHint").hidden=!!s;
+  $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>お店を地図に登録</b>";$("regSteps").hidden=$("regHint").hidden=!!s;$("fPop").hidden=!s;
   $("fS").textContent=s?"保存する":"地図に登録する";
   $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";$("iTg").value=s?.tags||"";$("shrH").hidden=$("iC").value!=="神社・お寺";$("iWal").innerHTML=WALLETS.map(w=>`<label><input type="checkbox" value="${w}"${(s?.wallets||[]).includes(w)?" checked":""}> ${w}</label>`).join("");
   $("iDays").innerHTML=WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${(s?.closed||[]).includes(i)?" checked":""}> ${d}</label>`).join("");
@@ -2434,6 +2477,67 @@ function sbtAdminHtml(){
   const list=pending.slice(0,30).map(c=>{const name=(SBT_TIERS.find(t=>t[0]===c.tier)||[])[1]||c.tier;return `<li><b>${esc(name)}</b> <code translate="no" title="${esc(c.address)}">${esc(short(c.address))}</code>${c.nick?` <span translate="no">${esc(c.nick)}</span>`:""}${c.xh?` <a href="https://x.com/${encodeURIComponent(c.xh)}" target="_blank" rel="noopener">@${esc(c.xh)}</a>`:""} <small>ツカエタ ${+c.stamps||0}・${esc(fmt(c.at))}</small> <button type="button" data-sbtdel="${esc(c.id)}">取り消す</button></li>`}).join("");
   return `<li class="sbtAd"><b>🐸 記念SBTの申請</b><a class="sbtGo" href="${esc(SBT_AIRDROP_URL)}" target="_blank" rel="noopener noreferrer">🎁 Thirdweb 配布ページを開く</a><p class="sbtCheat">Token ID：0 ブロンズ ／ 1 シルバー ／ 2 ゴールド（CSV出力 → 該当Token → Airdropで一括配布）</p><p class="small">Thirdwebの一括配布に、このCSVをそのまま渡せます（1行目は address,quantity）。未配布のアドレスだけが入っています。送り終えてから「配布済みにする」を押してください。</p>${rows}${list?`<ul class="sbtPending">${list}</ul>`:`<p class="small">未配布の申請はありません。</p>`}${pending.length>30?`<p class="small">ほか${pending.length-30}件はCSVに入っています。</p>`:""}<p class="small">配布済み ${sentN}件</p></li>`;
 }
+let linkRun=false,linkResults=[],linkDone=0,linkTotal=0,linkErr="";
+const DEMO_LINK_ROWS=[
+  {id:"d1",name:"サンプル珈琲店",kind:"spot",field:"url",url:"https://example.com/sample-cafe",status:"ok",code:200},
+  {id:"d8",name:"デモ書店",kind:"spot",field:"url",url:"https://example.invalid/demo-books",status:"broken",code:404},
+  {id:"o2",name:"見本デジタル素材店（架空）",kind:"online",field:"url",url:"https://example.org/assets",status:"warn",code:403},
+];
+function reviewBasis(s){const confirmed=Math.max(okTime(s),+s.ck||0),at=s.at?ms(s.at):0;return confirmed||at}
+function reviewStale(s,now=Date.now()){const t=reviewBasis(s);return !t||now-t>60*86400000}
+function linkReason(r){
+  if(r.status==="warn")return "要目視確認（アクセス制限・タイムアウト）";
+  if(r.code===404||r.code===410)return "リンク切れ（"+r.code+"）";
+  return "リンク切れ（届かない）";
+}
+function linkSummary(){const s={ok:0,broken:0,warn:0};linkResults.forEach(r=>{if(s[r.status]!=null)s[r.status]++});return s}
+function linkOpenBtns(kind,id){
+  const open=kind==="online"?`data-an="${esc(id)}"`:`data-av="${esc(id)}"`;
+  const edit=kind==="online"?`data-nedit="${esc(id)}"`:`data-ledit="${esc(id)}"`;
+  return `<div class="row"><button type="button" ${open}>この店を開く</button><button type="button" ${edit}>編集</button></div>`;
+}
+function linkAdminHtml(){
+  const sum=linkSummary();
+  const prog=linkRun?(linkTotal?`チェック中… ${linkDone} / ${linkTotal}`:"チェック中…"):(linkResults.length?`正常 ${sum.ok}件 / リンク切れ ${sum.broken}件 / 要目視確認 ${sum.warn}件`:"");
+  const bad=linkResults.filter(r=>r.status!=="ok").map(r=>`<div class="linkItem ${r.status}"><b translate="no">${esc(r.name)}</b><span>${linkReason(r)}</span><small><span>${r.field==="xa"?"X":r.field==="ig"?"Instagram":"サイト"}</span> <span translate="no">${esc(r.url)}</span></small>${linkOpenBtns(r.kind,r.id)}</div>`).join("");
+  const seen=new Set(linkResults.filter(r=>r.status==="broken").map(r=>r.kind+":"+r.id));
+  const stale=[];
+  for(const s of spots){if(reviewStale(s)&&!seen.has("spot:"+s.id))stale.push({s,kind:"spot"})}
+  try{for(const o of onlineList){if(reviewStale(o)&&!seen.has("online:"+o.id))stale.push({s:o,kind:"online"})}}catch{}
+  const staleHtml=stale.slice(0,30).map(({s,kind})=>`<div class="linkItem stale"><b translate="no">${esc(s.name)}</b><span>60日以上、確認も更新もありません</span>${linkOpenBtns(kind,s.id)}</div>`).join("");
+  const more=stale.length>30?`<p class="hint small">ほか${stale.length-30}件</p>`:"";
+  const empty=!linkRun&&!bad&&!stale.length?`<p class="hint small">要確認の店はありません。</p>`:"";
+  const note=DEMO&&linkResults.length?`<p class="hint small">見本の結果です（保存はされません）。</p>`:"";
+  return `<li class="linkAd"><b>🔍 鮮度・リンク切れチェック（要確認リスト）</b><p class="hint small">お店のサイトとSNSを、掲載中のURLだけまとめて確かめます。403やタイムアウトは、切れたとはみなしません。</p><div class="row"><button type="button" data-linkcheck${linkRun?" disabled":""}>${linkRun?"チェック中…":"URLリンク切れを一括チェック"}</button></div>${prog?`<p class="linkProg">${prog}</p>`:""}${linkErr?`<p class="err">${esc(linkErr)}</p>`:""}${note}${bad}${staleHtml}${more}${empty}</li>`;
+}
+async function runLinkCheck(){
+  if(linkRun)return;
+  linkRun=true;linkErr="";linkResults=[];linkDone=0;linkTotal=0;renderReports();
+  try{
+    if(DEMO){
+      linkTotal=DEMO_LINK_ROWS.length;
+      for(let i=0;i<DEMO_LINK_ROWS.length;i++){
+        linkDone=i;renderReports();
+        await new Promise(r=>setTimeout(r,30));
+        linkResults.push(DEMO_LINK_ROWS[i]);linkDone=i+1;
+      }
+    }else{
+      let offset=0;
+      for(let page=0;page<20;page++){
+        const res=await fetch("/api/check-links?offset="+offset+"&limit=20");
+        const j=await res.json().catch(()=>null);
+        if(!res.ok||!j||!j.ok)throw new Error("check");
+        linkTotal=j.total|0;
+        linkResults.push(...(j.results||[]));
+        linkDone=Math.min(linkTotal,offset+(j.results||[]).length);
+        renderReports();
+        if(j.next==null)break;
+        offset=j.next;
+      }
+    }
+  }catch{linkErr="リンクを確認できませんでした。時間をおいてもう一度お試しください。"}
+  linkRun=false;renderReports();
+}
 function renderReports(){setTimeout(fillRvAdm,0);
   loadBackupInfo();
   const cq=contacts.map((c,i)=>`<li><b>📩 お問い合わせ（${esc(CQK[c.kind]||c.kind)}）</b><span translate="no">${esc(c.text)}</span>${c.reply?`<br>返信先：<span translate="no">${esc(c.reply)}</span>`:""}<br><small>${esc(c.byName||"")} ・ ${esc(fmt(c.at))}</small>
@@ -2446,11 +2550,15 @@ function renderReports(){setTimeout(fillRvAdm,0);
     <br>確認の言葉：<code translate="no">${esc(c.code||"")}</code><br><a href="${esc(c.proof||"")}" target="_blank" rel="noopener nofollow" translate="no">${esc(c.proof||"")}</a><br><small>${esc(fmt(c.at))}</small>
     ${c.via==="dm"?`<p class="small"><b>💬 運営とDM済みの申請</b>：上のXアカウントが、運営がDMでやり取りしたお店のアカウントと同じか確かめてから承認してください（確認ポストはありません）。</p>`:`<p class="small">${c.via==="post"?"📮 お店のXで確認ポストした申請です。":""}リンク先がお店の公式のアカウント・サイトで、上の確認の言葉が書かれているか確かめてから承認してください。</p>`}
     <div class="row">${s?`<button data-clok="${i}">✅ 承認して引き継ぐ</button>`:""}<button data-clng="${i}">却下する</button></div></li>`}).join("");
-  $("cm").innerHTML=adminSummary()+sbtAdminHtml()+cl+tp+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
+  $("cm").innerHTML=adminSummary()+linkAdminHtml()+sbtAdminHtml()+cl+tp+cq+(reports.length?reports.map((r,i)=>`<li><b>${esc(r.spotName||"(看板)")}</b>${esc(RR[r.reason]||r.reason)}${r.note?"：「"+esc(r.note)+"」":""}<br><small>${esc(r.byName||"")} ・ ${esc(fmt(r.at))}${spots.some(s=>s.id===r.spot)||onlineList.some(o=>o.id===r.spot)?"":" ・ 看板はもうありません"}</small>
     ${r.review?`<div class="rvAdm" data-rvq="${esc(r.spot)}|${esc(r.review)}">口コミを読み込み中…</div>`:""}
     <div class="row"><button data-rv="${i}">看板を見る</button>${r.review?`<button data-rvdel="${i}">口コミを削除</button>`:`<button data-rdel="${i}">看板を削除</button>`}<button data-rok="${i}">通報を片付ける</button></div></li>`).join(""):(cq||tp?"":'<li class="note2">通報・お問い合わせはありません。</li>'));
 }
 $("cm").addEventListener("click",async e=>{
+  if(e.target.closest("[data-linkcheck]")){runLinkCheck();return}
+  const le=e.target.closest("[data-ledit]"),ne=e.target.closest("[data-nedit]");
+  if(le){const s=spots.find(x=>x.id===le.dataset.ledit);if(s){$("chat").classList.remove("open");openForm(s)}return}
+  if(ne){const o=onlineList.find(x=>x.id===ne.dataset.nedit);if(o){$("chat").classList.remove("open");openNetForm(o)}return}
   const csvB=e.target.closest("[data-sbtcsv]"),sentB=e.target.closest("[data-sbtsent]"),delB=e.target.closest("[data-sbtdel]");
   if(csvB){sbtDownload(csvB.dataset.sbtcsv);return}
   if(sentB){sbtMarkSent(sentB.dataset.sbtsent);return}
