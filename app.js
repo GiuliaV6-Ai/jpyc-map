@@ -1,3 +1,4 @@
+import { tsukaetaShareText, stampBookShareText, xPostUrl } from "./share-sbt.js?v=1";
 const ICON={"bell": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/><path d=\"M9.8 20.3a2.3 2.3 0 0 0 4.4 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>", "moon": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/></svg>", "sun": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\"/><path d=\"M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>"};
 const FB_VER="10.12.2";
 const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","医療・ヘルスケア","治療院・ボディケア","美容・サロン","宿泊・観光","神社・お寺","その他"];
@@ -366,7 +367,8 @@ const SITE_URL=new URL("./",location.origin+location.pathname).href;
 const goUrl=s=>"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(s.lat+","+s.lng)+(nearFrom?"&origin="+encodeURIComponent(nearFrom.lat+","+nearFrom.lng):"");
 const spotUrl=s=>SITE_URL+"s/"+encodeURIComponent(s.id);// シェア用ページ（お店の名前入りカードが出る）→ 開くと #spot-ID へ
 const shareUrl=s=>"https://x.com/intent/post?text="+encodeURIComponent(`ここ！JPYCツカエル！\n${s.name}（${(PREFS[s.pref-1]||"")}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(spotUrl(s));
-const tsukaetaShareUrl=s=>"https://twitter.com/intent/tweet?text="+encodeURIComponent(`${s.name}でJPYC使えた！\n#JPYCツカエル`)+"&url="+encodeURIComponent(spotUrl(s));
+const shareLang=()=>(window.I18N&&I18N.lang)||"ja";
+const tsukaetaShareUrl=s=>xPostUrl(tsukaetaShareText({name:s.name,count:stampSpots(s).length,lang:shareLang()}),spotUrl(s));
 // ---- 移動販売の出店予定（日付・時間・場所。場所がわかれば地図にも出す）
 const schedMax=()=>{const d=new Date();d.setMonth(d.getMonth()+3);return ymd(d.getTime())};// 出店予定は3か月先まで
 const schedOf=s=>(s&&s.mobile&&Array.isArray(s.sched)?s.sched:[]).filter(x=>x&&typeof x.d==="string"&&x.d>=ymd(new Date())).sort((a,b)=>(a.d+(a.s||"")).localeCompare(b.d+(b.s||"")));
@@ -796,7 +798,7 @@ function openStamps(){
   const empty=Math.max(nx?nx[0]-n:0,n%5?5-n%5:0,n?0:3);
   $("stL").innerHTML=a.map((x,i)=>`<li><button type="button" class="st" data-stg="${esc(x.id)}" style="--r:${(i*37%13)-6}deg"><span translate="no">${esc(x.name)}</span><small>${esc((PREFS[x.pref-1]||"").replace(/[都府県]$/,""))}</small></button></li>`).join("")
     +Array.from({length:empty},()=>'<li><span class="st no" aria-hidden="true"></span></li>').join("");
-  $("stShare").href="https://x.com/intent/post?text="+encodeURIComponent(`BOくんのスタンプ帳：JPYCが使えるお店を${n}軒まわりました（${r[1]}）\n#JPYC #JPYCツカエルMAP`)+"&url="+encodeURIComponent(SITE_URL);
+  $("stShare").href=xPostUrl(stampBookShareText({count:n,rank:r[1],lang:shareLang()}),SITE_URL);
   $("stShare").hidden=!n;$("stCert").hidden=!n;renderTitles();if(myRepN===null)loadMyRep().then(()=>{if($("stS").classList.contains("open"))renderTitles()});
   const ms=missionNow();
   $("stMs").innerHTML=me?`<b>${ms.m}月のミッション</b><span>${esc(ms.M.t)}</span><span class="${ms.ok?"done":"todo"}">${ms.ok?"達成！":"挑戦中"}</span>${ms.cnt?`<small>これまでの達成：${ms.cnt}回</small>`:""}`:`<b>${ms.m}月のミッション</b><span>${esc(ms.M.t)}</span><small>ログインすると挑戦できます</small>`;
