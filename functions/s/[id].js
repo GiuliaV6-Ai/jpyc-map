@@ -40,6 +40,8 @@ async function renderShop({ id, origin, cache, now }) {
   const loaded = await loadCatalog({ cache, fetchImpl: globalThis.fetch, origin, now });
   if (!loaded.ok) return { cacheable: false, failed: true, response: mapRedirect(origin, id) };
   const spot = findSpot(loaded.catalog, id);
+  // 控えには Firestore の ID が無い。割り当て超過のあいだは、未知の ID を 404 にしない。
+  if (!spot && loaded.seeded) return { cacheable: false, failed: true, response: mapRedirect(origin, id) };
   if (!spot) {
     return { cacheable: false, failed: false, response: html(page({ origin, path: "/s/" + id, title: "見つかりませんでした｜JPYCツカエルMAP", desc: "このお店は見つかりませんでした。", noindex: true,
       body: `<h1>お店が見つかりませんでした</h1><p>削除されたか、リンクが間違っている可能性があります。</p><a class="go" href="/">地図でお店を探す</a>` }), 404, NO_STORE) };

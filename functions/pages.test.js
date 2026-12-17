@@ -350,6 +350,10 @@ serial("429 uses the fallback catalog once, then serves it without another read"
     assert.ok(xml.includes("/s/sampleCafe"));
     assert.equal(xml.includes("/area/hokkaido"), false);
     assert.equal(calls.length, n);
+    const missing = await getShop("missingShop");
+    assert.equal(missing.status, 302);
+    assert.equal(missing.headers.get("location"), ORIGIN + "/#spot-missingShop");
+    assert.match(missing.headers.get("cache-control"), /no-store/);
   });
 });
 
