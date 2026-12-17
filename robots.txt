@@ -1,3 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /for-shops
+Allow: /guide
+Allow: /area
+Allow: /warikan
+
 Sitemap: https://jpyc-map.pages.dev/sitemap.xml

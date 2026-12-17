@@ -28,7 +28,7 @@ const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile
 const toSpot = d => ({ id: d.id, name: val(d.f.name), addr: val(d.f.addr), cat: val(d.f.cat), how: val(d.f.how), note: val(d.f.note),
   pref: +val(d.f.pref) || 0, hours: val(d.f.hoursNote), st: val(d.f.st), mobile: val(d.f.mobile) === true, tags: val(d.f.tags), nets: arr(d.f.payNet), wallets: arr(d.f.wallets), okAt: d.f.okAt && d.f.okAt.timestampValue && arr(d.f.ok).length ? Date.parse(d.f.okAt.timestampValue) : 0 });
 
-function page({ origin, path, title, desc, h1, lead, body, noindex }) {
+function page({ origin, path, title, desc, h1, lead, body, noindex, ld }) {
   const url = origin + path;
   return `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -37,9 +37,16 @@ function page({ origin, path, title, desc, h1, lead, body, noindex }) {
 <link rel="canonical" href="${esc(url)}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ""}
 <meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(origin)}/og/all.jpg"><meta property="og:url" content="${esc(url)}">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icons/icon-192.png">
+<meta property="og:image" content="${esc(origin)}/og/card-20261217.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${esc(url)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(origin)}/og/card-20261217.jpg">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#ffd60a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ツカエルMAP">
+${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:#111;background:#fffdf3;line-height:1.7}
 header{background:#ffd60a;border-bottom:3px solid #000;padding:12px 16px}header a{color:#000;text-decoration:none;font-weight:900}
@@ -116,7 +123,14 @@ ${cats.length ? `<p class="meta">${cats.map(([c, n]) => `${c[2]} ${esc(c[0])} ${
 <a class="go alt" href="/#pref-${i + 1}">${esc(pref)}を地図で見る</a>
 ${shopList(list, origin)}
 ${list.length ? `<a class="go" href="/?guide=shop">＋ ${esc(pref)}のお店を地図に登録する（無料）</a>` : ""}`;
-    return html(page({ origin, path: "/area/" + SLUG[i], title: `${pref}でJPYCが使えるお店（${list.length}件）｜JPYCツカエルMAP`, desc: `${pref}でJPYCで支払えるお店・場所の一覧です。現在${list.length}件。住所・営業時間・払い方を確かめて、地図で場所を見られます。`, noindex: !list.length, h1: `${pref}でJPYCが使えるお店（${list.length}件）`, lead: "", body }));
+    const short = pref === "北海道" ? "北海道" : pref.replace(/[都府県]$/, "");
+    const ld = {"@context":"https://schema.org","@graph":[
+      {"@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"JPYCツカエルMAP","item":origin+"/"},
+        {"@type":"ListItem","position":2,"name":"都道府県から探す","item":origin+"/area"},
+        {"@type":"ListItem","position":3,"name":pref,"item":origin+"/area/"+SLUG[i]}]},
+      {"@type":"ItemList","name":`${short}でJPYCが使える店`,"numberOfItems":list.length,"itemListElement":list.map((s,n)=>({"@type":"ListItem","position":n+1,"name":s.name,"url":origin+"/s/"+s.id}))}]};
+    return html(page({ origin, path: "/area/" + SLUG[i], title: `${short}でJPYCが使える店（${pref}・${list.length}件）｜JPYCツカエルMAP`, desc: `${short}でJPYCが使える店の一覧です（${pref}）。現在${list.length}件。住所・払い方を確かめて、地図で場所を見られます。`, noindex: !list.length, h1: `${pref}でJPYCが使えるお店（${list.length}件）`, lead: "", body, ld }));
   }
 
   // カテゴリのページ
@@ -138,5 +152,11 @@ ${REGIONS.map(([r, a, b]) => `<h3 style="font-size:15px;margin:12px 0 6px">${r}<
 <h2>カテゴリから探す</h2>
 <ul class="grid">${CATS.map(c => `<li><a href="/area/cat/${c[1]}">${c[2]} ${esc(c[0])}<b>${spots.filter(s => s.cat === c[0]).length}</b></a></li>`).join("")}<li><a href="/area/net">🛍️ ネットで使える</a></li></ul>
 <a class="go" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>`;
-  return html(page({ origin, path: "/area", title: "都道府県・カテゴリからJPYCが使えるお店を探す｜JPYCツカエルMAP", desc: `JPYCで支払えるお店を都道府県・カテゴリから探せます。現在${spots.length}か所・${np}都道府県。`, h1: "JPYCが使えるお店を探す", lead: `都道府県やカテゴリを選ぶと、JPYCで払えるお店の一覧が見られます。現在 <b>${spots.length}</b> か所・<b>${np}</b> 都道府県。`, body }));
+  const areaItems = PREFS.map((p, i) => ({ p, n: cnt[i], slug: SLUG[i] })).filter(x => x.n);
+  const areaLd = {"@context":"https://schema.org","@graph":[
+    {"@type":"BreadcrumbList","itemListElement":[
+      {"@type":"ListItem","position":1,"name":"JPYCツカエルMAP","item":origin+"/"},
+      {"@type":"ListItem","position":2,"name":"都道府県から探す","item":origin+"/area"}]},
+    {"@type":"ItemList","name":"都道府県からJPYCが使える店を探す","numberOfItems":areaItems.length,"itemListElement":areaItems.map((x,n)=>({"@type":"ListItem","position":n+1,"name":x.p,"url":origin+"/area/"+x.slug}))}]};
+  return html(page({ origin, path: "/area", title: "JPYCが使える店を都道府県から探す｜JPYCツカエルMAP", desc: `JPYCが使える店を、東京など都道府県とカテゴリから探せます。現在${spots.length}か所・${np}都道府県。`, h1: "JPYCが使えるお店を探す", lead: `都道府県やカテゴリを選ぶと、JPYCで払えるお店の一覧が見られます。現在 <b>${spots.length}</b> か所・<b>${np}</b> 都道府県。`, body, ld: areaLd }));
 }
