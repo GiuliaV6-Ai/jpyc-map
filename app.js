@@ -303,8 +303,13 @@ function findStatus(){const el=$("findSt");if(!el)return;if(!findState){el.hidde
     :`<span>「${esc(findState.q)}」で ${n} 件を表示中</span><button type="button" id="findClr">検索を解除</button>`}
 function clearFind(){findState=null;if($("q"))$("q").value="";render();say("すべてのお店を表示しています",2000)}
 function openList(){if(matchMedia("(max-width:600px)").matches&&!document.querySelector(".side").classList.contains("open"))$("sideT").click()}
-$("findF").addEventListener("submit",async e=>{e.preventDefault();if(netMode)setNetMode(false);
+$("findF").addEventListener("submit",async e=>{e.preventDefault();
   const q=$("q").value.trim(),k=norm(q);
+  if(netMode){
+    $("nq").value=q;netShow=NET_PAGE;renderNet();openList();
+    const n=onlineList.filter(o=>!k||norm((o.name||"")+(o.note||"")+(o.genre||"")+hostOf(o.url)).includes(k)).length;
+    say(k?(n?`オンライン ${n} 件`:"オンラインでは見つかりませんでした"):"オンラインのお店を表示しています",3000);return}
+
   if(!k){clearFind();return}
   const nameHit=k.length>=1?spots.filter(s=>norm(s.name).includes(k)):[];
   const hit=k.length>=1?spots.filter(s=>shopBlob(s).includes(k)):[];
@@ -479,6 +484,7 @@ function render(){
   $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedOf(s)[0]))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}${freshMode==="new"&&s.at?`<span class="dist">追加 ${esc(md(ms(s.at)))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${!spots.length?"まだ看板がありません":findState?.pending?"検索しています…":findState?"見つかりませんでした":freshMode==="new"?"この2週間に増えたお店はありません":freshMode==="used"?"まだ使えた報告があるお店はありません":($("fp").value&&!spots.some(s=>s.pref==$("fp").value))?"この都道府県には、まだお店がありません":"条件に合う場所はありません"}</strong>${!spots.length?"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。":findState?(findState.pending?"場所を探しています。":"検索を解除すると、すべてのお店に戻ります。"):freshMode?"ほかの条件を外すと見つかることがあります。":($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。")}</li>`;
   groupList(f);try{findStatus()}catch{}try{freshUI()}catch{}try{fillAreaNav()}catch{}
+  if(netMode)try{renderNet()}catch{}
 }
 ["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const s=spots.find(x=>x.id===b.dataset.go);if(s)revealMk(s,m=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
@@ -1086,15 +1092,17 @@ else if(window.FIREBASE_CONFIG){
     if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
 
-function sumText(){try{nwStrip()}catch{}try{const d=new Date(Date.now()+9*36e5),m0=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-9*36e5;let on=[];try{on=onlineList}catch{}const n=[...spots,...on].filter(x=>x.at&&ms(x.at)>=m0).length;$("sumM").hidden=!n;$("sumM").textContent=n?`今月 +${n}店`:""}catch{}try{$("mapN").textContent=spots.length?" "+spots.length:""}catch{}const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;let nn=0;try{nn=onlineList.length}catch{}$("sumP").textContent=spots.length?(nn?`${np}都道府県＋ネット${nn}店でJPYCがツカエル！`:`${np}都道府県でJPYCがツカエル！`):(nn?`ネット${nn}店でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。")}
+function sumText(){try{nwStrip()}catch{}try{const d=new Date(Date.now()+9*36e5),m0=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-9*36e5;let on=[];try{on=onlineList}catch{}const n=[...spots,...on].filter(x=>x.at&&ms(x.at)>=m0).length;$("sumM").hidden=!n;$("sumM").textContent=n?`今月 +${n}店`:""}catch{}try{$("mapN").textContent=""}catch{}const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;let nn=0;try{nn=onlineList.length}catch{}$("sumP").textContent=spots.length?(nn?`${np}都道府県＋ネット${nn}店でJPYCがツカエル！`:`${np}都道府県でJPYCがツカエル！`):(nn?`ネット${nn}店でJPYCがツカエル！`:"JPYCで払える場所を、みんなで地図に。")}
 // ---- ネットで使える（地図とは別の一覧）
 let onlineList=[],netMode=false,onEditing=null;
 GENRES.forEach(g=>{$("ng").add(new Option(g,g));$("oG").add(new Option(g,g))});
 function setNetMode(on){
-  netMode=on;document.body.classList.toggle("netMode",on);$("netBox").hidden=!on;
-  const rb=document.querySelector("[data-reg]");if(rb)rb.textContent=on?"＋ ネットショップを登録する（無料）":"＋ お店を地図に登録する（無料）";
-  $("tabMap").classList.toggle("on",!on);$("tabNet").classList.toggle("on",on);$("tabMap").setAttribute("aria-selected",!on);$("tabNet").setAttribute("aria-selected",on);
-  if(on)renderNet();
+  const was=netMode;
+  netMode=!!on;document.body.classList.toggle("netMode",netMode);$("netBox").hidden=!netMode;
+  const rb=document.querySelector("[data-reg]");if(rb)rb.textContent=netMode?"＋ ネットショップを登録する（無料）":"＋ お店を地図に登録する（無料）";
+  $("tabMap").classList.toggle("on",!netMode);$("tabNet").classList.toggle("on",netMode);$("tabMap").setAttribute("aria-selected",String(!netMode));$("tabNet").setAttribute("aria-selected",String(netMode));
+  if(netMode){renderNet();if(matchMedia("(max-width:600px)").matches)openList()}
+  else if(was){try{map.invalidateSize()}catch{};try{freshUI()}catch{}}
 }
 $("tabMap").onclick=()=>setNetMode(false);$("tabNet").onclick=()=>setNetMode(true);
 $("sumNet").onclick=()=>$("netSign").onclick();$("sumAdd").onclick=()=>{if(netMode)setNetMode(false);$("addB").onclick()};
@@ -1328,7 +1336,7 @@ $("newS").addEventListener("click",e=>{if(e.target.id==="newS"){$("newS").classL
 // パソコンで「ネットのお店」を選んだときは、地図の代わりにショップのカードを大きく並べる
 function renderNetPane(L2){const el=$("netPane");if(!el)return;const g=$("ng").value;
   const genres=[...new Set(onlineList.map(o=>o.genre||"その他"))];
-  el.innerHTML=`<div class="npHead"><div><h2>🛍️ JPYCで払えるネットのお店</h2><p>${L2.length}件　ネットショップ・ECサイト・デジタルコンテンツなど。リンク先のURL（ドメイン）を確かめてからご利用ください。</p></div><button type="button" class="btn alt" data-npmap>📍 地図にもどる</button></div>
+  el.innerHTML=`<div class="npHead"><div><h2>オンラインのお店</h2><p>${L2.length}件　ネットショップ・ECサイトなど。地図のピンには出しません。リンク先のURLを確かめてからご利用ください。</p></div><button type="button" class="btn alt" data-npmap>実店舗（地図）</button></div>
   ${genres.length>1?`<div class="npG"><button type="button" data-npg="" class="${g?"":"on"}">すべて</button>${genres.map(x=>`<button type="button" data-npg="${esc(x)}" class="${g===x?"on":""}">${esc(x)}</button>`).join("")}</div>`:""}
   <div class="npGrid">${L2.map(o=>{const ok=(o.ok||[]).length;return `<article class="npC">
     <div class="npT"><span class="t2">${esc(o.genre||"その他")}</span>${isNew(o)?'<span class="t2 new">NEW</span>':""}${vBadge(o)}</div>
@@ -1353,12 +1361,13 @@ function warmNet(url){let u;try{u=new URL(url)}catch{return}if(u.protocol!=="htt
   const pf=document.createElement("link");pf.rel="prefetch";pf.href=u.href;pf.as="document";pf.referrerPolicy="no-referrer";document.head.appendChild(pf)}
 for(const ev of ["pointerenter","touchstart","focusin"])document.addEventListener(ev,e=>{const a=e.target.closest&&e.target.closest("a.netGo");if(a)warmNet(a.href)},{capture:true,passive:true});
 function renderNet(){
-  $("netN").textContent=onlineList.length?" "+onlineList.length:"";sumText();nwStrip();
-  $("netSign").hidden=!onlineList.length;$("netSignN").textContent=onlineList.length;$("sumNet").hidden=!onlineList.length;$("sumNetN").textContent=onlineList.length;
+  const nn=onlineList.length;
+  $("netN").textContent=nn?` (${nn})`:"";sumText();nwStrip();try{freshUI()}catch{}
+  $("netSign").hidden=!nn;$("netSignN").textContent=nn;$("sumNet").hidden=!nn;$("sumNetN").textContent=nn;
   if(!netMode)return;
-  const q=norm($("nq").value),g=$("ng").value;
-  const L2=onlineList.filter(o=>(!g||o.genre===g)&&(!q||norm(o.name+o.note+hostOf(o.url)).includes(q)))
-    .sort((a,b)=>(b.ok||[]).length-(a.ok||[]).length||b.at-a.at);
+  const q=norm($("nq").value),g=$("ng").value,ch=$("fn")?$("fn").value:"";
+  const L2=onlineList.filter(o=>(!g||o.genre===g)&&(!ch||(o.payNet||[]).includes(ch))&&(!q||norm((o.name||"")+(o.note||"")+(o.genre||"")+hostOf(o.url)).includes(q))&&(freshMode!=="new"||isNew(o))&&(freshMode!=="used"||okTime(o)>0))
+    .sort((a,b)=>freshMode==="used"?okTime(b)-okTime(a):freshMode==="new"?(ms(b.at)||0)-(ms(a.at)||0):(b.ok||[]).length-(a.ok||[]).length||(b.at||0)-(a.at||0));
   const shown=L2.slice(0,netShow);renderNetPane(L2);
   $("netList").innerHTML=L2.length?shown.map(o=>{
     const mine=me&&(o.by===me||admin);const ok=(o.ok||[]).length,ng=(o.ng||[]).length,op=netOpen.has(o.id);
@@ -2128,7 +2137,8 @@ function startNear(){
 }
 $("nearB").onclick=()=>{if(nearFrom){fitNear();return}startNear()};
 $("nearClr").onclick=clearNear;$("nearRec").onclick=()=>{if(nearFrom){showMe(nearFrom.lat,nearFrom.lng);fitNear()}};
-function freshUI(){const nn=spots.filter(isNew).length,un=spots.filter(s=>okTime(s)>0).length;const a=$("frNew"),b=$("frUsed");if(!a||!b)return;a.textContent=nn?`🆕 新着 ${nn}`:"🆕 新着";b.textContent=un?`✅ 最近使われた ${un}`:"✅ 最近使われた";a.classList.toggle("on",freshMode==="new");b.classList.toggle("on",freshMode==="used");a.setAttribute("aria-pressed",String(freshMode==="new"));b.setAttribute("aria-pressed",String(freshMode==="used"));try{chainUI()}catch{}}
+function freshUI(){const pool=netMode?onlineList:spots;const nn=pool.filter(isNew).length,un=pool.filter(s=>okTime(s)>0).length;const a=$("frNew"),b=$("frUsed");if(!a||!b)return;a.textContent=nn?`🆕 新着 ${nn}`:"🆕 新着";b.textContent=un?`✅ 最近使われた ${un}`:"✅ 最近使われた";a.classList.toggle("on",freshMode==="new");b.classList.toggle("on",freshMode==="used");a.setAttribute("aria-pressed",String(freshMode==="new"));b.setAttribute("aria-pressed",String(freshMode==="used"));try{chainUI()}catch{}
+  if(!netMode)return;document.querySelectorAll("#chRow [data-ch]").forEach(btn=>{const n=btn.querySelector("i");if(n&&btn.dataset.ch)n.textContent=onlineList.length?" "+onlineList.filter(s=>(s.payNet||[]).includes(btn.dataset.ch)).length:""})}
 $("fresh").addEventListener("click",e=>{const b=e.target.closest("[data-fr]");if(!b)return;freshMode=freshMode===b.dataset.fr?"":b.dataset.fr;openList();render()});
 
 // ---- 通報
