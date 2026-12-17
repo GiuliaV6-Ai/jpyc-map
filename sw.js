@@ -1,11 +1,11 @@
 // ホーム画面に追加（アプリ化）・電波が弱いとき用。
 // サイト本体は「最新を取りに行き、だめなら前回の分」。
 // 地図タイルは見た場所を端末に残し（上限あり）、ライブラリは一度取ったものを使い回す。
-const CACHE = "jpyc-map-v303";
+const CACHE = "jpyc-map-v305";
 const LIB = "jpyc-lib-v1";
 const TILES = "jpyc-tiles-v1";
 const TILE_MAX = 1500;
-const SHELL = ["./", "./index.html", "./styles.css?v=303", "./app.js?v=303", "./i18n.js?v=303", "./pop-card.js?v=1", "./qr.js", "./share-sbt.js?v=1", "./config.js", "./cities.json", "./manifest.webmanifest", "./icons/favicon-32.png", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./bo.webp?v=2", "./bo-face.webp?v=2", "./bo-line.png", "./i18n-ko.js?v=303"];
+const SHELL = ["./", "./index.html", "./styles.css?v=305", "./app.js?v=305", "./i18n.js?v=305", "./pop-card.js?v=1", "./qr.js", "./share-sbt.js?v=1", "./config.js", "./cities.json", "./manifest.webmanifest", "./icons/favicon-32.png", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./bo.webp?v=2", "./bo-face.webp?v=2", "./bo-line.png", "./i18n-ko.js?v=305"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
   const keep = [CACHE, LIB, TILES];

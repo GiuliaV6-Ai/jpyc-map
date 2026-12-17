@@ -1884,7 +1884,7 @@ if($("appMenu")){
   $("appMenu").addEventListener("click",e=>{
     if(e.target.closest("#menuX")||e.target.id==="menuBg"){closeAppMenu();return}
     if(e.target.closest("#langB,#themeB,#fontB"))return;
-    if(e.target.closest("#stpTop,#chatB,#wtB,#helpB,#menuUp,#addB,#imB,a.menuItem"))closeAppMenu({focus:false});
+    if(e.target.closest("#stpTop,#chatB,#chatMenu,#wtB,#helpB,#menuUp,#addB,#imB,a.menuItem"))closeAppMenu({focus:false});
   });
   $("appMenu").addEventListener("keydown",e=>{
     if(e.key!=="Tab"||$("appMenu").hidden)return;
@@ -2051,7 +2051,8 @@ function badge(){
 }
 function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:profile.wa?" "+shortWa(profile.wa):""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}
 
-$("chatB").onclick=()=>{$("chat").classList.add("open");if(!unsubMsgs&&view.type!=="inbox")openChat(view)};
+$("chatB").onclick=()=>openChat({type:"lounge"});
+if($("chatMenu"))$("chatMenu").onclick=()=>$("chatB").click();
 $("cX").onclick=()=>{$("chat").classList.remove("open")};
 $("cBack").onclick=()=>openChat(view.type==="dm"?{type:"inbox"}:{type:"lounge"});
 $("cTabs").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b)openChat({type:b.dataset.t})});
