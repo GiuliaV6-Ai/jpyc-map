@@ -1,11 +1,33 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createSign, generateKeyPairSync } from "node:crypto";
 import { onRequestGet as shopGet } from "./s/[id].js";
 import { onRequestGet as areaGet } from "./area/[[path]].js";
 import { onRequestGet as sitemapGet } from "./sitemap.xml.js";
 import { CATALOG_PATH, FRESH_MS, sitemapPaths, visibleSpots } from "./_lib/shops.js";
 import { onRequestGet as checkLinks } from "./api/check-links.js";
+import { clearAdminKeyCache } from "./_lib/admin-auth.js";
 import { isPublicHttpUrl, classifyStatus, checkOne, collectTargets, parsePage } from "./_lib/links.js";
+
+const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+const publicJwk = publicKey.export({ format: "jwk" });
+publicJwk.kid = "test-key";
+publicJwk.alg = "RS256";
+publicJwk.use = "sig";
+function b64url(buf) { return Buffer.from(buf).toString("base64url"); }
+function signToken(payload) {
+  const h = b64url(JSON.stringify({ alg: "RS256", kid: "test-key", typ: "JWT" }));
+  const p = b64url(JSON.stringify(payload));
+  const data = h + "." + p;
+  return data + "." + createSign("RSA-SHA256").update(data).sign(privateKey).toString("base64url");
+}
+function adminToken(sub = "adminUser1") {
+  const now = Math.floor(Date.now() / 1000);
+  return signToken({ aud: "jpyc-map", iss: "https://securetoken.google.com/jpyc-map", sub, iat: now, exp: now + 3600 });
+}
+function authed(path, token) {
+  return new Request(ORIGIN + path, { headers: token ? { authorization: "Bearer " + token } : {} });
+}
 
 const ORIGIN = "https://map.test";
 
@@ -454,31 +476,71 @@ test("link check classifies status, falls back from HEAD, and does not fetch pri
   assert.equal(seen.some(s => s.includes("169.254.169.254")), false);
 });
 
-serial("check-links pages catalog URLs and ignores caller-supplied URLs", async () => {
+function shopFetch(seen) {
+  return async (url, init) => {
+    const u = String(url);
+    seen.push(u);
+    if (u.includes("securetoken@system.gserviceaccount.com")) {
+      return new Response(JSON.stringify({ keys: [publicJwk] }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (u.includes("/documents/admins/")) {
+      const id = decodeURIComponent(u.split("/admins/")[1].split("?")[0]);
+      if (id === "adminUser1") {
+        return new Response(JSON.stringify({ name: `projects/jpyc-map/databases/(default)/documents/admins/${id}`, fields: {} }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ error: { code: 404 } }), { status: 404 });
+    }
+    assert.equal(new URL(u).hostname === "firestore.googleapis.com", false);
+    const host = new URL(u).hostname;
+    if (host === "127.0.0.1") throw new Error("private fetch");
+    if (host === "example.org") return new Response("SECRET-BODY", { status: 404 });
+    if (host === "x.com") return new Response("", { status: 403, headers: { "x-secret": "nope" } });
+    return new Response("SECRET-BODY", { status: init && init.method === "HEAD" ? 200 : 200 });
+  };
+}
+async function withCatalog(cache, clock) {
+  const catalog = {
+    fetchedAt: clock.t,
+    spots: [
+      { id: "sampleCafe", name: "サンプル喫茶", url: "https://example.com/cafe", xa: "samplecafe", ig: "", tu: 0 },
+      { id: "badShop", name: "見本商店", url: "http://127.0.0.1/secret", xa: "", ig: "", tu: 0 },
+    ],
+    online: [{ id: "demoNet", name: "デモネット店", url: "https://example.org/shop" }],
+  };
+  await cache.put(new Request(ORIGIN + CATALOG_PATH), new Response(JSON.stringify(catalog), {
+    headers: { "x-fetched-at": String(clock.t), "content-type": "application/json" },
+  }));
+}
+
+serial("check-links rejects callers who are not signed-in admins", async () => {
   await env(async ({ cache, clock }) => {
-    const catalog = {
-      fetchedAt: clock.t,
-      spots: [
-        { id: "sampleCafe", name: "サンプル喫茶", url: "https://example.com/cafe", xa: "samplecafe", ig: "", tu: 0 },
-        { id: "badShop", name: "見本商店", url: "http://127.0.0.1/secret", xa: "", ig: "", tu: 0 },
-      ],
-      online: [{ id: "demoNet", name: "デモネット店", url: "https://example.org/shop" }],
-    };
-    await cache.put(new Request(ORIGIN + CATALOG_PATH), new Response(JSON.stringify(catalog), {
-      headers: { "x-fetched-at": String(clock.t), "content-type": "application/json" },
-    }));
+    clearAdminKeyCache();
+    await withCatalog(cache, clock);
     const seen = [];
-    globalThis.fetch = async (url, init) => {
-      seen.push(String(url));
-      assert.equal(new URL(url).hostname === "firestore.googleapis.com", false);
-      const host = new URL(url).hostname;
-      if (host === "127.0.0.1") throw new Error("private fetch");
-      if (host === "example.org") return new Response("SECRET-BODY", { status: 404 });
-      if (host === "x.com") return new Response("", { status: 403, headers: { "x-secret": "nope" } });
-      return new Response("SECRET-BODY", { status: init && init.method === "HEAD" ? 200 : 200 });
-    };
-    const first = await checkLinks({ request: new Request(ORIGIN + "/api/check-links?limit=2&url=http://169.254.169.254/latest") });
+    globalThis.fetch = shopFetch(seen);
+    const anon = await checkLinks({ request: new Request(ORIGIN + "/api/check-links?limit=2") });
+    assert.equal(anon.status, 401);
+    assert.equal((await anon.json()).error, "auth");
+    assert.equal(anon.headers.get("cache-control"), "no-store");
+    const junk = await checkLinks({ request: authed("/api/check-links?limit=2", "not-a-token") });
+    assert.equal(junk.status, 401);
+    const visitor = await checkLinks({ request: authed("/api/check-links?limit=2", adminToken("visitor1")) });
+    assert.equal(visitor.status, 403);
+    assert.equal((await visitor.json()).error, "forbidden");
+    assert.equal(seen.some(u => u.startsWith("https://example.com/") || u.includes("127.0.0.1")), false);
+  });
+});
+
+serial("check-links pages catalog URLs for an admin and caches the batch", async () => {
+  await env(async ({ cache, clock }) => {
+    clearAdminKeyCache();
+    await withCatalog(cache, clock);
+    const seen = [];
+    globalThis.fetch = shopFetch(seen);
+    const token = adminToken();
+    const first = await checkLinks({ request: authed("/api/check-links?limit=2&url=http://169.254.169.254/latest", token) });
     assert.equal(first.status, 200);
+    assert.equal(first.headers.get("cache-control"), "private, max-age=300");
     const body = await first.json();
     assert.equal(body.total, 4);
     assert.equal(body.results.length, 2);
@@ -487,7 +549,16 @@ serial("check-links pages catalog URLs and ignores caller-supplied URLs", async 
     assert.equal(body.results[1].status, "warn");
     assert.equal(JSON.stringify(body).includes("SECRET-BODY"), false);
     assert.equal(JSON.stringify(body).includes("169.254.169.254"), false);
-    const second = await checkLinks({ request: new Request(ORIGIN + "/api/check-links?offset=2&limit=20") });
+    const shopsBefore = seen.filter(u => u.startsWith("https://example.com/") || u.startsWith("https://x.com/") || u.startsWith("https://example.org/")).length;
+    const again = await checkLinks({ request: authed("/api/check-links?limit=2", token) });
+    assert.equal(again.status, 200);
+    const againBody = await again.json();
+    assert.equal(againBody.results.length, 2);
+    const shopsAfter = seen.filter(u => u.startsWith("https://example.com/") || u.startsWith("https://x.com/") || u.startsWith("https://example.org/")).length;
+    assert.equal(shopsAfter, shopsBefore);
+    const blocked = await checkLinks({ request: new Request(ORIGIN + "/api/check-links?limit=2") });
+    assert.equal(blocked.status, 401);
+    const second = await checkLinks({ request: authed("/api/check-links?offset=2&limit=20", token) });
     const rest = await second.json();
     assert.equal(rest.next, null);
     assert.equal(rest.results[0].status, "broken");

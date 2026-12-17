@@ -345,12 +345,6 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .npA{display:flex;gap:8px;margin-top:8px}.npA .btn{flex:1;height:38px;font-size:14px;text-decoration:none;display:flex;align-items:center;justify-content:center}
 .npE{grid-column:1/-1;color:var(--mute)}
 .npAdd{min-height:140px;border:2px dashed var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
-/* 地図の上の「ネットのお店」看板：地図に出ないお店も見つけやすく */
-.netSign{position:absolute;right:12px;bottom:34px;z-index:800;display:flex;align-items:center;gap:6px;padding:8px 10px 8px 12px;background:var(--sign);color:#000;border:3px solid #000;border-radius:8px;box-shadow:3px 3px 0 #000;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
-.netSign[hidden]{display:none!important}
-.netSign .nsI{font-size:18px}.netSign .nsN{min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#e5173a;color:#fff;border:2px solid #000;display:grid;place-items:center;font-size:13px}.netSign .nsA{font-size:20px;line-height:1;opacity:.7}
-.netMode .netSign,body:has(#map.popOpen) .netSign{display:none!important}
-@media(max-width:600px){.netSign{display:none!important}}
 .clmL{margin:8px 0 2px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px dashed #1565c0;border-radius:10px;padding:6px 8px;background:rgba(21,101,192,.06);text-align:left;flex-basis:100%}
 .vb{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;vertical-align:middle;white-space:nowrap}
 .vb.ov{background:#1565c0;color:#fff}.vb.oc{background:#e3f0ff;color:#0d47a1;border:1px solid #90caf9}
@@ -914,8 +908,7 @@ body{background:#fff;color:#000}
 .sumM{align-self:center;display:inline-block;margin:0 0 0 6px;padding:2px 8px;border-radius:999px;background:#e6f6ea;color:#14532d;border:1.5px solid #16a34a;font-size:12px;font-weight:800;white-space:nowrap;vertical-align:middle}.sumM[hidden]{display:none}html.dark .sumM{background:#1d3a26;color:#bff0cd}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
 @media(max-width:600px){
-  /* 地図の上に浮かぶものを減らす：登録とネットのお店は下のバーへ、拡大縮小はピンチで */
-  .netSign{display:none!important}
+  /* 地図の上に浮かぶものを減らす：登録は下のバーへ、拡大縮小はピンチで */
   .leaflet-control-zoom{display:none}
   .sumB{display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 10px;border-radius:18px;border:2px solid #000;background:#fff;color:#000;font-weight:800;font-size:13px;white-space:nowrap}
   .sumB[hidden]{display:none}
