@@ -35,7 +35,9 @@ const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()
 // 画面全体が拡大されないようにする（ピンチやCtrl+ホイールは地図だけを拡大。看板やメニューの大きさは変わらない）
 document.addEventListener("wheel",e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 ["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
-const map=L.map("map",{minZoom:5,maxZoom:18,zoomSnap:.5,maxBounds:[[18,118],[50,158]]}).setView([37.2,137.5],5);
+// ホイールはカーソル位置ではなく画面の中心を拡大する。半ズームの端数でカーソル基準にすると、
+// 1px未満のずれが拡大のたびに倍になり、見ていた場所が左や海のほうへ流れていく。
+const map=L.map("map",{minZoom:5,maxZoom:18,zoomSnap:.5,scrollWheelZoom:"center",maxBounds:[[18,118],[50,158]]}).setView([37.2,137.5],5);
 const GSI='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>';
 const BASES={
   "地図":L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png",{maxZoom:18,attribution:GSI}),
@@ -210,7 +212,13 @@ map.on("click popupopen",()=>{$("boSay").hidden=true});
 // はじめての人には一度だけあいさつ
 if(!lsGet("jpyc-bo-hi"))setTimeout(()=>{if(!document.querySelector(".sheet.open")){boSay(0);lsSet("jpyc-bo-hi",1)}},2500);
 // 地図の枠そのものが横や縦にずれないようにする（ボタンを押したときにずれて別の場所が見える不具合の対策）
+// 案内バーや文字サイズで地図の幅・高さが変わったあと、Leaflet が古いサイズのまま拡大すると、
+// 拡大の中心が画面の中心から外れ、ホイールのたびに緯度経度が海のほうへ流れていく。
+function syncMapSize(){const mc=map.getContainer(),s=map.getSize();if(mc.clientWidth&&mc.clientHeight&&(s.x!==mc.clientWidth||s.y!==mc.clientHeight))map.invalidateSize({animate:false})}
 {const mc=map.getContainer();mc.addEventListener("scroll",()=>{if(mc.scrollLeft||mc.scrollTop){mc.scrollLeft=0;mc.scrollTop=0}},{passive:true});
+ ["wheel","mousedown","touchstart","dblclick"].forEach(ev=>mc.addEventListener(ev,syncMapSize,{capture:true,passive:true}));
+ mc.addEventListener("keydown",syncMapSize,true);
+ if(window.ResizeObserver){let lw=0,lh=0,rz;new ResizeObserver(()=>{const w=mc.clientWidth,h=mc.clientHeight;if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;clearTimeout(rz);rz=setTimeout(syncMapSize,50)}).observe(mc)}
  const fitChips=()=>{const c=$("mchips");if(!c)return;const lay=document.querySelector(".leaflet-top.leaflet-right");const rw=lay?lay.offsetWidth:70;const z=parseFloat(getComputedStyle(c).zoom)||1;c.style.width=Math.max(150,(mc.clientWidth-62-rw-14)/z)+"px"};fitChips();map.on("resize",fitChips);setTimeout(fitChips,500);setTimeout(fitChips,2000);new MutationObserver(fitChips).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});}
 map.on("popupopen",()=>$("map").classList.add("popOpen"));map.on("popupclose",()=>$("map").classList.remove("popOpen"));
 // 看板を開いている間は、地図を動かしたり拡大したりしない（看板の位置と大きさを固定）。閉じたら元に戻す
@@ -461,7 +469,7 @@ setInterval(()=>{try{renderSched(filtered())}catch{}},60000);
 // はじめて地図を開いたとき、お店がある場所に合わせる（リンクで開いたときや、もう地図を動かしたときはそのまま）
 let initFit=false,userMoved=false;
 ["mousedown","touchstart","wheel"].forEach(ev=>$("map").addEventListener(ev,()=>{userMoved=true},{passive:true,once:true}));
-function fitShopsOnce(){if(initFit||!spots.length)return;initFit=true;
+function fitShopsOnce(){try{syncMapSize()}catch{}if(initFit||!spots.length)return;initFit=true;
   if(userMoved||/^#(spot|pref|net|claim|nclaim)-/.test(location.hash)||/[?&](s|near|q|area)=/.test(location.search))return;
   const pts=spots.filter(x=>x.lat&&x.lng&&!stOn(x)).map(x=>[x.lat,x.lng]);if(!pts.length)return;
   const mob=innerWidth<=600;
@@ -1767,13 +1775,14 @@ $("themeB").onclick=()=>{if(!window.__theme)return;const n={auto:"dark",dark:"li
 map.on("baselayerchange",e=>$("map").classList.toggle("photo",e.name==="航空写真"));$("map").classList.toggle("photo",baseName==="航空写真");
 
 // ---- 使い方（初めての人には、地図を隠さない小さな案内だけ出す。全文は？ボタンから）
-function openHelp(){$("hintBar").hidden=true;$("hpS").classList.add("open");$("hpS").querySelector(".card").scrollTop=0;try{localStorage.setItem("jpyc-help","1")}catch{}}
+const refitMap=()=>requestAnimationFrame(()=>{try{syncMapSize()}catch{}});
+function openHelp(){$("hintBar").hidden=true;$("hpS").classList.add("open");$("hpS").querySelector(".card").scrollTop=0;try{localStorage.setItem("jpyc-help","1")}catch{};refitMap()}
 const closeHelp=()=>$("hpS").classList.remove("open");
-function dismissHint(){$("hintBar").hidden=true;try{localStorage.setItem("jpyc-help","1")}catch{}}
+function dismissHint(){$("hintBar").hidden=true;try{localStorage.setItem("jpyc-help","1")}catch{};refitMap()}
 $("helpB").onclick=openHelp;$("hpX").onclick=closeHelp;$("hintX").onclick=dismissHint;$("hintHelp").onclick=openHelp;
 $("hpS").addEventListener("click",e=>{if(e.target.id==="hpS")closeHelp()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeHelp();if($("hintBar")&&!$("hintBar").hidden)dismissHint()}});
-try{if(!localStorage.getItem("jpyc-help")&&!DEMO&&!/^#(spot-|net-|claim-|nclaim-|xt=|error=)/.test(location.hash))setTimeout(()=>{if(!localStorage.getItem("jpyc-help"))$("hintBar").hidden=false},1400)}catch{}
+try{if(!localStorage.getItem("jpyc-help")&&!DEMO&&!/^#(spot-|net-|claim-|nclaim-|xt=|error=)/.test(location.hash))setTimeout(()=>{if(!localStorage.getItem("jpyc-help")){$("hintBar").hidden=false;refitMap()}},1400)}catch{}
 
 // ---- 前回のデータ（端末に保存）
 let cacheT=0,authed=false;
