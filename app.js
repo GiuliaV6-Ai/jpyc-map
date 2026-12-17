@@ -1278,6 +1278,9 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
   if(b.dataset.owrv)openReviews(x);else if(b.dataset.ower)openForm(x);else{if(netMode)setNetMode(false);focusSpot(x)}});
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
+  {v:"2026-12-17b",d:"2026年12月17日",items:[
+    ["🏅","カエルBOの記念SBT","「スタンプ帳」から、カエルBOの記念SBT（ブロンズ：1店舗／シルバー：3店舗／ゴールド：5店舗）を申請できるようになりました。Polygon上の譲渡できない記念トークンで、申請すると運営から順にお届けします。"],
+  ]},
   {v:"2026-12-17",d:"2026年12月17日",items:[
     ["📍","現在地から近い順","「近くのお店」を押すと、今いる場所から近い順に並びます。距離もいっしょに出ます。"],
     ["🆕","新着・使われた・チェーン","「新着」と「最近使われた」、Polygon・Ethereum・Avalanche・Kaia で絞り込めます。"],
