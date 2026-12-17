@@ -1,32 +1,12 @@
-// 都道府県別・カテゴリ別のお店一覧ページ（/area、/area/tokyo、/area/cat/food、/area/net）
+// 都道府県別・カテゴリ別のお店一覧ページ（/area、/area/tokyo、/area/cat/food、/area/online）
 // 検索エンジンや人が直接読めるように、お店の情報をそのままHTMLに書き出す。
-// 地図アプリ（/）とは別の、軽い読み物ページ。
-const PROJECT = "jpyc-map";
-const API_KEY = "AIzaSyDOamphq-_lkGh9LNguNAokmlKSW3XbGoY"; // 公開して問題ない値（config.js と同じ）
+// 一覧はエッジにキャッシュする。Firestore が失敗した 0件は保存せず、前回の成功分を出す。
+import { loadCatalog, visibleSpots, withEdgeCache, NO_STORE, PUBLIC_CACHE } from "../_lib/shops.js";
 const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const SLUG = ["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
 const REGIONS = [["北海道・東北",0,7],["関東",7,14],["中部",14,23],["近畿",23,30],["中国",30,35],["四国",35,39],["九州・沖縄",39,47]];
 const CATS = [["飲食","food","🍴"],["カフェ・バー","cafe","☕"],["小売・ショップ","shop","🏬"],["サービス","svc","🤝"],["医療・ヘルスケア","med","🏥"],["治療院・ボディケア","care","💆"],["美容・サロン","beauty","💇"],["宿泊・観光","stay","🏨"],["神社・お寺","shrine","⛩️"],["その他","other","📍"]];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const val = f => f ? (f.stringValue ?? f.integerValue ?? f.doubleValue ?? (f.booleanValue ?? "")) : "";
-const arr = f => (f && f.arrayValue && f.arrayValue.values || []).map(val);
-
-async function listAll(col, fields) {
-  const out = []; let token = "";
-  const mask = fields.map(f => "mask.fieldPaths=" + f).join("&");
-  for (let i = 0; i < 10; i++) {
-    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents/${col}?key=${API_KEY}&pageSize=300&${mask}${token ? "&pageToken=" + token : ""}`, { cf: { cacheTtl: 300, cacheEverything: true } });
-    if (!r.ok) break;
-    const j = await r.json();
-    for (const d of j.documents || []) out.push({ id: d.name.split("/").pop(), f: d.fields || {} });
-    if (!j.nextPageToken) break; token = j.nextPageToken;
-  }
-  return out;
-}
-
-const SPOT_F = ["name","addr","cat","how","note","pref","hoursNote","st","mobile","tags","payNet","wallets","okAt","ok","trialUntil"];
-const toSpot = d => ({ id: d.id, name: val(d.f.name), addr: val(d.f.addr), cat: val(d.f.cat), how: val(d.f.how), note: val(d.f.note),
-  pref: +val(d.f.pref) || 0, hours: val(d.f.hoursNote), st: val(d.f.st), mobile: val(d.f.mobile) === true, tags: val(d.f.tags), nets: arr(d.f.payNet), wallets: arr(d.f.wallets), okAt: d.f.okAt && d.f.okAt.timestampValue && arr(d.f.ok).length ? Date.parse(d.f.okAt.timestampValue) : 0 });
 
 function page({ origin, path, title, desc, h1, lead, body, noindex, ld }) {
   const url = origin + path;
@@ -34,7 +14,8 @@ function page({ origin, path, title, desc, h1, lead, body, noindex, ld }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<link rel="canonical" href="${esc(url)}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ""}
+<link rel="canonical" href="${esc(url)}">
+<meta name="robots" content="${noindex ? "noindex,follow" : "index,follow"}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="https://jpyc-map.pages.dev/og/card-20261217.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${esc(url)}">
@@ -99,7 +80,7 @@ ${s.note ? `<p class="note">${esc(s.note.slice(0, 160))}</p>` : ""}
   return `<ul class="shops">${items}</ul><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }
 
-const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+const html = (s, status = 200, cacheControl = PUBLIC_CACHE) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": cacheControl, "cdn-cache-control": cacheControl === NO_STORE ? "no-store" : "public, s-maxage=600, stale-while-revalidate=86400" } });
 const shortName = pref => pref === "北海道" ? pref : pref.replace(/[都府県]$/, "");
 function areaLinks(counts, current) {
   const bits = PREFS.map((p, i) => ({ p, n: counts[i], slug: SLUG[i] })).filter(x => x.n && x.slug !== current)
@@ -147,18 +128,52 @@ function tipSection() {
 </script>`;
 }
 
+function packed(response, opts = {}) {
+  return { cacheable: !!opts.cacheable, failed: !!opts.failed, response };
+}
+function redirectTo(origin, path) {
+  return packed(new Response(null, { status: 302, headers: { location: origin + path, "cache-control": NO_STORE, "cdn-cache-control": "no-store" } }));
+}
+function view(htmlString, cacheable) {
+  return packed(html(htmlString, 200, cacheable ? PUBLIC_CACHE : NO_STORE), { cacheable });
+}
+function unavailable(origin, path) {
+  const body = `<p class="empty">お店の情報をいま読み込めませんでした。しばらくしてからもう一度開くか、<a href="/">地図</a>から探してください。</p>`;
+  return packed(new Response(page({ origin, path, title: "読み込めませんでした｜JPYCツカエルMAP", desc: "お店の一覧をいま読み込めませんでした。", noindex: true, h1: "お店の一覧を読み込めませんでした", lead: "", body }), {
+    status: 503,
+    headers: { "content-type": "text/html; charset=utf-8", "cache-control": NO_STORE, "cdn-cache-control": "no-store", "retry-after": "120" },
+  }), { failed: true });
+}
+function needsData(seg) {
+  if (seg[0] === "online") return true;
+  if (seg[0] === "cat") return !!CATS.find(x => x[1] === seg[1]);
+  if (seg.length === 1 && seg[0]) return SLUG.indexOf(seg[0]) >= 0;
+  return seg.length === 0;
+}
+
 export async function onRequestGet({ params, request }) {
   const origin = new URL(request.url).origin;
   const seg = [].concat(params.path || []).map(s => String(s).toLowerCase());
-
-  // 旧URLは共有用の /area/online へ
   if (seg[0] === "net") return Response.redirect(origin + "/area/online", 301);
+  const cache = globalThis.caches && globalThis.caches.default;
+  const now = Date.now();
+  const url = new URL(request.url);
+  url.search = "";
+  url.hash = "";
+  return withEdgeCache(cache, url.origin + url.pathname, now, () => renderArea({ origin, seg, cache, now }));
+}
+
+async function renderArea({ origin, seg, cache, now }) {
+  if (!needsData(seg)) return redirectTo(origin, "/area");
+  const loaded = await loadCatalog({ cache, fetchImpl: globalThis.fetch, origin, now });
+  if (!loaded.ok) return unavailable(origin, "/area" + (seg.length ? "/" + seg.join("/") : ""));
+  const spots = visibleSpots(loaded.catalog, now);
+  const byName = (a, b) => a.name.localeCompare(b.name, "ja");
+
   // ネットで使えるショップ
   if (seg[0] === "online") {
-    const list = (await listAll("online", ["name","url","genre","note","payNet"])).map(d => ({ id: d.id, name: val(d.f.name), url: val(d.f.url), genre: val(d.f.genre), note: val(d.f.note), nets: arr(d.f.payNet) }))
-      .filter(o => o.name && /^https:\/\//.test(o.url)).sort((a, b) => a.name.localeCompare(b.name, "ja"));
-    const spotsForNav = (await listAll("spots", ["pref","name","trialUntil"])).filter(d => !(+val(d.f.trialUntil) > 0 && +val(d.f.trialUntil) < Date.now()) && val(d.f.name));
-    const counts = PREFS.map((_, i) => spotsForNav.filter(s => +val(s.f.pref) === i + 1).length);
+    const list = loaded.catalog.online.slice().sort(byName);
+    const counts = PREFS.map((_, i) => spots.filter(s => s.pref === i + 1).length);
     const body = `<p class="crumb"><a href="/">JPYCツカエルMAP</a> ＞ <a href="/area">エリア</a> ＞ ネット</p>
 <a class="go" href="/?area=online">ネットのお店を地図で開く</a>
 ${list.length ? `<ul class="shops">${list.map(o => `<li><h3>${esc(o.name)}</h3><p class="meta"><span class="tag">${esc(o.genre || "その他")}</span>${o.nets.length ? esc(o.nets.join("・")) : ""}</p><p class="meta">${esc(new URL(o.url).hostname)}</p>${o.note ? `<p class="note">${esc(o.note)}</p>` : ""}<p class="meta"><a href="${esc(o.url)}" rel="nofollow noopener" target="_blank">ショップを開く</a>（リンク先は運営が確認していません。URLを確かめてからご利用ください）</p></li>`).join("")}</ul>` : `<p class="empty">まだ登録がありません。</p>`}
@@ -171,18 +186,15 @@ ${tipSection()}
         {"@type":"ListItem","position":2,"name":"エリアから探す","item":origin+"/area"},
         {"@type":"ListItem","position":3,"name":"ネットのお店","item":origin+"/area/online"}]},
       {"@type":"ItemList","name":"ネットでJPYCが使える店","numberOfItems":list.length,"itemListElement":list.slice(0,100).map((o,n)=>({"@type":"ListItem","position":n+1,"name":o.name,"url":o.url}))}]};
-    return html(page({ origin, path: "/area/online", title: `ネットでJPYCが使える店（${list.length}件）｜JPYCツカエルMAP`, desc: `JPYCが使えるネットショップ・オンラインサービスの一覧です。現在${list.length}件。地図のネット一覧からも開けます。`, noindex: !list.length, h1: `ネットでJPYCが使える店（${list.length}件）`, lead: "お店のサイトでJPYCが使えるネットショップです。リンク先は運営が確認していません。", body, ld }));
+    return view(page({ origin, path: "/area/online", title: `ネットでJPYCが使える店（${list.length}件）｜JPYCツカエルMAP`, desc: `JPYCが使えるネットショップ・オンラインサービスの一覧です。現在${list.length}件。地図のネット一覧からも開けます。`, noindex: !list.length, h1: `ネットでJPYCが使える店（${list.length}件）`, lead: "お店のサイトでJPYCが使えるネットショップです。リンク先は運営が確認していません。", body, ld }), list.length > 0);
   }
-
-  const spots = (await listAll("spots", SPOT_F)).filter(d => !(+val(d.f.trialUntil) > 0 && +val(d.f.trialUntil) < Date.now())).map(d => ({ ...toSpot(d), tu: +val(d.f.trialUntil) || 0 })).filter(s => s.name);
-  const byName = (a, b) => a.name.localeCompare(b.name, "ja");
 
   // 都道府県のページ
   if (seg.length === 1 && seg[0]) {
     const i = SLUG.indexOf(seg[0]);
-    if (i < 0) return Response.redirect(origin + "/area", 302);
+    if (i < 0) return redirectTo(origin, "/area");
     const pref = PREFS[i], list = spots.filter(s => s.pref === i + 1).sort(byName);
-    if (!list.length && spots.length) return Response.redirect(origin + "/area", 302);
+    if (!list.length && spots.length) return redirectTo(origin, "/area");
     const cats = CATS.map(c => [c, list.filter(s => s.cat === c[0]).length]).filter(x => x[1]);
     const counts = PREFS.map((_, k) => spots.filter(s => s.pref === k + 1).length);
     const short = shortName(pref);
@@ -199,20 +211,20 @@ ${list.length ? `<a class="go alt" href="/?guide=shop">＋ ${esc(pref)}のお店
         {"@type":"ListItem","position":2,"name":"都道府県から探す","item":origin+"/area"},
         {"@type":"ListItem","position":3,"name":pref,"item":origin+"/area/"+SLUG[i]}]},
       {"@type":"ItemList","name":`${short}でJPYCが使える店`,"numberOfItems":list.length,"itemListElement":list.map((s,n)=>({"@type":"ListItem","position":n+1,"name":s.name,"url":origin+"/s/"+s.id}))}]};
-    return html(page({ origin, path: "/area/" + SLUG[i], title: `${short}でJPYCが使える店（${pref}・${list.length}件）｜JPYCツカエルMAP`, desc: `${short}でJPYCが使える店の一覧です（${pref}）。現在${list.length}件。住所・払い方を確かめて、地図で場所を見られます。`, noindex: !list.length, h1: `${pref}でJPYCが使えるお店（${list.length}件）`, lead: "", body, ld }));
+    return view(page({ origin, path: "/area/" + SLUG[i], title: `${short}でJPYCが使える店（${pref}・${list.length}件）｜JPYCツカエルMAP`, desc: `${short}でJPYCが使える店の一覧です（${pref}）。現在${list.length}件。住所・払い方を確かめて、地図で場所を見られます。`, noindex: !list.length, h1: `${pref}でJPYCが使えるお店（${list.length}件）`, lead: "", body, ld }), list.length > 0);
   }
 
   // カテゴリのページ
   if (seg[0] === "cat" && seg[1]) {
     const c = CATS.find(x => x[1] === seg[1]);
-    if (!c) return Response.redirect(origin + "/area", 302);
+    if (!c) return redirectTo(origin, "/area");
     const list = spots.filter(s => s.cat === c[0]).sort((a, b) => a.pref - b.pref || byName(a, b));
     const body = `<p class="crumb"><a href="/area">都道府県・カテゴリ</a> ＞ ${esc(c[0])}</p>${shopList(list, origin, { showPref: true })}${list.length ? `<a class="go" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>` : ""}`;
-    return html(page({ origin, path: "/area/cat/" + c[1], title: c[1]==="shrine"?`JPYCで納められる神社・お寺（${list.length}件）｜JPYCツカエルMAP`:`JPYCが使える${c[0]}のお店（${list.length}件）｜JPYCツカエルMAP`, desc: c[1]==="shrine"?`お賽銭・御朱印・授与品などにJPYCが使える神社・お寺の一覧です。現在${list.length}件。`:`JPYCで支払える「${c[0]}」のお店の一覧です。現在${list.length}件。`, noindex: !list.length, h1: c[1]==="shrine"?`⛩️ JPYCで納められる神社・お寺（${list.length}件）`:`${c[2]} JPYCが使える「${c[0]}」（${list.length}件）`, lead: "", body }));
+    return view(page({ origin, path: "/area/cat/" + c[1], title: c[1]==="shrine"?`JPYCで納められる神社・お寺（${list.length}件）｜JPYCツカエルMAP`:`JPYCが使える${c[0]}のお店（${list.length}件）｜JPYCツカエルMAP`, desc: c[1]==="shrine"?`お賽銭・御朱印・授与品などにJPYCが使える神社・お寺の一覧です。現在${list.length}件。`:`JPYCで支払える「${c[0]}」のお店の一覧です。現在${list.length}件。`, noindex: !list.length, h1: c[1]==="shrine"?`⛩️ JPYCで納められる神社・お寺（${list.length}件）`:`${c[2]} JPYCが使える「${c[0]}」（${list.length}件）`, lead: "", body }), list.length > 0);
   }
 
   // 入り口（/area）
-  if (seg.length) return Response.redirect(origin + "/area", 302);
+  if (seg.length) return redirectTo(origin, "/area");
   const cnt = PREFS.map((_, i) => spots.filter(s => s.pref === i + 1).length);
   const np = cnt.filter(Boolean).length;
   const body = `<a class="go" href="/">地図で探す</a><p>JPYCを使うのがはじめての方は <a href="/guide">JPYCはじめてガイド</a> をどうぞ。</p>
@@ -228,5 +240,5 @@ ${tipSection()}
       {"@type":"ListItem","position":1,"name":"JPYCツカエルMAP","item":origin+"/"},
       {"@type":"ListItem","position":2,"name":"都道府県から探す","item":origin+"/area"}]},
     {"@type":"ItemList","name":"都道府県からJPYCが使える店を探す","numberOfItems":areaItems.length,"itemListElement":areaItems.map((x,n)=>({"@type":"ListItem","position":n+1,"name":x.p,"url":origin+"/area/"+x.slug}))}]};
-  return html(page({ origin, path: "/area", title: "JPYCが使える店を都道府県から探す｜JPYCツカエルMAP", desc: `JPYCが使える店を、東京など都道府県とカテゴリから探せます。現在${spots.length}か所・${np}都道府県。`, h1: "JPYCが使えるお店を探す", lead: `都道府県やカテゴリを選ぶと、JPYCで払えるお店の一覧が見られます。現在 <b>${spots.length}</b> か所・<b>${np}</b> 都道府県。`, body, ld: areaLd }));
+  return view(page({ origin, path: "/area", title: "JPYCが使える店を都道府県から探す｜JPYCツカエルMAP", desc: `JPYCが使える店を、東京など都道府県とカテゴリから探せます。現在${spots.length}か所・${np}都道府県。`, noindex: !spots.length, h1: "JPYCが使えるお店を探す", lead: `都道府県やカテゴリを選ぶと、JPYCで払えるお店の一覧が見られます。現在 <b>${spots.length}</b> か所・<b>${np}</b> 都道府県。`, body, ld: areaLd }), spots.length > 0);
 }
