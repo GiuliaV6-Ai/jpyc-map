@@ -37,8 +37,8 @@ function page({ origin, path, title, desc, h1, lead, body, noindex, ld }) {
 <link rel="canonical" href="${esc(url)}">${noindex ? '\n<meta name="robots" content="noindex,follow">' : ""}
 <meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(origin)}/og/card-20261217.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${esc(url)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${esc(origin)}/og/card-20261217.jpg">
+<meta property="og:image" content="https://jpyc-map.pages.dev/og/card-20261217.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="${esc(url)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="https://jpyc-map.pages.dev/og/card-20261217.jpg">
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -63,6 +63,12 @@ h2{font-size:18px;margin:24px 0 8px;border-left:6px solid #ffd60a;padding-left:8
 .st{color:#c00;font-weight:700}.note{font-size:14px;margin:6px 0 0;white-space:pre-wrap}
 .empty{background:#fff;border:2px dashed #999;border-radius:10px;padding:16px}
 footer{max-width:760px;margin:24px auto 0;padding:16px;font-size:12px;color:#555;border-top:2px solid #000}
+.tip{background:#fff;border:3px solid #000;border-radius:12px;padding:14px;margin:18px 0;box-shadow:4px 4px 0 #000}
+.tip label{display:block;font-weight:800;font-size:14px;margin:0 0 10px}
+.tip input,.tip textarea{display:block;width:100%;margin-top:4px;font:inherit;padding:8px 10px;border:2px solid #000;border-radius:8px;background:#fff}
+.tip .hp{position:absolute;left:-9999px;width:1px;height:1px}
+.tip .err{color:#c00;font-weight:700;min-height:1.2em}
+.tip .thanks{font-weight:800}
 </style></head><body>
 <header><a href="/">ここ！JPYCツカエルMAP</a></header>
 <main>${h1 ? `<h1>${esc(h1)}</h1>` : ""}${lead ? `<p class="lead">${lead}</p>` : ""}${body}</main>
@@ -94,19 +100,78 @@ ${s.note ? `<p class="note">${esc(s.note.slice(0, 160))}</p>` : ""}
 }
 
 const html = (s, status = 200) => new Response(s, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300" } });
+const shortName = pref => pref === "北海道" ? pref : pref.replace(/[都府県]$/, "");
+function areaLinks(counts, current) {
+  const bits = PREFS.map((p, i) => ({ p, n: counts[i], slug: SLUG[i] })).filter(x => x.n && x.slug !== current)
+    .map(x => `<li><a href="/area/${x.slug}">${esc(shortName(x.p))}<b>${x.n}</b></a></li>`).join("");
+  const net = current === "online" ? "" : `<li><a href="/area/online">🛍️ ネット</a></li>`;
+  return `<h2>ほかのエリア</h2><ul class="grid">${bits}${net}<li><a href="/area">すべてのエリア</a></li></ul>`;
+}
+function tipSection() {
+  return `<section class="tip" id="found">
+<h2>お店見つけた！</h2>
+<p>ログインは要りません。店名と、エリア・住所かお店のURLのどちらかを入れるだけです。</p>
+<form id="foundF">
+<label>店名（必須）<input name="name" maxlength="60" required placeholder="例：カフェ○○"></label>
+<label>エリア・住所<input name="place" maxlength="120" placeholder="例：東京都渋谷区、または駅名"></label>
+<label>お店のURL / Xの投稿URL<input name="url" maxlength="200" inputmode="url" placeholder="https://"></label>
+<label>ひとことメモ（任意）<textarea name="note" maxlength="200" rows="2" placeholder="対応チェーンや、使った感想"></textarea></label>
+<input class="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="err" id="foundE" role="alert"></p>
+<button class="go" type="submit">このお店を教える</button>
+</form>
+<div id="foundOk" hidden>
+<p class="thanks">教えてくれてありがとう。運営が内容を確かめてから、地図に載せます。</p>
+<a class="go" href="/">地図に戻る</a>
+<button type="button" class="go alt" id="foundMore">もう1件教える</button>
+</div>
+</section>
+<script>
+(function(){
+  var f=document.getElementById("foundF"),ok=document.getElementById("foundOk"),err=document.getElementById("foundE");
+  document.getElementById("foundMore").onclick=function(){f.reset();ok.hidden=true;f.hidden=false;err.textContent="";var n=f.querySelector("[name=name]");if(n)n.focus()};
+  f.addEventListener("submit",function(e){
+    e.preventDefault();
+    var name=f.name.value.trim(),place=f.place.value.trim(),url=f.url.value.trim(),note=f.note.value.trim();
+    if(f.hp.value){f.hidden=true;ok.hidden=false;return}
+    if(!name){err.textContent="店名を入れてください";return}
+    if(!place&&!url){err.textContent="エリア・住所か、お店のURLのどちらかを入れてください";return}
+    if(url&&!/^https:\\/\\/\\S+\\.\\S+$/.test(url)){err.textContent="URLは https:// から入れてください";return}
+    var btn=f.querySelector("button");btn.disabled=true;err.textContent="";
+    fetch("https://jpyc-x-login.ryobute27.workers.dev/tip",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:name.slice(0,60),place:(place||"URLを参照").slice(0,120),note:("[お店見つけた] "+note).trim().slice(0,300),url:url.slice(0,200),hp:"",kind:"found"})})
+      .then(function(r){if(r.status===429)throw new Error("続けて送られています。しばらくしてからもう一度お試しください");if(!r.ok)throw new Error("送れませんでした。電波の良いところでもう一度お試しください");f.hidden=true;ok.hidden=false})
+      .catch(function(ex){err.textContent=ex.message||"送れませんでした"})
+      .then(function(){btn.disabled=false});
+  });
+})();
+</script>`;
+}
 
 export async function onRequestGet({ params, request }) {
   const origin = new URL(request.url).origin;
   const seg = [].concat(params.path || []).map(s => String(s).toLowerCase());
 
+  // 旧URLは共有用の /area/online へ
+  if (seg[0] === "net") return Response.redirect(origin + "/area/online", 301);
   // ネットで使えるショップ
-  if (seg[0] === "net") {
+  if (seg[0] === "online") {
     const list = (await listAll("online", ["name","url","genre","note","payNet"])).map(d => ({ id: d.id, name: val(d.f.name), url: val(d.f.url), genre: val(d.f.genre), note: val(d.f.note), nets: arr(d.f.payNet) }))
       .filter(o => o.name && /^https:\/\//.test(o.url)).sort((a, b) => a.name.localeCompare(b.name, "ja"));
-    const body = `<p class="crumb"><a href="/area">都道府県・カテゴリ</a> ＞ ネットで使える</p>
+    const spotsForNav = (await listAll("spots", ["pref","name","trialUntil"])).filter(d => !(+val(d.f.trialUntil) > 0 && +val(d.f.trialUntil) < Date.now()) && val(d.f.name));
+    const counts = PREFS.map((_, i) => spotsForNav.filter(s => +val(s.f.pref) === i + 1).length);
+    const body = `<p class="crumb"><a href="/">JPYCツカエルMAP</a> ＞ <a href="/area">エリア</a> ＞ ネット</p>
+<a class="go" href="/?area=online">ネットのお店を地図で開く</a>
 ${list.length ? `<ul class="shops">${list.map(o => `<li><h3>${esc(o.name)}</h3><p class="meta"><span class="tag">${esc(o.genre || "その他")}</span>${o.nets.length ? esc(o.nets.join("・")) : ""}</p><p class="meta">${esc(new URL(o.url).hostname)}</p>${o.note ? `<p class="note">${esc(o.note)}</p>` : ""}<p class="meta"><a href="${esc(o.url)}" rel="nofollow noopener" target="_blank">ショップを開く</a>（リンク先は運営が確認していません。URLを確かめてからご利用ください）</p></li>`).join("")}</ul>` : `<p class="empty">まだ登録がありません。</p>`}
-<a class="go" href="/">＋ ネットショップを登録する（無料）</a>`;
-    return html(page({ origin, path: "/area/net", title: `JPYCで払えるネットショップ一覧（${list.length}件）｜JPYCツカエルMAP`, desc: `JPYCで支払えるネットショップ・ECサイト・オンラインサービスの一覧です。現在${list.length}件。`, h1: `JPYCで払えるネットショップ（${list.length}件）`, lead: "ネットショップ・ECサイト・オンラインサービスの一覧です。", body }));
+${areaLinks(counts, "online")}
+${tipSection()}
+<a class="go alt" href="/?guide=shop">＋ ネットショップを登録する（無料）</a>`;
+    const ld = {"@context":"https://schema.org","@graph":[
+      {"@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"JPYCツカエルMAP","item":origin+"/"},
+        {"@type":"ListItem","position":2,"name":"エリアから探す","item":origin+"/area"},
+        {"@type":"ListItem","position":3,"name":"ネットのお店","item":origin+"/area/online"}]},
+      {"@type":"ItemList","name":"ネットでJPYCが使える店","numberOfItems":list.length,"itemListElement":list.slice(0,100).map((o,n)=>({"@type":"ListItem","position":n+1,"name":o.name,"url":o.url}))}]};
+    return html(page({ origin, path: "/area/online", title: `ネットでJPYCが使える店（${list.length}件）｜JPYCツカエルMAP`, desc: `JPYCが使えるネットショップ・オンラインサービスの一覧です。現在${list.length}件。地図のネット一覧からも開けます。`, noindex: !list.length, h1: `ネットでJPYCが使える店（${list.length}件）`, lead: "お店のサイトでJPYCが使えるネットショップです。リンク先は運営が確認していません。", body, ld }));
   }
 
   const spots = (await listAll("spots", SPOT_F)).filter(d => !(+val(d.f.trialUntil) > 0 && +val(d.f.trialUntil) < Date.now())).map(d => ({ ...toSpot(d), tu: +val(d.f.trialUntil) || 0 })).filter(s => s.name);
@@ -117,13 +182,17 @@ ${list.length ? `<ul class="shops">${list.map(o => `<li><h3>${esc(o.name)}</h3><
     const i = SLUG.indexOf(seg[0]);
     if (i < 0) return Response.redirect(origin + "/area", 302);
     const pref = PREFS[i], list = spots.filter(s => s.pref === i + 1).sort(byName);
+    if (!list.length && spots.length) return Response.redirect(origin + "/area", 302);
     const cats = CATS.map(c => [c, list.filter(s => s.cat === c[0]).length]).filter(x => x[1]);
-    const body = `<p class="crumb"><a href="/area">都道府県・カテゴリ</a> ＞ ${esc(pref)}</p>
+    const counts = PREFS.map((_, k) => spots.filter(s => s.pref === k + 1).length);
+    const short = shortName(pref);
+    const body = `<p class="crumb"><a href="/">JPYCツカエルMAP</a> ＞ <a href="/area">エリア</a> ＞ ${esc(pref)}</p>
 ${cats.length ? `<p class="meta">${cats.map(([c, n]) => `${c[2]} ${esc(c[0])} ${n}件`).join("　")}</p>` : ""}
-<a class="go alt" href="/#pref-${i + 1}">${esc(pref)}を地図で見る</a>
+<a class="go" href="/?area=${SLUG[i]}">${esc(short)}の地図を開く</a>
 ${shopList(list, origin)}
-${list.length ? `<a class="go" href="/?guide=shop">＋ ${esc(pref)}のお店を地図に登録する（無料）</a>` : ""}`;
-    const short = pref === "北海道" ? "北海道" : pref.replace(/[都府県]$/, "");
+${areaLinks(counts, SLUG[i])}
+${tipSection()}
+${list.length ? `<a class="go alt" href="/?guide=shop">＋ ${esc(pref)}のお店を地図に登録する（無料）</a>` : ""}`;
     const ld = {"@context":"https://schema.org","@graph":[
       {"@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"JPYCツカエルMAP","item":origin+"/"},
@@ -146,12 +215,13 @@ ${list.length ? `<a class="go" href="/?guide=shop">＋ ${esc(pref)}のお店を�
   if (seg.length) return Response.redirect(origin + "/area", 302);
   const cnt = PREFS.map((_, i) => spots.filter(s => s.pref === i + 1).length);
   const np = cnt.filter(Boolean).length;
-  const body = `<a class="go alt" href="/">地図で探す</a><p>JPYCを使うのがはじめての方は <a href="/guide">JPYCはじめてガイド</a> をどうぞ。</p>
-<h2>都道府県から探す</h2>
-${REGIONS.map(([r, a, b]) => `<h3 style="font-size:15px;margin:12px 0 6px">${r}</h3><ul class="grid">${PREFS.slice(a, b).map((p, k) => { const i = a + k; return cnt[i] ? `<li><a href="/area/${SLUG[i]}">${esc(p)}<b>${cnt[i]}</b></a></li>` : `<li><a href="/area/${SLUG[i]}" style="border-style:dashed;color:#888">${esc(p)}</a></li>`; }).join("")}</ul>`).join("")}
+  const body = `<a class="go" href="/">地図で探す</a><p>JPYCを使うのがはじめての方は <a href="/guide">JPYCはじめてガイド</a> をどうぞ。</p>
+<h2>エリアから探す</h2>
+${REGIONS.map(([r, a, b]) => { const bits = PREFS.slice(a, b).map((p, k) => { const i = a + k; return cnt[i] ? `<li><a href="/area/${SLUG[i]}">${esc(shortName(p))}<b>${cnt[i]}</b></a></li>` : ""; }).join(""); return bits ? `<h3 style="font-size:15px;margin:12px 0 6px">${r}</h3><ul class="grid">${bits}</ul>` : ""; }).join("")}
 <h2>カテゴリから探す</h2>
-<ul class="grid">${CATS.map(c => `<li><a href="/area/cat/${c[1]}">${c[2]} ${esc(c[0])}<b>${spots.filter(s => s.cat === c[0]).length}</b></a></li>`).join("")}<li><a href="/area/net">🛍️ ネットで使える</a></li></ul>
-<a class="go" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>`;
+<ul class="grid">${CATS.map(c => { const n = spots.filter(s => s.cat === c[0]).length; return n ? `<li><a href="/area/cat/${c[1]}">${c[2]} ${esc(c[0])}<b>${n}</b></a></li>` : ""; }).join("")}<li><a href="/area/online">🛍️ ネットで使える</a></li></ul>
+${tipSection()}
+<a class="go alt" href="/?guide=shop">＋ お店を地図に登録する（無料）</a>`;
   const areaItems = PREFS.map((p, i) => ({ p, n: cnt[i], slug: SLUG[i] })).filter(x => x.n);
   const areaLd = {"@context":"https://schema.org","@graph":[
     {"@type":"BreadcrumbList","itemListElement":[
