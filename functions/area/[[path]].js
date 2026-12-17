@@ -65,18 +65,25 @@ function shopList(list, origin, { showPref } = {}) {
   const items = list.map(s => {
     const c = CATS.find(x => x[0] === s.cat);
     const st = s.st === "移転" ? "移転しました" : s.st ? "臨時休業中" : "";
-    return `<li><h3><a href="/s/${esc(s.id)}">${c ? c[2] + " " : ""}${esc(s.name)}</a></h3>
+    const nets = s.nets || [], wallets = s.wallets || [];
+    const title = `${c ? c[2] + " " : ""}${esc(s.name)}`;
+    const head = s.id ? `<h3><a href="/s/${esc(s.id)}">${title}</a></h3>` : `<h3>${title}</h3>`;
+    const area = SLUG[s.pref - 1] ? `/?area=${SLUG[s.pref - 1]}` : "/";
+    const links = s.id
+      ? `<a href="/s/${esc(s.id)}">くわしく見る</a> ／ <a href="/#spot-${esc(s.id)}">地図で場所を見る</a>`
+      : `<a href="${area}">地図でこのエリアを見る</a>`;
+    return `<li>${head}
 <p class="meta">${showPref && PREFS[s.pref - 1] ? `<span class="tag">${esc(PREFS[s.pref - 1])}</span>` : ""}<span class="tag">${esc(s.cat || "その他")}</span>${s.mobile ? `<span class="tag">移動販売</span>` : ""}${s.tu ? `<span class="tag">実証実験・${new Date(s.tu + 9 * 3600000).toISOString().slice(5, 10).replace("-", "/").replace(/^0/, "")}まで</span>` : ""}${st ? `<span class="st">${st}</span>` : ""}</p>
 <p class="meta">${esc(s.addr)}</p>
 ${s.okAt ? `<p class="meta" style="color:#14532d;font-weight:700">✅ 最後に使えた：${new Date(s.okAt + 9 * 3600e3).toISOString().slice(0, 10).replace(/-0?/g, (m, i) => i === 4 ? "年" : "月").replace(/$/, "日")}</p>` : ""}
 ${s.hours ? `<p class="meta">営業時間：${esc(s.hours)}</p>` : ""}
-${s.how ? `<p class="meta">払い方：${esc(s.how)}${s.nets.length ? "（" + esc(s.nets.join("・")) + "）" : ""}</p>` : ""}
-${s.wallets.length ? `<p class="meta">払えるウォレット：${esc(s.wallets.join("・"))}</p>` : ""}
+${s.how ? `<p class="meta">払い方：${esc(s.how)}${nets.length ? "（" + esc(nets.join("・")) + "）" : ""}</p>` : ""}
+${wallets.length ? `<p class="meta">払えるウォレット：${esc(wallets.join("・"))}</p>` : ""}
 ${s.tags ? `<p class="meta">キーワード：${esc(s.tags)}</p>` : ""}
 ${s.note ? `<p class="note">${esc(s.note.slice(0, 160))}</p>` : ""}
-<p class="meta"><a href="/s/${esc(s.id)}">くわしく見る</a> ／ <a href="/#spot-${esc(s.id)}">地図で場所を見る</a></p></li>`;
+<p class="meta">${links}</p></li>`;
   }).join("");
-  const ld = { "@context": "https://schema.org", "@type": "ItemList", itemListElement: list.slice(0, 100).map((s, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "LocalBusiness", name: s.name, address: s.addr, url: origin + "/s/" + s.id } })) };
+  const ld = { "@context": "https://schema.org", "@type": "ItemList", itemListElement: list.slice(0, 100).map((s, i) => ({ "@type": "ListItem", position: i + 1, item: { "@type": "LocalBusiness", name: s.name, address: s.addr, ...(s.id ? { url: origin + "/s/" + s.id } : {}) } })) };
   return `<ul class="shops">${items}</ul><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`;
 }
 
