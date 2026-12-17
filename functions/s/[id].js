@@ -2,6 +2,7 @@
 // 検索エンジンや人が直接読めるように、お店の情報・口コミをそのままHTMLに書き出す。
 // 一覧はエッジにキャッシュし、Firestore が一時的に失敗したときは 404 にせず地図へ戻す。
 import { loadCatalog, loadReviews, findSpot, withEdgeCache, NO_STORE, PUBLIC_CACHE } from "../_lib/shops.js";
+import { categoryViews } from "../../cat.js";
 const PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const SLUG = ["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
 const CATS = { "飲食": ["food", "🍴", "Restaurant"], "カフェ・バー": ["cafe", "☕", "CafeOrCoffeeShop"], "小売・ショップ": ["shop", "🏬", "Store"], "サービス": ["svc", "🤝", "LocalBusiness"], "医療・ヘルスケア": ["other", "🏥", "MedicalBusiness"], "治療院・ボディケア": ["other", "💆", "HealthAndBeautyBusiness"], "美容・サロン": ["other", "💇", "BeautySalon"], "宿泊・観光": ["stay", "🏨", "LodgingBusiness"], "神社・お寺": ["shrine", "⛩️", "PlaceOfWorship"], "その他": ["other", "📍", "LocalBusiness"] };
@@ -47,11 +48,11 @@ async function renderShop({ id, origin, cache, now }) {
   const reviews = await loadReviews(id, { cache, fetchImpl: globalThis.fetch, origin, now });
   const s = {
     ...spot,
-    cat: spot.cat || "その他",
+    cat: categoryViews(spot.cat).label,
     ig: /^[A-Za-z0-9._]{1,30}$/.test(spot.ig) ? spot.ig : "",
     xa: /^[A-Za-z0-9_]{1,15}$/.test(spot.xa) ? spot.xa : "",
   };
-  const pref = PREFS[s.pref - 1] || "", c = CATS[s.cat] || CATS["その他"];
+  const pref = PREFS[s.pref - 1] || "", cv = categoryViews(s.cat), c = CATS[cv.label] || CATS["その他"];
   const trEnd = s.tu > 0 && s.tu < Date.now();
   const trTxt = s.tu ? (trEnd ? "実証実験は終了しました" : `実証実験・${ymd(s.tu)}まで`) : "";
   const stText = [trTxt, s.st === "移転" ? "移転しました" : s.st ? "臨時休業中" : ""].filter(Boolean).join("／");
@@ -71,12 +72,13 @@ async function renderShop({ id, origin, cache, now }) {
   const body = `<p class="crumb"><a href="/area">都道府県・カテゴリ</a>${pref ? ` ＞ <a href="/area/${SLUG[s.pref - 1]}">${esc(pref)}</a>` : ""} ＞ ${esc(s.name)}</p>
 <p class="k">ここ！JPYCツカエル！</p>
 <h1>${esc(c[1])} ${esc(s.name)}</h1>
-<p class="tags">${badge}<span class="tag">${esc(s.cat)}</span>${pref ? `<span class="tag">${esc(pref)}</span>` : ""}${s.mobile ? `<span class="tag">移動販売</span>` : ""}</p>
+<p class="tags">${badge}${cv.pill}${pref ? `<span class="tag">${esc(pref)}</span>` : ""}${s.mobile ? `<span class="tag">移動販売</span>` : ""}</p>
 ${stText ? `<p class="stb">${stText}${s.stNote ? `：${esc(s.stNote)}` : ""}</p>` : ""}
 ${promoOn ? `<p class="promo">🎁 ${esc(s.promo)}（${ymd(s.promoUntil)}まで）</p>` : ""}
 ${s.mobile ? `<p class="mob">🚚 移動販売のお店です。出店の日は、朝6時から営業時間つきで地図に「🚚 移動販売」と出ます。出店予定は地図のお店の看板で見られます。</p>` : ""}
 <a class="go" href="${esc(mapUrl)}">🗺️ 地図で見る・JPYCで払う</a>
 <dl class="info">
+<dt>カテゴリ</dt><dd>${esc(cv.label)}</dd>
 ${s.addr ? `<dt>住所</dt><dd>${esc(s.addr)}</dd>` : ""}
 ${s.how ? `<dt>払い方</dt><dd>${esc(s.how)}</dd>` : ""}
 ${s.nets.length ? `<dt>使えるチェーン</dt><dd>${esc(s.nets.join("・"))}</dd>` : ""}
@@ -145,7 +147,7 @@ header{background:#ffd60a;border-bottom:3px solid #000;padding:12px 16px}header 
 main{max-width:640px;margin:0 auto;padding:16px}
 h1{font-size:26px;line-height:1.35;margin:2px 0 6px}.k{color:#e8173a;font-weight:900;margin:12px 0 0}
 .crumb{font-size:13px;margin:0}.crumb a{color:#333}
-.tags{margin:0 0 8px}.tag{display:inline-block;font-size:12px;border:1px solid #000;border-radius:4px;padding:0 6px;margin:0 4px 4px 0;background:#fff8d6}
+.tags{margin:0 0 8px}.tag,.catPill{display:inline-block;font-size:12px;font-weight:800;border:1px solid #000;border-radius:999px;padding:1px 8px;margin:0 4px 4px 0;background:#fff3a0}
 .vb{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:1px 9px;margin:0 6px 4px 0}.vb.ov{background:#1565c0;color:#fff}.vb.oc{background:#e3f0ff;color:#0d47a1;border:1px solid #90caf9}
 .stb{background:#e8173a;color:#fff;font-weight:800;border:2px solid #000;border-radius:8px;padding:8px 12px}
 .promo{background:#fff;border:2px solid #e8173a;border-radius:8px;padding:8px 12px;font-weight:700}

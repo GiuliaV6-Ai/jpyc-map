@@ -111,8 +111,8 @@ const D={
 "非公式のサイトで、JPYC株式会社とは関係がありません。":"This is an unofficial site, not affiliated with JPYC Inc.",
 "そのほかのご連絡は":"For anything else, use ","から。":". See also the ","利用規約・プライバシーポリシー":"Terms & privacy policy","もご覧ください。":".",
 "ログインすると、":"By logging in, you agree to the ","に同意したことになります。":".",
-"ログインなしで送れます。JPYCツカエルMAP運営事務局に届きます（運営者だけが読めます）。JPYCそのものについては、":"No login needed. This goes to the JPYC Tsukaeru MAP team (only the operator can read it). For questions about JPYC itself, contact ",
-"JPYCツカエルMAP運営事務局に届きます（運営者だけが読めます）。JPYCそのものについては、":"This goes to the JPYC Tsukaeru MAP team (only the operator can read it). For questions about JPYC itself, contact ","へお問い合わせください。":".",
+"ログインなしで送れます。GIULIA（JPYCツカエルMAP運営）に届きます（運営者だけが読めます）。JPYCそのものについては、":"No login needed. This goes to GIULIA (JPYC Tsukaeru MAP). Only the operator can read it. For questions about JPYC itself, contact ",
+"GIULIA（JPYCツカエルMAP運営）に届きます（運営者だけが読めます）。JPYCそのものについては、":"This goes to GIULIA (JPYC Tsukaeru MAP). Only the operator can read it. For questions about JPYC itself, contact ","へお問い合わせください。":".",
 "内容の種類":"Type","掲載内容の訂正":"Correct a listing","掲載・データの削除の依頼":"Request removal of a listing or data","不具合の報告":"Report a bug",
 "内容（1000文字まで）":"Message (up to 1000 characters)","例：○○店の住所がまちがっています。正しくは…":"e.g. The address of ○○ is wrong. It should be…",
 "返信先（任意・100文字まで）":"Reply to (optional, up to 100 characters)","例：X の @ユーザー名、メールアドレス":"e.g. your X @handle or email","返信が必要な場合だけ書いてください。運営者だけが読めます。":"Only if you need a reply. Only the operator can read it.",
@@ -466,6 +466,7 @@ function tr(s){
   if(v===undefined||v===null)return null;
   return s.replace(k,v);
 }
+Object.assign(D,{"運営：GIULIA（JPYCツカエルMAP運営）":"Operator: GIULIA (JPYC Tsukaeru MAP)","カテゴリ：":"Category: ","払い方：その他":"Payment: Other"});
 // 本文 → 英訳 で置き換え、元の日本語は覚えておく
 const H={
  payHint:'<span class="vtag">Verified</span> The person who added this spot proved they own this address by signing with their wallet.<br>Before sending, check with the shop that the <b>token is JPYC</b>, the <b>chain</b> is right, and the <b>amount</b>. Transfers cannot be undone.',
@@ -521,7 +522,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=305";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=306";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();

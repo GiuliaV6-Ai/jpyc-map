@@ -1,5 +1,7 @@
 import { tsukaetaShareText, stampBookShareText, xPostUrl } from "./share-sbt.js?v=1";
 import { paintPop, popPageUrl, popChains } from "./pop-card.js?v=1";
+import { normCat, categoryViews } from "./cat.js?v=1";
+import { countIsReady } from "./count-ready.js?v=1";
 const ICON={"bell": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/><path d=\"M9.8 20.3a2.3 2.3 0 0 0 4.4 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>", "moon": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/></svg>", "sun": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\"/><path d=\"M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>"};
 const FB_VER="10.12.2";
 const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","医療・ヘルスケア","治療院・ボディケア","美容・サロン","宿泊・観光","神社・お寺","その他"];
@@ -21,6 +23,7 @@ const RV=Object.fromEntries(RV_TAGS.map(t=>[t[0],t]));
 let rvOff=false,rvSpot=null;const rvCache=new Map();// id -> 口コミの配列
 const rvMs=x=>x&&typeof x.toMillis==="function"?x.toMillis():(+x||0);
 let CITY={},spots=[],rawSpots=[],me=null,admin=false,fb=null,editing=null,tmp=null,spotsLoaded=false;
+let remotePending=false,gotAuthoritative=false,countTimedOut=false;
 const markers=new Map();
 let msgT;const say=(t,ms=2800)=>{const m=$("msg");m.textContent=t;m.style.display="block";clearTimeout(msgT);msgT=setTimeout(()=>m.style.display="none",ms)};
 
@@ -78,30 +81,124 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
     say(n?`${lb}：${n}か所を表示しています`:`${lb}のお店は、いまはありません`,3000)});
   map.on("click movestart",close);return d}});
 new ChipsC().addTo(map);
-// 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
-const popMaxH=()=>Math.max(180,map.getSize().y-120);
 // 看板の吹き出しは、地図の拡大・縮小や中身で大きさが変わらないよう幅を固定する（画面が狭いときだけ縮める）
 const POPW=()=>Math.max(220,Math.min(280,map.getSize().x-60));
-// 上のヘッダーと地図のボタン、下の一覧に隠れない余白。くわしくを開いても、ピンを画面の外まで押し出さない。
-const popPad=()=>{const mob=map.getSize().x<=600;return {top:mob?20:24,bottom:mob?36:28,left:mob?16:52,right:mob?16:48}};
-function fitPopup(){const p=map._popup;if(!p||!p._container||!map.hasLayer(p)||!p.getLatLng)return;
+// 上の固定ヘッダー（header.top）の高さ＋余白。くわしくを開いても閉じるボタンがヘッダーに隠れない。
+function headerClearance(){
+  const h=document.querySelector("header.top");
+  const hh=h?h.getBoundingClientRect().height:0;
+  return Math.round(hh+16);
+}
+const popPad=()=>{const mob=map.getSize().x<=600;return {top:headerClearance(),bottom:mob?36:28,left:mob?16:52,right:mob?16:48}};
+// 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする
+const popMaxH=()=>{const pad=popPad();return Math.max(160,map.getSize().y-pad.top-pad.bottom-28)};
+function popupOpts(){
+  const pad=popPad();
+  let right=pad.right;
+  const layers=document.querySelector(".leaflet-control-layers");
+  if(layers){
+    const mr=map.getContainer().getBoundingClientRect(),lr=layers.getBoundingClientRect();
+    if(lr.width>24)right=Math.max(right,Math.round(mr.right-lr.left+16));
+  }
+  return {minWidth:POPW(),maxWidth:POPW(),maxHeight:popMaxH(),autoPan:true,keepInView:false,
+    autoPanPadding:[Math.max(pad.left,right),pad.top],
+    autoPanPaddingTopLeft:[pad.left,pad.top],
+    autoPanPaddingBottomRight:[right,pad.bottom]};
+}
+function applyPopupPad(pp){if(!pp)return;Object.assign(pp.options,popupOpts())}
+function headerLimit(){
+  const h=document.querySelector("header.top");
+  return (h?h.getBoundingClientRect().bottom:0)+16;
+}
+function popupCloseTop(p){
+  const b=p&&p._container&&p._container.querySelector(".leaflet-popup-close-button");
+  if(b)return b.getBoundingClientRect().top;
+  return p&&p._container?p._container.getBoundingClientRect().top:0;
+}
+// 閉じるボタンを header.top の下、かつ右上の地図切り替えに重ならない位置へ。ズームは変えない。
+function popupNudge(p){
+  if(!p||!p._container||!map.hasLayer(p))return {dx:0,dy:0};
+  const btn=p._container.querySelector(".leaflet-popup-close-button")||p._container;
+  const br=btn.getBoundingClientRect();
+  let dy=0,dx=0;
+  const limit=headerLimit();
+  if(br.top<limit)dy=br.top-limit;
+  const layers=document.querySelector(".leaflet-control-layers");
+  if(layers){
+    const lr=layers.getBoundingClientRect();
+    const hit=br.right>lr.left+1&&br.left<lr.right&&br.bottom>lr.top&&br.top<lr.bottom;
+    if(hit)dx=br.right-(lr.left-8);
+  }
+  return {dx,dy};
+}
+function panBelowHeader(p){
+  if(panBelowHeader._lock)return;
+  const n=popupNudge(p);
+  if(Math.abs(n.dx)<2&&Math.abs(n.dy)<2)return;
+  panBelowHeader._lock=1;
+  const z=map.getZoom();
+  try{map.stop()}catch{}
+  map.panBy([n.dx,n.dy],{animate:true,duration:.25});
+  if(map.getZoom()!==z)map.setZoom(z);
+  clearTimeout(panBelowHeader._t);
+  panBelowHeader._t=setTimeout(()=>{
+    panBelowHeader._lock=0;
+    if(!p||!p._container||!map.hasLayer(p))return;
+    try{map.stop()}catch{}
+    const rest=popupNudge(p);
+    if(Math.abs(rest.dx)<2&&Math.abs(rest.dy)<2)return;
+    const z2=map.getZoom();
+    map.panBy([rest.dx,rest.dy],{animate:false});
+    if(map.getZoom()!==z2)map.setZoom(z2);
+  },280);
+}
+function fitPopup(){
+  const p=map._popup;if(!p||!p._container||!map.hasLayer(p))return;
+  applyPopupPad(p);
   const pad=popPad(),mr=map.getContainer().getBoundingClientRect(),pr=p._container.getBoundingClientRect();
-  let dx=0,dy=0;
-  if(pr.top<mr.top+pad.top)dy=pr.top-(mr.top+pad.top);
-  else if(pr.bottom>mr.bottom-pad.bottom)dy=pr.bottom-(mr.bottom-pad.bottom);
+  let dx=0;
   if(pr.left<mr.left+pad.left)dx=pr.left-(mr.left+pad.left);
   else if(pr.right>mr.right-pad.right)dx=pr.right-(mr.right-pad.right);
-  const anchor=map.latLngToContainerPoint(p.getLatLng()),sz=map.getSize(),m=64;
-  const nx=anchor.x-dx,ny=anchor.y-dy;
-  if(nx<m)dx=anchor.x-m;else if(nx>sz.x-m)dx=anchor.x-(sz.x-m);
-  if(ny<m)dy=anchor.y-m;else if(ny>sz.y-m)dy=anchor.y-(sz.y-m);
-  if(Math.abs(dx)>2||Math.abs(dy)>2)map.panBy([dx,dy],{animate:true,duration:.25})}
-map.on("popupopen",()=>{setTimeout(fitPopup,350);setTimeout(fitPopup,900)});
+  const z=map.getZoom();
+  if(Math.abs(dx)>2)map.panBy([dx,0],{animate:true,duration:.25});
+  panBelowHeader(p);
+  if(map.getZoom()!==z)map.setZoom(z);
+}
+let popupFitting=0;
+function wireFold(dts,p){
+  dts.forEach(dt=>{
+    if(dt._foldWired)return;dt._foldWired=1;
+    const sum=dt.querySelector("summary");if(sum)sum.addEventListener("click",ev=>ev.stopPropagation());
+    dt.addEventListener("toggle",()=>{
+      if(popupFitting)return;
+      const mc=map.getContainer(),se=document.scrollingElement,st=se?se.scrollTop:0;
+      refitPopup(p);
+      mc.scrollTop=0;mc.scrollLeft=0;if(se)se.scrollTop=st;
+    });
+  });
+}
+function refitPopup(p){
+  if(!p||!p._container||popupFitting)return;
+  popupFitting=1;
+  const prev=[...p._container.querySelectorAll("details.more,details.schMore")].map(d=>d.open);
+  applyPopupPad(p);
+  try{p.update()}catch{}
+  const root=p.getElement&&p.getElement();
+  if(root){
+    const dts=[...root.querySelectorAll("details.more,details.schMore")];
+    wireFold(dts,p);
+    dts.forEach((d,i)=>{if(prev[i]&&!d.open)d.open=true});
+    try{p._updateLayout();p._updatePosition();if(p._adjustPan)p._adjustPan()}catch{}
+  }
+  const z=map.getZoom();
+  panBelowHeader(p);
+  if(map.getZoom()!==z)map.setZoom(z);
+  setTimeout(()=>{popupFitting=0},80);
+}
+map.on("popupopen",e=>{applyPopupPad(e.popup);const el=e.popup.getElement();if(el)wireFold([...el.querySelectorAll("details.more,details.schMore")],e.popup);setTimeout(()=>fitPopup(),60);setTimeout(()=>fitPopup(),350);setTimeout(()=>fitPopup(),900)});
 map.on("resize",()=>{setTimeout(fitPopup,200)});
-map.on("resize",()=>{const h=popMaxH(),w=POPW();for(const mk of markers.values()){const pp=mk.getPopup&&mk.getPopup();if(pp){pp.options.maxHeight=h;pp.options.minWidth=pp.options.maxWidth=w}}
-  // 一覧が閉じて地図が広くなったときなど、開いている看板もいまの高さに合わせ直す
-  const op=map._popup;if(op&&map.hasLayer(op)){op.options.maxHeight=h;try{op._updateLayout();op._updatePosition()}catch{}}});
-map.on("popupopen",e=>{const h=popMaxH();if(e.popup.options.maxHeight!==h){e.popup.options.maxHeight=h;try{e.popup._updateLayout();e.popup._updatePosition()}catch{}}});
+map.on("resize",()=>{for(const mk of markers.values()){const pp=mk.getPopup&&mk.getPopup();if(pp)applyPopupPad(pp)}
+  const op=map._popup;if(op&&map.hasLayer(op)){applyPopupPad(op);try{op._updateLayout();op._updatePosition()}catch{}}});
 // 地図のすみのBOくん：押すと豆知識・使い方のコツを話す
 const BO_TIPS=[
   "やあ、BOくんだよ。押すたびに、JPYCの豆知識や使い方のコツを話すよ。",
@@ -241,12 +338,12 @@ const pinIcon=(t,s)=>{
   else if(s&&stOn(s)){cls+=" off";k=s.st==="移転"?"移転":"休業中";sub=s.st==="移転"?"移転しました":(s.stUntil?"〜"+md(s.stUntil)+" お休み":"しばらくお休み");}
   else if(s&&s.mobile){cls+=isLive(s)?" mob":" off";k=isLive(s)?"営業中！":"移動販売";sub=isLive(s)?hm(s.liveUntil)+"まで":schedNow(s).length?"今日は出店日":"お休み";}
   const pb=!t&&s&&promoOn(s)?'<i class="pb">特典</i>':(!t&&s&&favs.has(s.id)?'<i class="pb" style="background:#f5b700;color:#000">★</i>':"");
-  const ci=!t&&s?`<i class="ci" style="background:${catSt(s.cat)[0]}" aria-hidden="true">${catSt(s.cat)[1]}</i>`:"";
-  return L.divIcon({className:"",html:`<div class="${cls}"${!t&&s?` style="--cc:${catSt(s.cat)[0]}"`:""}>${ci}${pb}<span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,60],popupAnchor:[0,-58]});
+  const ci=!t&&s?`<i class="ci" style="background:${catSt(normCat(s.cat))[0]}" aria-hidden="true">${catSt(normCat(s.cat))[1]}</i>`:"";
+  return L.divIcon({className:"",html:`<div class="${cls}"${!t&&s?` style="--cc:${catSt(normCat(s.cat))[0]}"`:""}>${ci}${pb}<span class="k">${k}</span><span class="t">${sub}</span></div>`,iconSize:[86,40],iconAnchor:[43,60],popupAnchor:[0,-58]});
 };
 const isLive=s=>!!(s&&s.mobile&&typeof s.liveUntil==="number"&&s.liveUntil>Date.now());
 const hm=t=>new Date(t).toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
-const pinKey=s=>(stOn(s)?"Z"+s.st+(s.stUntil||0):"")+(s.cat||"")+(s.mobile?(isLive(s)?"L"+s.liveUntil:"O"):"F")+(promoOn(s)?"P":"")+(favs.has(s.id)?"S":"");
+const pinKey=s=>(stOn(s)?"Z"+s.st+(s.stUntil||0):"")+(normCat(s.cat))+(s.mobile?(isLive(s)?"L"+s.liveUntil:"O"):"F")+(promoOn(s)?"P":"")+(favs.has(s.id)?"S":"");
 
 // ---- 住所検索（国土地理院 住所検索API / 逆ジオコーダ）
 async function fetchJson(url,ms=2000){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms);
@@ -312,7 +409,7 @@ function focusSpot(s){
 }
 // 上の検索：店名だけでなく住所・地名でも一覧を絞る。地名のときは、その場所の地図の中のお店も出す。
 let findState=null;
-const shopBlob=s=>norm([s.name,s.addr,s.plan,s.tags,s.note,s.cat,s.how,s.hoursNote,(s.payNet||[]).join(" "),(s.wallets||[]).join(" ")].filter(Boolean).join(" "));
+const shopBlob=s=>norm([s.name,s.addr,s.plan,s.tags,s.note,s.cat,normCat(s.cat),s.how,s.hoursNote,(s.payNet||[]).join(" "),(s.wallets||[]).join(" ")].filter(Boolean).join(" "));
 let freshMode="";
 function listed(){let f=filtered();if(findState){const q=norm(findState.q),b=findState.bounds;f=f.filter(s=>(q&&shopBlob(s).includes(q))||(b&&b.contains([s.lat,s.lng])))}
   if(freshMode==="new")f=f.filter(isNew);else if(freshMode==="used")f=f.filter(s=>okTime(s)>0);return f}
@@ -352,7 +449,7 @@ document.addEventListener("click",e=>{if(e.target.closest("#findClr"))clearFind(
 let nearFrom=null,meMarker=null;
 const distM=(a,b)=>{const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t,x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";
-const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value,ch=$("fn").value;return spots.filter(s=>(!ch||(s.payNet||[]).includes(ch))&&(!p||String(s.pref)===p)&&(!c||s.cat===c)&&(!q||norm([s.name,s.addr,s.plan,s.tags,s.note,s.cat,s.how,s.hoursNote,(s.payNet||[]).join(" "),(s.wallets||[]).join(" ")].filter(Boolean).join(" ")).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0)))};
+const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value,ch=$("fn").value;return spots.filter(s=>(!ch||(s.payNet||[]).includes(ch))&&(!p||String(s.pref)===p)&&(!c||normCat(s.cat)===c)&&(!q||shopBlob(s).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0)))};
 const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
 const WALLETS=["HashPort Wallet","MynaWallet","MetaMask","その他のウォレット"];
 const walBadges=s=>(s.wallets||[]).filter(w=>WALLETS.includes(w)).map(w=>`<span class="wal" translate="no">👛 ${esc(w)}</span>`).join("");
@@ -406,14 +503,16 @@ function popHtml(s){
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
   const d=s.at?new Date(s.at).toLocaleDateString("ja-JP"):"";
   const os=openState(s);
+  const cv=categoryViews(s.cat);
+  const howLabel=s.how==="その他"?"払い方：その他":s.how;
   // 初めての人にも分かるよう、まず要点（場所・払い方・ツカエタ・経路・店主向け・情報の修正）だけ。口コミなどは「くわしく」に入れる
-  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${s.cat==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p><h3 translate="no">${esc(s.name)}</h3>${vBadge(s)}<div class="a" translate="no">${esc(s.addr)}</div>
+  return `<div class="pop"><button class="favb${favs.has(s.id)?" on":""}" data-fav="${esc(s.id)}" aria-label="お気に入り" title="お気に入り">${favs.has(s.id)?"★":"☆"}</button><p class="k">${cv.label==="神社・お寺"?"ここ！JPYCで納められます":"ここ！JPYCツカエル！"}</p>${cv.pill}<h3 translate="no">${esc(s.name)}</h3>${vBadge(s)}<div class="a" translate="no">${esc(s.addr)}</div>
   ${trOn(s)?`<div class="trb${trEnd(s)?" end":""}"><b>${esc(trText(s))}</b><span>期間が終わると、このお店は地図に出なくなります</span></div>`:""}
   ${stOn(s)?`<div class="stb"><b>${esc(stText(s))}</b>${s.stNote?`<span translate="no">${esc(s.stNote)}</span>`:""}</div>`:""}
   ${promoOn(s)&&!stOn(s)?`<div class="promo"><span translate="no">${esc(s.promo)}</span><span>（${esc(md(s.promoUntil))}まで）</span></div>`:""}
   ${os.k?`<div class="hrs"><span class="st ${os.k}">${esc(os.label)}</span>${esc(hoursText(s))}</div>`:""}
   ${s.mobile?`<div><span class="live ${isLive(s)?"on":schedNow(s).length?"tdy":"offc"}">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで ここで営業中":schedNow(s).length?"🚚 今日は出店日です（場所は下の予定）":"移動販売・いまは営業していません"}</span></div>${schedHtml(s)}`:""}
-  <div class="meta">${s.how?`<span>${esc(s.how)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}${walBadges(s)}</div>
+  <div class="meta">${howLabel?`<span class="howPill">${esc(howLabel)}</span>`:""}${(s.payNet||[]).length?`<span class="chn">⛓ ${s.payNet.map(esc).join("・")}</span>`:""}${walBadges(s)}</div>
   ${s.mobile&&me&&s.by===me?`<div class="livebox"><select data-lh="${esc(s.id)}" aria-label="営業する時間">${[1,2,3,4,5,6,8,10].map(h=>`<option value="${h}"${h===3?" selected":""}>${h}時間</option>`).join("")}</select><button class="payb" data-live="${esc(s.id)}">今ここで営業中</button>${isLive(s)?`<button data-end="${esc(s.id)}">営業終了</button>`:""}</div>`:""}
   ${usedHtml(s)}
   <div class="row vote"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
@@ -429,7 +528,7 @@ function popHtml(s){
   ${s.mobile?`<p class="mobH">🌅 出店の日は、朝6時から営業時間つきで地図に「🚚 移動販売」と出ます。</p>`:""}
   ${s.feed?`<p class="mobH">📲 出店予定は、お店のアプリから自動で反映しています。</p>`:""}
   ${s.hoursNote?`<div class="chk2" translate="no">${esc(s.hoursNote)}</div>`:""}
-  ${s.cat?`<div class="meta"><span>${esc(s.cat)}</span></div>`:""}
+  ${cv.body}
   ${s.mobile&&s.plan?`<div class="plan"><span>いつもの出店</span>\n<span translate="no">${esc(s.plan)}</span></div>`:""}
   ${s.note?`<div class="note" translate="no">${esc(s.note)}</div>`:""}
   ${s.photo&&PHOTO_RE.test(s.photo)?`<div class="row"><button data-ph="${esc(s.id)}">写真を見る（${/instagram/.test(s.photo)?"Instagram":"X"}）</button></div>`:""}
@@ -472,7 +571,7 @@ function renderSched(list){
     const lab=x.nt?"本日出店":ph==="today"||ph==="soon"?`${x.s}〜${x.e}`:ph==="open"?`${x.e}まで`:"本日終了";
     const m=L.marker([x.lat,x.lng],{icon:L.divIcon({className:"",html:`<div class="spin sp-${ph}"><b>🚚 移動販売</b><span>${esc(lab)}</span></div>`,iconSize:[120,54],iconAnchor:[60,66],popupAnchor:[0,-64]}),title:s.name,zIndexOffset:ph==="open"?600:300});
     m._sid=s.id;m._si=i;
-    m.bindPopup(`<div class="pop"><p class="k">🚚 移動販売${ph==="open"?"・営業中":ph==="soon"?"・まもなく営業":ph==="today"?"・本日出店":"・本日の営業は終了"}</p><h3 translate="no">${esc(s.name)}</h3><div class="a"><span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br><b>${esc(x.p)}</b>${x.a?`<br><small>${esc(x.a)}</small>`:""}</span></div><div class="row"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">ここへ行く（経路）</a></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,{minWidth:POPW(),maxWidth:POPW()});
+    m.bindPopup(`<div class="pop"><p class="k">🚚 移動販売${ph==="open"?"・営業中":ph==="soon"?"・まもなく営業":ph==="today"?"・本日出店":"・本日の営業は終了"}</p>${categoryViews(s.cat).pill}<h3 translate="no">${esc(s.name)}</h3><div class="a"><span translate="no">${esc(schedDay(x))} ${esc(schedTime(x))}<br><b>${esc(x.p)}</b>${x.a?`<br><small>${esc(x.a)}</small>`:""}</span></div><div class="row"><a class="go" href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}" target="_blank" rel="noopener">ここへ行く（経路）</a></div><div class="row"><button type="button" data-shop="${esc(s.id)}">お店の看板を見る</button></div></div>`,popupOpts());
     m.on("popupopen",e=>{e.popup.getElement().onclick=ev=>{if(ev.target.closest("[data-shop]")){map.closePopup();const t=spots.find(y=>y.id===s.id);if(t)focusSpot(t)}}});
     schedLayer.addLayer(m);schedMarks.push(m)}
 }
@@ -497,7 +596,7 @@ function render(){
   const seen=new Set(),fl=filtered(),fset=new Set(fl.map(x=>x.id));renderSched(fl);
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
-    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{minWidth:POPW(),maxWidth:POPW(),maxHeight:popMaxH(),autoPan:true,keepInView:false,autoPanPaddingTopLeft:[popPad().left,popPad().top],autoPanPaddingBottomRight:[popPad().right,popPad().bottom]});markers.set(s.id,m);clusters.addLayer(m)}
+    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",popupOpts());markers.set(s.id,m);clusters.addLayer(m)}
     else{const p=m.getLatLng();if((p.lat!==s.lat||p.lng!==s.lng)&&!(map.hasLayer(m)&&!clusters.hasLayer(m)))m.setLatLng([s.lat,s.lng]);const k=pinKey(s);if(m._pk!==k){m._pk=k;m.setIcon(pinIcon(0,s));m.setZIndexOffset(isLive(s)?500:0)}}
     m.setPopupContent(popHtml(s));
     // 絞り込みに合わないお店は地図からも隠す
@@ -506,10 +605,10 @@ function render(){
   for(const [id,m] of markers)if(!seen.has(id)){clusters.removeLayer(m);markers.delete(id)}
   // ふだんの並び：「ツカエタ」があるお店が上（新しく使えた順）、その下は新しく登録された順
   const f=listed().sort(freshMode==="used"?(a,b)=>okTime(b)-okTime(a):freshMode==="new"?(a,b)=>(ms(b.at)||0)-(ms(a.at)||0):nearFrom?(a,b)=>distM(nearFrom,a)-distM(nearFrom,b):(a,b)=>(okTime(b)-okTime(a))||(((b.ok||[]).length>0)-((a.ok||[]).length>0))||(ms(b.at||0)-ms(a.at||0)));
-  $("cnt").innerHTML=`${spots.length}<small>か所</small>`;
+  writeCount(spots.length,"か所");
   const np=new Set(spots.map(s=>s.pref).filter(Boolean)).size;
   sumText();
-  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(s.cat)[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span>${esc(s.cat||"")}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedNext(s)))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}${freshMode==="new"&&s.at?`<span class="dist">追加 ${esc(md(ms(s.at)))}</span>`:""}</button></li>`).join(""):
+  $("list").innerHTML=f.length?f.map(s=>`<li><button data-go="${esc(s.id)}"><span class="tag">${esc((PREFS[s.pref-1]||"?").replace(/[都府県]$/,""))}</span><b><span class="ce" aria-hidden="true">${catSt(normCat(s.cat))[1]}</span><span translate="no">${esc(s.name)}</span></b><span class="a"><span class="catN">${esc(normCat(s.cat))}</span>　<span translate="no">${esc(s.addr)}</span></span>${listTags(s)}${stOn(s)?`<span class="mtag sttag">${esc(stText(s))}</span>`:""}${s.mobile?`<span class="mtag">${isLive(s)?"移動販売・"+hm(s.liveUntil)+"まで営業中":(t=>t.length?"🚚 今日は出店日（"+(t[0].x.nt?"時間はお店のアプリで":t[0].x.s+"〜"+t[0].x.e)+"）":(n=>n?"🚚 次の出店 "+schedDay(n):"移動販売")(schedNext(s)))(schedNow(s))}</span>`:""}${nearFrom?`<span class="dist">ここから ${fmtD(distM(nearFrom,s))}</span>`:""}${freshMode==="new"&&s.at?`<span class="dist">追加 ${esc(md(ms(s.at)))}</span>`:""}</button></li>`).join(""):
     `<li class="empty"><strong>${!spots.length?"まだ看板がありません":findState?.pending?"検索しています…":findState?"見つかりませんでした":freshMode==="new"?"この2週間に増えたお店はありません":freshMode==="used"?"まだ使えた報告があるお店はありません":($("fp").value&&!spots.some(s=>s.pref==$("fp").value))?"この都道府県には、まだお店がありません":"条件に合う場所はありません"}</strong>${!spots.length?"JPYCで払えるお店を知っていたら、最初の「ここ！」を立ててください。地図を拡大してタップしても始められます。":findState?(findState.pending?"場所を探しています。":"検索を解除すると、すべてのお店に戻ります。"):freshMode?"ほかの条件を外すと見つかることがあります。":($("fp").value&&!spots.some(s=>s.pref==$("fp").value)?'よく行くお店にJPYCを教えてあげませんか？<span class="emB"><button type="button" class="btn" data-invite>お店にJPYCをおすすめ</button></span>':"絞り込みを変えてみてください。")}</li>`;
   groupList(f);try{findStatus()}catch{}try{freshUI()}catch{}try{fillAreaNav()}catch{}
   if(netMode)try{renderNet()}catch{}
@@ -520,16 +619,6 @@ let askId="",askT=0;
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const s=spots.find(x=>x.id===b.dataset.go);if(!s)return;
   askId=e.target.closest("[data-ask]")?s.id:"";clearTimeout(askT);if(askId)askT=setTimeout(()=>{askId=""},2500);
   revealMk(s,m=>{map.setView(m.getLatLng(),Math.max(map.getZoom(),16));m.openPopup()})});
-map.on("popupopen",e=>{e.popup.getElement().querySelectorAll("details.more,details.schMore").forEach(dt=>{
-  const sum=dt.querySelector("summary");if(sum)sum.addEventListener("click",ev=>ev.stopPropagation());
-  dt.addEventListener("toggle",()=>{
-    const mc=map.getContainer(),se=document.scrollingElement,st=se?se.scrollTop:0;
-    try{const box=e.popup._container.getBoundingClientRect(),mr=mc.getBoundingClientRect();
-      e.popup.options.maxHeight=Math.max(160,Math.min(popMaxH(),box.bottom-mr.top-12));
-      e.popup._updateLayout();e.popup._updatePosition()}catch{}
-    mc.scrollTop=0;mc.scrollLeft=0;if(se)se.scrollTop=st;
-  });
-});});
 map.on("popupopen",e=>{
   if(askId){const ok=e.popup.getElement().querySelector(`[data-v="ok"][data-id="${CSS.escape(askId)}"]`),row=ok&&ok.closest(".vote");
     if(row){row.classList.add("askHi");askId="";clearTimeout(askT);try{row.scrollIntoView({block:"nearest",behavior:"smooth"})}catch{}}}
@@ -565,7 +654,7 @@ map.on("popupopen",e=>{
 // ---- 店頭POP（A5）。QRはこのサイト内の qr.js だけで作る
 let popShop=null;
 function popShopModel(s){
-  return {id:s.id,name:s.name||"",cat:s.cat||"",area:PREFS[(+s.pref||0)-1]||"",chains:popChains(s.payNet),url:popPageUrl(s.id)};
+  return {id:s.id,name:s.name||"",cat:normCat(s.cat),area:PREFS[(+s.pref||0)-1]||"",chains:popChains(s.payNet),url:popPageUrl(s.id)};
 }
 async function openPopSign(s){
   if(!s||!popPageUrl(s.id)){say("このお店のPOPは作れません");return}
@@ -640,7 +729,7 @@ async function openForm(s,ll){
   editing=s||null;tipRef=null;$("fE").textContent="";
   $("fT").innerHTML=s?"<b>ここ！</b>を編集":"<b>お店を地図に登録</b>";$("regSteps").hidden=$("regHint").hidden=!!s;$("fPop").hidden=!s;
   $("fS").textContent=s?"保存する":"地図に登録する";
-  $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=s?.cat||CATS[0];$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";$("iTg").value=s?.tags||"";$("shrH").hidden=$("iC").value!=="神社・お寺";$("iWal").innerHTML=WALLETS.map(w=>`<label><input type="checkbox" value="${w}"${(s?.wallets||[]).includes(w)?" checked":""}> ${w}</label>`).join("");
+  $("iN").value=s?.name||"";$("iA").value=s?.addr||"";$("iC").value=normCat(s?.cat||CATS[0]);$("iH").value=s?.how||HOWS[0];$("iM").value=s?.note||"";$("iU").value=s?.url||"";$("iTg").value=s?.tags||"";$("shrH").hidden=$("iC").value!=="神社・お寺";$("iWal").innerHTML=WALLETS.map(w=>`<label><input type="checkbox" value="${w}"${(s?.wallets||[]).includes(w)?" checked":""}> ${w}</label>`).join("");
   $("iDays").innerHTML=WD.map((d,i)=>`<label><input type="checkbox" value="${i}"${(s?.closed||[]).includes(i)?" checked":""}> ${d}</label>`).join("");
   $("iOpen").value=s?.open||"";$("iClose").value=s?.close||"";$("iHN").value=s?.hoursNote||"";
   const ownerOK=!s||s.by===me;$("iPromo").disabled=!ownerOK;$("iPU").disabled=!ownerOK;
@@ -1215,7 +1304,12 @@ async function fireStore(cfg){
   // 店主：看板を立てた人が「私の店」にその看板を選んでいるときだけ「店主にメッセージ」を出す
   F.onSnapshot(F.query(F.collection(db,"users"),F.where("shopId","!=","")),snap=>{owners=new Map(snap.docs.map(d=>[d.id,d.data().shopId]));render()},e=>console.error(e));
   F.onSnapshot(F.collection(db,"online"),snap=>{onlineList=snap.docs.map(d=>fixGenre({...d.data({serverTimestamps:"estimate"}),id:d.id})).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet();netHash()},e=>console.error(e));
-  F.onSnapshot(col,snap=>{if(snap.metadata.fromCache&&cacheT)return;if(cacheT){cacheT=0;modeText()}rawSpots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);spotsLoaded=true;spots=visSpots();render();saveCache();openFromHash();if(me)startWatch()},err=>{console.error(err);$("mode").textContent="共有データを読み込めませんでした。"});
+  F.onSnapshot(col,snap=>{
+    const fromCache=!!(snap.metadata&&snap.metadata.fromCache);
+    if(fromCache&&cacheT)return;
+    if(!fromCache){gotAuthoritative=true;if(cacheT){cacheT=0;modeText()}}
+    rawSpots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);spotsLoaded=true;spots=visSpots();render();if(!fromCache)saveCache();openFromHash();if(me)startWatch()
+  },err=>{console.error(err);countTimedOut=true;if(spotsLoaded)render();$("mode").textContent="共有データを読み込めませんでした。"});
   return{
     add:b=>F.addDoc(col,b),
     update:(id,b)=>F.updateDoc(F.doc(db,"spots",id),b),
@@ -1259,19 +1353,24 @@ const demoStore=()=>{
 };
 if(DEMO){setTimeout(()=>{onlineList=[{id:"o1",name:"見本セレクトショップ（架空）",url:"https://example.com/",genre:"ファッション",note:"決済画面でJPYC（Polygon）を選べます。",payNet:["Polygon"],by:"demo",at:Date.now()-3*864e5,ok:["a","b"],ng:[],okAt:Date.now()-864e5},{id:"o2",name:"見本デジタル素材店（架空）",url:"https://example.org/",genre:"デジタル・ソフト",note:"",payNet:["Polygon","Kaia"],by:"u7",at:Date.now()-20*864e5,ok:["a"],ng:[]}];renderNet();netHash();store=demoStore();setTimeout(watchFeedLast,0);try{openFromHash()}catch{}window.__demo={map,nearOn:(lat,lng)=>{nearFrom={lat,lng};render()}}},0)}
 else if(window.FIREBASE_CONFIG){
-  // 前回のデータを先に出す（地下・電波が弱いときでも見られる）
+  // 前回のデータを先に出す（地下・電波が弱いときでも見られる）。件数は正式な一覧が来るまで出さない。
+  remotePending=true;
   setTimeout(()=>{const c=loadCache();if(c&&!spots.length&&Array.isArray(c.spots)&&c.spots.length){cacheT=c.t||1;spotsLoaded=true;spots=c.spots;render();openFromHash();modeText()}},0);
-  fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth();watchFeedLast()}).catch(e=>{console.error(e);
-    if(loadCache()){store=offStore();setTimeout(modeText,0)}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
+  setTimeout(()=>{if(!gotAuthoritative){countTimedOut=true;if(spotsLoaded)render()}},4000);
+  fireStore(window.FIREBASE_CONFIG).then(s=>{store=s;F=window.__F;AUTH=window.__A;startAuth();watchFeedLast()}).catch(e=>{console.error(e);countTimedOut=true;
+    if(loadCache()){store=offStore();setTimeout(modeText,0);if(spotsLoaded)render()}else{store=localStore();$("mode").textContent="共有に接続できなかったため、このブラウザにだけ保存しています。"}})}
 else store=localStore();
 
 // ---- ネットで使える（地図とは別の一覧）
 let onlineList=[],netMode=false,onEditing=null;
 function countPool(){try{if(netMode)return onlineList||[]}catch{}return spots}
+function countReadyNow(){return countIsReady({remotePending,authoritative:gotAuthoritative,offline:typeof navigator!=="undefined"&&navigator.onLine===false,timedOut:countTimedOut})}
+function writeCount(n,unit){if(!$("cnt"))return;if(!spotsLoaded||!countReadyNow())$("cnt").innerHTML=`<span class="cntWait">読み込み中…</span>`;else $("cnt").innerHTML=`${n}<small>${unit}</small>`}
 function paintCount(){
   const pool=countPool(),mapView=!netMode;
-  if(spotsLoaded&&$("cnt"))$("cnt").innerHTML=`${pool.length}<small>${mapView?"か所":"件"}</small>`;
+  if($("cnt"))writeCount(pool.length,mapView?"か所":"件");
   const el=$("sumM");if(!el)return;
+  if(!countReadyNow()){el.hidden=true;el.textContent="";return}
   const d=new Date(Date.now()+9*36e5),m0=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)-9*36e5;
   const n=pool.filter(x=>x&&x.at&&ms(x.at)>=m0).length;
   const show=n>0&&n<pool.length;
@@ -1498,7 +1597,7 @@ $("imGo").onclick=async()=>{
         {const k=t=>norm(t).toLowerCase().replace(/[\s・（）()]/g,"");const kn=k(x.name);
          if(spots.some(o=>distM({lat:+g.lat,lng:+g.lng},o)<30&&(k(o.name).includes(kn.slice(0,4))||kn.includes(k(o.name).slice(0,4)))))throw new Error("dup")}
         let pref=prefOf(x.addr);if(!pref){const rv=await reverse(g);pref=rv?.pref||0}if(!pref)throw new Error("pref");
-        const b={name:x.name.slice(0,60),addr:x.addr.slice(0,120),cat:CATS.includes(x.cat)?x.cat:"その他",how:HOWS.includes(x.how)?x.how:HOWS[0],note:(x.note||"").slice(0,300),url:/^https:\/\//.test(x.url||"")?x.url.slice(0,200):"",
+        const b={name:x.name.slice(0,60),addr:x.addr.slice(0,120),cat:normCat(x.cat),how:HOWS.includes(x.how)?x.how:HOWS[0],note:(x.note||"").slice(0,300),url:/^https:\/\//.test(x.url||"")?x.url.slice(0,200):"",
           lat:+g.lat.toFixed(6),lng:+g.lng.toFixed(6),pref,oc:!!x.oc,ig:"",xa:"",open:"",close:"",closed:[],hoursNote:(x.hoursNote||"").slice(0,60),trialUntil:/^\d{4}-\d{2}-\d{2}$/.test(x.until||"")?new Date(x.until+"T23:59:59+09:00").getTime():0,photo:"",tags:(x.tags||"").slice(0,60),wallets:[],
           promo:"",promoUntil:0,mobile:!!x.mobile,plan:"",sched:[],liveUntil:0,payNet:(x.payNet||[]).filter(n=>NETS.includes(n)),pay:""};
         await store.add({...b,by:me,at:srvNow(),ok:[],ng:[],...(fb?{xh:profile.xh||"",xid:profile.xid||"",wa:profile.wa||""}:{})});
@@ -1910,7 +2009,7 @@ function modeText(){
   if(authed)authUI();
 }
 const offStore=()=>{const no=async()=>{say("電波がつながってからもう一度お試しください");throw new Error("offline")};return{add:no,update:no,vote:no,del:no}};
-window.addEventListener("offline",()=>say("電波がありません。前回の情報を表示しています",4000));
+window.addEventListener("offline",()=>{say("電波がありません。前回の情報を表示しています",4000);if(remotePending&&spotsLoaded)render()});
 window.addEventListener("online",()=>{if(cacheT)say("電波が戻りました。最新の情報に更新しています…",3000)});
 
 // ---- チャット（みんなの広場 / 店の掲示板 / 店主へのメッセージ）

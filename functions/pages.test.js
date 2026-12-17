@@ -569,3 +569,21 @@ serial("check-links pages catalog URLs for an admin and caches the batch", async
     assert.equal(seen.some(u => u.startsWith("https://example.com/")), true);
   });
 });
+
+serial("a raw category uses the same normalized label in the pill and the detail", async () => {
+  await env(async () => {
+    const raw = doc("spots", "sampleMart", {
+      name: S("テスト物販店"), addr: S("東京都サンプル区9-9"), cat: S("物販"), how: S("その他"), pref: I(13),
+    });
+    install(() => json(200, { documents: [raw] }), () => json(200, { documents: [] }));
+    const html = await (await getShop("sampleMart")).text();
+    assert.match(html, /class="catPill">小売・ショップ</);
+    assert.match(html, /<dt>カテゴリ<\/dt><dd>小売・ショップ<\/dd>/);
+    assert.doesNotMatch(html, /class="catPill">その他</);
+    const shopPage = await (await getArea("cat/shop")).text();
+    assert.match(shopPage, /テスト物販店/);
+    assert.match(shopPage, />小売・ショップ</);
+    const other = await (await getArea("cat/other")).text();
+    assert.doesNotMatch(other, /テスト物販店/);
+  });
+});
