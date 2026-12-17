@@ -656,6 +656,7 @@ html.dark .areaNav a{background:#232633;color:#f2f2ee;border-color:#cfd2da}
 .play>summary #playN{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--hot);color:#fff;font-style:normal;font-size:12px;font-weight:700}
 .play>summary #playN[hidden]{display:none}
 .play .near{border-top:0;background:transparent}
+.play .near .btn{display:flex;align-items:center;justify-content:center;text-align:center;white-space:nowrap;height:44px;min-height:44px;line-height:1;padding:0 10px}
 @media(max-width:600px){.side:not(.open) .play{display:none}}
 .hintBar{position:relative;z-index:5;display:flex;align-items:center;gap:8px;margin:0;background:#fff8d6;color:#000;border:0;border-bottom:3px solid #000;border-radius:0;box-shadow:none;padding:8px 12px}
 .hintBar[hidden]{display:none}
