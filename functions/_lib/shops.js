@@ -155,9 +155,9 @@ function normalizeCatalog(raw) {
   };
 }
 let bundled;
-function bundledSeed() {
+async function bundledSeed(origin) {
   if (bundled) return bundled;
-  const { spots, online } = seedRecords();
+  const { spots, online } = await seedRecords(origin);
   bundled = normalizeCatalog({
     source: "seed",
     spots: spots.map(it => ({ name: it.name, addr: it.addr, cat: it.cat, how: it.how, note: it.note, url: it.url, hours: it.hoursNote, tags: it.tags, nets: it.payNet, tu: trialFromUntil(it.until) })),
@@ -168,10 +168,10 @@ function bundledSeed() {
 // テストからだけ差し替える。null は控えなし、未設定は同梱データ。
 let seedOverride;
 export function useSeed(seed) { seedOverride = seed; }
-function resolveSeed() {
+async function resolveSeed(origin) {
   if (seedOverride === null) return null;
   if (seedOverride) return normalizeCatalog({ ...seedOverride, source: "seed" });
-  return bundledSeed();
+  return bundledSeed(origin);
 }
 export function visibleSpots(catalog, now) {
   return ((catalog && catalog.spots) || []).filter(s => s && s.name && !trialEnded(s, now));
@@ -239,8 +239,8 @@ function fromCacheBody(body, at, now, stale) {
   const seeded = body && body.source === "seed";
   return { ok: true, stale: stale || seeded, seeded, catalog: body, upstreamFailed: stale || seeded };
 }
-function seedResult() {
-  const seeded = resolveSeed();
+async function seedResult(origin) {
+  const seeded = await resolveSeed(origin);
   if (seeded && (seeded.spots.length || seeded.online.length)) {
     return { ok: true, stale: true, seeded: true, catalog: seeded, upstreamFailed: true };
   }
@@ -255,7 +255,7 @@ export async function loadCatalog({ cache, fetchImpl, origin, now }) {
     const cooling = fail && now - fail.at >= 0 && now - fail.at < COOLDOWN_MS;
     if (cooling) {
       if (hit && hit.body && isStaleOk(hit.at, now)) return fromCacheBody(hit.body, hit.at, now, true);
-      return seedResult();
+      return seedResult(origin);
     }
     const fetchFn = fetchImpl || globalThis.fetch;
     const [spots, online] = await Promise.all([
@@ -265,7 +265,7 @@ export async function loadCatalog({ cache, fetchImpl, origin, now }) {
     if (!spots.ok || !online.ok) {
       await cachePutJson(cache, failRequest(origin), { failed: true }, now);
       if (hit && hit.body && isStaleOk(hit.at, now)) return fromCacheBody(hit.body, hit.at, now, true);
-      const seeded = seedResult();
+      const seeded = await seedResult(origin);
       if (seeded.ok) await cachePutJson(cache, key, { ...seeded.catalog, source: "seed", fetchedAt: now }, now);
       return seeded;
     }

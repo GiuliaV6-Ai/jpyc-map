@@ -353,11 +353,11 @@ serial("429 uses the fallback catalog once, then serves it without another read"
   });
 });
 
-serial("prefecture is read from an address and the bundled seed is non-empty", () => {
+serial("prefecture is read from an address and the bundled seed is non-empty", async () => {
   assert.equal(prefFromAddress("東京都サンプル区1-2-3"), 13);
   assert.equal(prefFromAddress("大阪府サンプル市4-5"), 27);
   assert.equal(prefFromAddress(""), 0);
-  const { spots, online } = seedRecords();
+  const { spots, online } = await seedRecords();
   assert.ok(spots.length >= 30);
   assert.ok(online.length >= 30);
 });
