@@ -33,6 +33,13 @@ p{margin:0 0 10px}
 label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
 input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid #000;border-radius:8px;background:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two.one{grid-template-columns:1fr}
+.modes{display:flex;gap:8px;margin:4px 0 0}
+.modes button{flex:1;font:inherit;font-weight:800;font-size:13px;line-height:1.3;padding:8px 6px;border:2px solid #000;border-radius:999px;background:#fff;color:#000;cursor:pointer}
+.modes button.on{background:#ffd60a}
+select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid #000;border-radius:8px;background:#fff}
+.share{flex-wrap:wrap}
+.share .btn{flex:1 1 30%;font-size:14px;padding:10px 6px}
 .btn{display:block;width:100%;text-align:center;font:inherit;font-size:16px;font-weight:900;padding:12px;border:2px solid #000;border-radius:10px;background:#e8173a;color:#fff;box-shadow:3px 3px 0 #000;cursor:pointer;text-decoration:none;margin:12px 0 0}
 .btn.alt{background:#fff;color:#000}
 .btn:disabled{opacity:.5}
@@ -67,8 +74,20 @@ footer a{color:#333}
   </div>
   <form class="card" id="fNew" hidden novalidate>
     <label for="nT">集金の名前</label><input id="nT" maxlength="40" required placeholder="例：12月の忘年会">
-    <div class="two">
-      <div><label for="nA">1人あたり（JPYC）</label><input id="nA" type="number" inputmode="numeric" min="1" max="1000000" step="1" required placeholder="3000"></div>
+    <div class="modes" role="group" aria-label="金額の入れ方">
+      <button type="button" id="mEach" class="on" aria-pressed="true">1人あたりを入れる</button>
+      <button type="button" id="mTotal" aria-pressed="false">合計金額から割る</button>
+    </div>
+    <div id="sumBox" hidden>
+      <label for="nSum">合計金額（JPYC）</label><input id="nSum" type="number" inputmode="numeric" min="1" max="100000000" step="1" placeholder="24000">
+      <label for="nUnit">1人あたりの端数</label>
+      <select id="nUnit" aria-label="端数の切り上げ">
+        <option value="1">1 JPYC 単位で切り上げ（足りなくならない）</option>
+        <option value="100">100 JPYC 単位で切り上げ</option>
+      </select>
+    </div>
+    <div class="two" id="amtRow">
+      <div id="eachBox"><label for="nA">1人あたり（JPYC）</label><input id="nA" type="number" inputmode="numeric" min="1" max="1000000" step="1" placeholder="3000"></div>
       <div><label for="nC">人数</label><input id="nC" type="number" inputmode="numeric" min="1" max="100" step="1" required placeholder="8"></div>
     </div>
     <label for="nTo">受け取るウォレットのアドレス（Polygon）</label><input id="nTo" maxlength="42" required placeholder="0x…" autocomplete="off" spellcheck="false">
@@ -96,17 +115,26 @@ footer a{color:#333}
 
   <div class="card" id="payBox">
     <h2 style="margin-top:0">払う</h2>
-    <label for="pName">あなたの名前（幹事にわかる名前）</label><input id="pName" maxlength="20" placeholder="例：たろう">
-    <button class="btn" type="button" id="pWallet">ウォレットで払う</button>
-    <p class="hint">MetaMaskなどのウォレットアプリの中のブラウザでこのページを開くと、このボタンで払えます。</p>
-    <details><summary>ほかの方法で払う（アドレスに送る）</summary>
-      <p class="hint">下のアドレスに、Polygonチェーンで <b id="pA2"></b> を送ってください。送ったあと、ウォレットの履歴にある「取引ID（トランザクションハッシュ、0xから始まる長い文字）」を下に貼って「知らせる」を押すと、届いたことを確かめて✓が付きます。</p>
+    <label for="pName">あなたの名前</label><input id="pName" maxlength="20" placeholder="ニックネームでOK（このリンクを知っている人に見えます）">
+    <p class="hint">本名でなくて大丈夫です。このリンクを知っている人に見えます。</p>
+    <div id="payEth" hidden>
+      <button class="btn" type="button" id="pWallet">ウォレットで払う</button>
+      <p class="hint">このブラウザのウォレットから、1回の操作で送れます。</p>
+    </div>
+    <div id="payNoEth" hidden>
+      <a class="btn" id="pMm" target="_blank" rel="noopener">MetaMaskで開く</a>
+      <p class="hint">LINEやSafari、Chromeでは、このページから直接は送れません。ボタンを押すと、MetaMaskの中でこの集金ページが開きます。</p>
+    </div>
+    <div id="payAlt">
+      <h2>ほかのウォレットで払う</h2>
+      <p class="hint">QRを読み取るか、アドレスと金額をコピーして、PolygonのJPYCを <b id="pA2"></b> 送ってください。送ったあと、ウォレットの履歴にある取引ID（0xから始まる66文字）を貼って「払ったことを知らせる」を押すと、届いたことを確かめて✓が付きます。</p>
       <div class="qr" id="pQR"></div>
       <p class="addr" id="pTo"></p>
-      <button class="btn alt" type="button" id="pCopy">アドレスをコピー</button>
+      <div class="row"><button class="btn alt" type="button" id="pCopy">アドレスをコピー</button><button class="btn alt" type="button" id="pAmt">金額をコピー</button></div>
       <label for="pFrom">取引ID（トランザクションハッシュ）</label><input id="pFrom" maxlength="66" placeholder="0x…（66文字）" autocomplete="off" spellcheck="false">
       <button class="btn alt" type="button" id="pTell">払ったことを知らせる</button>
-    </details>
+    </div>
+    <details id="payMore"><summary>ほかの方法で払う（アドレスに送る）</summary></details>
     <p class="err" id="pE" role="alert"></p>
   </div>
 
@@ -121,7 +149,7 @@ footer a{color:#333}
   <div class="card" id="ownBox" hidden>
     <h2 style="margin-top:0">幹事のメニュー</h2>
     <div class="qr" id="oQR"></div>
-    <div class="row"><button class="btn alt" type="button" id="oCopy">リンクをコピー</button><a class="btn alt" id="oX" target="_blank" rel="noopener">Xで送る</a></div>
+    <div class="row share"><button class="btn alt" type="button" id="oCopy">リンクをコピー</button><a class="btn alt" id="oLine" target="_blank" rel="noopener">LINEで送る</a><a class="btn alt" id="oX" target="_blank" rel="noopener">Xで送る</a></div>
     <button class="btn alt" type="button" id="oClose">集金を締め切る</button>
     <button class="btn alt" type="button" id="oDel">この集金を削除</button>
   </div>
@@ -178,7 +206,34 @@ async function initFb(){
 }
 
 // ---- 作る画面
-function perText(){const a=Math.floor(+$("nA").value||0),c=Math.floor(+$("nC").value||0);$("nPer").textContent=a&&c?`合計 ${fmt(a*c)} JPYC（1人 ${fmt(a)} JPYC × ${c}人）`:"合計 0 JPYC"}
+let amtMode="each";
+function splitOf(){
+  const c=Math.floor(+$("nC").value||0),total=Math.floor(+$("nSum").value||0),unit=Math.max(1,Math.floor(+$("nUnit").value||1));
+  if(!(c>=1&&total>=1))return null;
+  const per=Math.ceil((total/c)/unit)*unit;
+  return {total,c,unit,per,collected:per*c,extra:per*c-total};
+}
+function setAmtMode(mode){
+  amtMode=mode==="total"?"total":"each";
+  const total=amtMode==="total";
+  $("mEach").classList.toggle("on",!total);$("mTotal").classList.toggle("on",total);
+  $("mEach").setAttribute("aria-pressed",String(!total));$("mTotal").setAttribute("aria-pressed",String(total));
+  $("sumBox").hidden=!total;$("eachBox").hidden=total;$("amtRow").classList.toggle("one",total);
+  perText();
+}
+function perText(){
+  if(amtMode==="total"){
+    const s=splitOf();
+    if(!s){$("nPer").textContent="合計 0 JPYC";$("nA").value="";return}
+    $("nA").value=s.per;
+    if(s.per>1000000){$("nPer").textContent="1人あたりが100万JPYCを超えます。合計か人数を見直してください";return}
+    const extra=s.extra?`会計 ${fmt(s.total)} JPYC に対し、切り上げで ${fmt(s.extra)} JPYC 多めに集まります。`:"会計ちょうどです。";
+    $("nPer").textContent=`1人 ${fmt(s.per)} JPYC × ${s.c}人 ＝ 集まる合計 ${fmt(s.collected)} JPYC。${extra}`;
+    return;
+  }
+  const a=Math.floor(+$("nA").value||0),c=Math.floor(+$("nC").value||0);
+  $("nPer").textContent=a&&c?`合計 ${fmt(a*c)} JPYC（1人 ${fmt(a)} JPYC × ${c}人）`:"合計 0 JPYC";
+}
 async function openNew(){
   show("vNew");
   if(DEMO){$("fNew").hidden=false;$("nTo").value="0x1234567890abcdef1234567890abcdef12345678";return}
@@ -189,8 +244,10 @@ async function openNew(){
     const list=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at?.toMillis?.()||0)-(a.at?.toMillis?.()||0));
     if(list.length)$("myList").innerHTML=`<h2>自分の集金</h2>`+list.map(w=>`<div class="card"><a href="/warikan#${esc(w.id)}"><b>${esc(w.title)}</b></a><br><small>1人 ${fmt(w.amount)} JPYC × ${w.count}人${w.closed?"（締め切り済み）":""}</small></div>`).join("")}catch(e){console.error(e)}
 }
-["nA","nC"].forEach(i=>$(i).addEventListener("input",perText));
+["nA","nC","nSum","nUnit"].forEach(i=>$(i).addEventListener("input",perText));
+$("mEach").onclick=()=>setAmtMode("each");$("mTotal").onclick=()=>setAmtMode("total");
 $("fNew").addEventListener("submit",async e=>{e.preventDefault();$("nE").textContent="";
+  if(amtMode==="total")perText();
   const title=[...$("nT").value.trim()].slice(0,40).join(""),amount=Math.floor(+$("nA").value),count=Math.floor(+$("nC").value),to=$("nTo").value.trim(),shopName=[...$("nS").value.trim()].slice(0,60).join("");
   if(!title){$("nE").textContent="集金の名前を入れてください";return}
   if(!(amount>=1&&amount<=1000000)){$("nE").textContent="1人あたりの金額は1〜1,000,000で入れてください";return}
@@ -222,9 +279,19 @@ async function openPay(id){
   $("ownBox").hidden=W.by!==me;if(W.by===me)ownTools();
   try{const n=localStorage.getItem("jpyc-wk-name");if(n)$("pName").value=n}catch{}
 }
+function mmHref(){return "https://link.metamask.io/dapp/"+location.host+location.pathname+location.search+location.hash}
+function payUX(){
+  const has=!!window.ethereum;
+  $("payEth").hidden=!has;$("payNoEth").hidden=has;
+  const alt=$("payAlt"),more=$("payMore");
+  if(has){if(alt.parentElement!==more)more.appendChild(alt);more.hidden=false}
+  else{if(more.contains(alt))more.before(alt);more.hidden=true;alt.hidden=false}
+  $("pMm").href=mmHref();
+}
 function renderHead(){
   $("pBy").textContent=(W.byName?W.byName+"さん":"幹事")+"からの集金";$("pT").textContent=W.title;$("pShop").textContent=W.shopName?"お店："+W.shopName:"";
   $("pA").textContent=fmt(W.amount)+" JPYC";$("pA2").textContent=fmt(W.amount)+" JPYC";$("pTo").textContent=W.to;
+  payUX();
   $("payBox").hidden=!!W.closed;if(W.closed)$("pE").textContent="";
   document.title=W.title+"｜JPYCわりかん";
   qrInto($("pQR"),`ethereum:${JPYC}@${CHAIN}/transfer?address=${W.to}&uint256=${BigInt(W.amount)*10n**18n}`);
@@ -251,6 +318,7 @@ $("pRe").onclick=async()=>{const b=$("pRe");
   b.disabled=true;b.textContent="確かめています…";vcache.forEach((v,k)=>{if(v.state!=="ok")vcache.delete(k)});$("pL").innerHTML='<li class="wait">確認中…</li>';
   try{await refresh()}finally{b.disabled=false;b.textContent="いまの状況を確かめる";const d=new Date();$("pReS").textContent=`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")} に確かめました`}};
 $("pCopy").onclick=async()=>{try{await navigator.clipboard.writeText(W.to);$("pE").textContent="アドレスをコピーしました"}catch{$("pE").textContent=W.to}};
+$("pAmt").onclick=async()=>{const v=String(W.amount);try{await navigator.clipboard.writeText(v);$("pE").textContent=fmt(W.amount)+" JPYC をコピーしました"}catch{$("pE").textContent=v}};
 
 async function tell(from,tx){
   const name=[...$("pName").value.trim()].slice(0,20).join("");
@@ -272,7 +340,7 @@ $("pTell").onclick=async()=>{$("pE").textContent="";const tx=$("pFrom").value.tr
   catch(e){console.error(e);$("pE").textContent="確かめられませんでした。少し待ってからもう一度お試しください"}
   finally{$("pTell").disabled=false}};
 $("pWallet").onclick=async()=>{$("pE").textContent="";
-  const eth=window.ethereum;if(!eth){$("pE").textContent="このブラウザではウォレットが見つかりません。ウォレットアプリの中のブラウザで開くか、「ほかの方法で払う」を使ってください";return}
+  const eth=window.ethereum;if(!eth){payUX();$("pE").textContent="このブラウザではウォレットが見つかりません。MetaMaskで開くか、下のQRとアドレスを使ってください";return}
   if(!$("pName").value.trim()){$("pE").textContent="名前を入れてください（幹事がだれの支払いかわかるように）";return}
   try{const [from]=await eth.request({method:"eth_requestAccounts"});
     const cid=await eth.request({method:"eth_chainId"});
@@ -287,6 +355,8 @@ $("pWallet").onclick=async()=>{$("pE").textContent="";
 // 幹事
 function ownTools(){
   qrInto($("oQR"),pageUrl());
+  const share=`「${W.title}」の集金です（1人 ${fmt(W.amount)} JPYC）\n${pageUrl()}`;
+  $("oLine").href="https://line.me/R/msg/text/?"+encodeURIComponent(share);
   $("oX").href="https://x.com/intent/post?text="+encodeURIComponent(`「${W.title}」の集金です（1人 ${fmt(W.amount)} JPYC）\n#JPYCわりかん`)+"&url="+encodeURIComponent(pageUrl());
   $("oClose").textContent=W.closed?"集金を再開する":"集金を締め切る";
 }
@@ -302,8 +372,9 @@ async function qrInto(el,text){try{const q=await loadQR();const qr=q(0,"M");qr.a
 // 画面の切り替え
 function route(){const h=location.hash.slice(1);if(h&&/^[A-Za-z0-9_-]{1,40}$/.test(h)&&h!=="new")openPay(h);else openNew()}
 window.addEventListener("hashchange",route);
-// 公開を一時停止中（運営の確認用に ?preview を付けたときだけ使える）
-const PAUSED=true;
+window.addEventListener("ethereum#initialized",()=>{try{payUX()}catch{}});
+// 公開停止は運営の一時停止だった（ルールの不具合ではない）。false で再開する。
+const PAUSED=false;
 if(PAUSED&&!new URLSearchParams(location.search).has("preview")){$("mT").innerHTML="JPYCわりかんは、現在公開を停止しています。<br>再開までお待ちください。";show("vMsg");document.querySelector("#vMsg .btn").href="/";document.querySelector("#vMsg .btn").textContent="ツカエルMAPへ";throw 0}
 (async()=>{if(!DEMO){try{await initFb()}catch(e){console.error(e);$("mT").textContent="読み込めませんでした。電波の良いところでもう一度お試しください。";show("vMsg");return}}route()})();
 </script>
