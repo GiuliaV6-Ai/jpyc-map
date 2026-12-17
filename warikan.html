@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JPYCわりかん｜JPYCで割り勘・集金｜JPYCツカエルMAP</title>
-<meta name="robots" content="noindex,nofollow">
 <meta name="description" content="飲み会やサークルの会費を、JPYCでかんたんに集金。リンクやQRを送るだけで、払った人に自動で✓が付きます。お金は幹事のウォレットに直接届きます。">
 <link rel="canonical" href="https://jpyc-map.pages.dev/warikan">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
@@ -82,9 +81,10 @@ footer a{color:#333}
       <label for="nSum">合計金額（JPYC）</label><input id="nSum" type="number" inputmode="numeric" min="1" max="100000000" step="1" placeholder="24000">
       <label for="nUnit">1人あたりの端数</label>
       <select id="nUnit" aria-label="端数の切り上げ">
-        <option value="1">1 JPYC 単位で切り上げ（足りなくならない）</option>
-        <option value="100">100 JPYC 単位で切り上げ</option>
+        <option value="1">1 JPYC単位で切り上げ</option>
+        <option value="100">100 JPYC単位で切り上げ</option>
       </select>
+      <p class="hint">切り上げるので、集まる金額が会計より少なくなることはありません。</p>
     </div>
     <div class="two" id="amtRow">
       <div id="eachBox"><label for="nA">1人あたり（JPYC）</label><input id="nA" type="number" inputmode="numeric" min="1" max="1000000" step="1" placeholder="3000"></div>

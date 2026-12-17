@@ -75,15 +75,22 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   map.on("click movestart",close);return d}});
 new ChipsC().addTo(map);
 // 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする（開く前に高さの上限を決める）
-const popMaxH=()=>Math.max(220,map.getSize().y-70);
+const popMaxH=()=>Math.max(180,map.getSize().y-120);
 // 看板の吹き出しは、地図の拡大・縮小や中身で大きさが変わらないよう幅を固定する（画面が狭いときだけ縮める）
 const POPW=()=>Math.max(220,Math.min(280,map.getSize().x-60));
-// 看板を開いたあとに地図の大きさが変わっても（スマホで一覧が閉じるなど）、ピンが画面の外に出ない範囲でだけ位置を直す。
-// 大きく動かすと、ピンが画面の外に出てクラスタから消えて看板が閉じてしまう。
+// 上のヘッダーと地図のボタン、下の一覧に隠れない余白。くわしくを開いても、ピンを画面の外まで押し出さない。
+const popPad=()=>{const mob=map.getSize().x<=600;return {top:mob?20:24,bottom:mob?36:28,left:mob?16:52,right:mob?16:48}};
 function fitPopup(){const p=map._popup;if(!p||!p._container||!map.hasLayer(p)||!p.getLatLng)return;
-  const anchor=map.latLngToContainerPoint(p.getLatLng()),sz=map.getSize(),margin=72;let dx=0,dy=0;
-  if(anchor.x<margin)dx=anchor.x-margin;else if(anchor.x>sz.x-margin)dx=anchor.x-(sz.x-margin);
-  if(anchor.y<margin)dy=anchor.y-margin;else if(anchor.y>sz.y-margin)dy=anchor.y-(sz.y-margin);
+  const pad=popPad(),mr=map.getContainer().getBoundingClientRect(),pr=p._container.getBoundingClientRect();
+  let dx=0,dy=0;
+  if(pr.top<mr.top+pad.top)dy=pr.top-(mr.top+pad.top);
+  else if(pr.bottom>mr.bottom-pad.bottom)dy=pr.bottom-(mr.bottom-pad.bottom);
+  if(pr.left<mr.left+pad.left)dx=pr.left-(mr.left+pad.left);
+  else if(pr.right>mr.right-pad.right)dx=pr.right-(mr.right-pad.right);
+  const anchor=map.latLngToContainerPoint(p.getLatLng()),sz=map.getSize(),m=64;
+  const nx=anchor.x-dx,ny=anchor.y-dy;
+  if(nx<m)dx=anchor.x-m;else if(nx>sz.x-m)dx=anchor.x-(sz.x-m);
+  if(ny<m)dy=anchor.y-m;else if(ny>sz.y-m)dy=anchor.y-(sz.y-m);
   if(Math.abs(dx)>2||Math.abs(dy)>2)map.panBy([dx,dy],{animate:true,duration:.25})}
 map.on("popupopen",()=>{setTimeout(fitPopup,350);setTimeout(fitPopup,900)});
 map.on("resize",()=>{setTimeout(fitPopup,200)});
@@ -469,7 +476,7 @@ function render(){
   const seen=new Set(),fl=filtered(),fset=new Set(fl.map(x=>x.id));renderSched(fl);
   for(const s of spots){
     seen.add(s.id);let m=markers.get(s.id);
-    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{minWidth:POPW(),maxWidth:POPW(),maxHeight:popMaxH(),autoPan:false,keepInView:false,autoPanPadding:[12,12]});markers.set(s.id,m);clusters.addLayer(m)}
+    if(!m){m=L.marker([s.lat,s.lng],{icon:pinIcon(0,s),title:s.name,zIndexOffset:isLive(s)?500:0});m._pk=pinKey(s);m.bindPopup("",{minWidth:POPW(),maxWidth:POPW(),maxHeight:popMaxH(),autoPan:true,keepInView:false,autoPanPaddingTopLeft:[popPad().left,popPad().top],autoPanPaddingBottomRight:[popPad().right,popPad().bottom]});markers.set(s.id,m);clusters.addLayer(m)}
     else{const p=m.getLatLng();if((p.lat!==s.lat||p.lng!==s.lng)&&!(map.hasLayer(m)&&!clusters.hasLayer(m)))m.setLatLng([s.lat,s.lng]);const k=pinKey(s);if(m._pk!==k){m._pk=k;m.setIcon(pinIcon(0,s));m.setZIndexOffset(isLive(s)?500:0)}}
     m.setPopupContent(popHtml(s));
     // 絞り込みに合わないお店は地図からも隠す

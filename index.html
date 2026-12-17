@@ -58,7 +58,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="styles.css?v=288">
+<link rel="stylesheet" href="styles.css?v=289">
 
 </head>
 <body>
@@ -75,6 +75,11 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
   <button class="btn alt" id="loginB" type="button" hidden>ログイン</button>
   <button class="btn hot" id="addB" type="button">＋ お店を登録</button>
 </header>
+<div class="hintBar" id="hintBar" hidden role="status">
+  <p>はじめての方へ。黄色い看板「ここ！」が、JPYCを使える場所です。</p>
+  <button type="button" class="btn hot" id="hintHelp">使い方</button>
+  <button type="button" class="hintX" id="hintX" aria-label="閉じる">×</button>
+</div>
 <div class="main">
   <div class="wrap"><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛍️</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
   <aside class="side" aria-label="お店の一覧">
@@ -116,12 +121,6 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
   </aside>
 </div>
 </div>
-<div class="hintBar" id="hintBar" hidden role="status">
-  <p>はじめての方へ。黄色い看板「ここ！」が、JPYCを使える場所です。</p>
-  <button type="button" class="btn hot" id="hintHelp">使い方</button>
-  <button type="button" class="hintX" id="hintX" aria-label="閉じる">×</button>
-</div>
-
 <section class="drawer" id="chat" aria-label="チャット">
   <div class="dh"><button type="button" id="cBack" hidden aria-label="戻る">←</button><h2 class="dela" id="cTitle">チャット</h2><button type="button" id="ntfI" aria-label="新しい書き込みのお知らせの設定" aria-expanded="false" title="お知らせの設定"><svg class="bell" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M9.8 20.3a2.3 2.3 0 0 0 4.4 0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg><i id="ntfDot" hidden></i></button><button type="button" id="cX" aria-label="閉じる">×</button></div>
   <div class="tabs" id="cTabs"><button type="button" data-t="lounge" class="on">みんなの広場<i id="lBadge"></i></button><button type="button" data-t="inbox">メッセージ<i id="tBadge"></i></button><button type="button" data-t="groups">グループ<i id="gBadge"></i></button><button type="button" data-t="reports" id="tRep" hidden>管理<i id="rBadge"></i></button></div>
@@ -612,7 +611,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
-<script type="module" src="app.js?v=288"></script>
+<script type="module" src="app.js?v=289"></script>
 <!-- Cloudflare Web Analytics（Cookieを使わないアクセス数の集計） --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "70cec470b04446c6943365e98f567f1c"}'></script>
 </body>
 </html>
