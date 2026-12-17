@@ -897,6 +897,7 @@ paintStampNav=function(){
     if(claim)b.title="申請できる記念SBTがあります";else b.removeAttribute("title");
   }
   const md=$("stpMenuDot");if(md)md.hidden=!claim;
+  syncMenuAlerts();
 };
 function openSbtForm(){
   const n=stampSpots().length,open=SBT_TIERS.filter(([id,,,need])=>n>=need&&!sbtMine.has(id));
@@ -1205,7 +1206,7 @@ const demoStore=()=>{
     profile={name:"お試し店主",shopId:"d1",shop:"サンプル珈琲店",xh:"",xid:"",wa:A};owners.set("demo","d1");
     if(qp.has("admin")){admin=true;setTimeout(()=>{$("tRep").hidden=false;reports=[{id:"d1__u5__r__u2",spot:"d1",spotName:"サンプル珈琲店",review:"u2",reason:"review",note:"失礼・攻撃的な内容：テスト",byName:"見本ユーザー",at:Date.now()}];claims=[{id:"o1_u8",kind:"online",via:"dm",spot:"o1",spotName:"見本セレクトショップ（架空）",by:"u8",name:"ショップの人",code:"JPYC-MAP-ABC123",proof:"https://example.com/news",at:Date.now()},{id:"d2_u9",spot:"d2",spotName:"サンプル居酒屋",by:"u9",name:"居酒屋の店主",code:"JPYC-MAP-7Q3K2D",proof:"https://x.com/example/status/2",at:Date.now()}];tips=[{id:"t1",name:"見本カフェ（架空）",place:"東京都渋谷区神南1-1",note:"HashPort Walletで払えました",url:"",at:Date.now()}];sbtClaims=[{id:"bronze_0x1111111111111111111111111111111111111111",tier:"bronze",address:"0x1111111111111111111111111111111111111111",stamps:2,nick:"見本の申請者",xh:"",by:"u1",at:Date.now()-864e5,sent:false,quantity:1},{id:"silver_0x2222222222222222222222222222222222222222",tier:"silver",address:"0x2222222222222222222222222222222222222222",stamps:4,nick:"",xh:"sample",by:"u2",at:Date.now()-36e5,sent:false,quantity:1},{id:"gold_0x3333333333333333333333333333333333333333",tier:"gold",address:"0x3333333333333333333333333333333333333333",stamps:6,nick:"見本の旅人",xh:"",by:"u3",at:Date.now()-72e5,sent:false,quantity:1},{id:"bronze_0x4444444444444444444444444444444444444444",tier:"bronze",address:"0x4444444444444444444444444444444444444444",stamps:1,nick:"",xh:"",by:"u4",at:Date.now()-2*864e5,sent:true,quantity:1}];repBadge();adSeen=new Set();setTimeout(()=>{tips=[{id:"t2",name:"見本ベーカリー（架空）",place:"大阪府大阪市北区",note:"",url:"",at:Date.now()},{id:"t3",name:"見本記事サイト（架空）",place:"ネット",note:"有料記事をJPYCで買えます",url:"https://example.com/articles/",at:Date.now()},{id:"t4",name:"",place:"",note:"",url:"https://x.com/example/status/1",fetched:"[X] 見本カフェ（架空）：本日からJPYC使えます！ 渋谷店にて #JPYC",at:Date.now()},...tips];repBadge();adNotify("tip",tips)},2500)},500)}
     setTimeout(()=>{try{showProfile();authUI();render()}catch(e){console.error(e)}},0);
-  }else $("addB").style.display="none";
+  }else $("addB").style.display="";
   render();
   $("mode").textContent="デモ表示：架空のお店の見本です（実際の登録ではありません）。";
   // お試しモードでも「ツカエタ」は画面の上では反映する（保存はしない）。スタンプ帳とミッションの表示を合わせるため
@@ -1379,16 +1380,18 @@ const UPDATES=[
     ["📘","JPYCはじめてガイド","JPYCの手に入れ方から、お店での払い方までをまとめました。"]]}];
 const UP_VER=UPDATES[0].v;
 function upUnseen(){return lsGet("jpyc-up-seen")!==UP_VER}
-function upMark(){lsSet("jpyc-up-seen",UP_VER);$("upN").hidden=true}
+function upMark(){lsSet("jpyc-up-seen",UP_VER);$("upN").hidden=true;syncMenuAlerts()}
 function openUpdates(){const li=u=>`<ul>${u.items.map(([e,t,x])=>`<li><b>${e} ${esc(t)}</b><span>${esc(x)}</span></li>`).join("")}</ul>`;
   // 最新だけ開いて見せ、それより前は日付をタップで開く
   $("upL").innerHTML=UPDATES.map((u,i)=>i===0?`<section><h3>${esc(u.d)}<small>最新</small></h3>${li(u)}</section>`:`<details class="upOld"><summary>${esc(u.d)}<small>${u.items.length}件</small></summary>${li(u)}</details>`).join("");
   $("upS").classList.add("open");upMark()}
-$("upB").onclick=()=>{$("hpS").classList.remove("open");openUpdates()};$("upX").onclick=()=>$("upS").classList.remove("open");
+$("upB").onclick=()=>{$("hpS").classList.remove("open");openUpdates()};
+if($("menuUp"))$("menuUp").onclick=()=>{$("hpS").classList.remove("open");openUpdates()};
+$("upX").onclick=()=>$("upS").classList.remove("open");
 $("upS").addEventListener("click",e=>{if(e.target.id==="upS")$("upS").classList.remove("open")});
 // はじめて来た人には出さない（その人にとっては全部が新しいので）。来たことのある人にだけ、BOくんが1回知らせる
 const upFirst=!lsGet("jpyc-bo-hi");if(upFirst)lsSet("jpyc-up-seen",UP_VER);
-$("upN").hidden=!upUnseen();
+$("upN").hidden=!upUnseen();syncMenuAlerts();
 if(!upFirst&&upUnseen())setTimeout(()=>{if(document.querySelector(".sheet.open")||!$("boSay").hidden)return;
   boHtml(`<b class="beT">📢 アップデートしました！</b><span class="beS">新しい機能が増えました。</span><span class="beB"><button type="button" class="beX" data-boup>くわしく見る</button></span>`,20000)},5000);
 document.addEventListener("click",e=>{if(e.target.closest("[data-boup]")){$("boSay").hidden=true;openUpdates()}});
@@ -1800,8 +1803,49 @@ const closeHelp=()=>$("hpS").classList.remove("open");
 function dismissHint(){$("hintBar").hidden=true;try{localStorage.setItem("jpyc-help","1")}catch{};refitMap()}
 $("helpB").onclick=openHelp;$("hpX").onclick=closeHelp;$("hintX").onclick=dismissHint;$("hintHelp").onclick=openHelp;
 $("hpS").addEventListener("click",e=>{if(e.target.id==="hpS")closeHelp()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeHelp();if($("hintBar")&&!$("hintBar").hidden)dismissHint()}});
-try{if(!localStorage.getItem("jpyc-help")&&!DEMO&&!/^#(spot-|net-|claim-|nclaim-|xt=|error=)/.test(location.hash))setTimeout(()=>{if(!localStorage.getItem("jpyc-help")){$("hintBar").hidden=false;refitMap()}},1400)}catch{}
+// はじめての黄色い案内バーは地図の上に出さない。使い方はメニューから開ける。
+let menuReturn=null;
+function syncMenuAlerts(){
+  const chat=$("badge")&&$("badge").style.display!=="none"&&!!$("badge").textContent;
+  const up=$("upN")&&!$("upN").hidden;
+  const sbt=[...document.querySelectorAll(".stpGo .stpDot")].some(d=>!d.hidden);
+  const on=!!(chat||up||sbt);
+  const dot=$("menuDot");if(dot)dot.hidden=!on;
+  const n=$("menuUpN");if(n)n.hidden=!up;
+  const b=$("menuB");if(b)b.setAttribute("aria-label",on?"メニュー（お知らせあり）":"メニュー");
+}
+function openAppMenu(){
+  const m=$("appMenu");if(!m)return;
+  m.hidden=false;$("menuB").setAttribute("aria-expanded","true");
+  menuReturn=document.activeElement;
+  const x=$("menuX");if(x)x.focus();
+}
+function closeAppMenu(opt){
+  const m=$("appMenu");if(!m||m.hidden)return;
+  m.hidden=true;$("menuB").setAttribute("aria-expanded","false");
+  const back=menuReturn;menuReturn=null;
+  if(!opt||opt.focus!==false){try{(back&&back.focus?back:$("menuB")).focus()}catch{}}
+}
+if($("menuB"))$("menuB").onclick=()=>$("appMenu").hidden?openAppMenu():closeAppMenu();
+if($("appMenu")){
+  $("appMenu").addEventListener("click",e=>{
+    if(e.target.closest("#menuX")||e.target.id==="menuBg"){closeAppMenu();return}
+    if(e.target.closest("#langB,#themeB,#fontB"))return;
+    if(e.target.closest("#stpTop,#chatB,#wtB,#helpB,#menuUp,#addB,#imB,a.menuItem"))closeAppMenu({focus:false});
+  });
+  $("appMenu").addEventListener("keydown",e=>{
+    if(e.key!=="Tab"||$("appMenu").hidden)return;
+    const items=[...$("appMenu").querySelectorAll("button,a")].filter(el=>!el.hidden&&el.getClientRects().length);
+    if(!items.length)return;
+    const i=items.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();items[items.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===items.length-1)){e.preventDefault();items[0].focus()}
+  });
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){
+  if($("appMenu")&&!$("appMenu").hidden){closeAppMenu();return}
+  closeHelp();if($("hintBar")&&!$("hintBar").hidden)dismissHint()
+}});
 
 // ---- 前回のデータ（端末に保存）
 let cacheT=0,authed=false;
@@ -1930,7 +1974,7 @@ function startAuth(){
 function authUI(){
   const b=$("loginB");delete b.dataset.sure;
   b.textContent=me?idLabel(profile):"ログイン";b.classList.toggle("ico",!!me);b.setAttribute("aria-label",me?idLabel(profile)+"（ログイン中）":"ログイン");
-  $("addB").style.display=me?"":"none";$("imB").hidden=!admin;
+  $("addB").style.display="";$("imB").hidden=!admin;syncMenuAlerts();
   $("mode").innerHTML=me?`<b>${esc(idLabel(profile))}</b> でログイン中。お支払い前にお店でもご確認ください。`:"見るだけならログイン不要。看板を立てる・投票・チャットは「ログイン」から（X・ウォレット・Google）。";
   $("cs").querySelector("textarea").placeholder=me?"メッセージを入力":"タップしてログイン";
 }
@@ -1949,6 +1993,7 @@ function badge(){
   $("tBadge").textContent=d?" "+d:"";$("gBadge").textContent=g?" "+g:"";$("lBadge").textContent=l?" "+l:"";
   $("badge").textContent=n>99?"99+":n||"";$("badge").style.display=n?"inline-block":"none";
   if($("playN"))$("playN").hidden=true;
+  syncMenuAlerts();
   document.title=(n?`(${n>99?"99+":n}) `:"")+"JPYCが使える店の地図｜JPYCツカエルMAP";
 }
 function showProfile(){$("pName").textContent=me?(profile.name||"未設定")+(profile.xh?" @"+profile.xh:profile.wa?" "+shortWa(profile.wa):""):"ログインしていません";$("pShop").textContent=profile.shop?"（"+profile.shop+" 店主）":""}

@@ -64,8 +64,7 @@ button{cursor:pointer}
   .side{padding-bottom:var(--sab)}
   .card{padding-bottom:calc(20px + var(--sab))}
   .livebox select{font-size:16px}
-  .find{order:5;flex:1 1 100%}.find input{height:40px}.find .btn{height:40px}
-  #addB{position:fixed;right:12px;bottom:calc(76px + var(--sab));z-index:700;height:48px;padding:0 16px;font-size:15px;border-radius:24px;box-shadow:0 4px 0 #000}
+  .find input{height:40px}.find .btn{height:40px}
   .side{max-height:none}
   .side:not(.open) .flt,.side:not(.open) .cats,.side:not(.open) .near,.side:not(.open) .list,.side:not(.open) .foot{display:none}
   .side.open{max-height:62dvh}
@@ -73,7 +72,6 @@ button{cursor:pointer}
   .sideT{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:18px;border:2px solid #000;background:var(--sign);color:#000;font-weight:700;font-size:13px;white-space:nowrap}
   .flt input,.flt select{height:40px;flex:1 1 45%;min-width:0}
   .leaflet-control-layers-expanded{padding:4px 8px}
-  .listOpen #addB{display:none!important}
 }
 .pin{position:relative;background:var(--sign);color:#000;border:2px solid #000;border-radius:8px;padding:3px 7px 4px;text-align:center;line-height:1.1;box-shadow:0 3px 0 #000;white-space:nowrap;animation:pop .35s ease-out}
 .pin::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-7px;border:7px solid transparent;border-top:8px solid #000}
@@ -592,7 +590,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .rvNo{color:var(--mute);font-size:13px;margin:4px 0 12px}
 .okq button{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-size:13px;font-weight:700;cursor:pointer}
 #iGeo{white-space:nowrap}
-html.big .top,html.big .side,html.big .sheet .card,html.big .drawer,html.big .leaflet-popup-content,html.big .toast,html.big .mchips,html.big #stpFab{zoom:1.15}
+html.big .top,html.big .side,html.big .sheet .card,html.big .drawer,html.big .leaflet-popup-content,html.big .toast,html.big .mchips,html.big .appMenuCard{zoom:1.15}
 html.big .sheet .card{max-height:calc((100dvh - 32px)/1.15)}
 @media(max-width:600px){html.big .sheet .card{max-height:calc(88dvh/1.15)}html.big .side.open{max-height:calc(62dvh/1.15)}.mchips button{height:30px;padding:0 8px;font-size:12px}}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 2px #1a73e8,0 0 12px #1a73e8}
@@ -917,7 +915,7 @@ body{background:#fff;color:#000}
 @media(max-width:600px){.sumM{margin:0;padding:1px 6px;font-size:11px}}
 @media(max-width:600px){
   /* 地図の上に浮かぶものを減らす：登録とネットのお店は下のバーへ、拡大縮小はピンチで */
-  #addB,.netSign{display:none!important}
+  .netSign{display:none!important}
   .leaflet-control-zoom{display:none}
   .sumB{display:inline-flex;align-items:center;gap:3px;height:36px;padding:0 10px;border-radius:18px;border:2px solid #000;background:#fff;color:#000;font-weight:800;font-size:13px;white-space:nowrap}
   .sumB[hidden]{display:none}
@@ -1239,3 +1237,88 @@ html.dark .cats button.on,html.dark .mchips button.on{background:var(--sign)}
 html.dark .m.me .bub{background:var(--sign);color:#000}
 html.dark .sheet{background:#0008}
 html.dark .emo .tabs2 button.on{background:var(--sign)}
+
+/* ===== 最初の画面：地図を広く、ヘッダーはロゴとメニューだけ ===== */
+.top{flex-wrap:nowrap;gap:8px}
+.logo{flex:1 1 auto;min-width:0;overflow:hidden}
+.logo a{min-width:0;max-width:100%}
+.logoTx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.topActs{display:flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+.menuB{position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;font-weight:800}
+.menuMark{font-size:18px;line-height:1}
+.menuDot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;background:#e5173a;border:2px solid #fff;box-shadow:0 0 0 1px #111}
+.menuDot[hidden]{display:none}
+html.dark .menuDot{border-color:#14161d;background:#ff4d6a}
+.appMenu{position:fixed;inset:0;z-index:1400}
+.appMenu[hidden]{display:none!important}
+.appMenuBg{position:absolute;inset:0;background:rgba(0,0,0,.28)}
+.appMenuCard{position:absolute;top:max(62px,calc(env(safe-area-inset-top) + 54px));right:max(10px,env(safe-area-inset-right));width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - env(safe-area-inset-top) - 70px);overflow:auto;background:var(--bg);color:var(--ink);border:3px solid #000;border-radius:12px;box-shadow:6px 6px 0 #000;padding:0 0 10px}
+.appMenuH{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:1;padding:10px 12px;background:var(--sign);color:#000;border-bottom:3px solid #000}
+.appMenuH h2{margin:0;flex:1;font-size:20px;line-height:1.1}
+.appMenuH .btn{width:40px;height:40px;padding:0}
+.menuSec{margin:10px 14px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--mute)}
+.menuList{display:flex;flex-direction:column;gap:4px;padding:0 10px}
+.menuList>.btn,.menuList>.menuItem{width:100%;min-height:44px;height:auto;justify-content:flex-start;text-align:left;gap:8px;padding:8px 12px;white-space:normal}
+.menuItem{display:flex;align-items:center;box-sizing:border-box;border:2px solid #000;border-radius:3px;background:#fff;color:#000;font-weight:800;text-decoration:none;box-shadow:2px 2px 0 #000}
+html.dark .menuItem{background:#232633;color:#f2f2ee;border-color:#cfd2da}
+#appMenu #stpTop{display:inline-flex!important;position:static!important;left:auto!important;top:auto!important;width:100%;height:auto;min-height:44px;box-shadow:2px 2px 0 #000}
+#stpFab{display:none!important}
+#appMenu #chatB{width:100%;height:auto;min-height:44px;padding:8px 12px;border-radius:3px;justify-content:flex-start}
+#appMenu #chatB .chatL{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal}
+#appMenu #chatB i{top:50%;right:12px;transform:translateY(-50%)}
+#appMenu #helpB,#appMenu #langB,#appMenu #wtB,#appMenu #themeB,#appMenu #fontB,#appMenu #menuUp,#appMenu #addB,#appMenu #imB{width:100%;min-width:0;justify-content:flex-start;text-align:left}
+#appMenu #langB{font-size:15px}
+#appMenu #addB{display:inline-flex!important;position:static;border-radius:3px;box-shadow:2px 2px 0 #000;font-size:15px}
+#appMenu #imB[hidden]{display:none!important}
+#menuUp{position:relative}
+#menuUp .upN{margin-left:auto}
+#appMenu .btn .ic{width:20px;height:20px;flex:none}
+.side>.find{order:0;flex:none;width:auto;margin:0;padding:10px 14px 0;display:flex;gap:6px}
+.side>.find input{background:#fff;color:#000}
+html.dark .side>.find input{background:#232633;color:#f2f2ee}
+.side>.qrow{order:1}
+.side>.sum{order:2}
+.side>.tabs2{order:3}
+.side>.netBox{order:4}
+.side>.flt{order:5}
+.side>.cats,.side>.chRow,.side>.fresh{order:6}
+.side>.list{order:7}
+.side>.instRow{order:8}
+.side>.tuck{order:9}
+.side>.play{order:10}
+.side>.foot{order:11}
+.side>.legalTuck{order:12}
+#sumP{display:none}
+@media(min-width:601px){
+  .sum{display:flex;align-items:center;gap:8px;padding:8px 14px 6px}
+  .sum .n{font-size:22px}
+  .side>.instRow{display:none}
+}
+.side:not(.netMode) .qrow{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr);gap:8px;align-items:stretch;padding:8px 14px}
+#nearQ{grid-column:auto;min-height:44px;height:auto;font-size:14px;line-height:1.25;white-space:normal;padding:6px 8px}
+#fltT{width:100%;min-width:0}
+.side:not(.fltOpen)>.chRow,.side:not(.fltOpen)>.fresh{display:none!important}
+.tuck{border-top:2px solid #000;background:var(--soft)}
+.tuck>summary{cursor:pointer;font-weight:800;padding:12px 16px;list-style:none;display:flex;align-items:center;gap:8px}
+.tuck>summary::-webkit-details-marker{display:none}
+.tuck>summary::before{content:"▸";color:var(--mute)}
+.tuck[open]>summary::before{content:"▾"}
+.tuck .hub{margin-top:0;margin-bottom:10px}
+.tuck .regB{margin-top:4px}
+.legalTuck .foot{border-top:0}
+#okStB{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:2px;padding:0 12px;border-radius:999px;border:2px solid #000;background:var(--sign);color:#000;font-weight:800;text-decoration:none;box-shadow:2px 2px 0 #000}
+@media(max-width:600px){
+  .menuB{height:36px;padding:0 8px;font-size:13px}
+  .topActs{gap:6px}
+  #loginB{max-width:9.2em}
+  .side:not(.open) .tabs2,
+  .side:not(.open) .qrow,
+  .side:not(.open) .tuck,
+  .side:not(.open) .play,
+  .side:not(.open) .chRow,
+  .side:not(.open) .fresh,
+  .side:not(.open) .netBox,
+  .side:not(.open) .instRow{display:none!important}
+  .side>.find{padding:8px 12px 4px}
+  html.big .appMenuCard{zoom:1}
+}
