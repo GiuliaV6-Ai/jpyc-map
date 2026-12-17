@@ -58,7 +58,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="styles.css?v=287">
+<link rel="stylesheet" href="styles.css?v=288">
 
 </head>
 <body>
@@ -79,7 +79,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
   <div class="wrap"><div id="map" aria-label="日本地図"></div><section class="netPane" id="netPane" aria-label="ネットのお店"></section><button type="button" class="netSign" id="netSign" hidden><span class="nsI" aria-hidden="true">🛍️</span><span class="nsT">ネットのお店</span><b class="nsN" id="netSignN" translate="no"></b><span class="nsA" aria-hidden="true">›</span></button><div class="msg" id="msg" role="status"></div></div>
   <aside class="side" aria-label="お店の一覧">
     <div class="sum"><div class="n dela" id="cnt"><span class="cntWait">読み込み中…</span></div><span class="sumM" id="sumM" hidden></span><p id="sumP">JPYCで払える場所を、みんなで地図に。</p><button type="button" class="sumB" id="sumNet" hidden>🛍️<b id="sumNetN" translate="no"></b></button><button type="button" class="sumB sumAdd" id="sumAdd" aria-label="お店を登録">＋登録</button><button type="button" class="sideT" id="sideT" aria-expanded="false">一覧を開く</button></div>
-    <div class="tabs2" role="tablist"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">📍 地図のお店<span id="mapN" translate="no"></span></button><button type="button" role="tab" id="tabNet" aria-selected="false">🛍️ ネットのお店<span id="netN" translate="no"></span></button></div>
+    <div class="tabs2" role="tablist" aria-label="実店舗とオンライン"><button type="button" role="tab" id="tabMap" class="on" aria-selected="true">実店舗（地図）<span id="mapN" translate="no"></span></button><button type="button" role="tab" id="tabNet" aria-selected="false">オンライン<span id="netN" translate="no"></span></button></div>
     <div class="netBox" id="netBox" hidden>
       <p class="hint warn">⚠ リンク先は運営未確認です。URLを確かめてからどうぞ。</p>
       <div class="flt nflt"><input id="nq" type="search" placeholder="ショップ名で絞り込む" aria-label="ショップ名で絞り込む"><select id="ng" aria-label="ジャンル"><option value="">すべて</option></select><button type="button" class="btn hot" id="netAdd" hidden aria-label="ネットショップを登録">＋ 登録</button></div>
@@ -612,7 +612,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
-<script type="module" src="app.js?v=287"></script>
+<script type="module" src="app.js?v=288"></script>
 <!-- Cloudflare Web Analytics（Cookieを使わないアクセス数の集計） --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "70cec470b04446c6943365e98f567f1c"}'></script>
 </body>
 </html>

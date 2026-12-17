@@ -223,10 +223,13 @@ body:has(#map.popOpen) #addB{display:none!important}
 .netBox:not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column}
 .netList{overflow:auto;flex:1;margin:0;padding:0 0 8px;list-style:none}
 .netList .empty{padding:22px 16px}
-.tabs2{flex:none;display:flex;gap:0;margin:0 16px 8px;border:2px solid #000;border-radius:12px;overflow:hidden}
-.tabs2 button{flex:1;height:40px;border:0;background:var(--soft);color:var(--ink);font:700 14px "Noto Sans JP",sans-serif;cursor:pointer}
+.tabs2{flex:none;display:flex;gap:0;margin:8px 14px;border:3px solid #000;border-radius:999px;overflow:hidden;background:#fff}
+.tabs2 button{flex:1;min-width:0;height:40px;border:0;background:#fff;color:#000;font:800 13px/1.2 "Noto Sans JP",sans-serif;cursor:pointer;white-space:nowrap;padding:0 8px}
 .tabs2 button.on{background:var(--sign);color:#000}
-.tabs2 button+button{border-left:2px solid #000}
+.tabs2 button+button{border-left:3px solid #000}
+html.dark .tabs2{background:#232633}
+html.dark .tabs2 button{background:#232633;color:#f2f2ee}
+html.dark .tabs2 button.on{background:var(--sign);color:#000}
 .netMode .side>.flt,.netMode .side>.cats,.netMode .side>.near,.netMode #list{display:none}
 .netBox .warn{margin:0 16px 6px;font-size:11px;line-height:1.5}
 .nflt{display:flex!important;gap:6px;flex-wrap:nowrap!important}.nflt input{flex:1 1 auto;min-width:0}.nflt select{flex:0 0 auto;width:auto;max-width:34%}.nflt .btn{flex:none;height:auto;padding:0 12px;font-size:13px;white-space:nowrap}
@@ -249,7 +252,7 @@ body:has(#map.popOpen) #addB{display:none!important}
 .netList .btn.go{background:#000;color:#fff;border-color:#000;text-decoration:none;display:inline-flex;align-items:center}
 .netList small{display:block;margin-top:4px;font-size:12px}
 .nets legend,.netf legend{font-size:13px;font-weight:700;margin-bottom:4px}#oNet{display:flex;flex-wrap:wrap;gap:10px}
-@media(max-width:600px){.side:not(.open) .tabs2,.side:not(.open) .netBox{display:none!important}.netMode .side .foot{display:none}}
+@media(max-width:600px){.side:not(.open) .netBox{display:none!important}.netMode .side .foot{display:none}.side:not(.open) .tabs2{margin:6px 10px 4px}}
 .guide .steps{list-style:none;margin:10px 0;padding:0;display:grid;gap:0}
 .guide .steps li{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px dashed #000}
 .guide .steps li:first-child{border-top:0}
@@ -342,7 +345,7 @@ html.dark .regSteps{background:#3a3520;color:#f2f2ee}html.dark .regSteps small{c
 .netSign[hidden]{display:none!important}
 .netSign .nsI{font-size:18px}.netSign .nsN{min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#e5173a;color:#fff;border:2px solid #000;display:grid;place-items:center;font-size:13px}.netSign .nsA{font-size:20px;line-height:1;opacity:.7}
 .netMode .netSign,body:has(#map.popOpen) .netSign{display:none!important}
-@media(max-width:600px){.netSign{position:fixed;right:12px;bottom:calc(140px + var(--sab));z-index:700;font-size:14px;padding:6px 8px 6px 10px}.listOpen .netSign{display:none!important}}
+@media(max-width:600px){.netSign{display:none!important}}
 .clmL{margin:8px 0 2px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px dashed #1565c0;border-radius:10px;padding:6px 8px;background:rgba(21,101,192,.06);text-align:left;flex-basis:100%}
 .vb{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin:2px 4px 2px 0;vertical-align:middle;white-space:nowrap}
 .vb.ov{background:#1565c0;color:#fff}.vb.oc{background:#e3f0ff;color:#0d47a1;border:1px solid #90caf9}
@@ -626,8 +629,8 @@ input[type=date]::-webkit-date-and-time-value,input[type=time]::-webkit-date-and
 html.dark .fresh button{background:#232633;color:#f2f2ee;border-color:#cfd2da}
 html.dark .fresh button.on{background:var(--sign);color:#000}
 @media(max-width:600px){.side:not(.open) .fresh{display:none}}
-.netMode .fresh{display:none!important}
 .side>.fresh{order:6}
+.netMode .side>.fresh{order:3}
 .chRow{display:flex;gap:6px;align-items:center;padding:6px 14px 8px;overflow-x:auto;border-bottom:1px solid #000;-webkit-overflow-scrolling:touch}
 .chRow button{flex:none;height:32px;padding:0 10px;border:2px solid #000;border-radius:999px;background:#fff;color:#000;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
 .chRow button.on{background:var(--sign)}
@@ -635,8 +638,9 @@ html.dark .fresh button.on{background:var(--sign);color:#000}
 html.dark .chRow button{background:#232633;color:#f2f2ee;border-color:#cfd2da}
 html.dark .chRow button.on{background:var(--sign);color:#000}
 @media(max-width:600px){.side:not(.open) .chRow{display:none}}
-.netMode .chRow{display:none!important}
 .side>.chRow{order:4}
+.netMode .side>.chRow{order:3}
+.netMode .side>.netBox{order:5}
 .areaNav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
 .areaNav b{flex:none;font-size:12px}
 .areaNav a{display:inline-block;border:2px solid #000;border-radius:999px;padding:2px 8px;background:#fff;color:#000;text-decoration:none;font-weight:800;font-size:12px}
