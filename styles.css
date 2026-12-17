@@ -415,6 +415,12 @@ html.dark .ttls li{background:#2b2e3a;color:#8a8d98;border-color:#555}html.dark 
 .sbtAd .sbtRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
 .sbtAd .sbtRow b{min-width:5.5em}
 .sbtAd .sbtRow button{height:34px;padding:0 10px;border-radius:8px;border:2px solid #000;background:#fff;font:700 13px "Noto Sans JP",sans-serif;cursor:pointer}
+.sbtAd .sbtGo{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;margin:8px 0 6px;padding:8px 12px;border-radius:8px;border:2px solid #000;background:#111;color:#fff;font:700 14px/1.35 "Noto Sans JP",sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+.sbtAd .sbtGo:hover{background:#000}
+.sbtAd .sbtGo:focus{outline:none}
+.sbtAd .sbtGo:focus-visible{outline:3px solid #d3121a;outline-offset:2px}
+.sbtAd .sbtGo:active{background:#333}
+.sbtAd .sbtCheat{margin:0 0 8px;font-size:12px;line-height:1.5;font-weight:700}
 .sbtPending{list-style:none;margin:6px 0 0;padding:0}
 .sbtPending li{padding:6px 0;border-top:1px dashed #999;font-size:13px;line-height:1.45}
 .sbtPending code{font-size:12px}
@@ -430,6 +436,9 @@ html.dark .sbtProg .bar i{background:#d3121a}
 html.dark .sbtNote{background:#3a2a1c;color:#f2f2ee;border-color:#e0b080}
 html.dark .sbtAd{background:#3a3520;color:#f2f2ee;border-color:#cfd2da}
 html.dark .sbtAd .sbtRow button{background:#232633;color:#f2f2ee;border-color:#cfd2da}
+html.dark .sbtAd .sbtGo{background:#f2f2ee;color:#14161d;border-color:#f2f2ee}
+html.dark .sbtAd .sbtGo:hover,html.dark .sbtAd .sbtGo:active{background:#fff;color:#14161d}
+html.dark .sbtAd .sbtGo:focus-visible{outline-color:#ffd60a}
 .shrH{background:#fff1ec;border:2px solid #d84315;border-radius:8px;padding:8px 10px}html.dark .shrH{background:#3a2620;color:#f2f2ee}
 .boGuide{display:flex;align-items:center;gap:10px;margin:4px 0 8px}.boGuide img{flex:none;width:96px;height:auto}.boGuide .say{position:relative;margin:0;background:#fff;border:2px solid #000;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.5}.boGuide .say::before{content:"";position:absolute;left:-9px;top:50%;margin-top:-6px;border:6px solid transparent;border-right-color:#000;border-left:0}
 html.dark .boGuide .say{background:#2b2e3a;color:#f2f2ee;border-color:#cfd2da}
