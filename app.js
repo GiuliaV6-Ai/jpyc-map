@@ -829,6 +829,8 @@ function drawTiles(prefs){
 // ---- Frog BO 記念SBT（Polygon・譲渡不可）。1店舗でブロンズ、3店舗でシルバー、5店舗でゴールド
 const SBT_TIERS=[["bronze","ブロンズ","初ツカエタ",1],["silver","シルバー","旅人",3],["gold","ゴールド","開拓マスター",5]];
 const SBT_ADDR=/^0x[0-9a-fA-F]{40}$/i;
+// 管理画面の配布ショートカットだけ。一般の地図利用者には出さない。
+const SBT_AIRDROP_URL="https://thirdweb.com/team/jpycmap/JPYC-MAP-2d088a/contract/polygon/0x3e25C1e49b00E1637e144d510998b685Ce38F9CD/nfts";
 const sbtNorm=v=>{const s=String(v??"").replace(/\s+/g,"");return SBT_ADDR.test(s)?"0x"+s.slice(2).toLowerCase():""};
 let sbtMine=new Set(),sbtSent=new Set(),sbtLoadedFor="";
 function sbtBag(){const a=lsGet("jpyc-sbt",{});return a&&typeof a==="object"&&!Array.isArray(a)?a:{}}
@@ -2352,7 +2354,7 @@ function sbtAdminHtml(){
   const pending=sbtClaims.filter(c=>!c.sent),sentN=sbtClaims.length-pending.length;
   const rows=SBT_TIERS.map(([id,name])=>{const n=pending.filter(c=>c.tier===id).length;return `<div class="sbtRow"><b>${esc(name)}</b><span>未配布 ${n}</span><button type="button" data-sbtcsv="${id}">CSV</button><button type="button" data-sbtsent="${id}">配布済みにする</button></div>`}).join("");
   const list=pending.slice(0,30).map(c=>{const name=(SBT_TIERS.find(t=>t[0]===c.tier)||[])[1]||c.tier;return `<li><b>${esc(name)}</b> <code translate="no" title="${esc(c.address)}">${esc(short(c.address))}</code>${c.nick?` <span translate="no">${esc(c.nick)}</span>`:""}${c.xh?` <a href="https://x.com/${encodeURIComponent(c.xh)}" target="_blank" rel="noopener">@${esc(c.xh)}</a>`:""} <small>ツカエタ ${+c.stamps||0}・${esc(fmt(c.at))}</small> <button type="button" data-sbtdel="${esc(c.id)}">取り消す</button></li>`}).join("");
-  return `<li class="sbtAd"><b>🐸 記念SBTの申請</b><p class="small">Thirdwebの一括配布に、このCSVをそのまま渡せます（1行目は address,quantity）。未配布のアドレスだけが入っています。送り終えてから「配布済みにする」を押してください。</p>${rows}${list?`<ul class="sbtPending">${list}</ul>`:`<p class="small">未配布の申請はありません。</p>`}${pending.length>30?`<p class="small">ほか${pending.length-30}件はCSVに入っています。</p>`:""}<p class="small">配布済み ${sentN}件</p></li>`;
+  return `<li class="sbtAd"><b>🐸 記念SBTの申請</b><a class="sbtGo" href="${esc(SBT_AIRDROP_URL)}" target="_blank" rel="noopener noreferrer">🎁 Thirdweb 配布ページを開く</a><p class="sbtCheat">Token ID：0 ブロンズ ／ 1 シルバー ／ 2 ゴールド（CSV出力 → 該当Token → Airdropで一括配布）</p><p class="small">Thirdwebの一括配布に、このCSVをそのまま渡せます（1行目は address,quantity）。未配布のアドレスだけが入っています。送り終えてから「配布済みにする」を押してください。</p>${rows}${list?`<ul class="sbtPending">${list}</ul>`:`<p class="small">未配布の申請はありません。</p>`}${pending.length>30?`<p class="small">ほか${pending.length-30}件はCSVに入っています。</p>`:""}<p class="small">配布済み ${sentN}件</p></li>`;
 }
 function renderReports(){setTimeout(fillRvAdm,0);
   loadBackupInfo();
