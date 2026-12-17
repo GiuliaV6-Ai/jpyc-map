@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { onRequestGet as shopGet } from "./s/[id].js";
 import { onRequestGet as areaGet } from "./area/[[path]].js";
 import { onRequestGet as sitemapGet } from "./sitemap.xml.js";
-import { CATALOG_PATH, FRESH_MS, sitemapPaths, visibleSpots } from "./_lib/shops.js";
+import { CATALOG_PATH, COOLDOWN_MS, FRESH_MS, prefFromAddress, sitemapPaths, useSeed, visibleSpots } from "./_lib/shops.js";
+import { seedRecords } from "./_lib/seed.js";
 
 const ORIGIN = "https://map.test";
 
@@ -53,8 +54,10 @@ async function env(fn) {
   const cache = memCache();
   Date.now = () => clock.t;
   globalThis.caches = { default: cache };
+  useSeed(null);
   try { await fn({ cache, clock }); }
   finally {
+    useSeed(undefined);
     globalThis.fetch = prev.fetch;
     globalThis.caches = prev.caches;
     Date.now = prev.now;
@@ -173,8 +176,9 @@ serial("a warm edge cache does not call Firestore again", async () => {
 
 serial("429 with no cache redirects the shop and does not publish a 0-count area", async () => {
   await env(async ({ cache }) => {
-    install(quota, quota);
+    const calls = install(quota, quota);
     const shopRes = await getShop("sampleCafe");
+    const fired = calls.length;
     assert.equal(shopRes.status, 302);
     assert.equal(shopRes.headers.get("location"), ORIGIN + "/#spot-sampleCafe");
     assert.match(shopRes.headers.get("cache-control"), /no-store/);
@@ -202,6 +206,7 @@ serial("429 with no cache redirects the shop and does not publish a 0-count area
     assert.equal(cache._map.has(ORIGIN + "/area/tokyo"), false);
     assert.equal(cache._map.has(ORIGIN + "/sitemap.xml"), false);
     assert.equal(cache._map.has(ORIGIN + CATALOG_PATH), false);
+    assert.equal(calls.length, fired);
   });
 });
 
@@ -233,7 +238,7 @@ serial("a later 429 serves the cached shops and does not replace them with 0", a
 });
 
 serial("a partial list that then 429s is not cached as the whole catalog", async () => {
-  await env(async () => {
+  await env(async ({ clock }) => {
     let phase = "bad";
     install(u => {
       const token = u.searchParams.get("pageToken");
@@ -246,6 +251,7 @@ serial("a partial list that then 429s is not cached as the whole catalog", async
     }, allOnline);
     const failed = await getArea("");
     assert.equal(failed.status, 503);
+    clock.t += COOLDOWN_MS + 1;
     phase = "good";
     const hub = await getArea("");
     const html = await hub.text();
@@ -317,6 +323,43 @@ serial("a missing shop is a 404 only after a successful read", async () => {
     assert.match(html, /お店が見つかりませんでした/);
     assert.match(html, /noindex,follow/);
   });
+});
+
+serial("429 uses the fallback catalog once, then serves it without another read", async () => {
+  await env(async () => {
+    useSeed({
+      spots: [{ id: "sampleCafe", name: "サンプル喫茶", addr: "東京都サンプル区1-2-3", cat: "カフェ・バー", how: "店頭でQR", nets: ["Polygon", "Ethereum"] }],
+      online: [{ name: "デモネット店", url: "https://example.com/demo-shop", genre: "食品・飲料", nets: ["Polygon"] }],
+    });
+    const calls = install(quota, quota);
+    const shopRes = await getShop("sampleCafe");
+    const html = await shopRes.text();
+    assert.equal(shopRes.status, 200);
+    assert.match(html, /サンプル喫茶/);
+    assert.match(html, /使えるチェーン<\/dt><dd>Polygon・Ethereum/);
+    assert.match(html, /東京都/);
+    assert.match(html, /name="robots" content="index,follow"/);
+    const n = calls.length;
+    assert.ok(n >= 2);
+    const tokyo = await getArea("tokyo");
+    assert.equal(tokyo.status, 200);
+    assert.match(await tokyo.text(), /（1件）/);
+    assert.match(await (await getArea("online")).text(), /デモネット店/);
+    const xml = await (await getMap()).text();
+    assert.ok(xml.includes("/area/tokyo"));
+    assert.ok(xml.includes("/s/sampleCafe"));
+    assert.equal(xml.includes("/area/hokkaido"), false);
+    assert.equal(calls.length, n);
+  });
+});
+
+serial("prefecture is read from an address and the bundled seed is non-empty", () => {
+  assert.equal(prefFromAddress("東京都サンプル区1-2-3"), 13);
+  assert.equal(prefFromAddress("大阪府サンプル市4-5"), 27);
+  assert.equal(prefFromAddress(""), 0);
+  const { spots, online } = seedRecords();
+  assert.ok(spots.length >= 30);
+  assert.ok(online.length >= 30);
 });
 
 serial("sitemap omits moved shops, ended trials, and empty prefectures", () => {
