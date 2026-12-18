@@ -1179,7 +1179,7 @@ function openSbtForm(){
   if(!$("sbN").value)$("sbN").value=profile.xh?"@"+profile.xh:(profile.name||"");
   $("sbS").classList.add("open");setTimeout(()=>$("sbW").focus(),50);
 }
-const SBT_ERR={bad_wallet:"ウォレットアドレスは 0x ではじまる42文字（0xと16進数40桁）で入れてください",bad_tier:"申請する階級を選んでください",auth:"ログインしてから申請してください",locked:"ツカエタの数がまだ足りないようです。少し待ってからもう一度お試しください",busy:"しばらくしてからもう一度お試しください",save:"申請を送れませんでした。時間をおいてもう一度お試しください",origin:"今は申請を受け付けていません"};
+const SBT_ERR={quota:"いまアクセスが集中していて、申請を受け付けられませんでした。夕方5時ごろ以降に、もう一度お試しください",bad_wallet:"ウォレットアドレスは 0x ではじまる42文字（0xと16進数40桁）で入れてください",bad_tier:"申請する階級を選んでください",auth:"ログインしてから申請してください",locked:"ツカエタの数がまだ足りないようです。少し待ってからもう一度お試しください",busy:"しばらくしてからもう一度お試しください",save:"申請を送れませんでした。時間をおいてもう一度お試しください",origin:"今は申請を受け付けていません"};
 const sbtNoteSaved=(saved,already)=>saved.length?"申請を受け付けました。月1〜2回のまとめて配布で、このウォレットに届きます。":already.length?"この階級は、このアカウントかこのアドレスですでに申請済みです。":SBT_ERR.locked;
 $("stSbtB").onclick=openSbtForm;
 $("stLoginB").onclick=()=>openLoginMenu();

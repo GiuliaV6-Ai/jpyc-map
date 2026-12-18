@@ -3268,10 +3268,7 @@ async function sbtClaim(req, env, ctx) {
     tok = await googleToken(env);
     stamps = await countOkSpots(tok, uid);
     owned = await tiersOwnedBy(tok, uid);
-  } catch (e) {
-    console.log("sbt count", e && e.message);
-    return json({ error: "save" }, 500);
-  }
+  } catch (e) { console.log("sbt count", e && e.message); return json({ error: / 429$/.test(String(e && e.message)) ? "quota" : "save" }, / 429$/.test(String(e && e.message)) ? 503 : 500); }
   const saved = [], already = [], locked = [];
   const at = (/* @__PURE__ */ new Date()).toISOString();
   let mailed = false;
