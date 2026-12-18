@@ -394,3 +394,53 @@ export async function withEdgeCache(cache, url, now, render) {
   }
   return out.response;
 }
+
+// ---- 地図アプリ用の一覧（そのままの形）。ログインしていない人の地図は、ここから読む。
+// 地図を開くたびに Firestore を全件読むと無料枠（1日5万回）をすぐ使い切るため、エッジで15分使い回す。
+export const RAW_PATH = "/__data/raw-v1";
+export const RAW_FRESH_MS = 15 * 60 * 1000;
+export function fsToJs(v) {
+  if (v == null || typeof v !== "object") return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return !!v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("timestampValue" in v) { const t = Date.parse(v.timestampValue); return Number.isFinite(t) ? { __ts: t } : null; }
+  if ("arrayValue" in v) return ((v.arrayValue && v.arrayValue.values) || []).map(fsToJs);
+  if ("mapValue" in v) return fieldsToJs((v.mapValue && v.mapValue.fields) || {});
+  if ("geoPointValue" in v) return { latitude: v.geoPointValue.latitude || 0, longitude: v.geoPointValue.longitude || 0 };
+  if ("referenceValue" in v) return v.referenceValue;
+  return null;
+}
+function fieldsToJs(fields) {
+  const o = {};
+  for (const k of Object.keys(fields || {})) o[k] = fsToJs(fields[k]);
+  return o;
+}
+const rawInflight = new WeakMap();
+export async function loadRawCatalog({ cache, fetchImpl, origin, now }) {
+  const key = new Request(origin + RAW_PATH, { method: "GET" });
+  const hit = await cacheGet(cache, key);
+  const age = hit ? now - hit.at : Infinity;
+  if (hit && hit.body && age >= 0 && age < RAW_FRESH_MS) return { ok: true, body: hit.body, at: hit.at };
+  const run = async () => {
+    const fetchFn = fetchImpl || globalThis.fetch;
+    const [spots, online] = await Promise.all([fetchCollection(fetchFn, "spots"), fetchCollection(fetchFn, "online")]);
+    if (!spots.ok || !online.ok) {
+      if (hit && hit.body && isStaleOk(hit.at, now)) return { ok: true, body: hit.body, at: hit.at, stale: true };
+      return { ok: false };
+    }
+    const conv = d => ({ ...fieldsToJs(d.fields || {}), id: docId(d) });
+    const body = { spots: spots.docs.map(conv), online: online.docs.map(conv), at: now };
+    await cachePutJson(cache, key, body, now);
+    return { ok: true, body, at: now };
+  };
+  if (!cache) return run();
+  let p = rawInflight.get(cache);
+  if (!p) {
+    p = run().finally(() => { if (rawInflight.get(cache) === p) rawInflight.delete(cache); });
+    rawInflight.set(cache, p);
+  }
+  return p;
+}

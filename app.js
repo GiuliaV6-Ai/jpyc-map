@@ -1439,13 +1439,29 @@ async function fireStore(cfg){
   window.__A={AU,auth};
   // 店主：看板を立てた人が「私の店」にその看板を選んでいるときだけ「店主にメッセージ」を出す
   F.onSnapshot(F.query(F.collection(db,"users"),F.where("shopId","!=","")),snap=>{owners=new Map(snap.docs.map(d=>[d.id,d.data().shopId]));render()},e=>console.error(e));
-  F.onSnapshot(F.collection(db,"online"),snap=>{onlineList=snap.docs.map(d=>fixGenre({...d.data({serverTimestamps:"estimate"}),id:d.id})).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet();netHash()},e=>console.error(e));
+  // 一覧の読み方：ログインしていない人は、エッジで15分使い回す一覧（/api/catalog）を読む。
+  // ログインした人（投票・登録・編集をする人）だけ、Firestore を直接リアルタイムで読む。
+  // 地図を開くたびに全件を読むと、無料枠（1日5万回）をすぐ使い切るため。
+  const applyOnline=list=>{onlineList=list.map(o=>fixGenre(o)).filter(o=>typeof o.name==="string"&&/^https:\/\//.test(o.url||""));renderNet();netHash()};
+  const applySpots=(list,fromCache)=>{rawSpots=list.filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);spotsLoaded=true;spots=visSpots();render();if(!fromCache)saveCache();openFromHash();if(me)startWatch()};
+  const unTs=v=>Array.isArray(v)?v.map(unTs):v&&typeof v==="object"?("__ts" in v&&Object.keys(v).length===1?v.__ts:Object.fromEntries(Object.entries(v).map(([k,x])=>[k,unTs(x)]))):v;
+  let live=false,edgeT=0;
+  const fromEdge=async()=>{if(live)return true;
+    try{const r=await fetch("/api/catalog",{cache:"no-cache"});if(!r.ok)return false;const j=await r.json();if(!j||!j.ok||!Array.isArray(j.spots)||live)return !!live;
+      edgeT=Date.now();gotAuthoritative=true;if(cacheT){cacheT=0;modeText()}applyOnline(unTs(j.online||[]));applySpots(unTs(j.spots),false);return true}catch(e){console.error(e);return false}};
+  startLive=()=>{if(live)return;live=true;
+  F.onSnapshot(F.collection(db,"online"),snap=>{applyOnline(snap.docs.map(d=>({...d.data({serverTimestamps:"estimate"}),id:d.id})))},e=>console.error(e));
   F.onSnapshot(col,snap=>{
     const fromCache=!!(snap.metadata&&snap.metadata.fromCache);
     if(fromCache&&cacheT)return;
     if(!fromCache){gotAuthoritative=true;if(cacheT){cacheT=0;modeText()}}
-    rawSpots=snap.docs.map(d=>({...d.data(),id:d.id})).filter(s=>isFinite(s.lat)&&isFinite(s.lng)&&s.name);spotsLoaded=true;spots=visSpots();render();if(!fromCache)saveCache();openFromHash();if(me)startWatch()
+    applySpots(snap.docs.map(d=>({...d.data(),id:d.id})),fromCache)
   },err=>{console.error(err);countTimedOut=true;if(spotsLoaded)render();$("mode").textContent="共有データを読み込めませんでした。"});
+  };
+  // まずエッジの一覧。読めなければ、これまでどおり Firestore を直接読む
+  fromEdge().then(ok=>{if(!ok)startLive()});
+  // ログインしていない人の一覧は、見ている間15分ごとに新しくする
+  setInterval(()=>{if(!live&&!document.hidden&&Date.now()-edgeT>15*60000)fromEdge()},60000);
   return{
     add:b=>F.addDoc(col,b),
     update:(id,b)=>F.updateDoc(F.doc(db,"spots",id),b),
@@ -2017,7 +2033,7 @@ async function beat(){
 }
 function startPresence(){
   if(!F||!DB)return;
-  if(!presUnsub)presUnsub=F.onSnapshot(F.query(F.collection(DB,"presence"),F.orderBy("at","desc"),F.limit(60)),snap=>{
+  if(!presUnsub)presUnsub=F.onSnapshot(F.query(F.collection(DB,"presence"),F.where("at",">",F.Timestamp.fromMillis(Date.now()-ONLINE_MS)),F.orderBy("at","desc"),F.limit(60)),snap=>{
     online=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));onlUI()},e=>console.error(e));
   clearInterval(presTimer);presTimer=setInterval(()=>{beat();onlUI()},120000);beat();
 }
@@ -2160,6 +2176,7 @@ const readKey="jpyc-read";
 const getRead=()=>{try{return JSON.parse(localStorage.getItem(readKey)||"{}")}catch{return{}}};
 const setRead=(rid,t)=>{const r=getRead();r[rid]=t;try{localStorage.setItem(readKey,JSON.stringify(r))}catch{}};
 const ms=t=>t&&t.toMillis?t.toMillis():(typeof t==="number"?t:Date.now());
+let startLive=()=>{};
 const fmt=t=>{const d=new Date(ms(t)),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})+" "+d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})};
 const roomId=(a,b)=>[a,b].sort().join("_");
 const shortWa=a=>a?a.slice(0,6)+"…"+a.slice(-4):"";
@@ -2239,6 +2256,7 @@ function startAuth(){
     if(unsubRooms){unsubRooms();unsubRooms=null}
     if(unsubGroups){unsubGroups();unsubGroups=null}groups=[];
     if(me){
+      try{startLive()}catch(e){console.error(e)}
       try{admin=(await F.getDoc(F.doc(DB,"admins",me))).exists()}catch{}
       if(rawSpots.length){spots=visSpots();render()}
       try{
@@ -2950,7 +2968,7 @@ function startWatch(){
   if(!F||!DB)return;
   if(!unsubL){
     if(!getSeen().lounge)setSeen("lounge",Date.now());// はじめての人は過去分を「既読」に
-    unsubL=F.onSnapshot(F.query(F.collection(DB,"chat"),F.orderBy("at","desc"),F.limit(50)),snap=>{
+    unsubL=F.onSnapshot(F.query(F.collection(DB,"chat"),F.orderBy("at","desc"),F.limit(20)),snap=>{
       const prev=new Set(lounge.map(m=>m.id));
       lounge=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));
       if(!firstL)for(const m of lounge)if(!prev.has(m.id)&&m.by!==me)notify("みんなの広場",m,{type:"lounge"});
