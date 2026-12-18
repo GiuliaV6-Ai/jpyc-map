@@ -1424,3 +1424,9 @@ html.dark .enC{border-color:#f2f2ee;box-shadow:3px 3px 0 #f2f2ee}
 .menuList .fdStrip i{display:none}
 .menuSec #playN{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--hot);color:#fff;font-style:normal;font-size:11px}
 .menuSec #playN[hidden]{display:none}
+/* メニューをスクロールしても揺れないように（横にずれない・後ろの地図や画面が動かない） */
+.appMenuCard{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.appMenuBg{touch-action:none}
+.menuList>*{min-width:0;max-width:100%}
+.menuList .fdStrip span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.menuOpen,html.menuOpen body{overflow:hidden;overscroll-behavior:none}

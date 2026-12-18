@@ -2131,13 +2131,13 @@ function syncMenuAlerts(){
 }
 function openAppMenu(){
   const m=$("appMenu");if(!m)return;
-  m.hidden=false;$("menuB").setAttribute("aria-expanded","true");
+  m.hidden=false;$("menuB").setAttribute("aria-expanded","true");document.documentElement.classList.add("menuOpen");
   menuReturn=document.activeElement;
   const x=$("menuX");if(x)x.focus();
 }
 function closeAppMenu(opt){
   const m=$("appMenu");if(!m||m.hidden)return;
-  m.hidden=true;$("menuB").setAttribute("aria-expanded","false");
+  m.hidden=true;$("menuB").setAttribute("aria-expanded","false");document.documentElement.classList.remove("menuOpen");
   const back=menuReturn;menuReturn=null;
   if(!opt||opt.focus!==false){try{(back&&back.focus?back:$("menuB")).focus()}catch{}}
 }
