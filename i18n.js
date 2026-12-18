@@ -260,6 +260,7 @@ Object.assign(D,{
 "🏪 お店の方へ":"🏪 For shops"
 });
 const R=[
+ [/^絞る（(\d+)）$/,"Filter ($1)"],
  [/^(\d+)件　ネットショップ・ECサイト・デジタルコンテンツなど。リンク先のURL（ドメイン）を確かめてからご利用ください。$/,"$1 shops — online stores, e-commerce sites, digital content and more. Check the link's domain before using it."],
  [/^🏪 お店へのお知らせ (\d+)件 ›$/,"🏪 Shop updates: $1 ›"],[/^まだ返信していない口コミ：(\d+)件$/,"Reviews without a reply: $1"],
  [/^💬 新しい口コミが (\d+) 件届きました$/,"💬 $1 new review(s)"],[/^🎉「ツカエタ」が (\d+) 件増えました$/,"🎉 $1 more “Paid OK”"],[/^🙁「ツカエナカッタ」が (\d+) 件増えました$/,"🙁 $1 more “Didn't work”"],
@@ -466,6 +467,8 @@ function tr(s){
   if(v===undefined||v===null)return null;
   return s.replace(k,v);
 }
+// 払い方での絞り込み・地図の「絞る」メニュー
+Object.assign(D,{"すべての払い方":"All payment methods"});
 Object.assign(D,{"運営：GIULIA（JPYCツカエルMAP運営）":"Operator: GIULIA (JPYC Tsukaeru MAP)","カテゴリ：":"Category: ","払い方：その他":"Payment: Other"});
 // 本文 → 英訳 で置き換え、元の日本語は覚えておく
 const H={
@@ -522,7 +525,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=307";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=308";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();

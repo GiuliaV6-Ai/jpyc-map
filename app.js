@@ -2,6 +2,7 @@ import { tsukaetaShareText, stampBookShareText, xPostUrl } from "./share-sbt.js?
 import { paintPop, popPageUrl, popChains } from "./pop-card.js?v=1";
 import { normCat, categoryViews } from "./cat.js?v=1";
 import { countIsReady } from "./count-ready.js?v=1";
+import { filterShops, mapFilterState, clearedMapFilters, LIST_FILTER_IDS } from "./filter.js?v=1";
 const ICON={"bell": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.8H4.2z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/><path d=\"M9.8 20.3a2.3 2.3 0 0 0 4.4 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>", "moon": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linejoin=\"round\"/></svg>", "sun": "<svg class=\"ic\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.3\"/><path d=\"M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\" stroke=\"currentColor\" stroke-width=\"2.3\" stroke-linecap=\"round\"/></svg>"};
 const FB_VER="10.12.2";
 const CATS=["飲食","カフェ・バー","小売・ショップ","サービス","医療・ヘルスケア","治療院・ボディケア","美容・サロン","宿泊・観光","神社・お寺","その他"];
@@ -12,6 +13,7 @@ const fixGenre=o=>{const g=GENRE_FIX[o.id];return g&&g!==o.genre?{...o,genre:g}:
 const CAT_STYLE={"飲食":["#e53935","🍴"],"カフェ・バー":["#8d5524","☕"],"小売・ショップ":["#1e88e5","🏬"],"サービス":["#8e24aa","🤝"],"医療・ヘルスケア":["#0277bd","🏥"],"治療院・ボディケア":["#2e7d32","💆"],"美容・サロン":["#d81b60","💇"],"宿泊・観光":["#00897b","🏨"],"神社・お寺":["#d84315","⛩️"],"オンライン":["#546e7a","💻"],"その他":["#757575","📍"]};
 const catSt=c=>CAT_STYLE[c]||CAT_STYLE["その他"];
 const HOWS=["店頭でQR・アドレス提示","Rejiレジ（金額入りQR）","請求書・送金","ECサイト決済","その他"];
+const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
 const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
 const AREA_SLUG=["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
 const $=id=>document.getElementById(id);
@@ -62,14 +64,40 @@ const MCHIP_SUB={open:"営業時間中のお店・営業中の移動販売",prom
 // 地図の「絞る」の件数（ほかの絞り込みは見ずに、そのボタンだけで数える）
 function mMatch(s,mo){return (mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0)}
 function mCount(mo){let n=spots.filter(s=>mMatch(s,mo)).length;if(mo==="new"){try{n+=onlineList.filter(isNew).length}catch{}}return n}
+// チェーン・払い方ボタンの件数（ほかの絞り込みは見ずに、そのボタンだけで数える）
+function mapMenuCounts(){const m=$("mcM");if(!m)return;
+  for(const b of m.querySelectorAll("[data-mcnn]")){const n=spots.filter(s=>(s.payNet||[]).includes(b.dataset.mcnn)).length;b.textContent=spots.length?n:"";b.parentElement.classList.toggle("zero",!!spots.length&&!n)}
+  for(const b of m.querySelectorAll("[data-mchn]")){const n=spots.filter(s=>s.how===b.dataset.mchn).length;b.textContent=spots.length?n:"";b.parentElement.classList.toggle("zero",!!spots.length&&!n)}}
+// メニューが画面の下（スマホの一覧バー）からはみ出さないように、高さの上限を決めて中をスクロールさせる
+function fitMenu(){const m=$("mcM");if(!m||m.hidden)return;m.style.maxHeight="";
+  const top=m.getBoundingClientRect().top;let bottom=map.getContainer().getBoundingClientRect().bottom;
+  const side=document.querySelector("aside.side");if(side&&innerWidth<=860){const st=side.getBoundingClientRect().top;if(st>top&&st<bottom)bottom=st}
+  m.style.maxHeight=Math.max(160,Math.floor(bottom-top-10))+"px"}
+window.addEventListener("resize",()=>{try{fitMenu()}catch{}});
+// 地図の「✕」「絞り込みを解除」：よく使う絞り込み・チェーン・払い方をまとめて外す
+function clearMapFilters(){const c=clearedMapFilters();$("fm").value=c.fm;$("fn").value=c.fn;$("fh").value=c.fh;
+  try{localStorage.setItem("jpyc-chain",c.fn)}catch{}
+  $("fm").dispatchEvent(new Event("input"));try{chainUI()}catch{}try{fltCount()}catch{}
+  say("すべてのお店を表示しています",2000)}
 const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
   const d=L.DomUtil.create("div","mchips");d.id="mchips";
-  d.innerHTML=`<span class="mcTW"><button type="button" id="mcT" aria-expanded="false" aria-controls="mcM"><span aria-hidden="true">🔍</span><span id="mcL">絞る</span><span class="mcA" aria-hidden="true">▾</span></button><button type="button" id="mcX" data-m="" hidden aria-label="絞り込みを解除" title="絞り込みを解除">✕</button></span><div class="mcM" id="mcM" hidden><p class="mcH">地図に出すお店を選ぶ</p>`+MCHIPS.map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span class="mcI" aria-hidden="true">${i}</span><span class="mcTx"><span>${t}</span><small>${MCHIP_SUB[v]}</small></span><b class="mcN" data-mn="${v}" translate="no"></b></button>`).join("")+`<button type="button" data-m="" class="mcAll" hidden><span>✕ 絞り込みを解除</span></button></div>`;
+  d.innerHTML=`<span class="mcTW"><button type="button" id="mcT" aria-expanded="false" aria-controls="mcM"><span aria-hidden="true">🔍</span><span id="mcL">絞る</span><span class="mcA" aria-hidden="true">▾</span></button><button type="button" id="mcX" data-m="" hidden aria-label="絞り込みを解除" title="絞り込みを解除">✕</button></span><div class="mcM" id="mcM" hidden><p class="mcH">地図に出すお店を選ぶ</p>`+MCHIPS.map(([v,i,t])=>`<button type="button" data-m="${v}" aria-pressed="false"><span class="mcI" aria-hidden="true">${i}</span><span class="mcTx"><span>${t}</span><small>${MCHIP_SUB[v]}</small></span><b class="mcN" data-mn="${v}" translate="no"></b></button>`).join("")
+    // 対応チェーン・払い方は、一覧の絞り込み（#fn・#fh）と同じ値をここで選べるようにする
+    +`<p class="mcS" id="mcNs">対応チェーン</p><div class="mcP" role="group" aria-labelledby="mcNs">`+NETS.map(n=>`<button type="button" data-mcn="${n}" aria-pressed="false"><span translate="no">${n}</span><b class="mcN" data-mcnn="${n}" translate="no"></b></button>`).join("")+`</div>`
+    +`<p class="mcS" id="mcHs">払い方</p><div class="mcP" role="group" aria-labelledby="mcHs">`+HOWS.map(h=>`<button type="button" data-mch="${esc(h)}" aria-pressed="false"><span>${esc(h)}</span><b class="mcN" data-mchn="${esc(h)}" translate="no"></b></button>`).join("")+`</div>`
+    +`<button type="button" data-m="" class="mcAll" hidden><span>✕ 絞り込みを解除</span></button></div>`;
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);
   const close=()=>{$("mcM").hidden=true;$("mcT").setAttribute("aria-expanded","false")};
   d.addEventListener("click",e=>{
-    if(e.target.closest("#mcT")){const o=$("mcM").hidden;if(o)for(const b of $("mcM").querySelectorAll("[data-mn]")){const n=mCount(b.dataset.mn);b.textContent=n;b.parentElement.classList.toggle("zero",!n)}$("mcM").hidden=!o;$("mcT").setAttribute("aria-expanded",String(o));return}
+    if(e.target.closest("#mcT")){const o=$("mcM").hidden;if(o){for(const b of $("mcM").querySelectorAll("[data-mn]")){const n=mCount(b.dataset.mn);b.textContent=n;b.parentElement.classList.toggle("zero",!n)}mapMenuCounts()}$("mcM").hidden=!o;$("mcT").setAttribute("aria-expanded",String(o));if(o)fitMenu();return}
+    // チェーン・払い方のボタンは、押してもメニューを閉じずに組み合わせられるようにする（もう一度押すと外れる）
+    const cb=e.target.closest("[data-mcn]");
+    if(cb){const v=cb.dataset.mcn;$("fn").value=$("fn").value===v?"":v;$("fn").dispatchEvent(new Event("change",{bubbles:true}));$("fn").dispatchEvent(new Event("input",{bubbles:true}));return}
+    const hb=e.target.closest("[data-mch]");
+    if(hb){const v=hb.dataset.mch;$("fh").value=$("fh").value===v?"":v;$("fh").dispatchEvent(new Event("input",{bubbles:true}));
+      if($("fh").value){const n=filtered().length;say(n?`${v}：${n}か所を表示しています`:`${v}のお店は、いまはありません`,3000)}else say("すべてのお店を表示しています",2000);return}
     const b=e.target.closest("[data-m]");if(!b)return;close();
+    if(!b.dataset.m){clearMapFilters();return}
     $("fm").value=b.dataset.m&&b.dataset.m===$("fm").value?"":b.dataset.m;$("fm").dispatchEvent(new Event("input"));
     const mo=$("fm").value;if(!mo){say("すべてのお店を表示しています",2000);return}
     const fl=filtered(),n=fl.length,lb=(b.querySelector(".mcTx>span")||b.lastElementChild).textContent.trim();
@@ -459,7 +487,7 @@ function revealMk(s,fn){const m=markers.get(s.id);if(!m)return;
   fn(m)}
 function focusSpot(s){
   if(netMode)setNetMode(false);
-  if(!roaming(s)&&(!markers.get(s.id)||!clusters.hasLayer(markers.get(s.id)))){["fq","fp","fc","fm","fn"].forEach(i=>$(i).value="");render()}
+  if(!roaming(s)&&(!markers.get(s.id)||!clusters.hasLayer(markers.get(s.id)))){LIST_FILTER_IDS.forEach(i=>$(i).value="");render()}
   revealMk(s,mk=>{map.setView(mk.getLatLng(),17);mk.openPopup()});
 }
 // 上の検索：店名だけでなく住所・地名でも一覧を絞る。地名のときは、その場所の地図の中のお店も出す。
@@ -504,16 +532,22 @@ document.addEventListener("click",e=>{if(e.target.closest("#findClr"))clearFind(
 let nearFrom=null,meMarker=null;
 const distM=(a,b)=>{const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t,x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const fmtD=m=>m<1000?Math.round(m/10)*10+"m":(m/1000).toFixed(m<10000?1:0)+"km";
-const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value,ch=$("fn").value;return spots.filter(s=>(!ch||(s.payNet||[]).includes(ch))&&(!p||String(s.pref)===p)&&(!c||normCat(s.cat)===c)&&(!q||shopBlob(s).includes(q))&&(!mo||(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0)))};
-const NETS=["Ethereum","Polygon","Avalanche","Kaia"];
+const modeMatch=(s,mo)=>(mo==="fixed"&&!s.mobile)||(mo==="mobile"&&s.mobile)||(mo==="live"&&isLive(s))||(mo==="open"&&(isLive(s)||openState(s).k==="op"))||(mo==="fav"&&favs.has(s.id))||(mo==="new"&&isNew(s))||(mo==="promo"&&promoOn(s))||(mo==="sched"&&schedOf(s).length>0);
+const filtered=()=>{const q=norm($("fq").value),p=$("fp").value,c=$("fc").value,mo=$("fm").value,ch=$("fn").value,how=$("fh")?$("fh").value:"";return filterShops(spots,{q,p,c,mo,ch,how,catOf:s=>normCat(s.cat),blobOf:shopBlob},modeMatch)};
 const WALLETS=["HashPort Wallet","MynaWallet","MetaMask","その他のウォレット"];
 const walBadges=s=>(s.wallets||[]).filter(w=>WALLETS.includes(w)).map(w=>`<span class="wal" translate="no">👛 ${esc(w)}</span>`).join("");
 // 自分のウォレットで払えるチェーンで絞り込み（選んだチェーンは覚えておく）
 $("fn").innerHTML='<option value="">全チェーン</option>'+NETS.map(n=>`<option value="${n}">${n}で払える</option>`).join("");
+if($("fh"))$("fh").innerHTML='<option value="">すべての払い方</option>'+HOWS.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join("");
 try{const v=localStorage.getItem("jpyc-chain");if(v&&NETS.includes(v))$("fn").value=v}catch{}
 $("fn").addEventListener("change",()=>{try{localStorage.setItem("jpyc-chain",$("fn").value)}catch{};const v=$("fn").value;if(v){const n=filtered().length;say(n?`${v}で払えるお店：${n}か所（受け取りチェーンが登録されているお店だけ）`:`${v}で払えると登録されたお店は、まだありません`,4000)}});
-function chainUI(){const v=$("fn").value,row=$("chRow");if(!row)return;row.querySelectorAll("[data-ch]").forEach(b=>{const on=b.dataset.ch===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));const n=b.querySelector("i");if(n)n.textContent=spots.length?" "+spots.filter(s=>(s.payNet||[]).includes(b.dataset.ch)).length:""})}
+function chainUI(){mapChainHowUI();const v=$("fn").value,row=$("chRow");if(!row)return;row.querySelectorAll("[data-ch]").forEach(b=>{const on=b.dataset.ch===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));const n=b.querySelector("i");if(n)n.textContent=spots.length?" "+spots.filter(s=>(s.payNet||[]).includes(b.dataset.ch)).length:""})}
 $("chRow").addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(!b)return;$("fn").value=$("fn").value===b.dataset.ch?"":b.dataset.ch;$("fn").dispatchEvent(new Event("change",{bubbles:true}));$("fn").dispatchEvent(new Event("input",{bubbles:true}))});
+// 地図の「絞る」メニューのチェーン・払い方ボタンを、一覧の #fn・#fh に合わせる
+function mapChainHowUI(){const m=$("mcM");if(!m)return;const v=$("fn").value,h=$("fh")?$("fh").value:"";
+  for(const b of m.querySelectorAll("[data-mcn]")){const on=b.dataset.mcn===v;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}
+  for(const b of m.querySelectorAll("[data-mch]")){const on=b.dataset.mch===h;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}
+  mapMenuCounts()}
 chainUI();
 const payAddr=s=>typeof s.pay==="string"&&/^0x[0-9a-f]{40}$/.test(s.pay)&&s.wa===s.pay?s.pay:"";
 // 開いている場所（GitHub Pages でも Cloudflare Pages でも動くように）
@@ -607,7 +641,7 @@ function schedNow(s,now=Date.now()){if(!s||!s.mobile||stOn(s))return[];const out
 const REGIONS=[["hk","北海道・東北",1,7],["kt","関東",8,14],["cb","中部",15,23],["kk","近畿",24,30],["cg","中国",31,35],["sk","四国",36,39],["ky","九州・沖縄",40,47]];
 function rgOpen(){try{return new Set(JSON.parse(localStorage.getItem("jpyc-rg-open")||'["kt"]'))}catch{return new Set(["kt"])}}
 function groupList(f){
-  const busy=nearFrom||findState||freshMode||["fq","fp","fc","fm","fn"].some(id=>$(id)&&$(id).value);
+  const busy=nearFrom||findState||freshMode||LIST_FILTER_IDS.some(id=>$(id)&&$(id).value);
   if(busy||f.length<=15)return;
   const ul=$("list"),byId=new Map([...ul.children].map(li=>[li.querySelector("[data-go]")?.dataset.go,li]));
   const op=rgOpen(),frag=document.createDocumentFragment();
@@ -645,8 +679,12 @@ function render(){
   if(!spotsLoaded){$("cnt").innerHTML=`<span class="cntWait">読み込み中…</span>`;if(!$("list").children.length)$("list").innerHTML=`<li class="empty"><strong>読み込み中…</strong></li>`;try{paintStampNav()}catch{}return}
   fitShopsOnce();try{ownerCheck()}catch{}
   shopGuide();watchSoon();todayAuto();
-  for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on&&!!b.dataset.m);b.setAttribute("aria-pressed",on);if(!b.dataset.m)b.hidden=!$("fm").value}
-  {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcX"))$("mcX").hidden=!cur;if($("mcT")){$("mcT").classList.toggle("on",!!cur);$("mcT").firstElementChild.textContent=cur?cur[1]:"🔍";$("mcL").textContent=cur?cur[2]:"絞る"}}
+  const mfs=mapFilterState({fm:$("fm").value,fn:$("fn").value,fh:$("fh")?$("fh").value:""});
+  for(const b of document.querySelectorAll("#mchips [data-m]")){const on=b.dataset.m===$("fm").value;b.classList.toggle("on",on&&!!b.dataset.m);b.setAttribute("aria-pressed",on);if(!b.dataset.m)b.hidden=!mfs.active}
+  {const cur=MCHIPS.find(c=>c[0]===$("fm").value);if($("mcX"))$("mcX").hidden=!mfs.active;if($("mcT")){$("mcT").classList.toggle("on",mfs.active);$("mcT").firstElementChild.textContent=mfs.count===1&&cur?cur[1]:"🔍";
+    // 1つだけなら選んだ名前、2つ以上なら「絞る（数）」を出す
+    $("mcL").textContent=mfs.count>1?`絞る（${mfs.count}）`:cur?cur[2]:mfs.chain||mfs.how||"絞る"}
+  try{mapChainHowUI()}catch{}}
   for(const b of $("cats").children){const on=b.dataset.cat===$("fc").value;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)}
   const seen=new Set(),fl=filtered(),fset=new Set(fl.map(x=>x.id));renderSched(fl);
   for(const s of spots){
@@ -669,7 +707,7 @@ function render(){
   if(netMode)try{renderNet()}catch{}
   try{paintStampNav()}catch{}
 }
-["fq","fp","fc","fm","fn"].forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);
+LIST_FILTER_IDS.forEach(id=>$(id).addEventListener("input",render));$("fn").addEventListener("change",render);$("fh").addEventListener("change",render);
 let askId="",askT=0;
 $("list").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const s=spots.find(x=>x.id===b.dataset.go);if(!s)return;
   askId=e.target.closest("[data-ask]")?s.id:"";clearTimeout(askT);if(askId)askT=setTimeout(()=>{askId=""},2500);
@@ -2410,7 +2448,7 @@ $("shQD").addEventListener("toggle",async()=>{if(!$("shQD").open||$("shQR").firs
   try{const q=await loadQR(),qr=q(0,"M");qr.addData(SITE_URL);qr.make();$("shQR").innerHTML=qr.createImgTag(8,8,"JPYCツカエルMAPのQRコード")}catch{$("shQR").textContent=SITE_URL}});
 
 // ---------- スマホ：絞り込みはたたんでおき、お店の一覧をすぐ見せる ----------
-const fltIds=["fq","fp","fc","fm","fn"];
+const fltIds=LIST_FILTER_IDS;
 // 絞り込み中のときは、何で絞っているかを言葉で見せて、すぐ解除できるようにする
 function fltCount(){const on=fltIds.filter(i=>$(i).value);$("fltN").textContent=on.length;$("fltN").hidden=!on.length;
   const lab=i=>{const el=$(i);if(i==="fq")return"「"+el.value+"」";if(i==="fm"){const c=MCHIPS.find(x=>x[0]===el.value);if(c)return c[1]+" "+c[2]}const o=el.options&&el.options[el.selectedIndex];return o?o.textContent:el.value};
