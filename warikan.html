@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JPYCわりかん｜JPYCで割り勘・集金｜JPYCツカエルMAP</title>
-<meta name="description" content="飲み会やサークルの会費を、JPYCでかんたんに集金。リンクやQRを送るだけで、払った人に自動で✓が付きます。お金は幹事のウォレットに直接届きます。">
+<meta name="description" content="飲み会やサークルの会費を、JPYCでかんたんに集金。リンクやQRを送るだけで、払った人に✓が付きます。お金は幹事のウォレットに直接届きます。">
 <link rel="canonical" href="https://jpyc-map.pages.dev/warikan">
 <meta property="og:type" content="website"><meta property="og:site_name" content="JPYCツカエルMAP">
 <meta property="og:title" content="JPYCわりかん｜JPYCで割り勘・集金"><meta property="og:description" content="リンクやQRを送るだけで、JPYCで割り勘・集金。払った人に自動で✓。">
@@ -68,7 +68,7 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 
 <!-- 作る -->
 <section id="vNew" hidden>
-  <div class="bo"><div><h1>JPYCわりかん</h1><p class="say">リンクを送るだけで集金できるよ。払った人には自動で✓が付くよ！</p></div><img src="/bo-guide.webp" alt="案内するBOくん" width="90" height="92"></div>
+  <div class="bo"><div><h1>JPYCわりかん</h1><p class="say">リンクを送るだけで集金できるよ。届いたJPYCを確かめて、払った人に✓が付くよ！</p></div><img src="/bo-guide.webp" alt="案内するBOくん" width="90" height="92"></div>
   <div class="card" id="needLogin" hidden>
     <p><b>集金を作るにはログインが必要です。</b>払う人はログインなしで大丈夫です。</p>
     <p class="hint">JPYCツカエルMAPでログインしてから、このページに戻ってきてください。</p>
@@ -81,7 +81,7 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
       <button type="button" id="mTotal" aria-pressed="false">合計金額から割る</button>
     </div>
     <div id="sumBox" hidden>
-      <label for="nSum">合計金額（JPYC）</label><input id="nSum" type="number" inputmode="numeric" min="1" max="100000000" step="1" placeholder="24000">
+      <label for="nSum">合計金額（JPYC）</label><input id="nSum" type="number" inputmode="numeric" min="1" max="100000000" step="1" placeholder="例：24000">
       <label for="nUnit">1人あたりの端数</label>
       <select id="nUnit" aria-label="端数の切り上げ">
         <option value="1">1 JPYC単位で切り上げ</option>
@@ -90,8 +90,8 @@ footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
       <p class="hint">切り上げるので、集まる金額が会計より少なくなることはありません。</p>
     </div>
     <div class="two" id="amtRow">
-      <div id="eachBox"><label for="nA">1人あたり（JPYC）</label><input id="nA" type="number" inputmode="numeric" min="1" max="1000000" step="1" placeholder="3000"></div>
-      <div><label for="nC">人数</label><input id="nC" type="number" inputmode="numeric" min="1" max="100" step="1" required placeholder="8"></div>
+      <div id="eachBox"><label for="nA">1人あたり（JPYC）</label><input id="nA" type="number" inputmode="numeric" min="1" max="1000000" step="1" placeholder="例：3000"></div>
+      <div><label for="nC">人数</label><input id="nC" type="number" inputmode="numeric" min="1" max="100" step="1" required placeholder="例：8"></div>
     </div>
     <label for="nTo">受け取るウォレットのアドレス（Polygon）</label><input id="nTo" maxlength="42" required placeholder="0x…" autocomplete="off" spellcheck="false">
     <p class="hint">JPYCはこのアドレスに直接届きます。このページがお金を預かることはありません。</p>
