@@ -442,7 +442,7 @@ serial("a cached miss of an unknown shop is a 404 only after one refresh", async
 
 serial("repeated cached misses inside the refresh cooldown do not call Firestore again", async () => {
   await env(async ({ cache, clock }) => {
-    assert.ok(REFRESH_COOLDOWN_MS >= 15_000 && REFRESH_COOLDOWN_MS <= 30_000);
+    assert.ok(REFRESH_COOLDOWN_MS >= 15_000 && REFRESH_COOLDOWN_MS <= 15 * 60_000);
     const age = REFRESH_COOLDOWN_MS + 1000;
     await seedCatalog(cache, clock.t - age, [{ id: "sampleCafe", name: "サンプル喫茶" }]);
     const calls = install(allSpots, allOnline);

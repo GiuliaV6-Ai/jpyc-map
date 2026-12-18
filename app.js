@@ -1050,12 +1050,14 @@ $("form").addEventListener("submit",async e=>{
   }catch(err){console.error(err);$("fE").textContent="保存できませんでした。もう一度お試しください（"+String(err&&(err.code||err.message)||err).slice(0,120)+(Math.abs(clockOff)>60000?"・端末の時計が"+Math.round(clockOff/60000)+"分ずれています":"")+"）"}
   finally{$("fS").disabled=false}
 });
+// Firestore の1日の無料枠を使い切ったとき（太平洋時間の0時＝日本の17時ごろに戻る）
+const quotaErr=e=>/resource-exhausted|quota/i.test(String(e&&(e.code||e.message)||e));
 async function vote(id,v){
   const s=spots.find(x=>x.id===id);if(!s||!needLogin())return;
   const ok=new Set(s.ok||[]),ng=new Set(s.ng||[]);const A=v==="ok"?ok:ng,B=v==="ok"?ng:ok;
   if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
   if(v==="ok"&&ok.has(me))logStamp(s);
-  try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me));if(v==="ok"&&ok.has(me)){$("okShare").href=tsukaetaShareUrl(s);openOkNote(s)}}catch{say("記録できませんでした")}
+  try{await store.vote(id,[...ok],[...ng],v==="ok"&&ok.has(me));if(v==="ok"&&ok.has(me)){$("okShare").href=tsukaetaShareUrl(s);openOkNote(s)}}catch(e){say(quotaErr(e)?"いまアクセスが集中していて、記録できませんでした。夕方5時ごろ以降に、もう一度押してください":"記録できませんでした（"+String(e&&(e.code||e.message)||e).slice(0,60)+"）",8000)}
 }
 // ---------- BOくんのスタンプ帳：「ツカエタ」を押したお店が集まる ----------
 const RANKS=[[0,"見習い前"],[1,"見習い"],[3,"修行中"],[5,"一人前"],[10,"達人"],[20,"名人"],[50,"JPYC和尚"]];
@@ -1822,7 +1824,7 @@ $("netList").addEventListener("click",async e=>{
     if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
     const stamp=v.dataset.nv==="ok"&&ok.has(me);
     try{if(F&&DB)await F.updateDoc(F.doc(DB,"online",o.id),stamp?{ok:[...ok],ng:[...ng],okAt:F.serverTimestamp()}:{ok:[...ok],ng:[...ng]});else{o.ok=[...ok];o.ng=[...ng];if(stamp)o.okAt=Date.now();renderNet()}
-      if(stamp)say("ありがとうございます！ほかの人の参考になります")}catch(err){console.error(err);say("記録できませんでした")}}
+      if(stamp)say("ありがとうございます！ほかの人の参考になります")}catch(err){console.error(err);say(quotaErr(err)?"いまアクセスが集中していて、記録できませんでした。夕方5時ごろ以降に、もう一度押してください":"記録できませんでした",8000)}}
   if(ed){const o=onlineList.find(x=>x.id===ed.dataset.ned);if(o)openNetForm(o)}
   if(dl){if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent="本当に削除";return}
     try{if(F&&DB)await F.deleteDoc(F.doc(DB,"online",dl.dataset.ndel));else{onlineList=onlineList.filter(x=>x.id!==dl.dataset.ndel);renderNet()}say("削除しました")}catch{say("削除できませんでした")}}

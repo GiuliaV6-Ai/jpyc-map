@@ -11,10 +11,11 @@ const DATABASE = `projects/${PROJECT}/databases/(default)`;
 const LISTEN = "https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel";
 const LISTEN_MS = 12000;
 
-export const FRESH_MS = 10 * 60 * 1000;
+// Firestore の無料枠（1日5万回の読み取り）を守るため、お店ページの元データは1時間使い回す
+export const FRESH_MS = 60 * 60 * 1000;
 export const STALE_MS = 24 * 60 * 60 * 1000;
 // キャッシュに無いIDの再取得間隔。連続した見当たらないIDで Listen を連打しない。
-export const REFRESH_COOLDOWN_MS = 20 * 1000;
+export const REFRESH_COOLDOWN_MS = 10 * 60 * 1000;
 export const PUBLIC_CACHE = "public, max-age=60, s-maxage=600, stale-while-revalidate=86400";
 export const NO_STORE = "no-store";
 export const CATALOG_PATH = "/__data/catalog-v1";
