@@ -13,6 +13,8 @@ const LISTEN_MS = 12000;
 
 export const FRESH_MS = 10 * 60 * 1000;
 export const STALE_MS = 24 * 60 * 60 * 1000;
+// キャッシュに無いIDの再取得間隔。連続した見当たらないIDで Listen を連打しない。
+export const REFRESH_COOLDOWN_MS = 20 * 1000;
 export const PUBLIC_CACHE = "public, max-age=60, s-maxage=600, stale-while-revalidate=86400";
 export const NO_STORE = "no-store";
 export const CATALOG_PATH = "/__data/catalog-v1";
@@ -250,11 +252,20 @@ async function cachePutJson(cache, request, body, now) {
   try { await cache.put(request, res); } catch { /* キャッシュ不能でも応答は返す */ }
 }
 
-export async function loadCatalog({ cache, fetchImpl, origin, now }) {
+function refreshedRecently(at, now) {
+  const age = now - at;
+  return age >= 0 && age < REFRESH_COOLDOWN_MS;
+}
+
+// forceRefresh は鮮度（FRESH_MS）を無視して取り直す。
+// ただし hit.at が REFRESH_COOLDOWN_MS より新しいときは再取得しない。
+// 同時の取り直しは inflight で1本にまとめ、上流失敗時はキャッシュを上書きしない。
+export async function loadCatalog({ cache, fetchImpl, origin, now, forceRefresh = false }) {
   const key = catalogRequest(origin);
   const hit = await cacheGet(cache, key);
-  if (hit && hit.body && isFresh(hit.at, now)) {
-    return { ok: true, stale: false, catalog: hit.body, upstreamFailed: false };
+  const useCache = hit && hit.body && (forceRefresh ? refreshedRecently(hit.at, now) : isFresh(hit.at, now));
+  if (useCache) {
+    return { ok: true, stale: false, catalog: hit.body, upstreamFailed: false, fromCache: true };
   }
   const run = async () => {
     const fetchFn = fetchImpl || globalThis.fetch;
@@ -264,9 +275,9 @@ export async function loadCatalog({ cache, fetchImpl, origin, now }) {
     ]);
     if (!spots.ok || !online.ok) {
       if (hit && hit.body && isStaleOk(hit.at, now)) {
-        return { ok: true, stale: true, catalog: hit.body, upstreamFailed: true };
+        return { ok: true, stale: true, catalog: hit.body, upstreamFailed: true, fromCache: true };
       }
-      return { ok: false, stale: false, catalog: null, upstreamFailed: true };
+      return { ok: false, stale: false, catalog: null, upstreamFailed: true, fromCache: false };
     }
     const catalog = {
       spots: spots.docs.map(parseSpot).filter(s => s.id && s.name),
@@ -274,7 +285,7 @@ export async function loadCatalog({ cache, fetchImpl, origin, now }) {
       fetchedAt: now,
     };
     await cachePutJson(cache, key, catalog, now);
-    return { ok: true, stale: false, catalog, upstreamFailed: false };
+    return { ok: true, stale: false, catalog, upstreamFailed: false, fromCache: false };
   };
   if (!cache) return run();
   let p = inflight.get(cache);
