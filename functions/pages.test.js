@@ -4,7 +4,7 @@ import { createSign, generateKeyPairSync } from "node:crypto";
 import { onRequestGet as shopGet } from "./s/[id].js";
 import { onRequestGet as areaGet } from "./area/[[path]].js";
 import { onRequestGet as sitemapGet } from "./sitemap.xml.js";
-import { CATALOG_PATH, FRESH_MS, sitemapPaths, visibleSpots } from "./_lib/shops.js";
+import { CATALOG_PATH, FRESH_MS, REFRESH_COOLDOWN_MS, sitemapPaths, visibleSpots } from "./_lib/shops.js";
 import { onRequestGet as checkLinks } from "./api/check-links.js";
 import { clearAdminKeyCache } from "./_lib/admin-auth.js";
 import { isPublicHttpUrl, classifyStatus, checkOne, collectTargets, parsePage } from "./_lib/links.js";
@@ -134,6 +134,33 @@ function install(spots, online, reviews) {
 const allSpots = () => json(200, { documents: [cafe, shop] });
 const allOnline = () => json(200, { documents: [net] });
 const quota = () => json(429, quotaBody);
+const newShop = doc("spots", "newSampleShop", {
+  name: S("新規サンプル店"), addr: S("東京都サンプル区8-8"), cat: S("小売・ショップ"), how: S("店頭でQR"), pref: I(13), payNet: A(["Polygon"]),
+});
+
+function postedCollections(calls) {
+  const cols = [];
+  for (const c of calls) {
+    if (!c.init || c.init.method !== "POST") continue;
+    const raw = String(c.init.body || "");
+    const part = raw.split("req0___data__=")[1];
+    if (!part) continue;
+    const msg = JSON.parse(decodeURIComponent(part));
+    cols.push(msg.addTarget.query.structuredQuery.from[0].collectionId);
+  }
+  return cols;
+}
+async function seedCatalog(cache, at, spots) {
+  const catalog = { fetchedAt: at, spots, online: [] };
+  await cache.put(new Request(ORIGIN + CATALOG_PATH), new Response(JSON.stringify(catalog), {
+    status: 200,
+    headers: { "content-type": "application/json", "x-fetched-at": String(at) },
+  }));
+}
+async function catalogBody(cache) {
+  const stored = await cache.match(new Request(ORIGIN + CATALOG_PATH));
+  return { at: stored.headers.get("x-fetched-at"), body: await stored.json() };
+}
 
 async function getShop(id) {
   return shopGet({ params: { id }, request: req("/s/" + encodeURIComponent(id)) });
@@ -367,6 +394,116 @@ serial("a missing shop is a 404 only after a successful read", async () => {
     const html = await missing.text();
     assert.match(html, /お店が見つかりませんでした/);
     assert.match(html, /noindex,follow/);
+  });
+});
+
+serial("a cached catalog miss refreshes and renders a newly registered shop", async () => {
+  await env(async ({ cache, clock }) => {
+    const age = REFRESH_COOLDOWN_MS + 1000;
+    await seedCatalog(cache, clock.t - age, [{ id: "sampleCafe", name: "サンプル喫茶" }]);
+    const calls = install(() => json(200, { documents: [cafe, newShop] }), allOnline);
+    const res = await getShop("newSampleShop");
+    const html = await res.text();
+    assert.equal(res.status, 200);
+    assert.match(html, /新規サンプル店/);
+    assert.match(html, /property="og:title" content="新規サンプル店｜/);
+    assert.match(html, /name="robots" content="index,follow"/);
+    const cols = postedCollections(calls);
+    assert.deepEqual(cols.filter(c => c === "spots"), ["spots"]);
+    assert.deepEqual(cols.filter(c => c === "online"), ["online"]);
+    const stored = await catalogBody(cache);
+    assert.equal(stored.at, String(clock.t));
+    assert.ok(stored.body.spots.some(s => s.id === "newSampleShop" && s.name === "新規サンプル店"));
+    assert.ok(stored.body.spots.some(s => s.id === "sampleCafe"));
+  });
+});
+
+serial("a cached miss of an unknown shop is a 404 only after one refresh", async () => {
+  await env(async ({ cache, clock }) => {
+    const age = REFRESH_COOLDOWN_MS + 1000;
+    await seedCatalog(cache, clock.t - age, [{ id: "sampleCafe", name: "サンプル喫茶" }]);
+    const calls = install(allSpots, allOnline);
+    const missing = await getShop("missingShop");
+    const html = await missing.text();
+    assert.equal(missing.status, 404);
+    assert.match(missing.headers.get("cache-control"), /no-store/);
+    assert.match(html, /お店が見つかりませんでした/);
+    assert.match(html, /noindex,follow/);
+    const cols = postedCollections(calls);
+    assert.deepEqual(cols.filter(c => c === "spots"), ["spots"]);
+    assert.deepEqual(cols.filter(c => c === "online"), ["online"]);
+    assert.equal(cols.includes("reviews"), false);
+    const stored = await catalogBody(cache);
+    assert.equal(stored.at, String(clock.t));
+    assert.equal(stored.body.spots.some(s => s.id === "missingShop"), false);
+    assert.equal(cache._map.has(ORIGIN + "/s/missingShop"), false);
+  });
+});
+
+serial("repeated cached misses inside the refresh cooldown do not call Firestore again", async () => {
+  await env(async ({ cache, clock }) => {
+    assert.ok(REFRESH_COOLDOWN_MS >= 15_000 && REFRESH_COOLDOWN_MS <= 30_000);
+    const age = REFRESH_COOLDOWN_MS + 1000;
+    await seedCatalog(cache, clock.t - age, [{ id: "sampleCafe", name: "サンプル喫茶" }]);
+    const calls = install(allSpots, allOnline);
+    const first = await getShop("missingShop");
+    assert.equal(first.status, 404);
+    assert.match(first.headers.get("cache-control"), /no-store/);
+    assert.deepEqual(postedCollections(calls).filter(c => c === "spots"), ["spots"]);
+
+    clock.t += REFRESH_COOLDOWN_MS - 1;
+    const again = await getShop("missingShop");
+    assert.equal(again.status, 404);
+    assert.match(again.headers.get("cache-control"), /no-store/);
+    const other = await getShop("otherMissing");
+    assert.equal(other.status, 404);
+    assert.match(await other.text(), /お店が見つかりませんでした/);
+    assert.deepEqual(postedCollections(calls).filter(c => c === "spots"), ["spots"]);
+    assert.deepEqual(postedCollections(calls).filter(c => c === "online"), ["online"]);
+
+    clock.t += 1;
+    const later = await getShop("stillMissing");
+    assert.equal(later.status, 404);
+    assert.match(later.headers.get("cache-control"), /no-store/);
+    assert.deepEqual(postedCollections(calls).filter(c => c === "spots"), ["spots", "spots"]);
+  });
+});
+
+serial("concurrent cached misses share one catalog refresh", async () => {
+  await env(async ({ cache, clock }) => {
+    const age = REFRESH_COOLDOWN_MS + 1000;
+    await seedCatalog(cache, clock.t - age, [{ id: "sampleCafe", name: "サンプル喫茶" }]);
+    const calls = install(allSpots, allOnline);
+    const [a, b] = await Promise.all([getShop("missingShop"), getShop("otherMissing")]);
+    assert.equal(a.status, 404);
+    assert.equal(b.status, 404);
+    assert.match(a.headers.get("cache-control"), /no-store/);
+    assert.match(b.headers.get("cache-control"), /no-store/);
+    const cols = postedCollections(calls);
+    assert.deepEqual(cols.filter(c => c === "spots"), ["spots"]);
+    assert.deepEqual(cols.filter(c => c === "online"), ["online"]);
+  });
+});
+
+serial("a cached catalog miss redirects to the map when the refresh fails", async () => {
+  await env(async ({ cache, clock }) => {
+    const age = REFRESH_COOLDOWN_MS + 1000;
+    const seededAt = clock.t - age;
+    await seedCatalog(cache, seededAt, [{ id: "sampleCafe", name: "サンプル喫茶" }]);
+    const calls = install(quota, quota);
+    const res = await getShop("newSampleShop");
+    assert.equal(res.status, 302);
+    assert.equal(res.headers.get("location"), ORIGIN + "/#spot-newSampleShop");
+    assert.match(res.headers.get("cache-control"), /no-store/);
+    assert.equal(res.status === 404, false);
+    assert.equal(await res.text(), "");
+    const cols = postedCollections(calls);
+    assert.deepEqual(cols.filter(c => c === "spots"), ["spots"]);
+    assert.deepEqual(cols.filter(c => c === "online"), ["online"]);
+    const stored = await catalogBody(cache);
+    assert.equal(stored.at, String(seededAt));
+    assert.equal(stored.body.spots.some(s => s.id === "newSampleShop"), false);
+    assert.equal(cache._map.has(ORIGIN + "/s/newSampleShop"), false);
   });
 });
 
