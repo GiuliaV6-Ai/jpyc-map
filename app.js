@@ -1436,7 +1436,7 @@ const localStore=()=>{
 async function fireStore(cfg){
   const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
   const [{initializeApp},AU,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
-  const app=initializeApp(cfg),auth=AU.getAuth(app),db=F.getFirestore(app),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
+  const app=initializeApp(cfg),auth=AU.getAuth(app),db=(()=>{try{return F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){console.warn(e);return F.getFirestore(app)}})(),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
   window.__A={AU,auth};
   // 店主：看板を立てた人が「私の店」にその看板を選んでいるときだけ「店主にメッセージ」を出す
   F.onSnapshot(F.query(F.collection(db,"users"),F.where("shopId","!=","")),snap=>{owners=new Map(snap.docs.map(d=>[d.id,d.data().shopId]));render()},e=>console.error(e));
@@ -1632,6 +1632,7 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
   {v:"2026-12-18",d:"2026年12月18日",items:[
+    ["⚡","地図を軽く","地図やお店の一覧を、前より少ない通信で読むようにしました。開くのが速くなり、たくさんの人が見ても止まりにくくなります。"],
     ["🛍️","ネットのお店もスタンプに","ネットのお店で押した「ツカエタ」も、スタンプ帳・称号・記念SBTの数に入るようになりました。"],
     ["🤝","トップに「縁がつながる地図」","一覧のいちばん上に、ツカエルMAPの想いを出しました。「たたむ」で小さくできます。"],
     ["🤝","ツカエルMAPの想い","お客さんとお店、お客さんとお客さん、お店とお店。JPYCをきっかけに生まれる縁を、ぜんぶつなげる地図をめざしています。「≡ メニュー」の「🤝 ツカエルMAPの想い」から読めます。"],
@@ -2027,17 +2028,19 @@ if(new URLSearchParams(location.search).get("guide")==="shop"){history.replaceSt
 
 // ---- オンライン中の人（ログインしてページを見ている人。3分以内）
 // 書き込みはページを開いている間だけ、2分に1回まで（無料枠の範囲）
-const ONLINE_MS=180000;let online=[],presTimer=null,presUnsub=null;
+const ONLINE_MS=360000;let online=[],presTimer=null,presUnsub=null;
 const hideMe=()=>{try{return localStorage.getItem("jpyc-hide-online")==="1"}catch{return false}};
 async function beat(){
   if(!F||!DB||!me||!profile.name||hideMe()||document.hidden)return;
   try{await F.setDoc(F.doc(DB,"presence",me),{name:profile.name,xh:profile.xh||"",at:F.serverTimestamp()})}catch(e){/* 2分以内の再送などは無視 */}
 }
+// ログインしていない人は、チャットの未読とオンライン人数を読まない（データベースの読み込みを減らす）
+function stopWatchAll(){try{if(unsubL){unsubL();unsubL=null;lounge=[];firstL=true}}catch{}try{if(presUnsub){presUnsub();presUnsub=null;online=[]}}catch{}clearInterval(presTimer);presTimer=null;try{onlUI()}catch{}try{badge()}catch{}}
 function startPresence(){
   if(!F||!DB)return;
   if(!presUnsub)presUnsub=F.onSnapshot(F.query(F.collection(DB,"presence"),F.where("at",">",F.Timestamp.fromMillis(Date.now()-ONLINE_MS)),F.orderBy("at","desc"),F.limit(60)),snap=>{
     online=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));onlUI()},e=>console.error(e));
-  clearInterval(presTimer);presTimer=setInterval(()=>{beat();onlUI()},120000);beat();
+  clearInterval(presTimer);presTimer=setInterval(()=>{beat();onlUI()},300000);beat();
 }
 function onlUI(){
   const now=Date.now(),act=online.filter(o=>o.at&&now-ms(o.at)<ONLINE_MS);
@@ -2278,7 +2281,7 @@ function startAuth(){
         watchDMToast();badge();if(view.type==="inbox")renderInbox();
       },e=>console.error(e));
     }
-    showProfile();authUI();modeText();badge();render();watchReports();startWatch();startPresence();if(me)tryJoin();roomSeenAt={};
+    showProfile();authUI();modeText();badge();render();watchReports();if(me){startWatch();startPresence();tryJoin()}else stopWatchAll();roomSeenAt={};
     if(me)loadMySbt().then(()=>{paintStampNav();if($("stS").classList.contains("open"))renderSbt()});
     if(me)pendingClaim();
     if($("chat").classList.contains("open"))openChat(view.type==="dm"?{type:"lounge"}:view);
@@ -2465,7 +2468,7 @@ $("imgPvX").onclick=clearImg;
 // 送った直後は、まだサーバーに届いていないことがあるので、少し待って何度か読み直す
 async function fetchImg(id){
   for(let k=0;k<5;k++){
-    try{const d=await F.getDoc(F.doc(DB,"imgs",id));if(d.exists()){const x=d.data();if((x.t==="webp"||x.t==="jpeg")&&typeof x.b64==="string"&&/^[A-Za-z0-9+/=]+$/.test(x.b64))return `data:image/${x.t};base64,${x.b64}`;return null}}catch(e){if(e&&e.code==="permission-denied"&&k>=2)return null}
+    try{const ref=F.doc(DB,"imgs",id);let d=null;try{d=await F.getDocFromCache(ref)}catch{}if(!d||!d.exists())d=await F.getDoc(ref);if(d.exists()){const x=d.data();if((x.t==="webp"||x.t==="jpeg")&&typeof x.b64==="string"&&/^[A-Za-z0-9+/=]+$/.test(x.b64))return `data:image/${x.t};base64,${x.b64}`;return null}}catch(e){if(e&&e.code==="permission-denied"&&k>=2)return null}
     await new Promise(r=>setTimeout(r,1200*(k+1)));
   }
   return null;
