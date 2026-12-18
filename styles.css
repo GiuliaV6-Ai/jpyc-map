@@ -1382,3 +1382,23 @@ html.dark .top #chatB:hover{background:#2c3144;border-color:#cfd2da}
 html.dark .mcS{border-top-color:#3a3e4d}
 html.dark .mchips .mcM .mcP button.on{background:var(--sign);color:#000}
 .leaflet-top.leaflet-left:has(#mcM:not([hidden])){z-index:1001}
+
+/* 店主のおすすめ */
+.pop .recB{margin-top:8px;padding:8px;border:2px solid #111;border-radius:6px;background:#fff8d6}
+.pop .recH{margin:0 0 6px;font-size:12px;font-weight:800}
+.pop .recL{display:flex;flex-direction:column;gap:4px}
+.pop .recC{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:4px 8px;border:1.5px solid #111;border-radius:4px;background:#fff;color:#111;font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.pop .recC b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop .recC small{opacity:.7;font-size:11px}
+.pop .recEB{background:#ffd400;color:#000;font-weight:800}
+html.dark .pop .recB{background:#2a2614;border-color:#f2f2ee}
+html.dark .pop .recC{background:#1d1d1b;color:#f2f2ee;border-color:#f2f2ee}
+.rcT{margin:8px 0 4px;font-size:13px}
+.rcSel,.rcL{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column;gap:4px}
+.rcSel li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1.5px solid currentColor;border-radius:4px;font-size:14px}
+.rcSel li.note2,.rcL li.note2{border:0;padding:4px 0;opacity:.7;font-size:13px}
+.rcSel button{border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;padding:2px 6px}
+.rcL{max-height:240px;overflow:auto}
+.rcL button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:8px;border:1.5px solid #888;border-radius:4px;background:transparent;color:inherit;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.rcL button:disabled{opacity:.4;cursor:default}
+.rcL small{opacity:.7;white-space:nowrap}

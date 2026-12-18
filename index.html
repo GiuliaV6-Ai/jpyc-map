@@ -58,7 +58,7 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
-<link rel="stylesheet" href="styles.css?v=309">
+<link rel="stylesheet" href="styles.css?v=310">
 
 </head>
 <body>
@@ -293,6 +293,19 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
     <button type="button" class="btn alt" id="seAdd">＋ 出店予定を追加</button>
     <p class="err" id="seE" role="alert"></p>
     <div class="acts"><button type="button" class="btn alt" id="seX">やめる</button><button type="button" class="btn hot" id="seGo">保存する</button></div>
+  </div>
+</div>
+<div class="sheet" id="rcS" role="dialog" aria-modal="true" aria-labelledby="rcH">
+  <div class="card fdCard rcCard">
+    <h2 class="dela" id="rcH">🤝 おすすめのお店</h2>
+    <p class="hint" id="rcN" translate="no"></p>
+    <p class="hint small">お付き合いのあるお店や、好きなお店を3つまで紹介できます。このお店の看板に「店主のおすすめ」として出ます。地図のお店もネットのお店も選べます。</p>
+    <p class="rcT">選んだお店 <b id="rcC">0 / 3</b></p>
+    <ul class="rcSel" id="rcSel"></ul>
+    <label class="fld"><span>お店を探す</span><input id="rcQ" type="search" placeholder="店名や地名" autocomplete="off"></label>
+    <ul class="rcL" id="rcL"></ul>
+    <p class="err" id="rcE" role="alert"></p>
+    <div class="acts"><button type="button" class="btn alt" id="rcX">やめる</button><button type="button" class="btn hot" id="rcGo">保存する</button></div>
   </div>
 </div>
 <div class="sheet" id="imS" role="dialog" aria-modal="true" aria-labelledby="imH">
@@ -682,12 +695,12 @@ try{if(localStorage.getItem("jpyc-big")==="1")document.documentElement.classList
 </form>
 </div>
 
-<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=309"><\/script>')})()</script>
-<script src="i18n.js?v=309"></script>
+<script>/* 韓国語のときだけ韓国語の辞書を読み込む（ほかの言語では読み込まない） */(function(){var L=["ja","en","ko"],l="ja";try{var q=new URLSearchParams(location.search).get("lang"),s=localStorage.getItem("jpyc-lang"),n=navigator.language||"ja";l=L.indexOf(q)>=0?q:(L.indexOf(s)>=0?s:(/^ja/i.test(n)?"ja":/^ko/i.test(n)?"ko":"en"))}catch(e){}if(l==="ko")document.write('<script src="i18n-ko.js?v=310"><\/script>')})()</script>
+<script src="i18n.js?v=310"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.min.js"></script>
 <script defer src="config.js"></script>
-<script type="module" src="app.js?v=309"></script>
+<script type="module" src="app.js?v=310"></script>
 <!-- Cloudflare Web Analytics（Cookieを使わないアクセス数の集計） --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "70cec470b04446c6943365e98f567f1c"}'></script>
 </body>
 </html>

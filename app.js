@@ -587,6 +587,39 @@ function trustHtml(s){
   const pop=`<button type="button" class="trustB" data-pop="${esc(s.id)}">🖨️ 店頭POPを作る</button>`;
   return `<div class="trust">${own}${fix}${pop}</div>`;
 }
+// ---- 店主のおすすめ：お店がほかのJPYCのお店を紹介する（お店とお店の縁）。店主確認済みのお店だけ出す
+const recKey=x=>typeof x==="string"&&/^[so]:[A-Za-z0-9_-]{1,40}$/.test(x);
+function recItems(s){if(!s||!s.ov||!Array.isArray(s.rec))return[];const out=[];
+  for(const k of s.rec.filter(recKey).slice(0,3)){const id=k.slice(2);
+    if(k[0]==="s"){const x=spots.find(y=>y.id===id);if(x&&x.id!==s.id)out.push({k,kind:"s",x})}
+    else{const x=(onlineList||[]).find(y=>y.id===id);if(x)out.push({k,kind:"o",x})}}
+  return out}
+function recHtml(s){const it=recItems(s);if(!it.length)return"";
+  return `<div class="recB"><p class="recH">🤝 店主のおすすめ</p><div class="recL">${it.map(i=>`<button type="button" class="recC" data-rgo="${esc(i.k)}"><span aria-hidden="true">${i.kind==="s"?catSt(normCat(i.x.cat))[1]:"🛍️"}</span><b translate="no">${esc(i.x.name)}</b><small>${i.kind==="s"?esc((PREFS[i.x.pref-1]||"").replace(/[都府県]$/,"")):"ネット"}</small></button>`).join("")}</div></div>`}
+function goRec(k){if(!recKey(k))return;const id=k.slice(2);
+  if(k[0]==="s"){const x=spots.find(y=>y.id===id);if(x){map.closePopup();if(netMode)setNetMode(false);focusSpot(x)}}
+  else{map.closePopup();setNetMode(true);netOpen.add(id);renderNet();setTimeout(()=>{const li=$("netList").querySelector(`[data-nx="${CSS.escape(id)}"]`);if(li)li.closest("li").scrollIntoView({behavior:"smooth",block:"center"})},120)}}
+let rcSpot=null,rcSel=[];
+function openRecEd(s){if(!s)return;rcSpot=s;rcSel=(Array.isArray(s.rec)?s.rec:[]).filter(recKey).slice(0,3);
+  $("rcN").textContent=s.name;$("rcE").textContent="";$("rcQ").value="";rcDraw();$("rcS").classList.add("open")}
+function rcName(k){const id=k.slice(2),x=k[0]==="s"?spots.find(y=>y.id===id):(onlineList||[]).find(y=>y.id===id);return x?x.name:"（見つかりません）"}
+function rcDraw(){
+  $("rcSel").innerHTML=rcSel.length?rcSel.map(k=>`<li><span translate="no">${k[0]==="s"?"📍":"🛍️"} ${esc(rcName(k))}</span><button type="button" data-rcx="${esc(k)}" aria-label="外す">✕</button></li>`).join(""):'<li class="note2">まだ選ばれていません。</li>';
+  $("rcC").textContent=`${rcSel.length} / 3`;
+  const q=norm($("rcQ").value||"").toLowerCase();
+  const pool=[...spots.filter(x=>x.id!==rcSpot.id).map(x=>({k:"s:"+x.id,n:x.name,sub:PREFS[x.pref-1]||"",t:x.name+(x.addr||"")})),...(onlineList||[]).map(x=>({k:"o:"+x.id,n:x.name,sub:"ネット",t:x.name+(x.genre||"")}))]
+    .filter(o=>!rcSel.includes(o.k)&&(!q||norm(o.t).toLowerCase().includes(q)));
+  $("rcL").innerHTML=q?(pool.length?pool.slice(0,30).map(o=>`<li><button type="button" data-rca="${esc(o.k)}"${rcSel.length>=3?" disabled":""}><span translate="no">${o.k[0]==="s"?"📍":"🛍️"} ${esc(o.n)}</span><small>${esc(o.sub)}</small></button></li>`).join(""):'<li class="note2">見つかりませんでした。</li>'):'<li class="note2">店名や地名を入れると、候補が出ます。</li>'}
+$("rcQ").addEventListener("input",rcDraw);
+$("rcS").addEventListener("click",e=>{if(e.target.id==="rcS"){$("rcS").classList.remove("open");return}
+  const a=e.target.closest("[data-rca]"),x=e.target.closest("[data-rcx]");
+  if(a&&rcSel.length<3&&recKey(a.dataset.rca)){rcSel.push(a.dataset.rca);$("rcQ").value="";rcDraw()}
+  if(x){rcSel=rcSel.filter(k=>k!==x.dataset.rcx);rcDraw()}});
+$("rcX").onclick=()=>$("rcS").classList.remove("open");
+$("rcGo").onclick=async()=>{if(!rcSpot)return;const b=$("rcGo");b.disabled=true;$("rcE").textContent="保存しています…";
+  try{await store.update(rcSpot.id,{rec:rcSel.slice(0,3),ck:Math.round(srvNow())});$("rcS").classList.remove("open");say(rcSel.length?`おすすめのお店を保存しました（${rcSel.length}件）`:"おすすめのお店を外しました",3000)}
+  catch(e){$("rcE").textContent="保存できませんでした。もう一度お試しください（"+(e.code||e.message||e)+"）"}
+  finally{b.disabled=false}};
 function popHtml(s){
   const ok=s.ok||[],ng=s.ng||[],mine=me&&s.by===me,u=typeof s.url==="string"&&/^https:\/\//.test(s.url)?s.url:"";
   const gm="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s.lat+","+s.lng);
@@ -607,7 +640,9 @@ function popHtml(s){
   <div class="row vote"><button data-v="ok" data-id="${esc(s.id)}" class="${ok.includes(me)?"on":""}">ツカエタ ${ok.length}</button><button data-v="ng" data-id="${esc(s.id)}" class="${ng.includes(me)?"on":""}">ツカエナカッタ ${ng.length}</button></div>
   ${payAddr(s)?`<div class="row"><button class="payb" data-pay="${esc(s.id)}">JPYCで払う（QR）</button></div>`:""}
   <div class="row"><a class="go" href="${esc(goUrl(s))}" target="_blank" rel="noopener">ここへ行く（経路）</a></div>
+  ${recHtml(s)}
   ${trustHtml(s)}
+  ${s.ov&&(mine||admin)?`<div class="row"><button class="recEB" data-rce="${esc(s.id)}">🤝 おすすめのお店を選ぶ</button></div>`:""}
   ${!s.feed&&(mine||admin)&&s.mobile?`<div class="row"><button class="schEB" data-sche="${esc(s.id)}">📅 出店予定を編集</button></div>`:""}
   ${(mine||admin)?`<div class="row"><button data-e="${esc(s.id)}">編集</button><button data-d="${esc(s.id)}">削除</button></div>`:""}
   <details class="more"><summary>くわしく（口コミ・お店の情報）</summary>
@@ -731,6 +766,8 @@ map.on("popupopen",e=>{
   if(cp){const s=spots.find(x=>x.id===cp.dataset.cp);if(s){navigator.clipboard.writeText(spotUrl(s)).then(()=>say("リンクをコピーしました")).catch(()=>say(spotUrl(s),8000))}}
   if(rpb){const s=spots.find(x=>x.id===rpb.dataset.rp);if(s)openReport(s)}
   if(fx){const s=spots.find(x=>x.id===fx.dataset.fix);if(s)openReport(s,"fix")}
+  const rgo=ev.target.closest("[data-rgo]");if(rgo)goRec(rgo.dataset.rgo);
+  const rce=ev.target.closest("[data-rce]");if(rce){map.closePopup();openRecEd(spots.find(s=>s.id===rce.dataset.rce))}
   const popb=ev.target.closest("[data-pop]");if(popb){const s=spots.find(x=>x.id===popb.dataset.pop);if(s)openPopSign(s)}
   const own=ev.target.closest("[data-claim]"),inv=ev.target.closest("[data-clinv]");
   if(own){const s=spots.find(x=>x.id===own.dataset.claim);if(s)openClaim(s)}
@@ -1572,6 +1609,7 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
   {v:"2026-12-18",d:"2026年12月18日",items:[
+    ["🤝","店主のおすすめ","オーナー確認済みのお店は、ほかのJPYCのお店を3つまで看板で紹介できるようになりました。お店とお店の縁を、お客さんにもつなげます。看板の「🤝 おすすめのお店を選ぶ」から選べます。"],
     ["🆕","「新着」をひとつに","新しいお店は、一覧の上の「🆕 新着」と、地図の「絞る」の「新着」で見られます。都道府県を選んでおく通知は「🔔 お店が増えたらお知らせ」という名前にしました。"]]},
   {v:"2026-12-17b",d:"2026年12月17日",items:[
     ["🏅","カエルBOの記念SBT","「スタンプ帳」から、カエルBOの記念SBT（ブロンズ：1店舗／シルバー：3店舗／ゴールド：5店舗）を申請できるようになりました。Polygon上の譲渡できない記念トークンで、申請すると運営から順にお届けします。"],
