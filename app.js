@@ -1061,7 +1061,8 @@ async function vote(id,v){
 }
 // ---------- BOくんのスタンプ帳：「ツカエタ」を押したお店が集まる ----------
 const RANKS=[[0,"見習い前"],[1,"見習い"],[3,"修行中"],[5,"一人前"],[10,"達人"],[20,"名人"],[50,"JPYC和尚"]];
-const stampSpots=extra=>{const a=me?spots.filter(x=>(x.ok||[]).includes(me)):[];if(extra&&!a.some(x=>x.id===extra.id))a.unshift(extra);return a};
+// スタンプ帳：地図のお店とネットのお店、両方の「ツカエタ」
+const stampSpots=extra=>{const a=me?spots.filter(x=>(x.ok||[]).includes(me)):[];if(me)for(const o of (typeof onlineList!=="undefined"&&onlineList)||[])if((o.ok||[]).includes(me))a.push({id:o.id,name:o.name,net:true});if(extra&&!a.some(x=>x.id===extra.id))a.unshift(extra);return a};
 function rankOf(n){let r=RANKS[0],nx=null;for(const x of RANKS){if(n>=x[0])r=x;else{nx=x;break}}return{r,nx}}
 // ---- 称号（アプリ内。自分の登録・ツカエタ・都道府県・報告の数から計算）
 const TITLES=[
@@ -1083,7 +1084,7 @@ function openStamps(){
     :`すごい！「${esc(r[1])}」だ。もう教えることはないよ…。`;
   $("stSum").innerHTML=`<span><b>${n}</b>軒</span><span><b>${pref}</b>都道府県</span><span class="rk">${esc(r[1])}</span>`+(nx?`<i class="bar"><i style="width:${Math.round(100*(n-r[0])/(nx[0]-r[0]))}%"></i></i>`:"");
   const empty=Math.max(nx?nx[0]-n:0,n%5?5-n%5:0,n?0:3);
-  $("stL").innerHTML=a.map((x,i)=>`<li><button type="button" class="st" data-stg="${esc(x.id)}" style="--r:${(i*37%13)-6}deg"><span translate="no">${esc(x.name)}</span><small>${esc((PREFS[x.pref-1]||"").replace(/[都府県]$/,""))}</small></button></li>`).join("")
+  $("stL").innerHTML=a.map((x,i)=>`<li><button type="button" class="st" data-stg="${esc(x.id)}" style="--r:${(i*37%13)-6}deg"><span translate="no">${esc(x.name)}</span><small>${x.net?"🛍️ ネット":esc((PREFS[x.pref-1]||"").replace(/[都府県]$/,""))}</small></button></li>`).join("")
     +Array.from({length:empty},()=>'<li><span class="st no" aria-hidden="true"></span></li>').join("");
   $("stShare").href=xPostUrl(stampBookShareText({count:n,rank:r[1],lang:shareLang()}),SITE_URL);
   $("stShare").hidden=!n;$("stCert").hidden=!n;renderTitles();if(myRepN===null)loadMyRep().then(()=>{if($("stS").classList.contains("open"))renderTitles()});
@@ -1308,7 +1309,7 @@ $("ivN").addEventListener("input",()=>{$("ivT").value=ivText($("ivN").value.trim
 $("ivX").onclick=()=>$("ivS").classList.remove("open");$("ivS").addEventListener("click",e=>{if(e.target.id==="ivS")$("ivS").classList.remove("open")});
 $("ivCp").onclick=async()=>{try{await navigator.clipboard.writeText($("ivT").value);say("文面をコピーしました")}catch{$("ivT").select();say("文面を選びました。コピーしてください")}};
 $("ivSv").onclick=()=>saveCanvas($("ivC"),"jpyc-osusume.png");
-$("stpB").onclick=openStamps;$("stX").onclick=closeStamps;$("stS").addEventListener("click",e=>{if(e.target.id==="stS"){closeStamps();return}const g=e.target.closest("[data-stg]");if(g){const x=spots.find(y=>y.id===g.dataset.stg);if(x){closeStamps();focusSpot(x)}}});
+$("stpB").onclick=openStamps;$("stX").onclick=closeStamps;$("stS").addEventListener("click",e=>{if(e.target.id==="stS"){closeStamps();return}const g=e.target.closest("[data-stg]");if(g){const x=spots.find(y=>y.id===g.dataset.stg);if(x){closeStamps();focusSpot(x)}else if((onlineList||[]).some(o=>o.id===g.dataset.stg)){closeStamps();goRec("o:"+g.dataset.stg)}}});
 $("okStB").onclick=()=>{const f=$("okStB").dataset.first;closeOk();f?openCert():openStamps()};
 // 「ツカエタ」のあとに一言（お店の掲示板に残ります）
 let okSpot=null;
@@ -1631,6 +1632,7 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
   {v:"2026-12-18",d:"2026年12月18日",items:[
+    ["🛍️","ネットのお店もスタンプに","ネットのお店で押した「ツカエタ」も、スタンプ帳・称号・記念SBTの数に入るようになりました。"],
     ["🤝","トップに「縁がつながる地図」","一覧のいちばん上に、ツカエルMAPの想いを出しました。「たたむ」で小さくできます。"],
     ["🤝","ツカエルMAPの想い","お客さんとお店、お客さんとお客さん、お店とお店。JPYCをきっかけに生まれる縁を、ぜんぶつなげる地図をめざしています。「≡ メニュー」の「🤝 ツカエルMAPの想い」から読めます。"],
     ["🤝","店主のおすすめ","オーナー確認済みのお店は、ほかのJPYCのお店を3つまで看板で紹介できるようになりました。お店とお店の縁を、お客さんにもつなげます。看板の「🤝 おすすめのお店を選ぶ」から選べます。"],
@@ -1840,7 +1842,7 @@ $("netList").addEventListener("click",async e=>{
     if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
     const stamp=v.dataset.nv==="ok"&&ok.has(me);
     try{if(F&&DB)await F.updateDoc(F.doc(DB,"online",o.id),stamp?{ok:[...ok],ng:[...ng],okAt:F.serverTimestamp()}:{ok:[...ok],ng:[...ng]});else{o.ok=[...ok];o.ng=[...ng];if(stamp)o.okAt=Date.now();renderNet()}
-      if(stamp)say("ありがとうございます！ほかの人の参考になります")}catch(err){console.error(err);say(quotaErr(err)?"いまアクセスが集中していて、記録できませんでした。夕方5時ごろ以降に、もう一度押してください":"記録できませんでした",8000)}}
+      if(stamp)say("ありがとうございます！スタンプ帳にスタンプが1つたまりました",4000)}catch(err){console.error(err);say(quotaErr(err)?"いまアクセスが集中していて、記録できませんでした。夕方5時ごろ以降に、もう一度押してください":"記録できませんでした",8000)}}
   if(ed){const o=onlineList.find(x=>x.id===ed.dataset.ned);if(o)openNetForm(o)}
   if(dl){if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent="本当に削除";return}
     try{if(F&&DB)await F.deleteDoc(F.doc(DB,"online",dl.dataset.ndel));else{onlineList=onlineList.filter(x=>x.id!==dl.dataset.ndel);renderNet()}say("削除しました")}catch{say("削除できませんでした")}}

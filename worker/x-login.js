@@ -547,9 +547,14 @@ async function tip(req, env) {
 // ログインした人の「ツカエタ」件数を看板から数え、足りている階級だけを受け付ける。
 // 文書IDは「階級_ウォレット」なので、同じアドレスへの同じ階級の二重申請は保存されない。
 // 同じアカウントからの同じ階級も、先に届いていれば受け付けない。
+// 地図のお店とネットのお店、両方の「ツカエタ」を数える
 async function countOkSpots(tok, uid) {
+  const [a, b] = await Promise.all([countOkIn(tok, uid, "spots"), countOkIn(tok, uid, "online")]);
+  return a + b;
+}
+async function countOkIn(tok, uid, col) {
   const r = await fetch(`${FS}:runAggregationQuery`, { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" },
-    body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: "spots" }], where: { fieldFilter: { field: { fieldPath: "ok" }, op: "ARRAY_CONTAINS", value: { stringValue: uid } } } }, aggregations: [{ alias: "n", count: {} }] } }) });
+    body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: col }], where: { fieldFilter: { field: { fieldPath: "ok" }, op: "ARRAY_CONTAINS", value: { stringValue: uid } } } }, aggregations: [{ alias: "n", count: {} }] } }) });
   if (!r.ok) throw new Error("count " + r.status);
   const j = await r.json();
   return +((((j[0] || {}).result || {}).aggregateFields || {}).n || {}).integerValue || 0;
