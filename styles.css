@@ -1370,3 +1370,15 @@ html.dark .top #chatB:hover{background:#2c3144;border-color:#cfd2da}
   .top .menuB{width:auto;min-width:max-content;max-width:none;height:40px;padding:0 12px;gap:6px;font-size:14px}
   .top #loginB{height:40px;padding:0 14px;font-size:14px}
 }
+
+/* 地図の「絞る」メニュー：対応チェーン・払い方 */
+.mcM{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;max-width:calc(100vw - 76px);box-sizing:border-box}
+.mcS{align-self:stretch;margin:6px 0 0;padding-top:6px;border-top:1px solid var(--line);font-size:12px;font-weight:800;color:var(--mute)}
+.mcP{align-self:stretch;display:flex;flex-wrap:wrap;gap:5px;width:250px;max-width:100%}
+.mchips .mcM .mcP button{min-width:0;height:auto!important;min-height:34px;padding:4px 9px;border-radius:999px;gap:5px;font-size:12px;white-space:normal;text-align:left;box-shadow:none;line-height:1.25}
+.mcP .mcN{min-width:20px;padding:0 5px;font-size:11px}
+.mchips .mcM .mcP button.on{background:var(--sign);color:#000}
+#mcL{max-width:11em;overflow:hidden;text-overflow:ellipsis}
+html.dark .mcS{border-top-color:#3a3e4d}
+html.dark .mchips .mcM .mcP button.on{background:var(--sign);color:#000}
+.leaflet-top.leaflet-left:has(#mcM:not([hidden])){z-index:1001}
