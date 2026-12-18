@@ -1417,3 +1417,10 @@ html.dark .pop .recC{background:#1d1d1b;color:#f2f2ee;border-color:#f2f2ee}
 .enC.fold .enS,.enC.fold .enB{display:none}
 .enC.fold{padding:8px 12px}.enC.fold .enT{font-size:15px}.enC.fold .enA{margin-top:4px}
 html.dark .enC{border-color:#f2f2ee;box-shadow:3px 3px 0 #f2f2ee}
+
+/* メニューに移した「使えた報告」「新着」「お店見つけた」 */
+.menuList .fdStrip{display:flex!important;margin:0;width:100%;min-height:44px}
+.menuList .fdStrip[hidden]{display:none!important}
+.menuList .fdStrip i{display:none}
+.menuSec #playN{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--hot);color:#fff;font-style:normal;font-size:11px}
+.menuSec #playN[hidden]{display:none}

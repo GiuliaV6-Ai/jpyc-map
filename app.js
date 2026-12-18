@@ -1632,6 +1632,7 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
   {v:"2026-12-18",d:"2026年12月18日",items:[
+    ["≡","メニューにまとめました","一覧にあった「コミュニティ」「あそぶ・その他」を、右上の「≡ メニュー」に移しました。一覧はお店だけになり、すっきり見られます。"],
     ["⚡","地図を軽く","地図やお店の一覧を、前より少ない通信で読むようにしました。開くのが速くなり、たくさんの人が見ても止まりにくくなります。"],
     ["🛍️","ネットのお店もスタンプに","ネットのお店で押した「ツカエタ」も、スタンプ帳・称号・記念SBTの数に入るようになりました。"],
     ["🤝","トップに「縁がつながる地図」","一覧のいちばん上に、ツカエルMAPの想いを出しました。「たたむ」で小さくできます。"],
@@ -1685,7 +1686,7 @@ const UPDATES=[
     ["📍","お店の登録がかんたんに","住所を入れれば、看板を住所の場所に自動で置きます。住所と看板の位置がずれているときは、保存の前に知らせます。"],
     ["🎉","登録したらXで知らせる","登録が終わった画面から、そのままXに投稿できます。"]]},
   {v:"2026-12-12",d:"2026年12月前半",items:[
-    ["📣","みんなの使えた報告","「ツカエタ」のひとことが一覧の上に流れます。"],
+    ["📣","みんなの使えた報告","「ツカエタ」のひとことが「≡ メニュー」から見られます。"],
     ["🏅","称号","登録や「ツカエタ」の数に応じて、スタンプ帳に称号が増えます。"],
     ["⛩️","神社・お寺","お賽銭や御朱印にJPYCが使える場所を、カテゴリで探せます。"],
     ["✅","いつ使えたかがわかる","最後に「ツカエタ」があった日を、お店ごとに表示します。"],
@@ -2145,7 +2146,7 @@ if($("appMenu")){
   $("appMenu").addEventListener("click",e=>{
     if(e.target.closest("#menuX")||e.target.id==="menuBg"){closeAppMenu();return}
     if(e.target.closest("#langB,#themeB,#fontB"))return;
-    if(e.target.closest("#stpTop,#chatB,#chatMenu,#wtB,#helpB,#menuUp,#addB,#imB,a.menuItem"))closeAppMenu({focus:false});
+    if(e.target.closest("#stpTop,#chatB,#chatMenu,#wtB,#helpB,#menuUp,#addB,#imB,a.menuItem,#fdStrip,#nwStrip,[data-tip],#omB,#newsB,[data-share],#instB"))closeAppMenu({focus:false});
   });
   $("appMenu").addEventListener("keydown",e=>{
     if(e.key!=="Tab"||$("appMenu").hidden)return;
