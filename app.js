@@ -83,15 +83,30 @@ const ChipsC=L.Control.extend({options:{position:"topleft"},onAdd(){
 new ChipsC().addTo(map);
 // 看板の吹き出しは、地図の拡大・縮小や中身で大きさが変わらないよう幅を固定する（画面が狭いときだけ縮める）
 const POPW=()=>Math.max(220,Math.min(280,map.getSize().x-60));
-// 上の固定ヘッダー（header.top）の高さ＋余白。くわしくを開いても閉じるボタンがヘッダーに隠れない。
-function headerClearance(){
-  const h=document.querySelector("header.top");
-  const hh=h?h.getBoundingClientRect().height:0;
-  return Math.round(hh+16);
+// 看板は header.top の下端から、下の一覧バー（または地図の下端）までのあいだに収める。
+// くわしくが長くても中だけスクロールし、吹き出し全体が地図の見える範囲より高くならない。
+function popupBand(){
+  const mr=map.getContainer().getBoundingClientRect();
+  const header=document.querySelector("header.top");
+  const hb=header?header.getBoundingClientRect().bottom:mr.top;
+  const top=Math.max(mr.top,hb);
+  let bottom=mr.bottom;
+  const side=document.querySelector("aside.side");
+  if(side){
+    const sr=side.getBoundingClientRect();
+    if(sr.width>0&&sr.height>24&&sr.top>top+40&&sr.top<bottom)bottom=sr.top;
+  }
+  return {top,bottom};
 }
-const popPad=()=>{const mob=map.getSize().x<=600;return {top:headerClearance(),bottom:mob?36:28,left:mob?16:52,right:mob?16:48}};
-// 看板が地図より縦に長いときは、中だけスクロールにして上が隠れないようにする
-const popMaxH=()=>{const pad=popPad();return Math.max(160,map.getSize().y-pad.top-pad.bottom-28)};
+function headerOverlap(){
+  const mr=map.getContainer().getBoundingClientRect();
+  return Math.max(0,Math.round(popupBand().top-mr.top));
+}
+const popPad=()=>{const mob=map.getSize().x<=600;return {top:headerOverlap()+16,bottom:mob?28:20,left:mob?12:52,right:mob?12:48}};
+// 中身の最大の高さ。枠の分と、吹き出しの下にある看板の針が地図の中に残る分を引く。
+// 針が地図の外に出ると、ズーム5では看板ごと閉じてしまう。超えた中身はスクロールする。
+const POP_CHROME=40,ANCHOR_GAP=76,TOP_GAP=16,BOTTOM_KEEP=28;
+const popMaxH=()=>{const b=popupBand();return Math.max(120,Math.floor(b.bottom-b.top-TOP_GAP-BOTTOM_KEEP-ANCHOR_GAP-POP_CHROME))};
 function popupOpts(){
   const pad=popPad();
   let right=pad.right;
@@ -110,59 +125,97 @@ function headerLimit(){
   const h=document.querySelector("header.top");
   return (h?h.getBoundingClientRect().bottom:0)+16;
 }
-function popupCloseTop(p){
-  const b=p&&p._container&&p._container.querySelector(".leaflet-popup-close-button");
-  if(b)return b.getBoundingClientRect().top;
-  return p&&p._container?p._container.getBoundingClientRect().top:0;
-}
-// 閉じるボタンを header.top の下、かつ右上の地図切り替えに重ならない位置へ。ズームは変えない。
+// 閉じるボタンを header.top の下、画面内、右上の地図切り替えに重ならない位置へ動かす量。ズームは変えない。
 function popupNudge(p){
   if(!p||!p._container||!map.hasLayer(p))return {dx:0,dy:0};
   const btn=p._container.querySelector(".leaflet-popup-close-button")||p._container;
   const br=btn.getBoundingClientRect();
+  const margin=8;
   let dy=0,dx=0;
   const limit=headerLimit();
   if(br.top<limit)dy=br.top-limit;
+  // 下への移動（dyが負）は、看板の針が地図の下端を越えないところまで。
+  if(dy<0&&p._latlng){
+    const room=map.getSize().y-BOTTOM_KEEP-map.latLngToContainerPoint(p._latlng).y;
+    if(room<=2)dy=0;else if(dy<-room)dy=-room;
+  }
+  const mr=map.getContainer().getBoundingClientRect();
+  const minLeft=Math.max(margin,mr.left+margin),maxRight=Math.min(innerWidth-margin,mr.right-margin);
+  if(br.left<minLeft)dx=br.left-minLeft;
+  else if(br.right>maxRight)dx=br.right-maxRight;
   const layers=document.querySelector(".leaflet-control-layers");
   if(layers){
     const lr=layers.getBoundingClientRect();
-    const hit=br.right>lr.left+1&&br.left<lr.right&&br.bottom>lr.top&&br.top<lr.bottom;
-    if(hit)dx=br.right-(lr.left-8);
+    const hit=lr.width>8&&lr.height>8&&br.right>lr.left+1&&br.left<lr.right&&br.bottom>lr.top&&br.top<lr.bottom;
+    if(hit)dx=br.right-(lr.left-margin);
   }
   return {dx,dy};
 }
-function panBelowHeader(p){
-  if(panBelowHeader._lock)return;
+// 北の端の看板は、ズーム5だと maxBounds の北限が地図の半分より上になく、下へずらす移動が戻される。
+// 閉じるボタンがヘッダーの下に入る分だけ、上側（必要なら左右）の制限を広げる。ズームは変えない。
+function relaxMaxBoundsForPan(dx,dy){
+  const raw=map.options.maxBounds;
+  if(!raw||(Math.abs(dx)<1&&Math.abs(dy)<1))return;
+  const b=L.latLngBounds(raw),z=map.getZoom(),view=map.getPixelBounds(),pad=36;
+  const min=view.min.add([dx,dy]),max=view.max.add([dx,dy]);
+  const limMin=map.project(b.getNorthWest(),z),limMax=map.project(b.getSouthEast(),z);
+  let north=b.getNorth(),south=b.getSouth(),west=b.getWest(),east=b.getEast(),changed=false;
+  if(min.y<limMin.y-0.5){
+    const lat=map.unproject(L.point(limMin.x,min.y-pad),z).lat;
+    if(lat>north&&lat<84){north=lat;changed=true}
+  }
+  if(max.y>limMax.y+0.5){
+    const lat=map.unproject(L.point(limMax.x,max.y+pad),z).lat;
+    if(lat<south&&lat>-84){south=lat;changed=true}
+  }
+  if(min.x<limMin.x-0.5){
+    const lng=map.unproject(L.point(min.x-pad,limMin.y),z).lng;
+    if(lng<west){west=Math.max(-179,lng);changed=true}
+  }
+  if(max.x>limMax.x+0.5){
+    const lng=map.unproject(L.point(max.x+pad,limMax.y),z).lng;
+    if(lng>east){east=Math.min(179,lng);changed=true}
+  }
+  if(changed)map.setMaxBounds([[south,west],[north,east]]);
+}
+function coverPopupRoom(p){
+  const n=popupNudge(p),slack=96;
+  relaxMaxBoundsForPan(n.dx+Math.sign(n.dx)*slack,n.dy+Math.sign(n.dy)*slack);
+}
+// 閉じるボタンの実位置を見て、ヘッダーの下まで滑らかにずらす。進行中の移動が終わるのを待ってから測る。ズームは変えない。
+function panBelowHeader(p,attempt){
+  if(!p||!p._container||!map.hasLayer(p))return;
+  coverPopupRoom(p);
+  attempt=attempt||0;
+  if(map._panAnim&&map._panAnim._inProgress&&attempt<12){
+    clearTimeout(panBelowHeader._wait);
+    panBelowHeader._wait=setTimeout(()=>panBelowHeader(p,attempt+1),80);
+    return;
+  }
   const n=popupNudge(p);
   if(Math.abs(n.dx)<2&&Math.abs(n.dy)<2)return;
-  panBelowHeader._lock=1;
   const z=map.getZoom();
-  try{map.stop()}catch{}
-  map.panBy([n.dx,n.dy],{animate:true,duration:.25});
+  const token=++panBelowHeader._tok;
+  map.panBy([Math.round(n.dx),Math.round(n.dy)],{animate:true,duration:.35});
   if(map.getZoom()!==z)map.setZoom(z);
   clearTimeout(panBelowHeader._t);
   panBelowHeader._t=setTimeout(()=>{
-    panBelowHeader._lock=0;
+    if(token!==panBelowHeader._tok)return;
     if(!p||!p._container||!map.hasLayer(p))return;
-    try{map.stop()}catch{}
+    if(map._panAnim&&map._panAnim._inProgress){panBelowHeader(p);return}
     const rest=popupNudge(p);
     if(Math.abs(rest.dx)<2&&Math.abs(rest.dy)<2)return;
+    coverPopupRoom(p);
     const z2=map.getZoom();
-    map.panBy([rest.dx,rest.dy],{animate:false});
+    map.panBy([Math.round(rest.dx),Math.round(rest.dy)],{animate:false});
     if(map.getZoom()!==z2)map.setZoom(z2);
-  },280);
+  },560);
 }
 function fitPopup(){
   const p=map._popup;if(!p||!p._container||!map.hasLayer(p))return;
   applyPopupPad(p);
-  const pad=popPad(),mr=map.getContainer().getBoundingClientRect(),pr=p._container.getBoundingClientRect();
-  let dx=0;
-  if(pr.left<mr.left+pad.left)dx=pr.left-(mr.left+pad.left);
-  else if(pr.right>mr.right-pad.right)dx=pr.right-(mr.right-pad.right);
-  const z=map.getZoom();
-  if(Math.abs(dx)>2)map.panBy([dx,0],{animate:true,duration:.25});
+  try{p._updateLayout();p._updatePosition()}catch{}
   panBelowHeader(p);
-  if(map.getZoom()!==z)map.setZoom(z);
 }
 let popupFitting=0;
 function wireFold(dts,p){
@@ -180,22 +233,24 @@ function wireFold(dts,p){
 function refitPopup(p){
   if(!p||!p._container||popupFitting)return;
   popupFitting=1;
-  const prev=[...p._container.querySelectorAll("details.more,details.schMore")].map(d=>d.open);
-  applyPopupPad(p);
-  try{p.update()}catch{}
-  const root=p.getElement&&p.getElement();
-  if(root){
-    const dts=[...root.querySelectorAll("details.more,details.schMore")];
-    wireFold(dts,p);
-    dts.forEach((d,i)=>{if(prev[i]&&!d.open)d.open=true});
-    try{p._updateLayout();p._updatePosition();if(p._adjustPan)p._adjustPan()}catch{}
-  }
-  const z=map.getZoom();
-  panBelowHeader(p);
-  if(map.getZoom()!==z)map.setZoom(z);
+  try{
+    applyPopupPad(p);
+    p._updateLayout();
+    p._updatePosition();
+    coverPopupRoom(p);
+    panBelowHeader(p);
+  }catch{}
   setTimeout(()=>{popupFitting=0},80);
 }
-map.on("popupopen",e=>{applyPopupPad(e.popup);const el=e.popup.getElement();if(el)wireFold([...el.querySelectorAll("details.more,details.schMore")],e.popup);setTimeout(()=>fitPopup(),60);setTimeout(()=>fitPopup(),350);setTimeout(()=>fitPopup(),900)});
+map.on("popupopen",e=>{
+  applyPopupPad(e.popup);
+  coverPopupRoom(e.popup);
+  const el=e.popup.getElement();
+  if(el)wireFold([...el.querySelectorAll("details.more,details.schMore")],e.popup);
+  setTimeout(()=>fitPopup(),80);
+  setTimeout(()=>fitPopup(),420);
+  setTimeout(()=>fitPopup(),900);
+});
 map.on("resize",()=>{setTimeout(fitPopup,200)});
 map.on("resize",()=>{for(const mk of markers.values()){const pp=mk.getPopup&&mk.getPopup();if(pp)applyPopupPad(pp)}
   const op=map._popup;if(op&&map.hasLayer(op)){applyPopupPad(op);try{op._updateLayout();op._updatePosition()}catch{}}});

@@ -14,6 +14,20 @@ function versions(src, file) {
   return [...src.matchAll(re)].map(m => m[1]);
 }
 
+test("sw.js CACHE generation matches index.html app and styles ?v=", () => {
+  const sw = read("sw.js");
+  const html = read("index.html");
+  const cache = sw.match(/const CACHE = "jpyc-map-v(\d+)"/);
+  assert.ok(cache, "CACHE constant jpyc-map-vN");
+  const style = html.match(/href="styles\.css\?v=(\d+)"/);
+  const app = html.match(/src="app\.js\?v=(\d+)"/);
+  assert.ok(style, "index.html styles.css?v=");
+  assert.ok(app, "index.html app.js?v=");
+  assert.equal(style[1], app[1], "styles.css and app.js ?v= stay on the same generation");
+  assert.equal(cache[1], style[1], "CACHE jpyc-map-vN matches styles.css?v=N");
+  assert.equal(cache[1], app[1], "CACHE jpyc-map-vN matches app.js?v=N");
+});
+
 test("sw.js precache ?v= strings match index.html and the scripts it loads", () => {
   const sw = read("sw.js");
   const html = read("index.html");
