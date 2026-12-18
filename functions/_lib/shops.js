@@ -313,7 +313,7 @@ export async function loadReviews(id, { cache, fetchImpl, origin, now }) {
   return [];
 }
 
-const STATIC_PATHS = ["/", "/guide", "/for-shops", "/warikan", "/terms"];
+const STATIC_PATHS = ["/", "/about", "/guide", "/for-shops", "/warikan", "/terms"];
 export function sitemapPaths(catalog, now) {
   const spots = visibleSpots(catalog, now);
   const online = ((catalog && catalog.online) || []).filter(o => o && o.name && /^https:\/\//.test(o.url));
