@@ -282,9 +282,13 @@ map.on("popupopen",e=>{
 map.on("resize",()=>{setTimeout(fitPopup,200)});
 map.on("resize",()=>{for(const mk of markers.values()){const pp=mk.getPopup&&mk.getPopup();if(pp)applyPopupPad(pp)}
   const op=map._popup;if(op&&map.hasLayer(op)){applyPopupPad(op);try{op._updateLayout();op._updatePosition()}catch{}}});
+// トップの想いカード：たたんだら次からもたたんだまま
+{const c=$("enC"),x=$("enX");if(c&&x){const fold=v=>{c.classList.toggle("fold",v);x.textContent=v?"ひらく":"たたむ";x.setAttribute("aria-expanded",String(!v))};
+  fold(lsGet("jpyc-en-fold",false)===true);x.onclick=()=>{const v=!c.classList.contains("fold");fold(v);lsSet("jpyc-en-fold",v)}}}
 // 地図のすみのBOくん：押すと豆知識・使い方のコツを話す
 const BO_TIPS=[
-  "やあ、BOくんだよ。押すたびに、JPYCの豆知識や使い方のコツを話すよ。",
+  "やあ、BOくんだよ。ここは「JPYCで、縁がつながる地図」。押すたびに、豆知識や使い方のコツを話すよ。",
+  "ツカエルMAPは、お客さんとお店、お客さんどうし、お店どうしが、JPYCの縁でつながる地図だよ。",
   "JPYCは、1JPYC＝1円の日本円ステーブルコインだよ。",
   "お店で使えたら、看板の「ツカエタ」を押してね。スタンプ帳にスタンプがたまるよ。",
   "払う前に、お店がどのチェーンで受け取れるか確かめよう。看板に書いてあるよ。",
@@ -1609,6 +1613,7 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
   {v:"2026-12-18",d:"2026年12月18日",items:[
+    ["🤝","トップに「縁がつながる地図」","一覧のいちばん上に、ツカエルMAPの想いを出しました。「たたむ」で小さくできます。"],
     ["🤝","ツカエルMAPの想い","お客さんとお店、お客さんとお客さん、お店とお店。JPYCをきっかけに生まれる縁を、ぜんぶつなげる地図をめざしています。「≡ メニュー」の「🤝 ツカエルMAPの想い」から読めます。"],
     ["🤝","店主のおすすめ","オーナー確認済みのお店は、ほかのJPYCのお店を3つまで看板で紹介できるようになりました。お店とお店の縁を、お客さんにもつなげます。看板の「🤝 おすすめのお店を選ぶ」から選べます。"],
     ["🆕","「新着」をひとつに","新しいお店は、一覧の上の「🆕 新着」と、地図の「絞る」の「新着」で見られます。都道府県を選んでおく通知は「🔔 お店が増えたらお知らせ」という名前にしました。"]]},
