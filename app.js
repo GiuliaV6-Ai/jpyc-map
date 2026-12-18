@@ -327,7 +327,7 @@ function openToday(auto){
   const L=todayItems();
   const extra=[];const om=lsGet("jpyc-omikuji",null);if(!om||om.d!==todayKey())extra.push('<li class="ac"><button type="button" data-tdo="om"><span class="tk">今日</span><b>おみくじがまだです</b><span class="td2">BOくんのひとことを引いてみよう</span></button></li>');
   $("tdL").innerHTML=L.map(x=>`<li><button type="button" data-td="${esc(x.s.id)}"><span class="tk">${esc(x.k)}</span><b translate="no">${esc(x.s.name)}</b>${x.d?`<span class="td2" translate="no">${esc(x.d)}</span>`:""}</button></li>`).join("")+extra.join("");
-  if(!L.length)$("tdL").insertAdjacentHTML("afterbegin",`<li><p class="tdEm">${favs.size||watch.size?"今日は、☆のお店や見守り中の県からのお知らせはありません。":"お店に☆を付けたり、「新着のお知らせ」で都道府県を選んだりすると、ここに今日のあなた向けの情報が出ます。"}</p></li>`);
+  if(!L.length)$("tdL").insertAdjacentHTML("afterbegin",`<li><p class="tdEm">${favs.size||watch.size?"今日は、☆のお店や見守り中の県からのお知らせはありません。":"お店に☆を付けたり、「お店が増えたらお知らせ」で都道府県を選んだりすると、ここに今日のあなた向けの情報が出ます。"}</p></li>`);
   boTipI=boTipI%(BO_TIPS.length-1)+1;$("tdTip").textContent=BO_TIPS[boTipI];
   $("tdNear").hidden=!!nearFrom;$("today").hidden=false;if(!auto)$("tdX").focus()}
 $("tdX").onclick=()=>{$("today").hidden=true};
@@ -352,7 +352,7 @@ $("boSay").onclick=e=>{
 let watch=new Set(lsGet("jpyc-watch",[])),watchSeen=lsGet("jpyc-watch-seen",0),watchT=0;
 const REG=[["北海道・東北",1,7],["関東",8,14],["中部",15,23],["近畿",24,30],["中国",31,35],["四国",36,39],["九州・沖縄",40,47]];
 function saveWatch(){if(watch.size&&!watchSeen){watchSeen=Date.now();lsSet("jpyc-watch-seen",watchSeen)}lsSet("jpyc-watch",[...watch]);wtUI()}
-function wtUI(){$("wtB").classList.toggle("on",watch.size>0);$("wtB").innerHTML=ICON.bell+`<span>${watch.size?`新着のお知らせ（${watch.size}）`:"新着のお知らせ"}</span>`;
+function wtUI(){$("wtB").classList.toggle("on",watch.size>0);$("wtB").innerHTML=ICON.bell+`<span>${watch.size?`お店が増えたらお知らせ（${watch.size}）`:"お店が増えたらお知らせ"}</span>`;
   if($("wtL").firstChild)for(const i of $("wtL").querySelectorAll("input"))i.checked=watch.has(+i.value);
   $("wtN").textContent=watch.size?`${watch.size}つの都道府県を見守り中です。`:"まだ選ばれていません。"}
 function openWatch(){
@@ -1571,12 +1571,14 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
   if(b.dataset.owrv)openReviews(x);else if(b.dataset.ower)openForm(x);else{if(netMode)setNetMode(false);focusSpot(x)}});
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
+  {v:"2026-12-18",d:"2026年12月18日",items:[
+    ["🆕","「新着」をひとつに","新しいお店は、一覧の上の「🆕 新着」と、地図の「絞る」の「新着」で見られます。都道府県を選んでおく通知は「🔔 お店が増えたらお知らせ」という名前にしました。"]]},
   {v:"2026-12-17b",d:"2026年12月17日",items:[
     ["🏅","カエルBOの記念SBT","「スタンプ帳」から、カエルBOの記念SBT（ブロンズ：1店舗／シルバー：3店舗／ゴールド：5店舗）を申請できるようになりました。Polygon上の譲渡できない記念トークンで、申請すると運営から順にお届けします。"],
   ]},
   {v:"2026-12-17",d:"2026年12月17日",items:[
     ["📍","現在地から近い順","「近くのお店」を押すと、今いる場所から近い順に並びます。距離もいっしょに出ます。"],
-    ["🆕","新着・使われた・チェーン","「新着」と「最近使われた」、Polygon・Ethereum・Avalanche・Kaia で絞り込めます。"],
+    ["🆕","使われた・チェーン","「最近使われた」、Polygon・Ethereum・Avalanche・Kaia で絞り込めます。"],
     ["✅","使えたら、Xでシェア","「ツカエタ」のあと、ワンタップでXにシェアできます。お店には「最近ここで使われました」と出ます。"],
     ["🗾","エリアのページ","東京・大阪・京都・福岡・オンラインなど、エリアごとのページを作りました。リンクを開くと、そのエリアの地図が出ます。"],
     ["💡","お店を教える","ログインなしで、店名と場所（またはURL）だけ送れます。"],
@@ -1707,7 +1709,7 @@ function openNew(){const nw=newItems();
     const sub=i.k==="net"?`<span class="k net">🛍️ ネット</span><small>${esc(x.genre||"")}</small>`:`<span class="k map">📍 地図</span><small>${esc(PREFS[x.pref-1]||"")}</small>`;
     return `<li><button type="button" data-nwo="${i.k}" data-id="${esc(x.id)}">${sub}<b translate="no">${esc(x.name)}</b><small>登録日 <span translate="no">${esc(d)}</span></small></button></li>`}).join(""):'<li class="note2">この2週間に登録されたお店はありません。</li>';
   $("newS").classList.add("open")}
-$("nwStrip").onclick=openNew;$("newX").onclick=()=>$("newS").classList.remove("open");
+$("nwStrip").onclick=openNew;$("newWt").onclick=()=>{$("newS").classList.remove("open");openWatch()};$("newX").onclick=()=>$("newS").classList.remove("open");
 $("newS").addEventListener("click",e=>{if(e.target.id==="newS"){$("newS").classList.remove("open");return}
   const b=e.target.closest("[data-nwo]");if(!b)return;$("newS").classList.remove("open");
   if(b.dataset.nwo==="map"){const x=spots.find(y=>y.id===b.dataset.id);if(x){if(netMode)setNetMode(false);focusSpot(x)}}
