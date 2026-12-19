@@ -950,7 +950,12 @@ function openFeed(){$("fdS").classList.add("open");
   if(DEMO){feed=DEMO_FEED();renderFeed();return}
   if(!F||!DB){feed=[];renderFeed();return}
   $("fdL").innerHTML='<li class="note2">読み込み中…</li>';
-  if(unsubFd)unsubFd();unsubFd=F.onSnapshot(F.query(F.collection(DB,"okfeed"),F.orderBy("at","desc"),F.limit(50)),snap=>{feed=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));renderFeed()},e=>{console.error(e);$("fdL").innerHTML='<li class="note2">読み込めませんでした</li>'})}
+  // 6秒たっても届かないときは、サーバーから1回だけ読み直す（つながりが止まっている端末のため）
+  const fq=F.query(F.collection(DB,"okfeed"),F.orderBy("at","desc"),F.limit(50));let got=false;
+  setTimeout(async()=>{if(got||!$("fdS").classList.contains("open"))return;
+    try{const sn=await F.getDocsFromServer(fq);if(got)return;got=true;feed=sn.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));renderFeed()}
+    catch(e){console.error(e);if(!got)$("fdL").innerHTML='<li class="note2">読み込めませんでした。通信のよい場所で、もう一度開いてください。</li>'}},6000);
+  if(unsubFd)unsubFd();unsubFd=F.onSnapshot(fq,snap=>{if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;got=true;feed=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));renderFeed()},e=>{console.error(e);$("fdL").innerHTML='<li class="note2">読み込めませんでした</li>'})}
 const closeFeed=()=>{$("fdS").classList.remove("open");if(unsubFd){unsubFd();unsubFd=null}};
 $("fdStrip").onclick=openFeed;$("fdX").onclick=closeFeed;
 $("fdS").addEventListener("click",async e=>{if(e.target.id==="fdS"){closeFeed();return}
