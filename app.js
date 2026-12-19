@@ -412,6 +412,16 @@ const MAPMOVE=["dragging","touchZoom","scrollWheelZoom","doubleClickZoom","boxZo
 map.on("popupopen",()=>MAPMOVE.forEach(h=>map[h]?.disable()));
 map.on("popupclose",()=>MAPMOVE.forEach(h=>map[h]?.enable()));
 L.control.layers(BASES,null,{position:"topright",collapsed:matchMedia("(max-width:600px)").matches}).addTo(map);
+// ---- 右上の時計と訪問カウンター（暫定。同じ端末は1日1回だけ数える）
+{const ClockC=L.Control.extend({options:{position:"topright"},onAdd(){const d=L.DomUtil.create("div","clockC");d.innerHTML='<b id="ckT"></b><span id="ckV"></span>';L.DomEvent.disableClickPropagation(d);return d}});new ClockC().addTo(map);
+  const tick=()=>{const n=new Date(),p=x=>String(x).padStart(2,"0");const el=document.getElementById("ckT");if(el)el.textContent=`🕒 ${n.getMonth()+1}/${n.getDate()}(${"日月火水木金土"[n.getDay()]}) ${p(n.getHours())}:${p(n.getMinutes())}`};
+  tick();setInterval(tick,15000);
+  const U=window.X_LOGIN_URL;
+  if(U&&!new URLSearchParams(location.search).has("demo"))(async()=>{
+    const day=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+    try{if(lsGet("jpyc-hit")!==day){const r=await fetch(U+"/hit",{method:"POST"});if(r.ok)lsSet("jpyc-hit",day)}}catch{}
+    const load=async()=>{try{const j=await fetch(U+"/count").then(r=>r.json());const el=document.getElementById("ckV");if(el&&j)el.textContent=`👀 今日 ${j.today}・昨日 ${j.yesterday}・合計 ${j.total}`}catch{}};
+    load();setInterval(()=>{if(!document.hidden)load()},5*60000)})()}
 map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
 map.on("baselayerchange",e=>{try{localStorage.setItem("jpyc-base",e.name)}catch{}});
 const clusters=L.markerClusterGroup({showCoverageOnHover:false,maxClusterRadius:z=>z>=FAR_Z?85:40,iconCreateFunction:c=>L.divIcon({html:`<div class="clu"><span>${c.getChildCount()}<small>ツカエル</small></span></div>`,className:"",iconSize:[46,46]})});
@@ -1655,6 +1665,7 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
   {v:"2026-12-19",d:"2026年12月19日",items:[
+    ["🕒","時計と訪問カウンター","地図の右上に、今の日時と、今日・昨日・これまでに訪れた人の数を出しました（同じ端末は1日1回だけ数えます。目安です）。"],
     ["🎉","記念SBTのお知らせ","記念SBTを申請した人に、配布したことをスタンプ帳とひとことでお知らせするようにしました。"]]},
   {v:"2026-12-18",d:"2026年12月18日",items:[
     ["≡","メニューにまとめました","一覧にあった「コミュニティ」「あそぶ・その他」を、右上の「≡ メニュー」に移しました。一覧はお店だけになり、すっきり見られます。"],

@@ -2617,6 +2617,8 @@ var x_login_default = {
     try {
       if (url.pathname === "/backup/run") return json(await backupOnce(env));
       if (url.pathname === "/backup/last") return cors(json(JSON.parse(await env.STATE.get("backup:last") || "{}")), siteOf(req.headers.get("Origin") || ""));
+      if (url.pathname === "/hit" && req.method === "POST") return cors(json(await visitHit(env)), siteOf(req.headers.get("Origin") || ""));
+      if (url.pathname === "/count") return cors(await visitCount(env, url), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/status") return cors(json({ x: await xPaused(env) ? "paused" : "ok" }), siteOf(req.headers.get("Origin") || ""));
       if (url.pathname === "/discord/test") return json(await discordTest(env));
       if (url.pathname === "/mail/status") return json({ configured: mailConfigured(env) });
@@ -3338,3 +3340,24 @@ export {
 @noble/curves/esm/secp256k1.js:
   (*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) *)
 */
+
+// ---- 訪問カウンター（暫定）。同じ端末は1日1回だけ数える（端末側で判定）。KVなので厳密ではない。
+async function visitHit(env) {
+  if (!env.STATE) return { ok: false };
+  const kT = "cnt:total", kD = "cnt:d:" + jstDate();
+  const [t, n] = await Promise.all([env.STATE.get(kT), env.STATE.get(kD)]);
+  await Promise.all([env.STATE.put(kT, String((+t || 0) + 1)), env.STATE.put(kD, String((+n || 0) + 1), { expirationTtl: 40 * 86400 })]);
+  return { ok: true };
+}
+async function visitCount(env, url) {
+  const cache = globalThis.caches && globalThis.caches.default, key = new Request(url.origin + "/count-cache");
+  if (cache) { const hit = await cache.match(key); if (hit) return new Response(hit.body, hit); }
+  let body = { today: 0, yesterday: 0, total: 0 };
+  if (env.STATE) {
+    const [t, a, b] = await Promise.all([env.STATE.get("cnt:total"), env.STATE.get("cnt:d:" + jstDate()), env.STATE.get("cnt:d:" + jstDate(Date.now() - 864e5))]);
+    body = { today: +a || 0, yesterday: +b || 0, total: +t || 0 };
+  }
+  const res = new Response(JSON.stringify(body), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=60" } });
+  if (cache) { try { await cache.put(key, res.clone()); } catch {} }
+  return res;
+}
