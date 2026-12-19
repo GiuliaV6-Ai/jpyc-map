@@ -8,8 +8,14 @@ const JA = [
   [2, ["あと1軒でシルバーSBT🐸"]],
   [3, ["シルバーSBT達成🐸", "あと2軒でゴールド"]],
   [4, ["あと1軒でゴールドSBT🐸"]],
-  [5, ["ゴールドSBT達成🐸", "全3種コンプリート！"]],
-  [8, ["ゴールドSBT達成🐸", "全3種コンプリート！"]],
+  [5, ["ゴールドSBT達成🐸", "あと5軒でプラチナ"]],
+  [8, ["あと2軒でプラチナSBT🐸"]],
+  [10, ["プラチナSBT達成🐸", "あと10軒でダイヤモンド"]],
+  [19, ["あと1軒でダイヤモンドSBT🐸"]],
+  [20, ["ダイヤモンドSBT達成🐸", "あと10軒でレインボー"]],
+  [29, ["あと1軒でレインボーSBT🐸"]],
+  [30, ["レインボーSBT達成🐸", "全6種コンプリート！"]],
+  [45, ["レインボーSBT達成🐸", "全6種コンプリート！"]],
 ];
 
 test("tsukaeta share names the Frog BO SBT tier and stays within X", () => {
@@ -46,7 +52,10 @@ test("stamp book share names the tier, rank, and hashtags", () => {
   assert.equal(q.searchParams.get("text"), text);
   assert.equal(q.searchParams.get("url"), "https://jpyc-map.pages.dev/");
   const done = stampBookShareText({ count: 5, rank: "一人前", lang: "ja" });
-  assert.match(done, /ゴールドSBT達成🐸（全3種コンプリート！）/);
+  assert.match(done, /ゴールドSBT達成🐸！あと5軒でプラチナ/);
+  assert.match(stampBookShareText({ count: 30, rank: "一人前", lang: "ja" }), /レインボーSBT達成🐸（全6種コンプリート！）/);
+  assert.match(stampBookShareText({ count: 12, rank: "一人前", lang: "en" }), /8 shops to Diamond SBT/);
+  assert.match(stampBookShareText({ count: 25, rank: "一人前", lang: "ko" }), /레인보우 SBT까지 5곳/);
   const en = stampBookShareText({ count: 1, rank: "見習い", lang: "en" });
   assert.match(en, /Bronze SBT unlocked/);
   assert.match(en, /apprentice/);

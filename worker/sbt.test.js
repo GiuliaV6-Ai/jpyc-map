@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sbtNormAddress, sbtPickTiers, sbtDocId, sbtCsv, sbtUnlocked, SBT_NEED, sbtTierLabel, sbtShortAddress, sbtMailFrom, sbtJstStamp, sbtClaimMail, sbtTestMail, SBT_MAIL_FROM } from "./sbt.js";
+import { SBT_ORDER, sbtNormAddress, sbtPickTiers, sbtDocId, sbtCsv, sbtUnlocked, SBT_NEED, sbtTierLabel, sbtShortAddress, sbtMailFrom, sbtJstStamp, sbtClaimMail, sbtTestMail, SBT_MAIL_FROM } from "./sbt.js";
 
 const A = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 const B = "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -23,12 +23,21 @@ test("tiers: known only, stable order, duplicates dropped", () => {
   assert.equal(SBT_NEED.bronze, 1);
   assert.equal(SBT_NEED.silver, 3);
   assert.equal(SBT_NEED.gold, 5);
+  assert.equal(SBT_NEED.platinum, 10);
+  assert.equal(SBT_NEED.diamond, 20);
+  assert.equal(SBT_NEED.rainbow, 30);
+  assert.deepEqual([...SBT_ORDER], ["bronze", "silver", "gold", "platinum", "diamond", "rainbow"]);
+  assert.deepEqual(sbtPickTiers(["rainbow", "platinum", "gold", "diamond", "silver", "bronze", "platinum"]), ["bronze", "silver", "gold", "platinum", "diamond", "rainbow"]);
+  assert.deepEqual(sbtPickTiers("Diamond"), ["diamond"]);
 });
 
 test("doc id is tier plus lowercase address", () => {
   assert.equal(sbtDocId("bronze", A.toUpperCase()), "bronze_" + A);
   assert.equal(sbtDocId("gold", "0x1234"), "");
-  assert.equal(sbtDocId("platinum", A), "");
+  assert.equal(sbtDocId("platinum", A.toUpperCase()), "platinum_" + A);
+  assert.equal(sbtDocId("diamond", A), "diamond_" + A);
+  assert.equal(sbtDocId("RAINBOW", A), "");
+  assert.equal(sbtDocId("rainbow", A), "rainbow_" + A);
 });
 
 test("unlock thresholds", () => {
@@ -38,6 +47,13 @@ test("unlock thresholds", () => {
   assert.equal(sbtUnlocked(3, "silver"), true);
   assert.equal(sbtUnlocked(4, "gold"), false);
   assert.equal(sbtUnlocked(5, "gold"), true);
+  assert.equal(sbtUnlocked(9, "platinum"), false);
+  assert.equal(sbtUnlocked(10, "platinum"), true);
+  assert.equal(sbtUnlocked(19, "diamond"), false);
+  assert.equal(sbtUnlocked(20, "diamond"), true);
+  assert.equal(sbtUnlocked(29, "rainbow"), false);
+  assert.equal(sbtUnlocked(30, "rainbow"), true);
+  assert.equal(sbtUnlocked(30, "unknown"), false);
 });
 
 test("thirdweb csv is address,quantity and deduped", () => {
@@ -50,13 +66,17 @@ test("thirdweb csv is address,quantity and deduped", () => {
   assert.equal(csv, "address,quantity\n" + A + ",1\n" + B + ",1\n");
   assert.equal(sbtCsv([]), "address,quantity\n");
   assert.equal(sbtCsv([{ address: A, tier: "nope" }]), "address,quantity\n");
+  assert.equal(sbtCsv([{ address: A, tier: "platinum" }, { address: B, tier: "rainbow" }, { address: A, tier: "diamond" }]), "address,quantity\n" + A + ",1\n" + B + ",1\n");
 });
 
 test("tier labels are Japanese and unknown tiers are blank", () => {
   assert.equal(sbtTierLabel("bronze"), "ブロンズ");
   assert.equal(sbtTierLabel("SILVER"), "シルバー");
   assert.equal(sbtTierLabel("gold"), "ゴールド");
-  assert.equal(sbtTierLabel("platinum"), "");
+  assert.equal(sbtTierLabel("platinum"), "プラチナ");
+  assert.equal(sbtTierLabel("Diamond"), "ダイヤモンド");
+  assert.equal(sbtTierLabel("rainbow"), "レインボー");
+  assert.equal(sbtTierLabel("mythic"), "");
   assert.equal(sbtTierLabel(""), "");
 });
 
@@ -111,4 +131,12 @@ test("test mail is a short Japanese note and has no secrets", () => {
   assert.equal(mail.text.includes("RESEND"), false);
   assert.equal(mail.text.includes("@"), false);
   assert.equal(JSON.stringify(mail).includes("re_"), false);
+});
+
+test("claim mail names the upper tiers in order", () => {
+  const mail = sbtClaimMail({ tiers: ["rainbow", "platinum", "diamond", "nope"], stamps: 31, nick: "", xh: "", address: A, at: "2026-12-17T00:00:00Z" });
+  assert.equal(mail.subject, "【JPYCツカエルMAP】記念SBTの申請が届きました（プラチナ・ダイヤモンド・レインボー）");
+  assert.match(mail.text, /申請された階級：プラチナ、ダイヤモンド、レインボー/);
+  assert.match(mail.text, /ツカエタ数：31/);
+  for (const t of ["platinum", "diamond", "rainbow"]) assert.equal(mail.text.includes(t), false);
 });

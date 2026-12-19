@@ -1,8 +1,8 @@
 // Frog BO 記念SBT（Polygon・譲渡不可）の申請で使う、画面と中継サーバー共通のチェック。
 // ウォレットは 0x と16進数40桁。同じアドレス＋同じ階級は1回だけ（文書IDで重ならないようにする）。
 
-export const SBT_NEED = Object.freeze({ bronze: 1, silver: 3, gold: 5 });
-export const SBT_ORDER = Object.freeze(["bronze", "silver", "gold"]);
+export const SBT_NEED = Object.freeze({ bronze: 1, silver: 3, gold: 5, platinum: 10, diamond: 20, rainbow: 30 });
+export const SBT_ORDER = Object.freeze(["bronze", "silver", "gold", "platinum", "diamond", "rainbow"]);
 const ADDR = /^0x[0-9a-fA-F]{40}$/i;
 
 export function sbtNormAddress(v) {
@@ -48,7 +48,7 @@ export function sbtUnlocked(stamps, tier) {
 }
 
 // 申請メール（平文）。階級の表示名と、ウォレットの短縮（全アドレスは管理画面に残す）。
-export const SBT_TIER_JA = Object.freeze({ bronze: "ブロンズ", silver: "シルバー", gold: "ゴールド" });
+export const SBT_TIER_JA = Object.freeze({ bronze: "ブロンズ", silver: "シルバー", gold: "ゴールド", platinum: "プラチナ", diamond: "ダイヤモンド", rainbow: "レインボー" });
 export const SBT_MAIL_FROM = "JPYCツカエルMAP <onboarding@resend.dev>";
 
 export function sbtTierLabel(tier) {

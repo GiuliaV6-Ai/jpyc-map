@@ -2523,8 +2523,8 @@ var gen = (suffix, blockLen, outputLen) => createHasher(() => new Keccak(blockLe
 var keccak_256 = /* @__PURE__ */ (() => gen(1, 136, 256 / 8))();
 
 // sbt.js
-var SBT_NEED = Object.freeze({ bronze: 1, silver: 3, gold: 5 });
-var SBT_ORDER = Object.freeze(["bronze", "silver", "gold"]);
+var SBT_NEED = Object.freeze({ bronze: 1, silver: 3, gold: 5, platinum: 10, diamond: 20, rainbow: 30 });
+var SBT_ORDER = Object.freeze(["bronze", "silver", "gold", "platinum", "diamond", "rainbow"]);
 var ADDR = /^0x[0-9a-fA-F]{40}$/i;
 function sbtNormAddress(v) {
   const s = String(v ?? "").replace(/\s+/g, "");
@@ -2544,7 +2544,7 @@ function sbtDocId(tier, address) {
   if (!SBT_NEED[tier] || !a) return "";
   return tier + "_" + a;
 }
-var SBT_TIER_JA = Object.freeze({ bronze: "\u30D6\u30ED\u30F3\u30BA", silver: "\u30B7\u30EB\u30D0\u30FC", gold: "\u30B4\u30FC\u30EB\u30C9" });
+var SBT_TIER_JA = Object.freeze({ bronze: "\u30D6\u30ED\u30F3\u30BA", silver: "\u30B7\u30EB\u30D0\u30FC", gold: "\u30B4\u30FC\u30EB\u30C9", platinum: "\u30D7\u30E9\u30C1\u30CA", diamond: "\u30C0\u30A4\u30E4\u30E2\u30F3\u30C9", rainbow: "\u30EC\u30A4\u30F3\u30DC\u30FC" });
 var SBT_MAIL_FROM = "JPYC\u30C4\u30AB\u30A8\u30EBMAP <onboarding@resend.dev>";
 function sbtShortAddress(address) {
   const a = sbtNormAddress(address);
