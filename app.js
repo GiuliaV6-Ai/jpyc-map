@@ -1130,18 +1130,29 @@ const SBT_ADDR=/^0x[0-9a-fA-F]{40}$/i;
 // 管理画面の配布ショートカットだけ。一般の地図利用者には出さない。
 const SBT_AIRDROP_URL="https://thirdweb.com/team/jpycmap/JPYC-MAP-2d088a/contract/polygon/0x3e25C1e49b00E1637e144d510998b685Ce38F9CD/nfts";
 const sbtNorm=v=>{const s=String(v??"").replace(/\s+/g,"");return SBT_ADDR.test(s)?"0x"+s.slice(2).toLowerCase():""};
-let sbtMine=new Set(),sbtSent=new Set(),sbtLoadedFor="";
+let sbtMine=new Set(),sbtSent=new Set(),sbtSeen=new Set(),sbtLoadedFor="",sbtLoadedAt=0;
 function sbtBag(){const a=lsGet("jpyc-sbt",{});return a&&typeof a==="object"&&!Array.isArray(a)?a:{}}
-function sbtReadLocal(){if(!me)return{tiers:[],sent:[]};const v=sbtBag()[me];if(Array.isArray(v))return{tiers:v,sent:[]};return{tiers:Array.isArray(v&&v.tiers)?v.tiers:[],sent:Array.isArray(v&&v.sent)?v.sent:[]}}
-function sbtWriteLocal(){if(!me)return;const a=sbtBag();a[me]={tiers:[...sbtMine],sent:[...sbtSent]};lsSet("jpyc-sbt",a)}
+function sbtReadLocal(){if(!me)return{tiers:[],sent:[],seen:[]};const v=sbtBag()[me];if(Array.isArray(v))return{tiers:v,sent:[],seen:[]};const A=x=>Array.isArray(x)?x:[];return{tiers:A(v&&v.tiers),sent:A(v&&v.sent),seen:A(v&&v.seen)}}
+function sbtWriteLocal(){if(!me)return;const a=sbtBag();a[me]={tiers:[...sbtMine],sent:[...sbtSent],seen:[...sbtSeen]};lsSet("jpyc-sbt",a)}
 async function loadMySbt(){
   if(!me){sbtMine=new Set();sbtSent=new Set();return}
-  const loc=sbtReadLocal();sbtMine=new Set(loc.tiers);sbtSent=new Set(loc.sent);
-  if(DEMO||!F||!DB||sbtLoadedFor===me)return;
+  const loc=sbtReadLocal();sbtMine=new Set(loc.tiers);sbtSent=new Set(loc.sent);sbtSeen=new Set(loc.seen);
+  // 前から配布済みだった分は「お知らせ済み」にしておく（この機能より前の配布で、今さら知らせない）
+  if(!loc.seen.length&&loc.sent.length)loc.sent.forEach(t=>sbtSeen.add(t));
+  if(DEMO||!F||!DB||(sbtLoadedFor===me&&Date.now()-sbtLoadedAt<10*60000))return;
   try{const q=await F.getDocs(F.query(F.collection(DB,"sbt"),F.where("by","==",me)));
     q.forEach(d=>{const x=d.data();if(x.tier){sbtMine.add(x.tier);if(x.sent)sbtSent.add(x.tier)}});
-    sbtWriteLocal();sbtLoadedFor=me}catch(e){console.error(e)}
+    sbtWriteLocal();sbtLoadedFor=me;sbtLoadedAt=Date.now();sbtNewNotice()}catch(e){console.error(e)}
 }
+// 配布された記念SBTのお知らせ（申請した本人に、スタンプ帳とひとことで伝える）
+const sbtNewTiers=()=>[...sbtSent].filter(t=>!sbtSeen.has(t));
+const sbtTierNames=ts=>ts.map(t=>(SBT_TIERS.find(x=>x[0]===t)||[])[1]||t).join("・");
+let sbtToldAt=0;
+function sbtNewNotice(){const nt=sbtNewTiers();if(!nt.length||Date.now()-sbtToldAt<60000)return;sbtToldAt=Date.now();
+  if(!$("stS").classList.contains("open"))say(`🎉 記念SBT（${sbtTierNames(nt)}）を配布しました！スタンプ帳で見られます`,6000)}
+function sbtNewHtml(){const nt=sbtNewTiers();if(!nt.length)return"";
+  return `<div class="sbtNew" role="status"><b>🎉 記念SBT（${esc(sbtTierNames(nt))}）を配布しました！</b><span>申請ありがとうございました。Polygonのウォレットで、Frog BOのバッジが届いているか見てみてね。</span><button type="button" class="btn alt" data-sbtseen>OK</button></div>`}
+document.addEventListener("click",e=>{if(!e.target.closest("[data-sbtseen]"))return;sbtNewTiers().forEach(t=>sbtSeen.add(t));sbtWriteLocal();if($("stSbtN"))$("stSbtN").innerHTML=""});
 function sbtProgress(n){
   const next=SBT_TIERS.find(t=>n<t[3]);
   if(!next)return{text:"ゴールド（開拓マスター）まで到達しました",pct:100};
@@ -1151,6 +1162,7 @@ function sbtProgress(n){
 }
 function renderSbt(){
   const n=stampSpots().length,{text,pct}=sbtProgress(n),box=$("stSbtL");if(!box)return;
+  if($("stSbtN"))$("stSbtN").innerHTML=sbtNewHtml();
   box.innerHTML=SBT_TIERS.map(([id,name,title,need])=>{
     const got=sbtMine.has(id),open=n>=need&&!got,sent=sbtSent.has(id);
     const st=got?(sent?"配布済み":"申請済み"):open?"申請できる":"未達成";
@@ -1631,6 +1643,8 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
   if(b.dataset.owrv)openReviews(x);else if(b.dataset.ower)openForm(x);else{if(netMode)setNetMode(false);focusSpot(x)}});
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
+  {v:"2026-12-19",d:"2026年12月19日",items:[
+    ["🎉","記念SBTのお知らせ","記念SBTを申請した人に、配布したことをスタンプ帳とひとことでお知らせするようにしました。"]]},
   {v:"2026-12-18",d:"2026年12月18日",items:[
     ["≡","メニューにまとめました","一覧にあった「コミュニティ」「あそぶ・その他」を、右上の「≡ メニュー」に移しました。一覧はお店だけになり、すっきり見られます。"],
     ["⚡","地図を軽く","地図やお店の一覧を、前より少ない通信で読むようにしました。開くのが速くなり、たくさんの人が見ても止まりにくくなります。"],
