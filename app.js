@@ -1276,8 +1276,18 @@ function signBg(g,W,H){g.fillStyle="#ffd60a";g.fillRect(0,0,W,H);g.strokeStyle="
 function saveCanvas(c,name){c.toBlob(async b=>{if(!b)return;const f=new File([b],name,{type:"image/png"});
   if(navigator.canShare&&navigator.canShare({files:[f]})&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({files:[f]});return}catch{}}
   const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png")}
+// はじめての記念証：アカウントごとに覚える。今もツカエタが残っているお店だけを使う（取り消したお店や、同じ端末の別の人の記録は使わない）
+function firstBag(){const a=lsGet("jpyc-first2",{});return a&&typeof a==="object"&&!Array.isArray(a)?a:{}}
+function setFirst(s){if(!me)return;const a=firstBag();if(a[me])return;a[me]={id:s.id,name:s.name,t:Date.now()};lsSet("jpyc-first2",a)}
+function hasFirst(){return !!(me&&firstBag()[me])}
+function myFirst(st){
+  const ok=x=>x&&st.some(y=>y.id===x.id||(!x.id&&y.name===x.name));
+  const mine=me&&firstBag()[me];if(ok(mine))return mine;
+  const log=lsGet("jpyc-stamplog",[]).filter(x=>x.u===me&&st.some(y=>y.id===x.id)).sort((a,b)=>a.t-b.t)[0];
+  if(log){const y=st.find(z=>z.id===log.id);return{id:y.id,name:y.name,t:log.t}}
+  return st.length?{id:st[st.length-1].id,name:st[st.length-1].name,t:0}:null}
 async function openCert(){
-  const st=stampSpots();const f=lsGet("jpyc-first")||(st.length?{name:st[st.length-1].name,t:0}:null);if(!f){say("まだスタンプがありません");return}
+  const st=stampSpots();const f=myFirst(st);if(!f){say("まだスタンプがありません");return}
   $("ctS").classList.add("open");await fontReady("はじめての記念証「」"+f.name+"さんはあなたで、はじめてJPYCを使いました年月日BOくん認定ツカエルMAP0123456789");const c=$("ctC"),g=c.getContext("2d"),W=1080;signBg(g,W,W);
   g.textAlign="center";g.fillStyle="#e5173a";g.font="400 40px 'Dela Gothic One',sans-serif";g.fillText("ここ！JPYCツカエル！",W/2,120);
   g.fillStyle="#000";g.font=HEAVY.replace("{S}",76);g.fillText("はじめての記念証",W/2,220);
@@ -1326,7 +1336,7 @@ $("okStB").onclick=()=>{const f=$("okStB").dataset.first;closeOk();f?openCert():
 // 「ツカエタ」のあとに一言（お店の掲示板に残ります）
 let okSpot=null;
 function openOkNote(s){okSpot=s;$("okShare").href=tsukaetaShareUrl(s);const n=stampSpots(s).length;$("okStN").textContent="（全部で"+n+"個）";
-  const first=n===1&&!lsGet("jpyc-first");if(first)lsSet("jpyc-first",{name:s.name,t:Date.now()});
+  const first=n===1&&!hasFirst();if(first)setFirst(s);
   $("okStB").textContent=first?"はじめての記念証をもらう":"スタンプ帳を見る";$("okStB").dataset.first=first?"1":"";$("okN").textContent=s.name;$("okT").value="";$("okPh").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
 const closeOk=()=>{$("okS").classList.remove("open");okSpot=null};
 $("okX").onclick=closeOk;$("okS").addEventListener("click",e=>{if(e.target.id==="okS")closeOk()});
