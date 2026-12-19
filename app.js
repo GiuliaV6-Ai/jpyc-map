@@ -2750,7 +2750,7 @@ function sbtPostText(){
   const wk=Date.now()-7*864e5,recent=sbtClaims.filter(c=>c.sent&&ms(c.sentAt)>=wk);
   const base=recent.length?recent:sbtClaims.filter(c=>c.sent);
   const parts=SBT_TIERS.map(([id,name])=>{const n=base.filter(c=>c.tier===id).length;return n?`${name} ${n}件`:""}).filter(Boolean);
-  return `🐸 JPYCツカエルMAPの記念SBTを配布しました！\n${parts.length?"（"+parts.join("・")+"）\n":""}\nお店で「ツカエタ」を押してくれたみなさん、ありがとうございます🙏\nPolygonのウォレットで届いているか見てみてね。\n\n次の階級も、JPYCが使えるお店をめぐって集めよう🤝\n#JPYC #ツカエルMAP`;
+  return `🐸 JPYCツカエルMAPの記念SBTを配布しました！\n${parts.length?"（"+parts.join("・")+"）\n":""}\n申請してくださったみなさん、お待たせしました！\nお店で「ツカエタ」を押してくれて、ありがとうございます🙏\nPolygonのウォレットで届いているか見てみてね。\n\n次の階級も、JPYCが使えるお店をめぐって集めよう🤝\n#JPYC #ツカエルMAP`;
 }
 function sbtAdminHtml(){
   const short=a=>a&&a.length>12?a.slice(0,6)+"…"+a.slice(-4):(a||"");
