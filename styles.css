@@ -1446,3 +1446,7 @@ html.dark .sbtAd .sbtX{background:#fff;color:#000}
 .sbtAd .sbtRow span{white-space:nowrap}
 .sbtAd .sbtRow{grid-template-columns:6.5em 4.5em 5.5em auto auto}
 .sbtAd .sbtRow .sbtDone{opacity:.75}
+.sbtAd .sbtRow{grid-template-columns:6.5em 4.5em 5.5em auto}
+.sbtAd .sbtBtns{display:flex;gap:6px;flex-wrap:nowrap}
+.sbtAd .sbtRow button{white-space:nowrap}
+@media (max-width:560px){.sbtAd .sbtRow{grid-template-columns:6.5em 4.5em 1fr;row-gap:4px;padding-bottom:8px;border-bottom:1px dashed rgba(128,128,128,.4)}.sbtAd .sbtBtns{grid-column:1/-1}}
