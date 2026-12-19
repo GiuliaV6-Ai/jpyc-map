@@ -1193,8 +1193,10 @@ paintStampNav=function(){
   const md=$("stpMenuDot");if(md)md.hidden=!claim;
   syncMenuAlerts();
 };
-function openSbtForm(){
-  const n=stampSpots().length,open=SBT_TIERS.filter(([id,,,need])=>n>=need&&!sbtMine.has(id));
+// 申請できる階級（extra：押したばかりでまだ一覧に反映されていないお店）
+const sbtOpenTiers=extra=>{if(!me)return[];const n=stampSpots(extra).length;return SBT_TIERS.filter(([id,,,need])=>n>=need&&!sbtMine.has(id))};
+function openSbtForm(extra){
+  const n=stampSpots(extra&&extra.id?extra:undefined).length,open=SBT_TIERS.filter(([id,,,need])=>n>=need&&!sbtMine.has(id));
   if(!open.length){say("申請できる階級はありません");return}
   $("sbE").textContent="";$("sbDone").hidden=true;$("sbDone").textContent="";$("sbGo").hidden=false;$("sbGo").disabled=false;
   $("sbTierL").innerHTML=open.map(([id,name,title,need])=>`<label><input type="checkbox" name="tier" value="${id}" checked> ${esc(name)}（${title?esc(title)+"・":""}${need}店舗）</label>`).join("");
@@ -1204,7 +1206,7 @@ function openSbtForm(){
 }
 const SBT_ERR={quota:"いまアクセスが集中していて、申請を受け付けられませんでした。夕方5時ごろ以降に、もう一度お試しください",bad_wallet:"ウォレットアドレスは 0x ではじまる42文字（0xと16進数40桁）で入れてください",bad_tier:"申請する階級を選んでください",auth:"ログインしてから申請してください",locked:"ツカエタの数がまだ足りないようです。少し待ってからもう一度お試しください",busy:"しばらくしてからもう一度お試しください",save:"申請を送れませんでした。時間をおいてもう一度お試しください",origin:"今は申請を受け付けていません"};
 const sbtNoteSaved=(saved,already)=>saved.length?"申請を受け付けました。月1〜2回のまとめて配布で、このウォレットに届きます。":already.length?"この階級は、このアカウントかこのアドレスですでに申請済みです。":SBT_ERR.locked;
-$("stSbtB").onclick=openSbtForm;
+$("stSbtB").onclick=()=>openSbtForm();
 $("stLoginB").onclick=()=>openLoginMenu();
 document.addEventListener("click",e=>{if(e.target.closest(".stpGo"))openStamps()});
 if(/^#stamps?$/.test(location.hash))setTimeout(()=>{if(!$("stS").classList.contains("open"))openStamps()},0);
@@ -1348,8 +1350,10 @@ $("okStB").onclick=()=>{const f=$("okStB").dataset.first;closeOk();f?openCert():
 let okSpot=null;
 function openOkNote(s){okSpot=s;$("okShare").href=tsukaetaShareUrl(s);const n=stampSpots(s).length;$("okStN").textContent="（全部で"+n+"個）";
   const first=n===1&&!hasFirst();if(first)setFirst(s);
+  {const op=sbtOpenTiers(s);$("okSbt").hidden=!op.length;if(op.length)$("okSbtT").textContent=`🎁 ${op.map(t=>t[1]).join("・")}の記念SBTを申請できます！`}
   $("okStB").textContent=first?"はじめての記念証をもらう":"スタンプ帳を見る";$("okStB").dataset.first=first?"1":"";$("okN").textContent=s.name;$("okT").value="";$("okPh").value="";$("okS").classList.add("open");setTimeout(()=>$("okT").focus(),50)}
 const closeOk=()=>{$("okS").classList.remove("open");okSpot=null};
+$("okSbtB").onclick=()=>{const s=okSpot;closeOk();openSbtForm(s)};
 $("okX").onclick=closeOk;$("okS").addEventListener("click",e=>{if(e.target.id==="okS")closeOk()});
 $("okQ").addEventListener("click",e=>{const b=e.target.closest("[data-q]");if(!b)return;const t=$("okT");t.value=(t.value?t.value+" ":"")+b.dataset.q;t.focus()});
 $("okF").addEventListener("submit",async e=>{
@@ -1665,6 +1669,7 @@ $("owS").addEventListener("click",e=>{if(e.target.id==="owS"){$("owS").classList
 // ---- アップデート情報：新しい機能のお知らせ。版が変わったら、来たことのある人にBOくんが1回だけ知らせる
 const UPDATES=[
   {v:"2026-12-19",d:"2026年12月19日",items:[
+    ["🎁","記念SBTの申請に気づきやすく","ツカエタを押して記念SBTの条件に届いたとき、その場で「記念SBTを申請する」ボタンが出るようにしました。"],
     ["🕒","時計と訪問カウンター","地図の右上に、今の日時と、今日・昨日・これまでに訪れた人の数を出しました（同じ端末は1日1回だけ数えます。目安です）。"],
     ["🎉","記念SBTのお知らせ","記念SBTを申請した人に、配布したことをスタンプ帳とひとことでお知らせするようにしました。"]]},
   {v:"2026-12-18",d:"2026年12月18日",items:[
@@ -1880,7 +1885,7 @@ $("netList").addEventListener("click",async e=>{
     if(A.has(me))A.delete(me);else{A.add(me);B.delete(me)}
     const stamp=v.dataset.nv==="ok"&&ok.has(me);
     try{if(F&&DB)await F.updateDoc(F.doc(DB,"online",o.id),stamp?{ok:[...ok],ng:[...ng],okAt:F.serverTimestamp()}:{ok:[...ok],ng:[...ng]});else{o.ok=[...ok];o.ng=[...ng];if(stamp)o.okAt=Date.now();renderNet()}
-      if(stamp)say("ありがとうございます！スタンプ帳にスタンプが1つたまりました",4000)}catch(err){console.error(err);say(quotaErr(err)?"いまアクセスが集中していて、記録できませんでした。夕方5時ごろ以降に、もう一度押してください":"記録できませんでした",8000)}}
+      if(stamp){const op=sbtOpenTiers({id:o.id,name:o.name,net:true});say(op.length?`ありがとうございます！🎁 ${op.map(t=>t[1]).join("・")}の記念SBTを申請できます。スタンプ帳から申請してね`:"ありがとうございます！スタンプ帳にスタンプが1つたまりました",op.length?7000:4000)}}catch(err){console.error(err);say(quotaErr(err)?"いまアクセスが集中していて、記録できませんでした。夕方5時ごろ以降に、もう一度押してください":"記録できませんでした",8000)}}
   if(ed){const o=onlineList.find(x=>x.id===ed.dataset.ned);if(o)openNetForm(o)}
   if(dl){if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent="本当に削除";return}
     try{if(F&&DB)await F.deleteDoc(F.doc(DB,"online",dl.dataset.ndel));else{onlineList=onlineList.filter(x=>x.id!==dl.dataset.ndel);renderNet()}say("削除しました")}catch{say("削除できませんでした")}}

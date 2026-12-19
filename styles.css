@@ -1471,3 +1471,6 @@ html.dark .sbtAd .sbtRow .sbtBtns [data-sbtsent]{background:#ffd400;color:#000}
 .clockC span:empty{display:none}
 html.dark .clockC{background:#232633;color:#f2f2ee;border-color:#f2f2ee;box-shadow:2px 2px 0 #f2f2ee}
 @media (max-width:420px){.clockC{padding:3px 6px}.clockC b{font-size:12px}.clockC span{font-size:10px}}
+.okSbt{display:flex;flex-direction:column;gap:8px;margin:8px 0 10px;padding:10px 12px;border:3px solid #000;border-radius:10px;background:#ffe14d;color:#111;box-shadow:3px 3px 0 #000}
+.okSbt b{font-size:15px}
+.okSbt[hidden]{display:none}
