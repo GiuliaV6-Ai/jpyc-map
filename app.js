@@ -1478,7 +1478,8 @@ const localStore=()=>{
 async function fireStore(cfg){
   const base=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
   const [{initializeApp},AU,F]=await Promise.all([import(base+"firebase-app.js"),import(base+"firebase-auth.js"),import(base+"firebase-firestore.js")]);
-  const app=initializeApp(cfg),auth=AU.getAuth(app),db=(()=>{try{return F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){console.warn(e);return F.getFirestore(app)}})(),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
+  const app=initializeApp(cfg),auth=AU.getAuth(app),// 端末への保存（IndexedDB）は、端末によって読み込みが止まることがあったのでやめた
+  db=F.getFirestore(app),col=F.collection(db,"spots");fb=true;window.__F=F;DB=db;
   window.__A={AU,auth};
   // 店主：看板を立てた人が「私の店」にその看板を選んでいるときだけ「店主にメッセージ」を出す
   F.onSnapshot(F.query(F.collection(db,"users"),F.where("shopId","!=","")),snap=>{owners=new Map(snap.docs.map(d=>[d.id,d.data().shopId]));render()},e=>console.error(e));
