@@ -1440,3 +1440,7 @@ html.menuOpen,html.menuOpen body{overflow:hidden;overscroll-behavior:none}
 html.dark .sbtAd .sbtX{background:#fff;color:#000}
 .sbtNew{display:flex;flex-direction:column;gap:6px;margin:0 0 10px;padding:10px 12px;border:3px solid #000;border-radius:10px;background:#ffe14d;color:#111;box-shadow:3px 3px 0 #000}
 .sbtNew b{font-size:15px}.sbtNew span{font-size:13px;line-height:1.5}.sbtNew .btn{align-self:flex-end;min-height:36px;padding:4px 16px}
+/* 記念SBT 管理：階級名・未配布・ボタンを縦にそろえる */
+.sbtAd .sbtRow{display:grid;grid-template-columns:6.5em 4.5em auto auto;justify-content:start;align-items:center;gap:6px}
+.sbtAd .sbtRow b{min-width:0;white-space:nowrap}
+.sbtAd .sbtRow span{white-space:nowrap}
