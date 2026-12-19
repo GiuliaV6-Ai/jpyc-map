@@ -1430,3 +1430,5 @@ html.dark .enC{border-color:#f2f2ee;box-shadow:3px 3px 0 #f2f2ee}
 .menuList>*{min-width:0;max-width:100%}
 .menuList .fdStrip span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.menuOpen,html.menuOpen body{overflow:hidden;overscroll-behavior:none}
+.sbtAd .sbtX{background:#000;color:#fff;border-color:#000;margin-bottom:6px}
+html.dark .sbtAd .sbtX{background:#fff;color:#000}

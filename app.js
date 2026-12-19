@@ -2737,7 +2737,7 @@ async function sbtMarkSent(tier){
   if(!rows.length){say("未配布の申請はありません");return}
   if(!confirm(`${name}の未配布 ${rows.length}件を配布済みにします。Thirdwebで送り終えてから押してください。`))return;
   if(DEMO||!F){rows.forEach(r=>{r.sent=true;r.sentAt=Date.now()});renderReports();repBadge();say("配布済みにしました（見本）");return}
-  try{for(let i=0;i<rows.length;i+=400){const batch=F.writeBatch(DB);rows.slice(i,i+400).forEach(r=>batch.update(r.ref,{sent:true,sentAt:F.serverTimestamp()}));await batch.commit()}say("配布済みにしました")}
+  try{for(let i=0;i<rows.length;i+=400){const batch=F.writeBatch(DB);rows.slice(i,i+400).forEach(r=>batch.update(r.ref,{sent:true,sentAt:F.serverTimestamp()}));await batch.commit()}say("配布済みにしました。「𝕏 配布完了を投稿する」から、みんなに知らせられます",5000)}
   catch(err){console.error(err);say("配布済みにできませんでした")}
 }
 async function sbtDrop(id){
@@ -2745,12 +2745,19 @@ async function sbtDrop(id){
   if(DEMO||!F||!c.ref){sbtClaims=sbtClaims.filter(x=>x.id!==id);renderReports();repBadge();say("取り消しました（見本）");return}
   try{await F.deleteDoc(c.ref);say("取り消しました")}catch{say("取り消せませんでした")}
 }
+// 配布完了をXに投稿（直近7日に配布済みにした分を、階級ごとに数える。アドレスや名前は載せない）
+function sbtPostText(){
+  const wk=Date.now()-7*864e5,recent=sbtClaims.filter(c=>c.sent&&ms(c.sentAt)>=wk);
+  const base=recent.length?recent:sbtClaims.filter(c=>c.sent);
+  const parts=SBT_TIERS.map(([id,name])=>{const n=base.filter(c=>c.tier===id).length;return n?`${name} ${n}件`:""}).filter(Boolean);
+  return `🐸 JPYCツカエルMAPの記念SBTを配布しました！\n${parts.length?"（"+parts.join("・")+"）\n":""}\nお店で「ツカエタ」を押してくれたみなさん、ありがとうございます🙏\nPolygonのウォレットで届いているか見てみてね。\n\n次の階級も、JPYCが使えるお店をめぐって集めよう🤝\n#JPYC #ツカエルMAP`;
+}
 function sbtAdminHtml(){
   const short=a=>a&&a.length>12?a.slice(0,6)+"…"+a.slice(-4):(a||"");
   const pending=sbtClaims.filter(c=>!c.sent),sentN=sbtClaims.length-pending.length;
   const rows=SBT_TIERS.map(([id,name])=>{const n=pending.filter(c=>c.tier===id).length;return `<div class="sbtRow"><b>${esc(name)}</b><span>未配布 ${n}</span><button type="button" data-sbtcsv="${id}">CSV</button><button type="button" data-sbtsent="${id}">配布済みにする</button></div>`}).join("");
   const list=pending.slice(0,30).map(c=>{const name=(SBT_TIERS.find(t=>t[0]===c.tier)||[])[1]||c.tier;return `<li><b>${esc(name)}</b> <code translate="no" title="${esc(c.address)}">${esc(short(c.address))}</code>${c.nick?` <span translate="no">${esc(c.nick)}</span>`:""}${c.xh?` <a href="https://x.com/${encodeURIComponent(c.xh)}" target="_blank" rel="noopener">@${esc(c.xh)}</a>`:""} <small>ツカエタ ${+c.stamps||0}・${esc(fmt(c.at))}</small> <button type="button" data-sbtdel="${esc(c.id)}">取り消す</button></li>`}).join("");
-  return `<li class="sbtAd"><b>🐸 記念SBTの申請</b><a class="sbtGo" href="${esc(SBT_AIRDROP_URL)}" target="_blank" rel="noopener noreferrer">🎁 Thirdweb 配布ページを開く</a><p class="sbtCheat">Token ID：0 ブロンズ ／ 1 シルバー ／ 2 ゴールド（CSV出力 → 該当Token → Airdropで一括配布）</p><p class="small">Thirdwebの一括配布に、このCSVをそのまま渡せます（1行目は address,quantity）。未配布のアドレスだけが入っています。送り終えてから「配布済みにする」を押してください。</p>${rows}${list?`<ul class="sbtPending">${list}</ul>`:`<p class="small">未配布の申請はありません。</p>`}${pending.length>30?`<p class="small">ほか${pending.length-30}件はCSVに入っています。</p>`:""}<p class="small">配布済み ${sentN}件</p></li>`;
+  return `<li class="sbtAd"><b>🐸 記念SBTの申請</b>${sentN?`<a class="sbtGo sbtX" href="https://x.com/intent/post?text=${encodeURIComponent(sbtPostText())}&url=${encodeURIComponent("https://jpyc-map.pages.dev/")}" target="_blank" rel="noopener noreferrer">𝕏 配布完了を投稿する</a>`:""}<a class="sbtGo" href="${esc(SBT_AIRDROP_URL)}" target="_blank" rel="noopener noreferrer">🎁 Thirdweb 配布ページを開く</a><p class="sbtCheat">Token ID：0 ブロンズ ／ 1 シルバー ／ 2 ゴールド（CSV出力 → 該当Token → Airdropで一括配布）</p><p class="small">Thirdwebの一括配布に、このCSVをそのまま渡せます（1行目は address,quantity）。未配布のアドレスだけが入っています。送り終えてから「配布済みにする」を押してください。</p>${rows}${list?`<ul class="sbtPending">${list}</ul>`:`<p class="small">未配布の申請はありません。</p>`}${pending.length>30?`<p class="small">ほか${pending.length-30}件はCSVに入っています。</p>`:""}<p class="small">配布済み ${sentN}件</p></li>`;
 }
 let linkRun=false,linkResults=[],linkDone=0,linkTotal=0,linkErr="";
 const DEMO_LINK_ROWS=[
