@@ -1,4 +1,4 @@
-import { tsukaetaShareText, stampBookShareText, xPostUrl } from "./share-sbt.js?v=1";
+import { tsukaetaShareText, stampBookShareText, xPostUrl } from "./share-sbt.js?v=2";
 import { paintPop, popPageUrl, popChains } from "./pop-card.js?v=1";
 import { normCat, categoryViews } from "./cat.js?v=1";
 import { countIsReady } from "./count-ready.js?v=1";
@@ -1124,8 +1124,8 @@ function drawTiles(prefs){
   $("stMapN").textContent=prefs.size;
   $("stMap").innerHTML=PREFS.map((n,i)=>{const t=TILE[n];if(!t)return"";const on=prefs.has(i+1);return`<i class="${on?"on":""}" translate="no" style="grid-column:${t[0]+1};grid-row:${t[1]+1}" title="${esc(n)}${on?"（制覇）":""}">${esc(n.replace(/[都府県]$/,"").slice(0,2))}</i>`}).join("");
 }
-// ---- Frog BO 記念SBT（Polygon・譲渡不可）。1店舗でブロンズ、3店舗でシルバー、5店舗でゴールド
-const SBT_TIERS=[["bronze","ブロンズ","初ツカエタ",1],["silver","シルバー","旅人",3],["gold","ゴールド","開拓マスター",5]];
+// ---- Frog BO 記念SBT（Polygon・譲渡不可）。1店舗でブロンズ、3店舗でシルバー、5店舗でゴールド、10店舗でプラチナ、20店舗でダイヤモンド、30店舗でレインボー
+const SBT_TIERS=[["bronze","ブロンズ","初ツカエタ",1],["silver","シルバー","旅人",3],["gold","ゴールド","開拓マスター",5],["platinum","プラチナ","",10],["diamond","ダイヤモンド","",20],["rainbow","レインボー","",30]];
 const SBT_ADDR=/^0x[0-9a-fA-F]{40}$/i;
 // 管理画面の配布ショートカットだけ。一般の地図利用者には出さない。
 const SBT_AIRDROP_URL="https://thirdweb.com/team/jpycmap/JPYC-MAP-2d088a/contract/polygon/0x3e25C1e49b00E1637e144d510998b685Ce38F9CD/nfts";
@@ -1155,10 +1155,11 @@ function sbtNewHtml(){const nt=sbtNewTiers();if(!nt.length)return"";
 document.addEventListener("click",e=>{if(!e.target.closest("[data-sbtseen]"))return;sbtNewTiers().forEach(t=>sbtSeen.add(t));sbtWriteLocal();if($("stSbtN"))$("stSbtN").innerHTML=""});
 function sbtProgress(n){
   const next=SBT_TIERS.find(t=>n<t[3]);
-  if(!next)return{text:"ゴールド（開拓マスター）まで到達しました",pct:100};
+  if(!next)return{text:"レインボーまで到達しました",pct:100};
   const prev=[...SBT_TIERS].reverse().find(t=>n>=t[3]);
   const from=prev?prev[3]:0,pct=Math.max(0,Math.min(100,Math.round(100*(n-from)/(next[3]-from))));
-  return{text:prev?`${prev[1]}達成。あと${next[3]-n}店舗で${next[1]}（${next[2]}）`:`あと${next[3]-n}店舗で${next[1]}（${next[2]}）`,pct};
+  const tl=t=>t[2]?t[1]+"（"+t[2]+"）":t[1];
+  return{text:prev?`${prev[1]}達成。あと${next[3]-n}店舗で${tl(next)}`:`あと${next[3]-n}店舗で${tl(next)}`,pct};
 }
 function renderSbt(){
   const n=stampSpots().length,{text,pct}=sbtProgress(n),box=$("stSbtL");if(!box)return;
@@ -1166,7 +1167,7 @@ function renderSbt(){
   box.innerHTML=SBT_TIERS.map(([id,name,title,need])=>{
     const got=sbtMine.has(id),open=n>=need&&!got,sent=sbtSent.has(id);
     const st=got?(sent?"配布済み":"申請済み"):open?"申請できる":"未達成";
-    return `<li class="${id} ${got?"got":open?"open":"lock"}"><picture><source srcset="sbt/${id}.webp" type="image/webp"><img src="sbt/${id}.png" alt="${esc(name)}のFrog BO記念バッジ" width="96" height="96" loading="lazy"></picture><b>${esc(name)}</b><small>${esc(title)}・${need}店舗</small><span class="stt">${st}</span></li>`}).join("");
+    return `<li class="${id} ${got?"got":open?"open":"lock"}"><picture><source srcset="sbt/${id}.webp" type="image/webp"><img src="sbt/${id}.png" alt="${esc(name)}のFrog BO記念バッジ" width="96" height="96" loading="lazy"></picture><b>${esc(name)}</b><small>${title?esc(title)+"・":""}${need}店舗</small><span class="stt">${st}</span></li>`}).join("");
   $("stSbtP").innerHTML=`<span>${esc(text)}</span><i class="bar" aria-hidden="true"><i style="width:${pct}%"></i></i>`;
   $("stSbtB").hidden=!SBT_TIERS.some(([id,,,need])=>n>=need&&!sbtMine.has(id));
   if($("stLoginB"))$("stLoginB").hidden=!!me;
@@ -1186,7 +1187,7 @@ function openSbtForm(){
   const n=stampSpots().length,open=SBT_TIERS.filter(([id,,,need])=>n>=need&&!sbtMine.has(id));
   if(!open.length){say("申請できる階級はありません");return}
   $("sbE").textContent="";$("sbDone").hidden=true;$("sbDone").textContent="";$("sbGo").hidden=false;$("sbGo").disabled=false;
-  $("sbTierL").innerHTML=open.map(([id,name,title,need])=>`<label><input type="checkbox" name="tier" value="${id}" checked> ${esc(name)}（${esc(title)}・${need}店舗）</label>`).join("");
+  $("sbTierL").innerHTML=open.map(([id,name,title,need])=>`<label><input type="checkbox" name="tier" value="${id}" checked> ${esc(name)}（${title?esc(title)+"・":""}${need}店舗）</label>`).join("");
   if(!$("sbW").value&&sbtNorm(profile.wa))$("sbW").value=sbtNorm(profile.wa);
   if(!$("sbN").value)$("sbN").value=profile.xh?"@"+profile.xh:(profile.name||"");
   $("sbS").classList.add("open");setTimeout(()=>$("sbW").focus(),50);
@@ -2781,7 +2782,7 @@ function sbtAdminHtml(){
   const pending=sbtClaims.filter(c=>!c.sent),sentN=sbtClaims.length-pending.length;
   const rows=SBT_TIERS.map(([id,name])=>{const n=pending.filter(c=>c.tier===id).length;return `<div class="sbtRow"><b>${esc(name)}</b><span>未配布 ${n}</span><button type="button" data-sbtcsv="${id}">CSV</button><button type="button" data-sbtsent="${id}">配布済みにする</button></div>`}).join("");
   const list=pending.slice(0,30).map(c=>{const name=(SBT_TIERS.find(t=>t[0]===c.tier)||[])[1]||c.tier;return `<li><b>${esc(name)}</b> <code translate="no" title="${esc(c.address)}">${esc(short(c.address))}</code>${c.nick?` <span translate="no">${esc(c.nick)}</span>`:""}${c.xh?` <a href="https://x.com/${encodeURIComponent(c.xh)}" target="_blank" rel="noopener">@${esc(c.xh)}</a>`:""} <small>ツカエタ ${+c.stamps||0}・${esc(fmt(c.at))}</small> <button type="button" data-sbtdel="${esc(c.id)}">取り消す</button></li>`}).join("");
-  return `<li class="sbtAd"><b>🐸 記念SBTの申請</b>${sentN?`<a class="sbtGo sbtX" href="https://x.com/intent/post?text=${encodeURIComponent(sbtPostText())}&url=${encodeURIComponent("https://jpyc-map.pages.dev/")}" target="_blank" rel="noopener noreferrer">𝕏 配布完了を投稿する</a>`:""}<a class="sbtGo" href="${esc(SBT_AIRDROP_URL)}" target="_blank" rel="noopener noreferrer">🎁 Thirdweb 配布ページを開く</a><p class="sbtCheat">Token ID：0 ブロンズ ／ 1 シルバー ／ 2 ゴールド（CSV出力 → 該当Token → Airdropで一括配布）</p><p class="small">Thirdwebの一括配布に、このCSVをそのまま渡せます（1行目は address,quantity）。未配布のアドレスだけが入っています。送り終えてから「配布済みにする」を押してください。</p>${rows}${list?`<ul class="sbtPending">${list}</ul>`:`<p class="small">未配布の申請はありません。</p>`}${pending.length>30?`<p class="small">ほか${pending.length-30}件はCSVに入っています。</p>`:""}<p class="small">配布済み ${sentN}件</p></li>`;
+  return `<li class="sbtAd"><b>🐸 記念SBTの申請</b>${sentN?`<a class="sbtGo sbtX" href="https://x.com/intent/post?text=${encodeURIComponent(sbtPostText())}&url=${encodeURIComponent("https://jpyc-map.pages.dev/")}" target="_blank" rel="noopener noreferrer">𝕏 配布完了を投稿する</a>`:""}<a class="sbtGo" href="${esc(SBT_AIRDROP_URL)}" target="_blank" rel="noopener noreferrer">🎁 Thirdweb 配布ページを開く</a><p class="sbtCheat">Token ID：0 ブロンズ ／ 1 シルバー ／ 2 ゴールド ／ 3 プラチナ ／ 4 ダイヤモンド ／ 5 レインボー（CSV出力 → 該当Token → Airdropで一括配布）</p><p class="small">Thirdwebの一括配布に、このCSVをそのまま渡せます（1行目は address,quantity）。未配布のアドレスだけが入っています。送り終えてから「配布済みにする」を押してください。</p>${rows}${list?`<ul class="sbtPending">${list}</ul>`:`<p class="small">未配布の申請はありません。</p>`}${pending.length>30?`<p class="small">ほか${pending.length-30}件はCSVに入っています。</p>`:""}<p class="small">配布済み ${sentN}件</p></li>`;
 }
 let linkRun=false,linkResults=[],linkDone=0,linkTotal=0,linkErr="";
 const DEMO_LINK_ROWS=[

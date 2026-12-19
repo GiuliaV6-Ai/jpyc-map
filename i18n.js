@@ -536,7 +536,7 @@ function koFont(){if(lang!=="ko"||document.getElementById("koFont"))return;const
 let koP=null;
 function set(l){
   if(l==="ko"&&!window.I18N_KO){// 韓国語の辞書は選んだときに読み込む
-    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=308";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+    koP=koP||new Promise((ok,ng)=>{const sc=document.createElement("script");sc.src="i18n-ko.js?v=328";sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
     koP.then(()=>set("ko"),()=>{koP=null});return}
   lang=["en","ko"].includes(l)?l:"ja";if(lang==="ko"&&!window.I18N_KO)lang="en";try{localStorage.setItem("jpyc-lang",lang)}catch{}
   document.documentElement.lang=lang;mo.disconnect();
@@ -563,4 +563,11 @@ koFont();if(lang!=="ja")walk(document.body);
 label();matchMedia("(max-width:600px)").addEventListener?.("change",label);
 mo.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTRS});
 document.getElementById("langB")?.addEventListener("click",menu);
+// 記念SBTの上位階級（プラチナ・ダイヤモンド・レインボー）
+Object.assign(D,{"プラチナ":"Platinum","ダイヤモンド":"Diamond","レインボー":"Rainbow","10店舗":"10 shops","20店舗":"20 shops","30店舗":"30 shops","プラチナ（10店舗）":"Platinum (10 shops)","ダイヤモンド（20店舗）":"Diamond (20 shops)","レインボー（30店舗）":"Rainbow (30 shops)","レインボーまで到達しました":"You've reached Rainbow"});
+R.unshift(
+ [/^あと(\d+)店舗で(プラチナ|ダイヤモンド|レインボー)$/,(m,n,t)=>`${n} more shop${n==="1"?"":"s"} for ${ {"プラチナ":"Platinum","ダイヤモンド":"Diamond","レインボー":"Rainbow"}[t]}`],
+ [/^(ブロンズ|シルバー|ゴールド|プラチナ|ダイヤモンド)達成。あと(\d+)店舗で(プラチナ|ダイヤモンド|レインボー)$/,(m,p,n,t)=>{const E={"ブロンズ":"Bronze","シルバー":"Silver","ゴールド":"Gold","プラチナ":"Platinum","ダイヤモンド":"Diamond","レインボー":"Rainbow"};return `${E[p]} unlocked. ${n} more shop${n==="1"?"":"s"} for ${E[t]}`}],
+ [/^(.+)のFrog BO記念バッジ$/,(m,t)=>`${ {"ブロンズ":"Bronze","シルバー":"Silver","ゴールド":"Gold","プラチナ":"Platinum","ダイヤモンド":"Diamond","レインボー":"Rainbow"}[t]||t} commemorative Frog BO badge`]
+);
 })();
